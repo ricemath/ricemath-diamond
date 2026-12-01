@@ -151,11 +151,13 @@ fn pauli_channel_twirl_returns_its_probabilities() {
 /// Route P: for every value row with `n = 1`, the fidelity is `(2 p_I + 1) / 3` within 8 eps.
 #[test]
 fn fidelity_matches_identity_probability() {
-    let run = |count| assert_eq!(count, 5);
+    let run = |count| assert_eq!(count, 7);
+    let mut checked = 0;
     run(each_value::<f64>("pauli_twirl", None, |ints, args| {
         if ints[0] != 1 {
             return;
         }
+        checked += 1;
         let j = common::cm(args);
         let mut out = [0.0_f64; 4];
         pauli_twirl(1, &j, &mut out).unwrap();
@@ -163,10 +165,13 @@ fn fidelity_matches_identity_probability() {
         let want = (2.0 * out[0] + 1.0) / 3.0;
         assert!(common::close(got, want, 8.0), "{got} vs {want}");
     }));
+    assert_eq!(checked, 5);
+    checked = 0;
     run(each_value::<f32>("pauli_twirl", None, |ints, args| {
         if ints[0] != 1 {
             return;
         }
+        checked += 1;
         let j = common::cm(args);
         let mut out = [0.0_f32; 4];
         pauli_twirl(1, &j, &mut out).unwrap();
@@ -175,6 +180,7 @@ fn fidelity_matches_identity_probability() {
         let want = (two * out[0] + 1.0) / (two + 1.0);
         assert!(common::close(got, want, 8.0), "{got} vs {want}");
     }));
+    assert_eq!(checked, 5);
 }
 
 /// Choi matrix of the identity channel: `J[(i d + i), (k d + k)] = 1`.
