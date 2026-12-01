@@ -146,7 +146,7 @@ fn bounds<T: Float>(
         m,
         prefix_mut("values", &mut values, d)?,
         Some(&mut vectors),
-        &mut work,
+        prefix_mut("work", &mut work, d * d)?,
     )?;
     let mut sum = T::ZERO;
     for k in 0..d {
@@ -179,7 +179,7 @@ fn bounds<T: Float>(
         &work,
         prefix_mut("values", &mut values, d_in)?,
         None,
-        m,
+        prefix_mut("work", m, d_in * d_in)?,
     )?;
     Ok(DiamondBounds {
         lower,
