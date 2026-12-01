@@ -1,9 +1,7 @@
 //! The Pauli twirl of a one- or two-qubit channel (its Pauli error probabilities) and the
 //! average gate fidelity of a channel against the identity, from the Choi matrix.
 //!
-//! Status: planned. Row `PAULI-TWIRL-AND-GATE-FIDELITY` writes this module and its test file
-//! `tests/twirl.rs`, and sets `status: implemented` in `spec/twirl.yaml`. Nothing else is
-//! in this file yet.
+//! Status: implemented (spec `spec/twirl.yaml`). Row `PAULI-TWIRL-AND-GATE-FIDELITY`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
