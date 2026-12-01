@@ -4,7 +4,7 @@ Compute quantum channel diamond-norm distances and Choi-matrix bounds in Rust fo
 
 ## What you can compute
 
-The guide links below reserve the planned guide pages; those pages are not included yet.
+Use the [guide index and question map](docs/guide/index.md) to choose a function.
 
 - [Compare unitary quantum gates by diamond distance](docs/guide/unitary-channel-diamond-distance.md), from eigenphases or two qubit matrices.
 - [Compare Pauli and depolarizing noise](docs/guide/pauli-depolarizing-diamond-distance.md), including diagonal Pauli transfer matrices.
