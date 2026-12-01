@@ -42,8 +42,15 @@ fn replay_f32() {
 
 fn ordered_and_exact<T: Float>() {
     let t = common::Table::read::<T>();
-    let (f, e, a, i, c, k, s) = (t.col("function"), t.col("error"), t.col("args"),
-        t.col("ints"), t.col("case"), t.col("k"), t.col("scale"));
+    let (f, e, a, i, c, k, s) = (
+        t.col("function"),
+        t.col("error"),
+        t.col("args"),
+        t.col("ints"),
+        t.col("case"),
+        t.col("k"),
+        t.col("scale"),
+    );
     let mut counts = [0, 0];
     for r in t.rows.iter().filter(|r| {
         matches!(r[f].as_str(), "diamond_bounds" | "diamond_distance_bounds") && r[e] == "-"
@@ -52,8 +59,10 @@ fn ordered_and_exact<T: Float>() {
         assert!(b.lower <= b.upper);
         counts[0] += 1;
         if r[c] == "pauli" || common::ints(&r[i])[0] == 1 {
-            assert!(common::within((b.upper - b.lower).to_f64(),
-                common::num(&r[k]) * common::eps::<T>() * common::num(&r[s])));
+            assert!(common::within(
+                (b.upper - b.lower).to_f64(),
+                common::num(&r[k]) * common::eps::<T>() * common::num(&r[s])
+            ));
             counts[1] += 1;
         }
     }
@@ -69,7 +78,12 @@ fn ordered_bounds_and_exact_cases() {
 
 // C5: J[(i d_out + a), (j d_out + b)] = U[a,i] conj(U[b,j]).
 fn diagonal_choi<T: Float>(t: T) -> Vec<Complex<T>> {
-    let u = [Complex::one(), Complex::zero(), Complex::zero(), Complex::new(t.cos(), t.sin())];
+    let u = [
+        Complex::one(),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::new(t.cos(), t.sin()),
+    ];
     let mut j = common::zeros(16);
     for i in 0..2 {
         for a in 0..2 {
@@ -102,9 +116,19 @@ fn encloses_unitary_distance() {
 #[test]
 fn difference_agrees_by_bits() {
     let t = common::Table::read::<f64>();
-    let (f, e, a, i) = (t.col("function"), t.col("error"), t.col("args"), t.col("ints"));
+    let (f, e, a, i) = (
+        t.col("function"),
+        t.col("error"),
+        t.col("args"),
+        t.col("ints"),
+    );
     let mut count = 0;
-    for r in t.rows.iter().filter(|r| r[f] == "diamond_distance_bounds" && r[e] == "-").take(3) {
+    for r in t
+        .rows
+        .iter()
+        .filter(|r| r[f] == "diamond_distance_bounds" && r[e] == "-")
+        .take(3)
+    {
         let dims = common::ints(&r[i]);
         let args = common::args::<f64>(&r[a]);
         let (j1, j2) = common::split(&args, 2 * (dims[0] * dims[1]).pow(2));
@@ -112,7 +136,10 @@ fn difference_agrees_by_bits() {
         let diff: Vec<_> = j1.iter().zip(&j2).map(|(&x, &y)| x - y).collect();
         let b = diamond_distance_bounds(dims[0], dims[1], &j1, &j2).unwrap();
         let c = diamond_bounds(dims[0], dims[1], &diff).unwrap();
-        assert_eq!([b.lower.to_bits(), b.upper.to_bits()], [c.lower.to_bits(), c.upper.to_bits()]);
+        assert_eq!(
+            [b.lower.to_bits(), b.upper.to_bits()],
+            [c.lower.to_bits(), c.upper.to_bits()]
+        );
         count += 1;
     }
     assert_eq!(count, 3);
@@ -121,17 +148,35 @@ fn difference_agrees_by_bits() {
 #[test]
 fn dimension_and_argument_order() {
     let bad = [Complex::new(f64::NAN, 0.0)];
-    for result in [diamond_bounds(4, 8, &bad), diamond_distance_bounds(4, 8, &bad, &bad)] {
-        assert!(matches!(result, Err(Error::InvalidInput { name: "d_out", .. })));
+    for result in [
+        diamond_bounds(4, 8, &bad),
+        diamond_distance_bounds(4, 8, &bad, &bad),
+    ] {
+        assert!(matches!(
+            result,
+            Err(Error::InvalidInput { name: "d_out", .. })
+        ));
     }
-    assert!(matches!(diamond_bounds(0, 0, &bad), Err(Error::InvalidInput { name: "d_in", .. })));
-    assert!(matches!(diamond_distance_bounds(1, 1, &bad, &[]), Err(Error::InvalidInput { name: "j1", .. })));
+    assert!(matches!(
+        diamond_bounds(0, 0, &bad),
+        Err(Error::InvalidInput { name: "d_in", .. })
+    ));
+    assert!(matches!(
+        diamond_distance_bounds(1, 1, &bad, &[]),
+        Err(Error::InvalidInput { name: "j1", .. })
+    ));
 }
 
 #[test]
 fn f32_agrees_with_f64() {
     let t = common::Table::read::<f32>();
-    let (f, e, a, i, s) = (t.col("function"), t.col("error"), t.col("args"), t.col("ints"), t.col("scale"));
+    let (f, e, a, i, s) = (
+        t.col("function"),
+        t.col("error"),
+        t.col("args"),
+        t.col("ints"),
+        t.col("scale"),
+    );
     let mut count = 0;
     for r in t.rows.iter().filter(|r| {
         matches!(r[f].as_str(), "diamond_bounds" | "diamond_distance_bounds") && r[e] == "-"
