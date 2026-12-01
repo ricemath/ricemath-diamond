@@ -77,10 +77,17 @@ pub use error::Error;
 pub use float::Float;
 pub use types::{DiamondBounds, MAX_DIM};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use bounds::{diamond_bounds, diamond_distance_bounds};
+pub use choi::{choi_from_kraus, choi_of_unitary, choi_output_trace};
+pub use discrim::{unitary_discrimination_from_phases, unitary_discrimination_qubit};
 pub use eigen::{hermitian_eigen, hermitian_eigenvalues, psd_sqrt};
+pub use norms::{helstrom_success, operator_norm, trace_norm};
+pub use pauli::{
+    depolarizing_diamond, pauli_channel_diamond, pauli_diagonal_diamond, qubit_ptm_diamond,
+};
+pub use twirl::{average_gate_fidelity, pauli_twirl};
 pub use unitary::{unitary_diamond_from_phases, unitary_diamond_qubit};
+pub use witness::{diamond_lower_at, diamond_lower_product};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
