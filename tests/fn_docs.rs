@@ -31,11 +31,17 @@ fn given_missing_sections_when_checked_then_each_is_reported() {
 #[test]
 fn given_multiline_result_when_checked_then_errors_is_required() {
     let docs = "/// # Usage\n/// # Examples\n/// # See also\n";
-    let source = format!("{docs}#[must_use]\npub fn fallible<T>(\n value: T,\n) -> core::result::Result<T, ()> {{ Ok(value) }}");
+    let source = format!(
+        "{docs}#[must_use]\npub fn fallible<T>(\n value: T,\n) -> core::result::Result<T, ()> {{ Ok(value) }}"
+    );
     let faults = check_source(&source);
     assert!(faults.contains("# Errors"), "{faults}");
     assert!(!faults.contains("# Usage"), "{faults}");
-    assert!(check_source(&format!("/// # Errors\n{source}")).trim().is_empty());
+    assert!(
+        check_source(&format!("/// # Errors\n{source}"))
+            .trim()
+            .is_empty()
+    );
 }
 
 #[test]
