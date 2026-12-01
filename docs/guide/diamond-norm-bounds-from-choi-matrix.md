@@ -52,7 +52,7 @@ Propagate `Result<DiamondBounds<T>, Error>` with `?`. On `Error::InvalidInput { 
 | `diamond_bounds` | 9.549 / 128 | 7.634 / 64 |
 | `diamond_distance_bounds` | 7.071 / 64 | 6.868 / 64 |
 
-Fixture bounds are `k*eps*scale`; `eps` is `2^-52` for f64 and `2^-23` for f32. Scale is `max(1, max|oracle output|, input 2-norm)` ([PLAN C9](../../PLAN.md#design-points)). These fixture measurements are not universal error guarantees or certified rounding enclosures.
+Here `k` is the largest fixture factor for the function. Fixture bounds are `k*eps*scale`; `eps` is `2^-52` for f64 and `2^-23` for f32. Scale is `max(1, max|oracle output|, input 2-norm)` ([PLAN C9](../../PLAN.md#design-points)). These fixture measurements are not universal error guarantees or certified rounding enclosures.
 
 ## Pitfalls
 
