@@ -7,7 +7,7 @@ Compute the dimensionless Helstrom success probability for distinguishing two qu
 Put this body in a function returning `Result<(), Box<dyn core::error::Error>>`; it prints the result.
 
 ```rust
-use ricemath_diamond::{Complex, helstrom_success, unitary_discrimination_from_phases, unitary_discrimination_qubit};
+use ricemath_diamond::{Complex, helstrom_success, unitary_discrimination_from_phases, unitary_discrimination_qubit,};
 use std::io::Write;
 let one = Complex::<f64>::one();
 let zero = Complex::zero();

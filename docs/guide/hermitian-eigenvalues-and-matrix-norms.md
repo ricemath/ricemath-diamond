@@ -7,7 +7,7 @@ Compute Hermitian eigenvalues, eigenvectors, trace norms, operator (spectral) no
 Put this body in a function returning `Result<(), Box<dyn core::error::Error>>`; it prints the result.
 
 ```rust
-use ricemath_diamond::{Complex, hermitian_eigen, hermitian_eigenvalues, operator_norm, psd_sqrt, trace_norm};
+use ricemath_diamond::{Complex, hermitian_eigen, hermitian_eigenvalues, operator_norm, psd_sqrt, trace_norm,};
 use std::io::Write;
 let zero = Complex::<f64>::zero();
 let a = [Complex::real(1.0), zero, zero, Complex::real(4.0)];
