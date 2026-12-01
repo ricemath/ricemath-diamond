@@ -88,7 +88,9 @@ fn check_probabilities<T: Float>(name: &'static str, a: &[T], len: usize) -> Res
 /// The result is the diamond norm, without the factor one half used in some distance conventions.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `n` or `c`, checked in that order.
+///
+/// [`Error::InvalidInput`] for `n` outside `1..=4`; then for `c` with a length other
+/// than `4^n` or a non-finite entry.
 ///
 /// # Examples
 /// ```
@@ -123,7 +125,9 @@ pub fn pauli_diagonal_diamond<T: Float>(n: usize, c: &[T]) -> Result<T, Error> {
 /// their sums are not checked. The result is the full diamond distance, not half of it.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `n`, `p` or `q`, in that order.
+///
+/// [`Error::InvalidInput`] for `n` outside `1..=4`; then for `p` or `q` with a length
+/// other than `4^n`, a non-finite entry, or an entry outside `[0, 1]`, in that order.
 ///
 /// # Examples
 /// ```
@@ -160,7 +164,9 @@ pub fn pauli_channel_diamond<T: Float>(n: usize, p: &[T], q: &[T]) -> Result<T, 
 /// No positivity check is made. The result is the full diamond distance, not half of it.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `a` or `b`, in that order.
+///
+/// [`Error::InvalidInput`] for `a` or `b` with a length other than three or a
+/// non-finite entry; `a` is checked first.
 ///
 /// # Examples
 /// ```
@@ -198,7 +204,9 @@ pub fn qubit_ptm_diamond<T: Float>(a: &[T], b: &[T]) -> Result<T, Error> {
 /// The result is the full dimensionless diamond distance; `d = 1` gives zero.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `d`, `p` or `q`, in that order.
+///
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, or a non-finite `p` or `q`,
+/// checked in that order.
 ///
 /// # Examples
 /// ```

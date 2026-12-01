@@ -53,7 +53,8 @@ use crate::unitary::{check_phases, half_arc_sine, qubit_half_gap};
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for an invalid `prior` or `phases`, checked in that order.
+/// [`Error::InvalidInput`] for `prior` outside `[0, 1]` or non-finite; then for
+/// `phases` empty, longer than `MAX_DIM`, or containing a non-finite value.
 ///
 /// # Examples
 ///
@@ -89,7 +90,9 @@ pub fn unitary_discrimination_from_phases<T: Float>(prior: T, phases: &[T]) -> R
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for an invalid `prior`, `u` or `v`, checked in that order.
+/// [`Error::InvalidInput`] for `prior` outside `[0, 1]` or non-finite; then for `u`
+/// or `v` with a length other than four, a non-finite entry, or failed unitarity check
+/// at tolerance `2^-12`. Checks follow signature order.
 ///
 /// # Examples
 ///
