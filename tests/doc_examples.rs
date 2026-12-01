@@ -1,4 +1,4 @@
-//! Runnable README examples and checks that the README matches the public root API.
+//! Runnable README and guide examples, with link and guide coverage checks.
 
 #[cfg(test)]
 mod common;
@@ -187,5 +187,57 @@ fn diamond_norm_bounds_from_choi_matrix_block_1() -> Result<(), Box<dyn core::er
     assert!(norm.lower <= norm.upper);
     assert!(distance.lower <= distance.upper);
     writeln!(std::io::stdout(), "Norm: {norm:?}; distance: {distance:?}")?;
+    Ok(())
+}
+
+#[test]
+fn readme_and_guide_links_resolve_inside_repository() -> Result<(), Box<dyn core::error::Error>> {
+    // Given README and guides, when links are followed, then each target exists in this repo.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).canonicalize()?;
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page)?;
+        let parent = page.parent().ok_or("page has no parent")?;
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().ok_or("unclosed link")?;
+            let path = target.split('#').next().ok_or("missing link path")?;
+            let resolved = parent.join(path).canonicalize()?;
+            assert!(resolved.starts_with(&root), "outside repository: {target}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn guide_index_covers_readme_tasks_and_questions() -> Result<(), Box<dyn core::error::Error>> {
+    // Given README task groups, when the index is read, then each has a page and question map.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    let readme = include_str!("../README.md");
+    let tasks = readme.split("## Install").next().ok_or("missing task groups")?;
+    for link in tasks.split("](docs/guide/").skip(1) {
+        let target = link.split(')').next().ok_or("unclosed task link")?;
+        if target != "index.md" {
+            assert!(index.contains(target), "task missing from index: {target}");
+            assert!(root.join("docs/guide").join(target).is_file());
+        }
+    }
+    let questions = index.split("## Which function do I need?").nth(1).ok_or("missing question map")?;
+    for export in include_str!("../src/lib.rs").split("pub use ").skip(1) {
+        let statement = export.split(';').next().unwrap_or_default();
+        if let Some((_, names)) = statement.split_once("::{") {
+            for name in names.trim_end_matches('}').split(',').map(str::trim) {
+                if name.starts_with(char::is_lowercase) {
+                    assert!(questions.contains(&format!("`{name}`")), "missing function: {name}");
+                }
+            }
+        }
+    }
     Ok(())
 }
