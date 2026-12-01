@@ -1,38 +1,14 @@
-/// Average gate fidelity `(d F_pro + 1) / (d + 1)` of a channel against the identity.
-///
-/// # Usage
-///
-/// Use to summarize a trace-preserving channel's fidelity against the identity;
-/// use [`crate::pauli_twirl`] when the individual Pauli error probabilities are needed.
-/// `d` is the system dimension in `1..=4`, not the qubit count. `j` is a row-major,
-/// input-first Hermitian Choi matrix with `d^4` finite entries, using the unnormalized
-/// convention (trace `d` for a channel). A trace-1 Choi state gives the wrong normalization.
-/// `F_pro = sum_{i,k} re J[(i d + i), (k d + k)] / d^2`; the result is dimensionless.
-/// Complete positivity and trace preservation are assumed for fidelity, not checked.
-///
-/// # Errors
-///
-/// [`Error::InvalidInput`] names `d` outside `1..=4`, or `j` for a length other than
-/// `d^4`, a nonfinite entry or failure of the Hermitian check. Checks run in that order.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_diamond::{average_gate_fidelity, choi_of_unitary, Complex};
-/// let (one, zero) = (Complex::<f64>::one(), Complex::zero());
-/// let identity = [one, zero, zero, one];
-/// let mut j = [zero; 16];
-/// choi_of_unitary(2, &identity, &mut j).unwrap();
-/// let fidelity = average_gate_fidelity(2, &j).unwrap();
-/// assert_eq!(fidelity.to_bits(), 1.0_f64.to_bits());
-/// ```
-///
-/// # See also
-///
-/// - [`crate::pauli_twirl`]: individual Pauli error probabilities after twirling.
-/// - [`crate::choi_of_unitary`]: construct a unitary channel's Choi matrix.
-/// - [`crate::diamond_distance_bounds`]: bound the worst-case distance of two channels.
-pub fn average_gate_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, Error>
+//! The Pauli twirl of a one- or two-qubit channel (its Pauli error probabilities) and the
+//! average gate fidelity of a channel against the identity, from the Choi matrix.
+//!
+//! Status: implemented (spec `spec/twirl.yaml`). Row `PAULI-TWIRL-AND-GATE-FIDELITY`.
+//!
+//! Functions to write (keep each signature exactly; the spec file holds the formula, the
+//! input rules, the citations and the routes):
+//!
+//! ```text
+//! pub fn pauli_twirl<T: Float>(n: usize, j: &[Complex<T>], out: &mut [T]) -> Result<(), Error>
+//! pub fn average_gate_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, Error>
 //! ```
 //!
 //! Meaning: twirling a channel over the Pauli group keeps the diagonal of its Pauli transfer
@@ -68,33 +44,42 @@ use crate::types::MAX_DIM;
 
 /// Pauli error probabilities `p_P = <<P|J|P>> / d^2` of the twirl of a channel on `n` qubits.
 ///
-/// `d = 2^n`. `|P>>` has entry `P[a][i]` at `i d + a`. String `m` (base-4 digits, `I, X, Y, Z`
-/// = 0, 1, 2, 3, the first qubit most significant) is written to `out[m]`. The Pauli entries
-/// are the exact values 0, 1, -1, `i` and `-i`. `j` is the Hermitian Choi matrix (`d^4` finite
-/// entries). `out` has at least `4^n` entries; later entries are left unchanged.
+/// # Usage
+///
+/// Use for Pauli error probabilities after twirling; use [`crate::average_gate_fidelity`]
+/// for average fidelity against the identity. `n` is a qubit count in `1..=2`, `d = 2^n`.
+/// Supply a row-major Hermitian Choi matrix `j` with `d^4` finite entries, input first:
+/// `|P>>` has entry `P[a][i]` at `i d + a`. Use the unnormalized Choi convention (trace `d`
+/// for a channel), rather than a density matrix of trace 1. Complete positivity and trace
+/// preservation are assumed for probabilities, not checked. `out` needs at least `4^n`
+/// entries; later entries stay unchanged. Output order is base-4 `I, X, Y, Z` per qubit,
+/// first qubit most significant; the probabilities are dimensionless.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"n"` when `n` is not in `1..=2`, `"j"` when `j` is not Hermitian
-/// of length `d^4`, or `"out"` when `out` is shorter than `4^n`. Checks run in that order.
+/// [`Error::InvalidInput`] names `n` outside `1..=2`, `j` for a length other than `d^4`,
+/// a nonfinite entry or failure of the Hermitian check, or `out` if shorter than `4^n`.
+/// Checks run in that order.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_diamond::Complex;
-/// use ricemath_diamond::twirl::pauli_twirl;
-/// // Identity channel on one qubit: ones at (i*2+i, k*2+k). The twirl is exactly (1, 0, 0, 0).
-/// let mut j = [Complex::<f64>::zero(); 16];
-/// for i in 0..2 {
-///     for k in 0..2 {
-///         j[(i * 2 + i) * 4 + (k * 2 + k)] = Complex::one();
-///     }
-/// }
-/// let mut out = [0.0_f64; 4];
-/// pauli_twirl(1, &j, &mut out).unwrap();
-/// assert!((out[0] - 1.0).abs() <= 1e-15);
-/// assert!(out[1].abs() <= 1e-15 && out[2].abs() <= 1e-15 && out[3].abs() <= 1e-15);
+/// use ricemath_diamond::{pauli_twirl, choi_of_unitary, Complex};
+/// let (one, zero) = (Complex::<f64>::one(), Complex::zero());
+/// let identity = [one, zero, zero, one];
+/// let mut j = [zero; 16];
+/// choi_of_unitary(2, &identity, &mut j).unwrap();
+/// let mut probabilities = [0.0_f64; 4];
+/// pauli_twirl(1, &j, &mut probabilities).unwrap();
+/// // An ideal gate has only the identity Pauli error.
+/// assert_eq!(probabilities.map(f64::to_bits), [1.0_f64, 0.0, 0.0, 0.0].map(f64::to_bits));
 /// ```
+///
+/// # See also
+///
+/// - [`crate::pauli_channel_diamond`]: distance between two Pauli probability lists.
+/// - [`crate::average_gate_fidelity`]: average channel fidelity against the identity.
+/// - [`crate::choi_from_kraus`]: construct the input Choi matrix from Kraus operators.
 pub fn pauli_twirl<T: Float>(n: usize, j: &[Complex<T>], out: &mut [T]) -> Result<(), Error> {
     if !(1..=2).contains(&n) {
         return Err(invalid("n", "must be in 1 ..= 2"));
@@ -114,24 +99,38 @@ pub fn pauli_twirl<T: Float>(n: usize, j: &[Complex<T>], out: &mut [T]) -> Resul
 
 /// Average gate fidelity `(d F_pro + 1) / (d + 1)` of a channel against the identity.
 ///
-/// `F_pro = sum_{i,k} re J[(i d + i), (k d + k)] / d^2`. This is the average gate fidelity of
-/// a trace-preserving channel. `d` is the system dimension (`1..=4`). `j` is the Hermitian
-/// Choi matrix (`d^2` by `d^2`, so `d^4` finite entries).
+/// # Usage
+///
+/// Use to summarize a trace-preserving channel's fidelity against the identity;
+/// use [`crate::pauli_twirl`] when the individual Pauli error probabilities are needed.
+/// `d` is the system dimension in `1..=4`, not the qubit count. `j` is a row-major,
+/// input-first Hermitian Choi matrix with `d^4` finite entries, using the unnormalized
+/// convention (trace `d` for a channel). A trace-1 Choi state gives the wrong normalization.
+/// `F_pro = sum_{i,k} re J[(i d + i), (k d + k)] / d^2`; the result is dimensionless.
+/// Complete positivity and trace preservation are assumed for fidelity, not checked.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"d"` when `d` is not in `1..=4`, or `"j"` when `j` is not
-/// Hermitian of length `d^4`. Checks run in that order.
+/// [`Error::InvalidInput`] names `d` outside `1..=4`, or `j` for a length other than
+/// `d^4`, a nonfinite entry or failure of the Hermitian check. Checks run in that order.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_diamond::Complex;
-/// use ricemath_diamond::twirl::average_gate_fidelity;
-/// // Identity on one dimension: J = [1], and the fidelity is exactly 1.
-/// let f = average_gate_fidelity(1, &[Complex::<f64>::one()]).unwrap();
-/// assert!((f - 1.0).abs() <= 1e-15);
+/// use ricemath_diamond::{average_gate_fidelity, choi_of_unitary, Complex};
+/// let (one, zero) = (Complex::<f64>::one(), Complex::zero());
+/// let identity = [one, zero, zero, one];
+/// let mut j = [zero; 16];
+/// choi_of_unitary(2, &identity, &mut j).unwrap();
+/// let fidelity = average_gate_fidelity(2, &j).unwrap();
+/// assert_eq!(fidelity.to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::pauli_twirl`]: individual Pauli error probabilities after twirling.
+/// - [`crate::choi_of_unitary`]: construct a unitary channel's Choi matrix.
+/// - [`crate::diamond_distance_bounds`]: bound the worst-case distance of two channels.
 pub fn average_gate_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, Error> {
     if !(1..=4).contains(&d) {
         return Err(invalid("d", "must be in 1 ..= 4"));
