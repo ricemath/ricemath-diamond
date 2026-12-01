@@ -2,3 +2,4 @@ Implement the three Hermitian norm functions using the seed eigen solver.
 Write replay and property tests first and confirm that the stub fails.
 Keep changes within the row file set plus this required work record.
 Run focused tests, no_std checks, and the project gate before finishing.
+Read the row method and replay helpers; tests will cover both float types and all required properties.
