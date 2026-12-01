@@ -67,6 +67,9 @@ fn guide_pages_have_required_sections_and_matching_rust_tests() {
         include_str!("../docs/guide/pauli-depolarizing-diamond-distance.md"),
         include_str!("../docs/guide/choi-matrix-from-kraus-operators.md"),
         include_str!("../docs/guide/diamond-norm-bounds-from-choi-matrix.md"),
+        include_str!("../docs/guide/hermitian-eigenvalues-and-matrix-norms.md"),
+        include_str!("../docs/guide/helstrom-state-and-channel-discrimination.md"),
+        include_str!("../docs/guide/pauli-twirl-and-average-gate-fidelity.md"),
     ];
     let tests: String = include_str!("doc_examples.rs")
         .chars()
@@ -239,5 +242,70 @@ fn guide_index_covers_readme_tasks_and_questions() -> Result<(), Box<dyn core::e
             }
         }
     }
+    Ok(())
+}
+
+#[test]
+fn hermitian_eigenvalues_and_matrix_norms_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    // Given valid guide inputs, when the public API runs, then the example assertions hold.
+    use ricemath_diamond::{Complex, hermitian_eigen, hermitian_eigenvalues, operator_norm, psd_sqrt, trace_norm};
+    use std::io::Write;
+    let zero = Complex::<f64>::zero();
+    let a = [Complex::real(1.0), zero, zero, Complex::real(4.0)];
+    let mut values = [0.0; 2];
+    let mut spectrum = [0.0; 2];
+    let mut vectors = [zero; 4];
+    let mut root = [zero; 4];
+    hermitian_eigen(2, &a, &mut values, &mut vectors)?;
+    hermitian_eigenvalues(2, &a, &mut spectrum)?;
+    psd_sqrt(2, &a, &mut root)?;
+    let trace = trace_norm(2, &a)?;
+    let operator = operator_norm(2, &a)?;
+    assert!(values.iter().zip(spectrum).all(|(a, b)| (*a - b).abs() <= f64::EPSILON));
+    assert!(trace >= operator);
+    assert!(root.iter().zip([1.0, 0.0, 0.0, 2.0]).all(|(a, b)| (*a - Complex::real(b)).abs() <= f64::EPSILON));
+    writeln!(std::io::stdout(), "Eigenvalues: {values:?}; trace norm: {trace}; operator norm: {operator}")?;
+    Ok(())
+}
+
+#[test]
+fn helstrom_state_and_channel_discrimination_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    // Given valid guide inputs, when the public API runs, then the example assertions hold.
+    use ricemath_diamond::{Complex, helstrom_success, unitary_discrimination_from_phases, unitary_discrimination_qubit};
+    use std::io::Write;
+    let one = Complex::<f64>::one();
+    let zero = Complex::zero();
+    let rho = [one, zero, zero, zero];
+    let sigma = [zero, zero, zero, one];
+    let prior = 0.5_f64;
+    let states = helstrom_success(2, prior, &rho, &sigma)?;
+    let identity = [one, zero, zero, one];
+    let z = [one, zero, zero, -one];
+    let channels = unitary_discrimination_qubit(prior, &identity, &z)?;
+    let phases = [0.0, core::f64::consts::PI];
+    let from_phases = unitary_discrimination_from_phases(prior, &phases)?;
+    assert!((states - 1.0).abs() <= f64::EPSILON);
+    assert!((channels - from_phases).abs() <= f64::EPSILON);
+    assert!((channels - 1.0).abs() <= f64::EPSILON);
+    writeln!(std::io::stdout(), "State success: {states}; channel success: {channels}")?;
+    Ok(())
+}
+
+#[test]
+fn pauli_twirl_and_average_gate_fidelity_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    // Given valid guide inputs, when the public API runs, then the example assertions hold.
+    use ricemath_diamond::{Complex, average_gate_fidelity, choi_of_unitary, pauli_twirl};
+    use std::io::Write;
+    let one = Complex::<f64>::one();
+    let zero = Complex::zero();
+    let identity = [one, zero, zero, one];
+    let mut j = [zero; 16];
+    choi_of_unitary(2, &identity, &mut j)?;
+    let mut probabilities = [0.0_f64; 4];
+    pauli_twirl(1, &j, &mut probabilities)?;
+    let fidelity = average_gate_fidelity(2, &j)?;
+    assert!(probabilities.iter().zip([1.0, 0.0, 0.0, 0.0]).all(|(a, b)| (*a - b).abs() <= f64::EPSILON));
+    assert!((fidelity - 1.0).abs() <= f64::EPSILON);
+    writeln!(std::io::stdout(), "Pauli probabilities: {probabilities:?}; average fidelity: {fidelity}")?;
     Ok(())
 }
