@@ -130,27 +130,22 @@ fn choi_pauli<T: Float>(p: &[T; 4]) -> [Complex<T>; 16] {
     j
 }
 
+/// `out` of `pauli_twirl` matches the probabilities that built the Choi matrix, within 8 eps.
+fn assert_channel_probs<T: Float>(probs: [T; 4]) {
+    let mut out = [T::ZERO; 4];
+    pauli_twirl(1, &choi_pauli(&probs), &mut out).unwrap();
+    for (got, want) in out.into_iter().zip(probs) {
+        assert!(common::close(got, want, 8.0), "{got} vs {want}");
+    }
+}
+
 /// Route P: the twirl of the Pauli channel `[1/2, 1/4, 1/8, 1/8]` returns those probabilities.
 #[test]
 fn pauli_channel_twirl_returns_its_probabilities() {
-    let check = |out: [_; 4], p: [_; 4]| {
-        for (got, want) in out.into_iter().zip(p) {
-            assert!(common::close(got, want, 8.0), "{got} vs {want}");
-        }
-    };
-    let p64 = [
-        0.5_f64,
-        0.25,
-        f64::from(1_u32) / 8.0,
-        f64::from(1_u32) / 8.0,
-    ];
-    let mut out = [0.0_f64; 4];
-    pauli_twirl(1, &choi_pauli(&p64), &mut out).unwrap();
-    check(out, p64);
-    let p32 = p64.map(f32::from_f64);
-    let mut out32 = [0.0_f32; 4];
-    pauli_twirl(1, &choi_pauli(&p32), &mut out32).unwrap();
-    check(out32, p32);
+    let eighth = f64::from(1_u32) / 8.0;
+    let probs = [0.5_f64, 0.25, eighth, eighth];
+    assert_channel_probs(probs);
+    assert_channel_probs(probs.map(f32::from_f64));
 }
 
 /// Route P: for every value row with `n = 1`, the fidelity is `(2 p_I + 1) / 3` within 8 eps.
