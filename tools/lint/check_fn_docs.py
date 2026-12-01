@@ -71,6 +71,24 @@ def sections(docs: list[str]) -> set[str]:
     return found
 
 
+def returns_result(signature: str) -> bool:
+    """Inspect the return type after the function's balanced parameter list."""
+    angles = 0
+    parens = 0
+    for index, char in enumerate(signature):
+        if char == "<" and not parens:
+            angles += 1
+        elif char == ">" and not parens and signature[index - 1:index] != "-":
+            angles -= 1
+        elif char == "(" and angles == 0:
+            parens += 1
+        elif char == ")" and angles == 0:
+            parens -= 1
+            if parens == 0:
+                return bool(re.match(r"\s*->\s*(?:\w+::)*Result\b", signature[index + 1:]))
+    return False
+
+
 def check_source(source: str, path: str) -> list[str]:
     """Return file:line diagnostics for public fn items with missing sections."""
     masked = mask_noncode(source)
@@ -80,7 +98,7 @@ def check_source(source: str, path: str) -> list[str]:
         line = masked.count("\n", 0, match.start())
         signature = re.split(r"[;{]", masked[match.end():], maxsplit=1)[0]
         required = ["Usage", "Examples", "See also"]
-        if re.search(r"->\s*(?:\w+::)*Result\b", signature):
+        if returns_result(signature):
             required.append("Errors")
         headings = sections(preceding_docs(lines, code, line))
         missing = [f"# {name}" for name in required if name not in headings]

@@ -81,3 +81,14 @@ fn given_missing_docs_when_main_runs_then_exit_is_one() {
     assert_eq!(output.status.code(), Some(1), "{output:?}");
     assert!(String::from_utf8_lossy(&output.stdout).contains("undocumented: missing # Usage"));
 }
+
+#[test]
+fn given_result_in_callback_when_return_is_infallible_then_errors_is_optional() {
+    let source = "/// # Usage\n/// # Examples\n/// # See also\npub fn apply<F: Fn() -> Result<(), ()>>(f: F) -> bool { true }";
+    assert_eq!(check_source(source).trim(), "");
+    let source = source.replace(
+        "<F: Fn() -> Result<(), ()>>(f: F)",
+        "(f: impl Fn() -> Result<(), ()>)",
+    );
+    assert_eq!(check_source(&source).trim(), "");
+}
