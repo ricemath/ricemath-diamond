@@ -1,9 +1,8 @@
 //! Lower bounds of the diamond norm from a stated input: a reference state `sigma` (an
 //! entangled input) or a pure product input `|phi>`.
 //!
-//! Status: planned. Row `INPUT-STATE-LOWER-BOUNDS` writes this module and its test file
-//! `tests/witness.rs`, and sets `status: implemented` in `spec/witness.yaml`. Nothing else is
-//! in this file yet.
+//! Status: implemented. Row `INPUT-STATE-LOWER-BOUNDS` writes this module and its test file
+//! `tests/witness.rs`, and sets `status: implemented` in `spec/witness.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -45,3 +44,158 @@
 //!          (i outer, k inner, both ascending)
 //!   result = sum_k |lambda_k(X)| over eigen_lower(d_out, X, ..)
 //! ```
+
+use crate::eigen::{cutoff, eigen_lower};
+use crate::error::{PHYSICAL_TOL, check_dim, check_hermitian, check_values, invalid};
+use crate::matrix::{get, get_real, herm_at, prefix_mut, set};
+use crate::{Complex, Error, Float, MAX_DIM};
+
+/// Returns `||(sqrt(sigma) x I) J (sqrt(sigma) x I)||_1`, a diamond-norm lower bound.
+///
+/// Dimensions are in `1..=MAX_DIM` with product at most `MAX_DIM`. The row-major Choi
+/// matrix `j` is Hermitian, input first. The reference state `sigma` is Hermitian,
+/// positive semidefinite with cutoff `8 d_in eps max |lambda|`, and has trace 1
+/// within `2^-12`. All entries must be finite and slices have exactly the stated size.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] naming the first invalid argument (`d_in`, `d_out`,
+/// `j`, or `sigma`), or [`Error::NoValue`] if an eigen decomposition does not converge.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_diamond::Complex;
+/// let j = [Complex::real(-2.0_f64)];
+/// let sigma = [Complex::one()];
+/// let v = ricemath_diamond::witness::diamond_lower_at(1, 1, &j, &sigma).unwrap();
+/// assert!((v - 2.0).abs() < 1e-15);
+/// ```
+pub fn diamond_lower_at<T: Float>(
+    d_in: usize,
+    d_out: usize,
+    j: &[Complex<T>],
+    sigma: &[Complex<T>],
+) -> Result<T, Error> {
+    let d = check_choi(d_in, d_out, j)?;
+    check_hermitian("sigma", d_in, sigma)?;
+    let trace = (0..d_in).fold(T::ZERO, |s, i| s + get(sigma, i * d_in + i).re);
+    if (trace - T::ONE).abs() > T::from_f64(PHYSICAL_TOL) {
+        return Err(invalid("sigma", "must have trace 1"));
+    }
+    let mut work = [Complex::zero(); MAX_DIM * MAX_DIM];
+    let mut vectors = [Complex::zero(); MAX_DIM * MAX_DIM];
+    let mut buf = [T::ZERO; MAX_DIM];
+    let values = prefix_mut("sigma", &mut buf, d_in)?;
+    eigen_lower(d_in, sigma, values, Some(&mut vectors), &mut work)?;
+    let c = cutoff(d_in, values.iter().fold(T::ZERO, |m, v| m.max(v.abs())));
+    for v in values.iter_mut() {
+        if *v < -c {
+            return Err(invalid("sigma", "has a negative eigenvalue"));
+        }
+        *v = if *v > c { v.sqrt() } else { T::ZERO };
+    }
+    let mut root = [Complex::zero(); MAX_DIM * MAX_DIM];
+    for i in 0..d_in {
+        for k in 0..d_in {
+            let mut s = Complex::zero();
+            for l in 0..d_in {
+                let z = get(&vectors, i * d_in + l) * get(&vectors, k * d_in + l).conj();
+                s = s + z.scale(get_real(values, l));
+            }
+            set(&mut root, i * d_in + k, s);
+        }
+    }
+    let mut temp = [Complex::zero(); MAX_DIM * MAX_DIM];
+    for i in 0..d_in {
+        for a in 0..d_out {
+            for y in 0..d {
+                let mut s = Complex::zero();
+                for k in 0..d_in {
+                    s = s + get(&root, i * d_in + k) * herm_at(j, d, k * d_out + a, y);
+                }
+                set(&mut temp, (i * d_out + a) * d + y, s);
+            }
+        }
+    }
+    for x in 0..d {
+        for k in 0..d_in {
+            for b in 0..d_out {
+                let mut s = Complex::zero();
+                for l in 0..d_in {
+                    s = s + get(&temp, x * d + l * d_out + b) * get(&root, l * d_in + k);
+                }
+                set(&mut vectors, x * d + k * d_out + b, s);
+            }
+        }
+    }
+    trace_norm(d, &vectors)
+}
+
+/// Returns `||Phi(|phi><phi|)||_1`, a diamond-norm lower bound for product input `ket`.
+///
+/// Dimensions and the finite Hermitian Choi matrix follow [`diamond_lower_at`].
+/// The ket has exactly `d_in` finite entries and squared norm 1 within `2^-12`.
+/// The output entries are `sum_i sum_k phi_i conj(phi_k) J[(i,a),(k,b)]`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] naming the first invalid argument (`d_in`, `d_out`,
+/// `j`, or `ket`), or [`Error::NoValue`] if the eigen decomposition does not converge.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_diamond::Complex;
+/// let j = [Complex::real(-2.0_f64)];
+/// let ket = [Complex::one()];
+/// let v = ricemath_diamond::witness::diamond_lower_product(1, 1, &j, &ket).unwrap();
+/// assert!((v - 2.0).abs() < 1e-15);
+/// ```
+pub fn diamond_lower_product<T: Float>(
+    d_in: usize,
+    d_out: usize,
+    j: &[Complex<T>],
+    ket: &[Complex<T>],
+) -> Result<T, Error> {
+    let d = check_choi(d_in, d_out, j)?;
+    check_values("ket", ket, d_in)?;
+    let norm = ket.iter().fold(T::ZERO, |s, z| s + z.norm_sqr());
+    if (norm - T::ONE).abs() > T::from_f64(PHYSICAL_TOL) {
+        return Err(invalid("ket", "must have norm 1"));
+    }
+    let mut output = [Complex::zero(); MAX_DIM * MAX_DIM];
+    for a in 0..d_out {
+        for b in 0..d_out {
+            let mut s = Complex::zero();
+            for i in 0..d_in {
+                for k in 0..d_in {
+                    s = s
+                        + (get(ket, i) * get(ket, k).conj())
+                            * herm_at(j, d, i * d_out + a, k * d_out + b);
+                }
+            }
+            set(&mut output, a * d_out + b, s);
+        }
+    }
+    trace_norm(d_out, &output)
+}
+
+fn check_choi<T: Float>(d_in: usize, d_out: usize, j: &[Complex<T>]) -> Result<usize, Error> {
+    check_dim("d_in", d_in)?;
+    check_dim("d_out", d_out)?;
+    let d = d_in * d_out;
+    if d > MAX_DIM {
+        return Err(invalid("d_out", "dimension product exceeds MAX_DIM"));
+    }
+    check_hermitian("j", d, j)?;
+    Ok(d)
+}
+
+fn trace_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
+    let mut work = [Complex::zero(); MAX_DIM * MAX_DIM];
+    let mut buf = [T::ZERO; MAX_DIM];
+    let values = prefix_mut("d", &mut buf, d)?;
+    eigen_lower(d, a, values, None, &mut work)?;
+    Ok(values.iter().fold(T::ZERO, |s, v| s + v.abs()))
+}
