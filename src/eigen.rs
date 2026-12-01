@@ -32,10 +32,14 @@ const MAX_SWEEPS: usize = 64;
 
 /// The eigenvalues of the Hermitian `d x d` matrix `a`, ascending, in `values[..d]`.
 ///
-/// `a` is row-major with `d * d` entries; the method reads its lower triangle and the real
-/// part of its diagonal (the module doc gives the method). The work matrix is on the stack
-/// (`MAX_DIM^2` entries). The error of each eigenvalue is a small multiple of `eps` times the
-/// norm of `a`.
+/// # Usage
+///
+/// Use when only the spectrum is needed; use [`hermitian_eigen`] for eigenvectors too.
+/// `d` is in `1..=MAX_DIM`; `a` has exactly `d * d` finite, row-major Hermitian entries.
+/// `values` needs at least `d` entries; eigenvalues are ascending and have the units of `a`.
+/// The unused output tail is unchanged. After validation, only the lower triangle and
+/// real diagonal are used. A general non-Hermitian matrix is not accepted.
+/// Negative eigenvalues are retained; use [`psd_sqrt`] for a positive semidefinite root.
 ///
 /// # Errors
 ///
@@ -43,11 +47,11 @@ const MAX_SWEEPS: usize = 64;
 /// `d * d`, a NaN or infinite entry, or a matrix that is not Hermitian; `"values"` for a slice
 /// that is too short. [`Error::NoValue`] when the iteration does not converge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_diamond::Complex;
-/// use ricemath_diamond::eigen::hermitian_eigenvalues;
+/// use ricemath_diamond::hermitian_eigenvalues;
 /// let a = [
 ///     Complex::new(2.0_f64, 0.0), Complex::new(0.0, -1.0),
 ///     Complex::new(0.0, 1.0), Complex::new(2.0, 0.0),
@@ -56,6 +60,11 @@ const MAX_SWEEPS: usize = 64;
 /// hermitian_eigenvalues(2, &a, &mut values).unwrap();
 /// assert!((values[0] - 1.0).abs() < 1e-15 && (values[1] - 3.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`hermitian_eigen`]: also returns eigenvectors.
+/// - [`psd_sqrt`]: computes a positive semidefinite root.
 pub fn hermitian_eigenvalues<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -71,20 +80,29 @@ pub fn hermitian_eigenvalues<T: Float>(
 /// The eigenvalues (ascending, in `values[..d]`) and the eigenvectors (column `k` of the
 /// row-major `d x d` matrix `vectors` belongs to `values[k]`) of the Hermitian matrix `a`.
 ///
-/// The vectors are orthonormal; the phase of each vector is not specified (it is the phase of
-/// the stated method). Arguments and accuracy as [`hermitian_eigenvalues`]; `vectors` holds at
-/// least `d * d` entries.
+/// # Usage
+///
+/// Use for eigenvectors and eigenvalues; use [`hermitian_eigenvalues`] for the spectrum alone.
+/// `d` is in `1..=MAX_DIM`; `a` has exactly `d * d` finite, row-major Hermitian entries.
+/// `values` needs `d` entries and `vectors` needs `d * d`; unused tails are unchanged.
+/// Eigenvalues are ascending, with the units of `a`; eigenvectors are dimensionless.
+/// Column `k` of row-major `vectors` belongs to `values[k]`, not row `k`.
+/// Only the lower triangle and real diagonal of `a` are used after validation.
+/// Vectors are orthonormal, but their phases and bases within degenerate eigenspaces
+/// are not unique; compare residuals rather than individual vector entries.
 ///
 /// # Errors
 ///
-/// As [`hermitian_eigenvalues`], and [`Error::InvalidInput`] `"vectors"` for a slice that is
-/// too short.
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`; `a` with a length other
+/// than `d * d`, a non-finite entry, or failed Hermiticity check; `values` shorter than
+/// `d`; or `vectors` shorter than `d * d`. Checks follow signature order.
+/// [`Error::NoValue`] if the Jacobi iteration does not converge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_diamond::Complex;
-/// use ricemath_diamond::eigen::hermitian_eigen;
+/// use ricemath_diamond::hermitian_eigen;
 /// let a = [
 ///     Complex::new(1.0_f64, 0.0), Complex::new(1.0, 0.0),
 ///     Complex::new(1.0, 0.0), Complex::new(1.0, 0.0),
@@ -95,6 +113,11 @@ pub fn hermitian_eigenvalues<T: Float>(
 /// assert!((values[1] - 2.0).abs() < 1e-15);
 /// assert!((vectors[1].abs() - vectors[3].abs()).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`hermitian_eigenvalues`]: returns only eigenvalues.
+/// - [`psd_sqrt`]: reconstructs a matrix square root.
 pub fn hermitian_eigen<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -112,21 +135,29 @@ pub fn hermitian_eigen<T: Float>(
 /// The square root `R` of the positive semidefinite matrix `a`: the Hermitian matrix with
 /// `R R = a` and no negative eigenvalue, in `out[..d * d]` (row-major).
 ///
-/// Method: the eigen decomposition `a = V diag(lambda) V^dagger` (module doc), then
-/// `R_ij = sum_k mu_k v_ik conj(v_jk)` (`k` ascending) with `mu_k = sqrt(lambda_k)` for
-/// `lambda_k > c` and `mu_k = 0` else, where `c` is the cutoff `8 d eps max |lambda|` (design
-/// point C7).
+/// # Usage
+///
+/// Use for a positive semidefinite matrix root; use [`hermitian_eigen`] for its full spectrum.
+/// `d` is in `1..=MAX_DIM`; `a` has exactly `d * d` finite, row-major Hermitian entries.
+/// `out` needs at least `d * d` entries; its unused tail is unchanged.
+/// Only the lower triangle and real diagonal of `a` are used after validation.
+/// Eigenvalues with modulus at most `c = 8 d eps max |lambda|` count as zero.
+/// Use `f64` when small positive eigenvalues must survive the larger `f32` cutoff.
+/// This is a matrix square root, not an entrywise root; output units are the square root
+/// of the input units. A singular positive semidefinite input is accepted.
 ///
 /// # Errors
 ///
-/// As [`hermitian_eigenvalues`]; [`Error::InvalidInput`] `"a"` also for an eigenvalue below
-/// `-c` (the matrix is not positive semidefinite); `"out"` for a slice that is too short.
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`; `a` with a length other
+/// than `d * d`, a non-finite entry, or failed Hermiticity check; or `out` shorter
+/// than `d * d`. After those checks, an eigenvalue below `-c` also rejects `a`.
+/// [`Error::NoValue`] if the Jacobi iteration does not converge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_diamond::Complex;
-/// use ricemath_diamond::eigen::psd_sqrt;
+/// use ricemath_diamond::psd_sqrt;
 /// let a = [
 ///     Complex::new(4.0_f64, 0.0), Complex::zero(),
 ///     Complex::zero(), Complex::new(9.0, 0.0),
@@ -135,6 +166,11 @@ pub fn hermitian_eigen<T: Float>(
 /// psd_sqrt(2, &a, &mut out).unwrap();
 /// assert!((out[0].re - 2.0).abs() < 1e-15 && (out[3].re - 3.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`hermitian_eigen`]: returns the full eigendecomposition.
+/// - [`hermitian_eigenvalues`]: returns only eigenvalues.
 pub fn psd_sqrt<T: Float>(d: usize, a: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error> {
     check_dim("d", d)?;
     check_hermitian("a", d, a)?;

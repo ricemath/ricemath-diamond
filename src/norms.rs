@@ -42,20 +42,32 @@ use crate::{Complex, Error, Float, MAX_DIM};
 
 /// The trace norm `sum_k |lambda_k|` of the Hermitian matrix `a`.
 ///
-/// `d` must be in `1..=MAX_DIM`; `a` must contain exactly `d * d` finite entries
-/// and be Hermitian within `64 eps` times its largest component. After validation,
-/// only the lower triangle and real diagonal are read. No eigenvalue cutoff is used.
+/// # Usage
+///
+/// Use for the sum of absolute eigenvalues; use [`operator_norm`] for their largest modulus.
+/// `d` is in `1..=MAX_DIM`; `a` has exactly `d * d` finite, row-major Hermitian entries.
+/// Hermiticity is checked within `64 eps` times the largest real or imaginary component.
+/// Only the lower triangle and real diagonal are then used; no eigenvalue cutoff is applied.
+/// The result has the units of `a`. Negative eigenvalues contribute positively;
+/// this is not the trace, and a general non-Hermitian matrix is not accepted.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid `d` or `a`, checked in that order,
-/// or [`Error::NoValue`] if the Jacobi iteration does not converge.
 ///
-/// # Example
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`; then for `a` with a length
+/// other than `d * d`, a non-finite entry, or failed Hermiticity check.
+/// [`Error::NoValue`] if the Jacobi iteration does not converge.
+///
+/// # Examples
 /// ```
-/// use ricemath_diamond::{Complex, norms::trace_norm};
+/// use ricemath_diamond::{Complex, trace_norm};
 /// let a = [Complex::real(-3.0_f64)];
 /// assert_eq!(trace_norm(1, &a).unwrap().to_bits(), 3.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`operator_norm`]: takes the largest modulus.
+/// - [`helstrom_success`]: uses a weighted state difference.
 pub fn trace_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("a", d, a)?;
@@ -64,20 +76,32 @@ pub fn trace_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
 
 /// The operator norm `max_k |lambda_k|` of the Hermitian matrix `a`.
 ///
-/// `d` must be in `1..=MAX_DIM`; `a` must contain exactly `d * d` finite entries
-/// and be Hermitian within `64 eps` times its largest component. After validation,
-/// only the lower triangle and real diagonal are read. No eigenvalue cutoff is used.
+/// # Usage
+///
+/// Use for the largest absolute eigenvalue; use [`trace_norm`] for their sum.
+/// `d` is in `1..=MAX_DIM`; `a` has exactly `d * d` finite, row-major Hermitian entries.
+/// Hermiticity is checked within `64 eps` times the largest real or imaginary component.
+/// Only the lower triangle and real diagonal are then used; no eigenvalue cutoff is applied.
+/// The result has the units of `a`. It is not the largest signed eigenvalue;
+/// a general non-Hermitian matrix is not accepted.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid `d` or `a`, checked in that order,
-/// or [`Error::NoValue`] if the Jacobi iteration does not converge.
 ///
-/// # Example
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`; then for `a` with a length
+/// other than `d * d`, a non-finite entry, or failed Hermiticity check.
+/// [`Error::NoValue`] if the Jacobi iteration does not converge.
+///
+/// # Examples
 /// ```
-/// use ricemath_diamond::{Complex, norms::operator_norm};
+/// use ricemath_diamond::{Complex, operator_norm};
 /// let a = [Complex::real(-3.0_f64)];
 /// assert_eq!(operator_norm(1, &a).unwrap().to_bits(), 3.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`trace_norm`]: sums absolute eigenvalues.
+/// - [`crate::hermitian_eigenvalues`]: returns the signed spectrum.
 pub fn operator_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("a", d, a)?;
@@ -91,21 +115,34 @@ pub fn operator_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
 
 /// The Helstrom success probability `min(1, (1 + ||w rho - (1-w) sigma||_1) / 2)`.
 ///
-/// `d` must be in `1..=MAX_DIM` and `prior` (`w`) must be finite in `[0, 1]`.
-/// Each matrix must contain exactly `d * d` finite entries and be Hermitian
-/// within `64 eps` times its largest component. Trace and positivity are not checked.
-/// Only the lower triangles and real diagonals are read after validation.
+/// # Usage
+///
+/// Use to distinguish two states; use [`crate::unitary_discrimination_qubit`] for unitary channels.
+/// `d` is in `1..=MAX_DIM`; the dimensionless `prior` is finite in `[0, 1]` and weights `rho`.
+/// Each state has exactly `d * d` finite, row-major Hermitian entries, checked within
+/// `64 eps` times its largest component; only lower triangles and real diagonals are then used.
+/// Supply positive semidefinite states of trace one: positivity and trace are not checked.
+/// The result is a probability, not a trace distance; equal states still permit choosing
+/// the larger prior. Priors zero and one are accepted.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid arguments, checked in signature order,
-/// or [`Error::NoValue`] if the Jacobi iteration does not converge.
 ///
-/// # Example
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`; `prior` non-finite or
+/// outside `[0, 1]`; or `rho` or `sigma` with a length other than `d * d`, a non-finite
+/// entry, or failed Hermiticity check. Checks follow signature order.
+/// [`Error::NoValue`] if the Jacobi iteration does not converge.
+///
+/// # Examples
 /// ```
-/// use ricemath_diamond::{Complex, norms::helstrom_success};
+/// use ricemath_diamond::{Complex, helstrom_success};
 /// let rho = [Complex::real(1.0_f64)];
 /// assert_eq!(helstrom_success(1, 0.5, &rho, &rho).unwrap().to_bits(), 0.5_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`trace_norm`]: returns a norm rather than a probability.
+/// - [`crate::unitary_discrimination_qubit`]: distinguishes unitary channels.
 pub fn helstrom_success<T: Float>(
     d: usize,
     prior: T,
