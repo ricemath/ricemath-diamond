@@ -1,13 +1,6 @@
-# Worker notes: demand-916c0ea6f77e48799ee0c9adf0c767dd
+# CHOI-MATRICES
 
-- 2026-12-01T09:35:17Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T09:36:17Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-916c0ea6f77e48799ee0c9adf0c767dd.md.
-- 2026-12-01T09:37:17Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-916c0ea6f77e48799ee0c9adf0c767dd.md.
-- 2026-12-01T09:38:18Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-916c0ea6f77e48799ee0c9adf0c767dd.md.
-- 2026-12-01T09:39:18Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: docs/worker-notes/demand-916c0ea6f77e48799ee0c9adf0c767dd.md.
-- 2026-12-01T09:40:18Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-916c0ea6f77e48799ee0c9adf0c767dd.md.
-- 2026-12-01T09:41:18Z launcher: no commit for 60 s; 450 s elapsed. Files changed so far: docs/worker-notes/demand-916c0ea6f77e48799ee0c9adf0c767dd.md.
-- 2026-12-01T09:42:18Z launcher: no commit for 60 s; 511 s elapsed. Files changed so far: docs/worker-notes/demand-916c0ea6f77e48799ee0c9adf0c767dd.md.
-- 2026-12-01T09:43:18Z launcher: no commit for 60 s; 571 s elapsed. Files changed so far: docs/worker-notes/demand-916c0ea6f77e48799ee0c9adf0c767dd.md.
-- 2026-12-01T09:44:18Z launcher: no commit for 60 s; 631 s elapsed. Files changed so far: docs/worker-notes/demand-916c0ea6f77e48799ee0c9adf0c767dd.md.
-- 2026-12-01T09:45:19Z launcher: no commit for 60 s; 691 s elapsed. Files changed so far: docs/worker-notes/demand-916c0ea6f77e48799ee0c9adf0c767dd.md.
+Implement `choi_from_kraus`, `choi_of_unitary` and `choi_output_trace` in `src/choi.rs` exactly as the module doc (input checks in argument order, index formula, sum from 0 in ascending index). Prove them with `tests/choi.rs` (fixture replay plus route P) and set `spec/choi.yaml` to `implemented`. No other file of the row changes.
+
+- Read the stub, spec, error helpers and `tests/unitary.rs`. Fixture error names match the doc (`d_in`, `d_out`, `kraus`, `d`, `u`, `j`).
+- Next: write `tests/choi.rs` and the three functions, then `cargo test --offline --test choi`.
