@@ -3,9 +3,7 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_diamond::discrim::{
-    unitary_discrimination_from_phases, unitary_discrimination_qubit,
-};
+use ricemath_diamond::discrim::{unitary_discrimination_from_phases, unitary_discrimination_qubit};
 use ricemath_diamond::unitary::unitary_diamond_from_phases;
 use ricemath_diamond::{Complex, Error, Float};
 
