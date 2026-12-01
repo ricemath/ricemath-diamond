@@ -54,7 +54,8 @@ fn check_map_dims(d_in: usize, d_out: usize) -> Result<usize, Error> {
 
 /// `kraus` is a non-empty multiple of one `d_out x d_in` operator, and every entry is finite.
 fn check_kraus<T: Float>(block: usize, kraus: &[Complex<T>]) -> Result<(), Error> {
-    if kraus.is_empty() || !kraus.len().is_multiple_of(block) {
+    // `is_multiple_of` is 1.87; the MSRV is 1.85. `block` is `d_in * d_out >= 1`.
+    if kraus.is_empty() || kraus.len() % block != 0 {
         return Err(invalid(
             "kraus",
             "must be a non-empty multiple of d_in * d_out entries",
