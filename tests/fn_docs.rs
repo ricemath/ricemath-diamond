@@ -37,17 +37,13 @@ fn given_multiline_result_when_checked_then_errors_is_required() {
     let faults = check_source(&source);
     assert!(faults.contains("# Errors"), "{faults}");
     assert!(!faults.contains("# Usage"), "{faults}");
-    assert!(
-        check_source(&format!("/// # Errors\n{source}"))
-            .trim()
-            .is_empty()
-    );
+    assert_eq!(check_source(&format!("/// # Errors\n{source}")).trim(), "");
 }
 
 #[test]
 fn given_documented_methods_and_private_helpers_when_checked_then_pass() {
     let source = "impl C {\n/// # Usage\n/// # Examples\n/// # See also\n#[cfg_attr(\n feature = \"std\",\n must_use\n)]\npub const fn new() -> Self { Self }\n}\npub(crate) fn private() {}\nfn helper() {}";
-    assert!(check_source(source).trim().is_empty());
+    assert_eq!(check_source(source).trim(), "");
 }
 
 #[test]
@@ -69,4 +65,19 @@ fn given_crate_when_documentation_checker_runs_then_it_passes() {
         .output()
         .expect("run documentation checker");
     assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
+fn given_missing_docs_when_main_runs_then_exit_is_one() {
+    let output = Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            "import runpy, sys; from unittest.mock import patch; m = runpy.run_path('tools/lint/check_fn_docs.py'); p = patch('pathlib.Path.read_text', return_value='pub fn undocumented() {}'); p.start(); sys.exit(m['main']())",
+        ])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("run checker with undocumented source");
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert!(String::from_utf8_lossy(&output.stdout).contains("undocumented: missing # Usage"));
 }
