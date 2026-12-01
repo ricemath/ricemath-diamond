@@ -20,10 +20,25 @@
 //! `d` up to [`MAX_DIM`]; a Choi matrix of a map from dimension `d_in` to `d_out` has the index
 //! `i d_out + a` (input first).
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`eigen`] and [`unitary`] are written. Each other function module holds
-//! the description of the functions that a row writes; functions are called by their module
-//! path, for example `ricemath_diamond::unitary::unitary_diamond_from_phases`.
+//! All 23 functions are available at the crate root and through their public modules.
+//! The validation report in `docs/validation-report.json` records fixture replay results
+//! for both float types.
+//!
+//! Each function module can be used through the root path:
+//!
+//! ```
+//! use ricemath_diamond as diamond;
+//! let one = [diamond::Complex::real(1.0_f64)];
+//! let mut choi = [diamond::Complex::zero()];
+//! diamond::choi_of_unitary(1, &one, &mut choi).unwrap();
+//! assert!(diamond::trace_norm(1, &choi).unwrap() > 0.0);
+//! assert!(diamond::depolarizing_diamond(2, 0.0_f64, 0.0).unwrap().abs() < 1e-15);
+//! let bounds = diamond::diamond_bounds(1, 1, &choi).unwrap();
+//! assert!((bounds.upper - bounds.lower).abs() < 1e-15);
+//! assert!(diamond::diamond_lower_at(1, 1, &choi, &one).unwrap() > 0.0);
+//! assert!(diamond::unitary_discrimination_from_phases(0.5_f64, &[0.0]).unwrap() > 0.0);
+//! assert!((diamond::average_gate_fidelity(1, &choi).unwrap() - 1.0).abs() < 1e-15);
+//! ```
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
