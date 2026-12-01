@@ -1,9 +1,8 @@
 //! The best success probability to tell two unitary channels apart, with a prior, from the
 //! eigenphases of `U^dagger V` or from two qubit unitaries. Exact.
 //!
-//! Status: planned. Row `UNITARY-DISCRIMINATION` writes this module and its test file
-//! `tests/discrim.rs`, and sets `status: implemented` in `spec/discrim.yaml`. Nothing else is
-//! in this file yet.
+//! Status: implemented. Row `UNITARY-DISCRIMINATION` writes this module and its test file
+//! `tests/discrim.rs`, and sets `status: implemented` in `spec/discrim.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
