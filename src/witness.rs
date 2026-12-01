@@ -52,25 +52,48 @@ use crate::{Complex, Error, Float, MAX_DIM};
 
 /// Returns `||(sqrt(sigma) x I) J (sqrt(sigma) x I)||_1`, a diamond-norm lower bound.
 ///
-/// Dimensions are in `1..=MAX_DIM` with product at most `MAX_DIM`. The row-major Choi
-/// matrix `j` is Hermitian, input first. The reference state `sigma` is Hermitian,
-/// positive semidefinite with cutoff `8 d_in eps max |lambda|`, and has trace 1
-/// within `2^-12`. All entries must be finite and slices have exactly the stated size.
+/// # Usage
+///
+/// Use to test a reference state with an entangled input; use [`diamond_lower_product`]
+/// for a ket without a reference. Dimensions are in `1..=MAX_DIM`, with product at most
+/// `MAX_DIM`. `j` is row-major, input-first Hermitian Choi data, with exactly
+/// `(d_in * d_out)^2` finite entries. `sigma` has `d_in^2` finite Hermitian entries and
+/// trace 1 within `2^-12`; eigenvalues in `[-c, c]` count as zero, where
+/// `c = 8 d_in eps max |lambda|` and `eps` is the epsilon of `T`. Pure states are valid.
+/// The result is dimensionless for channel differences. Supply a trace-1 reference state,
+/// not a ket; this evaluates one witness rather than optimizing over states.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] naming the first invalid argument (`d_in`, `d_out`,
-/// `j`, or `sigma`), or [`Error::NoValue`] if an eigen decomposition does not converge.
+/// [`Error::InvalidInput`] names `d_in` or `d_out` outside `1..=MAX_DIM`, or `d_out`
+/// when the dimension product exceeds [`MAX_DIM`]; `j` for a wrong length, nonfinite
+/// entry or failure of the Hermitian check; `sigma` for a wrong length, nonfinite entry,
+/// failure of the Hermitian check, trace differing from 1 by more than `2^-12`, or an
+/// eigenvalue below `-c`. Checks run in that order. [`Error::NoValue`] means an eigen
+/// decomposition did not converge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_diamond::Complex;
-/// let j = [Complex::real(-2.0_f64)];
-/// let sigma = [Complex::one()];
-/// let v = ricemath_diamond::witness::diamond_lower_at(1, 1, &j, &sigma).unwrap();
-/// assert!((v - 2.0).abs() < 1e-15);
+/// use ricemath_diamond::{diamond_lower_at, choi_of_unitary, Complex};
+/// let (one, zero) = (Complex::<f64>::one(), Complex::zero());
+/// let mut j = [zero; 16];
+/// let mut j_x = [zero; 16];
+/// choi_of_unitary(2, &[one, zero, zero, one], &mut j).unwrap();
+/// choi_of_unitary(2, &[zero, one, one, zero], &mut j_x).unwrap();
+/// for (entry, x) in j.iter_mut().zip(j_x) { *entry = *entry - x; }
+/// // The maximally mixed reference witnesses identity versus a bit flip.
+/// let half = Complex::real(0.5);
+/// let sigma = [half, zero, zero, half];
+/// let lower = diamond_lower_at(2, 2, &j, &sigma).unwrap();
+/// assert!((lower - 2.0).abs() <= 32.0 * f64::EPSILON * 2.0);
 /// ```
+///
+/// # See also
+///
+/// - [`diamond_lower_product`]: a witness from a pure input without a reference.
+/// - [`crate::diamond_bounds`]: two-sided bounds; `sigma = I / d_in` gives its lower value.
+/// - [`crate::psd_sqrt`]: the same eigenvalue cutoff for a positive semidefinite square root.
 pub fn diamond_lower_at<T: Float>(
     d_in: usize,
     d_out: usize,
@@ -134,24 +157,46 @@ pub fn diamond_lower_at<T: Float>(
 
 /// Returns `||Phi(|phi><phi|)||_1`, a diamond-norm lower bound for product input `ket`.
 ///
-/// Dimensions and the finite Hermitian Choi matrix follow [`diamond_lower_at`].
-/// The ket has exactly `d_in` finite entries and squared norm 1 within `2^-12`.
-/// The output entries are `sum_i sum_k phi_i conj(phi_k) J[(i,a),(k,b)]`.
+/// # Usage
+///
+/// Use for a pure input without a reference system; use [`diamond_lower_at`] for an
+/// entangled input specified by a reference state. Dimensions are in `1..=MAX_DIM` with
+/// product at most `MAX_DIM`; `j` has exactly `(d_in * d_out)^2` finite Hermitian entries,
+/// row-major with input first. `ket` has exactly `d_in` finite amplitudes and squared
+/// norm 1 within `2^-12`. Supply amplitudes, not probabilities or a density matrix.
+/// The output matrix has entries `sum_i sum_k phi_i conj(phi_k) J[(i,a),(k,b)]`.
+/// The result is dimensionless for channel differences and evaluates only this input;
+/// it need not attain the diamond norm.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] naming the first invalid argument (`d_in`, `d_out`,
-/// `j`, or `ket`), or [`Error::NoValue`] if the eigen decomposition does not converge.
+/// [`Error::InvalidInput`] names `d_in` or `d_out` outside `1..=MAX_DIM`, or `d_out`
+/// when the dimension product exceeds [`MAX_DIM`]; `j` for a wrong length, nonfinite
+/// entry or failure of the Hermitian check; `ket` for a length other than `d_in`, a
+/// nonfinite amplitude or squared norm differing from 1 by more than `2^-12`.
+/// Checks run in that order. [`Error::NoValue`] means the output eigen decomposition
+/// did not converge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_diamond::Complex;
-/// let j = [Complex::real(-2.0_f64)];
-/// let ket = [Complex::one()];
-/// let v = ricemath_diamond::witness::diamond_lower_product(1, 1, &j, &ket).unwrap();
-/// assert!((v - 2.0).abs() < 1e-15);
+/// use ricemath_diamond::{diamond_lower_product, choi_of_unitary, Complex};
+/// let (one, zero) = (Complex::<f64>::one(), Complex::zero());
+/// let mut j = [zero; 16];
+/// let mut j_x = [zero; 16];
+/// choi_of_unitary(2, &[one, zero, zero, one], &mut j).unwrap();
+/// choi_of_unitary(2, &[zero, one, one, zero], &mut j_x).unwrap();
+/// for (entry, x) in j.iter_mut().zip(j_x) { *entry = *entry - x; }
+/// // Input |0> distinguishes identity from a bit flip without a reference.
+/// let lower = diamond_lower_product(2, 2, &j, &[one, zero]).unwrap();
+/// assert!((lower - 2.0).abs() <= 32.0 * f64::EPSILON * 2.0);
 /// ```
+///
+/// # See also
+///
+/// - [`diamond_lower_at`]: allow a reference system, including entangled inputs.
+/// - [`crate::diamond_bounds`]: bounds without selecting an input state.
+/// - [`crate::diamond_distance_bounds`]: bounds from two separate channel Choi matrices.
 pub fn diamond_lower_product<T: Float>(
     d_in: usize,
     d_out: usize,
