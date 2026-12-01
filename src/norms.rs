@@ -52,8 +52,10 @@ use crate::{Complex, Error, Float, MAX_DIM};
 /// this is not the trace, and a general non-Hermitian matrix is not accepted.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid `d` or `a`, checked in that order,
-/// or [`Error::NoValue`] if the Jacobi iteration does not converge.
+///
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`; then for `a` with a length
+/// other than `d * d`, a non-finite entry, or failed Hermiticity check.
+/// [`Error::NoValue`] if the Jacobi iteration does not converge.
 ///
 /// # Examples
 /// ```
@@ -84,8 +86,10 @@ pub fn trace_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
 /// a general non-Hermitian matrix is not accepted.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid `d` or `a`, checked in that order,
-/// or [`Error::NoValue`] if the Jacobi iteration does not converge.
+///
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`; then for `a` with a length
+/// other than `d * d`, a non-finite entry, or failed Hermiticity check.
+/// [`Error::NoValue`] if the Jacobi iteration does not converge.
 ///
 /// # Examples
 /// ```
@@ -122,8 +126,11 @@ pub fn operator_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
 /// the larger prior. Priors zero and one are accepted.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid arguments, checked in signature order,
-/// or [`Error::NoValue`] if the Jacobi iteration does not converge.
+///
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`; `prior` non-finite or
+/// outside `[0, 1]`; or `rho` or `sigma` with a length other than `d * d`, a non-finite
+/// entry, or failed Hermiticity check. Checks follow signature order.
+/// [`Error::NoValue`] if the Jacobi iteration does not converge.
 ///
 /// # Examples
 /// ```

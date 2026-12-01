@@ -58,8 +58,11 @@ use crate::types::{DiamondBounds, MAX_DIM};
 /// The bounds need not meet; use [`crate::pauli_diagonal_diamond`] for that exact case.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid dimensions or `j`, checked in
-/// argument order, or [`Error::NoValue`] if the eigensolver does not converge.
+///
+/// [`Error::InvalidInput`] for `d_in` outside `1..=MAX_DIM`, or `d_out` outside that
+/// range or with `d_in * d_out > MAX_DIM`; for `j` with the wrong length, a non-finite
+/// entry, or failed Hermiticity check. Arguments are checked in signature order.
+/// [`Error::NoValue`] if the Jacobi iteration does not converge.
 ///
 /// # Examples
 /// ```
@@ -106,8 +109,11 @@ pub fn diamond_bounds<T: Float>(
 /// for a channel distance. A gap between the bounds is not an exact distance.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid dimensions, `j1` or `j2`, checked
-/// in argument order, or [`Error::NoValue`] if the eigensolver does not converge.
+///
+/// [`Error::InvalidInput`] for `d_in` outside `1..=MAX_DIM`, or `d_out` outside that
+/// range or with `d_in * d_out > MAX_DIM`; for `j1` or `j2` with the wrong length,
+/// a non-finite entry, or failed Hermiticity check. Checks follow signature order.
+/// [`Error::NoValue`] if the Jacobi iteration does not converge.
 ///
 /// # Examples
 /// ```

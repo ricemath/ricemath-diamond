@@ -93,8 +93,10 @@ pub fn hermitian_eigenvalues<T: Float>(
 ///
 /// # Errors
 ///
-/// As [`hermitian_eigenvalues`], and [`Error::InvalidInput`] `"vectors"` for a slice that is
-/// too short.
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`; `a` with a length other
+/// than `d * d`, a non-finite entry, or failed Hermiticity check; `values` shorter than
+/// `d`; or `vectors` shorter than `d * d`. Checks follow signature order.
+/// [`Error::NoValue`] if the Jacobi iteration does not converge.
 ///
 /// # Examples
 ///
@@ -146,8 +148,10 @@ pub fn hermitian_eigen<T: Float>(
 ///
 /// # Errors
 ///
-/// As [`hermitian_eigenvalues`]; [`Error::InvalidInput`] `"a"` also for an eigenvalue below
-/// `-c` (the matrix is not positive semidefinite); `"out"` for a slice that is too short.
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`; `a` with a length other
+/// than `d * d`, a non-finite entry, or failed Hermiticity check; or `out` shorter
+/// than `d * d`. After those checks, an eigenvalue below `-c` also rejects `a`.
+/// [`Error::NoValue`] if the Jacobi iteration does not converge.
 ///
 /// # Examples
 ///
