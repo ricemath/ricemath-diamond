@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: discrim
+module: discrim
+status: planned
+row: UNITARY-DISCRIMINATION
+functions: [unitary_discrimination_from_phases, unitary_discrimination_qubit]
+signatures: |
+  pub fn unitary_discrimination_from_phases<T: Float>(prior: T, phases: &[T]) -> Result<T, Error>
+  pub fn unitary_discrimination_qubit<T: Float>(prior: T, u: &[Complex<T>], v: &[Complex<T>]) -> Result<T, Error>
+summary: "the best success probability to tell two unitary channels apart with a prior, from the eigenphases of U^dagger V or from two qubit unitaries"
+fixture: values.tsv unitary_discrimination_from_phases
+formula: "P = min(1, (1 + sqrt((1 - 2 w)^2 + 4 w (1 - w) s^2)) / 2), s = sin(a / 2) or 1 (module unitary)"
+range_note: "prior finite in [0, 1] (else InvalidInput prior); phases as unitary_diamond_from_phases (InvalidInput phases); u, v as unitary_diamond_qubit (InvalidInput u or v)"
+citations:
+  - source: "Helstrom, C. W., Quantum Detection and Estimation Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits with the arc rule (route S: the search over directions and the trace norm of w |a><a| - (1 - w) |b><b| for two vectors with |<a|b>|^2 = 1 - s^2, by singular values), values.tsv and its _f32 twin; the error rows"
+    test: tests/discrim.rs
+  - route: X
+    what: "numpy 2.5.5 (BSD-3-Clause): the largest gap, linalg.eigvals; float64; check as in the fixture header"
+    test: tests/discrim.rs
+  - route: P
+    what: "w = 1/2 gives (1 + unitary_diamond_from_phases / 2) / 2; w = 0 and w = 1 give 1; the result is in [max(w, 1 - w), 1]; f32 agrees with f64"
+    test: tests/discrim.rs
+types: [f32, f64]

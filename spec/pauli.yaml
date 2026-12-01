@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: pauli
+module: pauli
+status: planned
+row: PAULI-DIAGONAL-CHANNELS
+functions: [pauli_diagonal_diamond, pauli_channel_diamond, qubit_ptm_diamond, depolarizing_diamond]
+signatures: |
+  pub fn pauli_diagonal_diamond<T: Float>(n: usize, c: &[T]) -> Result<T, Error>
+  pub fn pauli_channel_diamond<T: Float>(n: usize, p: &[T], q: &[T]) -> Result<T, Error>
+  pub fn qubit_ptm_diamond<T: Float>(a: &[T], b: &[T]) -> Result<T, Error>
+  pub fn depolarizing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error>
+summary: "the exact diamond-norm distances of Pauli-diagonal maps: Pauli channels, qubit channels by their Pauli transfer diagonal, depolarizing channels"
+fixture: values.tsv pauli_diagonal_diamond
+formula: "||X -> sum_P c_P P X P||_diamond = sum_P |c_P|; Pauli channels: sum_P |p_P - q_P|; qubit PTM diagonals: (|x+y+z| + |x-y-z| + |y-x-z| + |z-x-y|) / 4 of the differences; depolarizing: 2 |p - q| (d^2 - 1) / d^2"
+range_note: "n in 1..=4 (else InvalidInput n); c, p, q: 4^n finite values, p and q in [0, 1] (else InvalidInput with their name); a, b: 3 finite values; d in 1..=MAX_DIM; p, q of depolarizing_diamond finite"
+citations:
+  - source: "Watrous, J., The Theory of Quantum Information (book; the diamond norm, the Choi representation and the semidefinite programs of the norm; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: the trace norm of the Choi matrix of the map over d by singular values, with the check that the upper Choi bound meets it; for n > 2 a reverse sum; PTM: the Choi matrix of the transfer-matrix definition; depolarizing: the Choi matrices of the two channels), values.tsv and its _f32 twin; the error rows"
+    test: tests/pauli.rs
+  - route: X
+    what: "numpy 2.5.5 (BSD-3-Clause): sums, the Walsh-Hadamard matrix; float64; check as in the fixture header"
+    test: tests/pauli.rs
+  - route: P
+    what: "the result does not change when p and q change places; it is 0 for p = q; pauli_channel_diamond equals pauli_diagonal_diamond of p - q; qubit_ptm_diamond of two depolarizing PTMs (1 - p) equals depolarizing_diamond with d = 2; f32 agrees with f64"
+    test: tests/pauli.rs
+types: [f32, f64]

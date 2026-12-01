@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: norms
+module: norms
+status: planned
+row: TRACE-AND-OPERATOR-NORMS
+functions: [trace_norm, operator_norm, helstrom_success]
+signatures: |
+  pub fn trace_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error>
+  pub fn operator_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error>
+  pub fn helstrom_success<T: Float>(d: usize, prior: T, rho: &[Complex<T>], sigma: &[Complex<T>]) -> Result<T, Error>
+summary: "the trace norm and the operator norm of a Hermitian matrix, and the Helstrom success probability of two states"
+fixture: values.tsv trace_norm
+formula: "||A||_1 = sum_k |lambda_k|; ||A||_op = max_k |lambda_k|; P = (1 + ||w rho - (1 - w) sigma||_1) / 2, at most 1"
+range_note: "d in 1..=MAX_DIM (else InvalidInput d); a, rho, sigma Hermitian with d*d finite entries (else InvalidInput with their name); prior finite in [0, 1] (else InvalidInput prior)"
+citations:
+  - source: "Helstrom, C. W., Quantum Detection and Estimation Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath eighe at 60 digits (route S: the singular values by svd_c), values.tsv and its _f32 twin; the error rows"
+    test: tests/norms.rs
+  - route: X
+    what: "numpy 2.5.5 (BSD-3-Clause): linalg.svd and linalg.norm(ord 2); float64; check as in the fixture header"
+    test: tests/norms.rs
+  - route: P
+    what: "the norms are homogeneous (2^k A gives 2^k the norm, exactly); trace_norm >= operator_norm; equal states give max(w, 1 - w); orthogonal pure states give 1; f32 agrees with f64"
+    test: tests/norms.rs
+types: [f32, f64]

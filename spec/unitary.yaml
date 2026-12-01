@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: unitary
+module: unitary
+status: implemented
+row: seed
+functions: [unitary_diamond_from_phases, unitary_diamond_qubit]
+signatures: |
+  pub fn unitary_diamond_from_phases<T: Float>(phases: &[T]) -> Result<T, Error>
+  pub fn unitary_diamond_qubit<T: Float>(u: &[Complex<T>], v: &[Complex<T>]) -> Result<T, Error>
+summary: "the exact diamond-norm distance of two unitary channels from the eigenphases of U^dagger V, or from two qubit unitaries"
+fixture: values.tsv unitary_diamond_from_phases
+formula: "||U.U^dagger - V.V^dagger||_diamond = 2 sqrt(1 - delta^2), delta = distance from 0 to the convex hull of the eigenvalues of U^dagger V; = 2 sin(a / 2) for the shortest arc a < pi that holds them, else 2; qubit: |lambda_1 - lambda_2| = sqrt(|(w00 - w11)^2 + 4 w01 w10|), at most 2"
+range_note: "phases: 1 ..= MAX_DIM finite values (else InvalidInput phases); u, v: 4 finite entries, unitary within 2^-12 per entry of U^dagger U - I (else InvalidInput u or v)"
+citations:
+  - source: "Watrous, J., The Theory of Quantum Information (book; the diamond norm, the Choi representation and the semidefinite programs of the norm; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits: the arc rule (route S: a search over the directions phi of max(0, max_phi min_k cos(theta_k - phi)), no sorting; qubit: mpmath eig of U^dagger V), values.tsv and its _f32 twin; the error rows"
+    test: tests/unitary.rs
+  - route: X
+    what: "numpy 2.5.5 (BSD-3-Clause): the largest gap of the sorted phases, linalg.eigvals; float64; check as in the fixture header"
+    test: tests/unitary.rs
+  - route: P
+    what: "the order of the phases and a common shift do not change the result; a global phase of u or v does not change it; the result is in [0, 2]; the qubit form equals the phase form of the eigenphases; f32 agrees with f64; the form (tr W)^2 - 4 det W fails the rows of the case near (tests/replay_guard.rs)"
+    test: tests/unitary.rs
+types: [f32, f64]
