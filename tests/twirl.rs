@@ -69,38 +69,44 @@ fn twirl_of<T: Float>(n: usize, args: &[T]) -> Vec<T> {
     out
 }
 
-/// Route P: the twirl of every `generic` row sums to 1 within 16 eps.
+/// Route P: raw twirls preserve trace; normalized generic channels sum to 1 within 16 eps.
+fn assert_generic_normalization<T: Float>() {
+    let count = each_value::<T>("pauli_twirl", Some("generic"), |ints, args| {
+        let d = 1_usize << ints[0];
+        let dim = d * d;
+        let mut j = common::cm(args);
+        let trace = (0..dim).fold(T::ZERO, |sum, k| sum + j[k * dim + k].re);
+        let mass = trace / T::from_usize(d);
+        let mut out = vec![T::ZERO; dim];
+        pauli_twirl(ints[0], &j, &mut out).unwrap();
+        let sum = out.iter().copied().fold(T::ZERO, |sum, p| sum + p);
+        assert!(
+            common::close(sum, mass, 16.0),
+            "raw n={} sum={sum} mass={mass}",
+            ints[0]
+        );
+
+        // Fixtures store f32-rounded entries, so their trace need not equal d in f64.
+        // Normalize a local copy to test the unit-trace premise without changing fixtures.
+        assert!(mass > T::ZERO);
+        for entry in &mut j {
+            *entry = entry.scale(T::ONE / mass);
+        }
+        pauli_twirl(ints[0], &j, &mut out).unwrap();
+        let sum = out.iter().copied().fold(T::ZERO, |sum, p| sum + p);
+        assert!(
+            common::close(sum, T::ONE, 16.0),
+            "normalized n={} sum={sum}",
+            ints[0]
+        );
+    });
+    assert_eq!(count, 2);
+}
+
 #[test]
 fn generic_twirl_sums_to_one() {
-    let run = |n_rows| {
-        assert_eq!(n_rows, 2);
-    };
-    run(each_value::<f64>(
-        "pauli_twirl",
-        Some("generic"),
-        |ints, args| {
-            let p = twirl_of(ints[0], args);
-            let sum = p.iter().fold(0.0_f64, |s, v| s + v.to_f64());
-            assert!(
-                common::within((sum - 1.0).abs(), 16.0 * common::eps::<f64>()),
-                "f64 n={} sum={sum}",
-                ints[0]
-            );
-        },
-    ));
-    run(each_value::<f32>(
-        "pauli_twirl",
-        Some("generic"),
-        |ints, args| {
-            let p = twirl_of(ints[0], args);
-            let sum = p.iter().fold(0.0_f64, |s, v| s + v.to_f64());
-            assert!(
-                common::within((sum - 1.0).abs(), 16.0 * common::eps::<f32>()),
-                "f32 n={} sum={sum}",
-                ints[0]
-            );
-        },
-    ));
+    assert_generic_normalization::<f64>();
+    assert_generic_normalization::<f32>();
 }
 
 /// Row-major `I, X, Y, Z`. `Y = [[0, -i], [i, 0]]`.
