@@ -1,9 +1,7 @@
 //! The Pauli twirl of a one- or two-qubit channel (its Pauli error probabilities) and the
 //! average gate fidelity of a channel against the identity, from the Choi matrix.
 //!
-//! Status: planned. Row `PAULI-TWIRL-AND-GATE-FIDELITY` writes this module and its test file
-//! `tests/twirl.rs`, and sets `status: implemented` in `spec/twirl.yaml`. Nothing else is
-//! in this file yet.
+//! Status: implemented (spec `spec/twirl.yaml`). Row `PAULI-TWIRL-AND-GATE-FIDELITY`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -37,3 +35,140 @@
 //! average_gate_fidelity: s = sum_i sum_k re herm_at(j, D, i d + i, k d + k) (i outer);
 //!   f = s / d^2; result (d f + 1) / (d + 1)
 //! ```
+
+use crate::complex::Complex;
+use crate::error::{Error, check_hermitian, check_room, invalid};
+use crate::float::Float;
+use crate::matrix::{get, herm_at, set, set_real};
+use crate::types::MAX_DIM;
+
+/// Pauli error probabilities `p_P = <<P|J|P>> / d^2` of the twirl of a channel on `n` qubits.
+///
+/// `d = 2^n`. `|P>>` has entry `P[a][i]` at `i d + a`. String `m` (base-4 digits, `I, X, Y, Z`
+/// = 0, 1, 2, 3, the first qubit most significant) is written to `out[m]`. The Pauli entries
+/// are the exact values 0, 1, -1, `i` and `-i`. `j` is the Hermitian Choi matrix (`d^4` finite
+/// entries). `out` has at least `4^n` entries; later entries are left unchanged.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"n"` when `n` is not in `1..=2`, `"j"` when `j` is not Hermitian
+/// of length `d^4`, or `"out"` when `out` is shorter than `4^n`. Checks run in that order.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_diamond::Complex;
+/// use ricemath_diamond::twirl::pauli_twirl;
+/// // Identity channel on one qubit: ones at (i*2+i, k*2+k). The twirl is exactly (1, 0, 0, 0).
+/// let mut j = [Complex::<f64>::zero(); 16];
+/// for i in 0..2 {
+///     for k in 0..2 {
+///         j[(i * 2 + i) * 4 + (k * 2 + k)] = Complex::one();
+///     }
+/// }
+/// let mut out = [0.0_f64; 4];
+/// pauli_twirl(1, &j, &mut out).unwrap();
+/// assert!((out[0] - 1.0).abs() <= 1e-15);
+/// assert!(out[1].abs() <= 1e-15 && out[2].abs() <= 1e-15 && out[3].abs() <= 1e-15);
+/// ```
+pub fn pauli_twirl<T: Float>(n: usize, j: &[Complex<T>], out: &mut [T]) -> Result<(), Error> {
+    if !(1..=2).contains(&n) {
+        return Err(invalid("n", "must be in 1 ..= 2"));
+    }
+    let d = 1_usize << n;
+    let dim = d * d;
+    check_hermitian("j", dim, j)?;
+    check_room("out", out.len(), dim)?;
+    for m in 0..dim {
+        let mut v = [Complex::<T>::zero(); MAX_DIM];
+        fill_pauli(n, m, d, &mut v);
+        let s = bracket(&v, j, dim);
+        set_real(out, m, s.re / T::from_usize(dim));
+    }
+    Ok(())
+}
+
+/// Average gate fidelity `(d F_pro + 1) / (d + 1)` of a channel against the identity.
+///
+/// `F_pro = sum_{i,k} re J[(i d + i), (k d + k)] / d^2`. This is the average gate fidelity of
+/// a trace-preserving channel. `d` is the system dimension (`1..=4`). `j` is the Hermitian
+/// Choi matrix (`d^2` by `d^2`, so `d^4` finite entries).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"d"` when `d` is not in `1..=4`, or `"j"` when `j` is not
+/// Hermitian of length `d^4`. Checks run in that order.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_diamond::Complex;
+/// use ricemath_diamond::twirl::average_gate_fidelity;
+/// // Identity on one dimension: J = [1], and the fidelity is exactly 1.
+/// let f = average_gate_fidelity(1, &[Complex::<f64>::one()]).unwrap();
+/// assert!((f - 1.0).abs() <= 1e-15);
+/// ```
+pub fn average_gate_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, Error> {
+    if !(1..=4).contains(&d) {
+        return Err(invalid("d", "must be in 1 ..= 4"));
+    }
+    let dim = d * d;
+    check_hermitian("j", dim, j)?;
+    let mut s = T::ZERO;
+    for i in 0..d {
+        let row = i * d + i;
+        for k in 0..d {
+            s = s + herm_at(j, dim, row, k * d + k).re;
+        }
+    }
+    let pro = s / T::from_usize(dim);
+    let num = T::from_usize(d) * pro + T::ONE;
+    let den = T::from_usize(d) + T::ONE;
+    Ok(num / den)
+}
+
+/// `v[i * d + a] = P[a][i]` for Pauli string `m` (first qubit most significant).
+fn fill_pauli<T: Float>(n: usize, m: usize, d: usize, v: &mut [Complex<T>]) {
+    for i in 0..d {
+        for a in 0..d {
+            set(v, i * d + a, pauli_at(n, m, a, i));
+        }
+    }
+}
+
+/// Entry `(row, col)` of the Kronecker product of the qubit Paulis named by `m`.
+fn pauli_at<T: Float>(n: usize, m: usize, row: usize, col: usize) -> Complex<T> {
+    let mut prod = Complex::<T>::one();
+    for q in 0..n {
+        let shift = n - 1 - q;
+        let kind = (m >> (shift * 2)) & 3;
+        prod = prod * pauli_entry(kind, (row >> shift) & 1, (col >> shift) & 1);
+    }
+    prod
+}
+
+/// `P[row][col]` of one qubit Pauli `kind`: `I, X, Y, Z` = 0, 1, 2, 3.
+fn pauli_entry<T: Float>(kind: usize, row: usize, col: usize) -> Complex<T> {
+    let one = Complex::<T>::one();
+    let imag = Complex::new(T::ZERO, T::ONE);
+    match (kind, row, col) {
+        (0 | 3, 0, 0) | (0, 1, 1) | (1, 0, 1) | (1, 1, 0) => one,
+        (2, 0, 1) => -imag,
+        (2, 1, 0) => imag,
+        (3, 1, 1) => -one,
+        _ => Complex::zero(),
+    }
+}
+
+/// `sum_x sum_y conj(v_x) * (J_xy * v_y)`, with `x` outer and `y` inner.
+fn bracket<T: Float>(v: &[Complex<T>], j: &[Complex<T>], dim: usize) -> Complex<T> {
+    let mut s = Complex::<T>::zero();
+    for x in 0..dim {
+        let left = get(v, x).conj();
+        for y in 0..dim {
+            let right = herm_at(j, dim, x, y) * get(v, y);
+            s = s + left * right;
+        }
+    }
+    s
+}
