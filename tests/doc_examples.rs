@@ -58,3 +58,31 @@ fn readme_indexes_every_root_function() {
         }
     }
 }
+
+#[test]
+fn guide_pages_have_required_sections_and_matching_rust_tests() {
+    // Given a guide, when its Rust block changes, then its runnable test must match.
+    let pages = [
+        include_str!("../docs/guide/unitary-channel-diamond-distance.md"),
+        include_str!("../docs/guide/pauli-depolarizing-diamond-distance.md"),
+        include_str!("../docs/guide/choi-matrix-from-kraus-operators.md"),
+        include_str!("../docs/guide/diamond-norm-bounds-from-choi-matrix.md"),
+    ];
+    let tests: String = include_str!("doc_examples.rs")
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect();
+    for page in pages {
+        assert!(page.lines().count() <= 70);
+        for section in ["## Inputs", "## Handle errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(page.contains(section), "missing {section}");
+        }
+        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1, "each guide needs one complete example");
+        for block in blocks {
+            let body: String = block.split("```").next().unwrap_or_default()
+                .chars().filter(|c| !c.is_whitespace()).collect();
+            assert!(tests.contains(&body), "guide example differs from its test");
+        }
+    }
+}
