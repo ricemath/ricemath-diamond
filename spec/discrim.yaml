@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: discrim
 module: discrim
-status: planned
+status: implemented
 row: UNITARY-DISCRIMINATION
 functions: [unitary_discrimination_from_phases, unitary_discrimination_qubit]
 signatures: |
