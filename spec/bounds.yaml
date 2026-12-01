@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: bounds
 module: bounds
-status: planned
+status: implemented
 row: CHOI-DIAMOND-BOUNDS
 functions: [diamond_bounds, diamond_distance_bounds]
 signatures: |
