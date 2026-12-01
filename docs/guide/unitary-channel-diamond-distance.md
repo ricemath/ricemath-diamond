@@ -44,7 +44,7 @@ Both calls return `Result<T, Error>`; propagate errors with `?`, as above. On `E
 | `unitary_diamond_from_phases` | 0.285 / 32 | 2.277 / 32 |
 | `unitary_diamond_qubit` | 0.500 / 32 | 0.471 / 32 |
 
-Fixture bounds are `k*eps*scale`; `eps` is `2^-52` for f64 and `2^-23` for f32. Scale is `max(1, max|oracle output|, input 2-norm)` ([PLAN C9](../../PLAN.md#design-points)). These fixture measurements are not universal error guarantees.
+Here `k` is the largest fixture factor for the function. Fixture bounds are `k*eps*scale`; `eps` is `2^-52` for f64 and `2^-23` for f32. Scale is `max(1, max|oracle output|, input 2-norm)` ([PLAN C9](../../PLAN.md#design-points)). These fixture measurements are not universal error guarantees.
 
 ## Pitfalls
 
