@@ -47,22 +47,37 @@ use crate::types::{DiamondBounds, MAX_DIM};
 /// Bounds the diamond norm by `||J||_1 / d_in` and
 /// `max(lambda_max(Tr_out |J|), lower)`.
 ///
-/// Dimensions must be in `1..=MAX_DIM` with product at most `MAX_DIM`.
-/// `j` must contain exactly `(d_in * d_out)^2` finite Hermitian entries,
-/// in input-first Choi order. Only its lower triangle and real diagonal are used.
+/// # Usage
+///
+/// Use for a Hermiticity-preserving map given by its unnormalized, input-first Choi matrix;
+/// use [`diamond_distance_bounds`] to compare two channels. Both bounds are dimensionless.
+/// `d_in`, `d_out` are in `1..=MAX_DIM`, with product at most `MAX_DIM`.
+/// `j` has exactly `(d_in * d_out)^2` finite Hermitian entries, row-major.
+/// Only the lower triangle and real diagonal are used after validation.
+/// Do not divide `j` by `d_in`; the lower bound already includes this normalization.
+/// The bounds need not meet; use [`crate::pauli_diagonal_diamond`] for that exact case.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid dimensions or `j`, checked in
-/// argument order, or [`Error::NoValue`] if the eigensolver does not converge.
 ///
-/// # Example
+/// [`Error::InvalidInput`] for `d_in` outside `1..=MAX_DIM`, or `d_out` outside that
+/// range or with `d_in * d_out > MAX_DIM`; for `j` with the wrong length, a non-finite
+/// entry, or failed Hermiticity check. Arguments are checked in signature order.
+/// [`Error::NoValue`] if the Jacobi iteration does not converge.
+///
+/// # Examples
 /// ```
+/// use ricemath_diamond::diamond_bounds;
 /// use ricemath_diamond::Complex;
-/// let b = ricemath_diamond::bounds::diamond_bounds(1, 1, &[Complex::real(2.0_f64)])?;
+/// let b = diamond_bounds(1, 1, &[Complex::real(2.0_f64)])?;
 /// assert!((b.lower - 2.0).abs() <= f64::EPSILON);
 /// assert!((b.upper - 2.0).abs() <= f64::EPSILON);
 /// # Ok::<(), ricemath_diamond::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`diamond_distance_bounds`]: compares two Choi matrices.
+/// - [`crate::diamond_lower_at`]: uses a chosen reference state.
 pub fn diamond_bounds<T: Float>(
     d_in: usize,
     d_out: usize,
@@ -83,23 +98,37 @@ pub fn diamond_bounds<T: Float>(
 /// difference `J = J1 - J2`: lower `||J||_1 / d_in`, upper
 /// `max(lambda_max(Tr_out |J|), lower)`.
 ///
-/// Dimensions must be in `1..=MAX_DIM` with product at most `MAX_DIM`.
-/// Both matrices must have exactly `(d_in * d_out)^2` finite Hermitian entries
-/// in input-first order. Their lower triangles and real diagonals are used;
-/// complete positivity and trace preservation are not required or checked.
+/// # Usage
+///
+/// Use to compare two channels from unnormalized, input-first Choi matrices;
+/// use [`diamond_bounds`] if their difference is already available. The distance is dimensionless.
+/// `d_in`, `d_out` are in `1..=MAX_DIM`, with product at most `MAX_DIM`.
+/// Each matrix has exactly `(d_in * d_out)^2` finite Hermitian entries, row-major.
+/// Only their lower triangles and real diagonals are used after validation.
+/// Complete positivity and trace preservation are not checked; supply channel matrices
+/// for a channel distance. A gap between the bounds is not an exact distance.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid dimensions, `j1` or `j2`, checked
-/// in argument order, or [`Error::NoValue`] if the eigensolver does not converge.
 ///
-/// # Example
+/// [`Error::InvalidInput`] for `d_in` outside `1..=MAX_DIM`, or `d_out` outside that
+/// range or with `d_in * d_out > MAX_DIM`; for `j1` or `j2` with the wrong length,
+/// a non-finite entry, or failed Hermiticity check. Checks follow signature order.
+/// [`Error::NoValue`] if the Jacobi iteration does not converge.
+///
+/// # Examples
 /// ```
+/// use ricemath_diamond::diamond_distance_bounds;
 /// use ricemath_diamond::Complex;
 /// let j = [Complex::real(1.0_f64)];
-/// let b = ricemath_diamond::bounds::diamond_distance_bounds(1, 1, &j, &j)?;
+/// let b = diamond_distance_bounds(1, 1, &j, &j)?;
 /// assert!(b.lower.abs() <= f64::EPSILON && b.upper.abs() <= f64::EPSILON);
 /// # Ok::<(), ricemath_diamond::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`diamond_bounds`]: bounds one map.
+/// - [`crate::unitary_diamond_qubit`]: gives an exact qubit unitary distance.
 pub fn diamond_distance_bounds<T: Float>(
     d_in: usize,
     d_out: usize,

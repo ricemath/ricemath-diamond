@@ -123,10 +123,15 @@ fn trace_entry<T: Float>(
 
 /// The Choi matrix `J` of a map in Kraus form, in `out[..(d_in d_out)^2]` (row-major).
 ///
-/// `J[(i d_out + a), (j d_out + b)] = sum_m K_m[a][i] conj(K_m[b][j])`. The sum starts at 0
-/// and adds one operator after another, `m` ascending. Each operator is `d_out x d_in`,
-/// row-major, and the operators follow one another in `kraus`. The index is input first
-/// (`i d_out + a`).
+/// # Usage
+///
+/// Use for a map given by Kraus operators; use [`choi_of_unitary`] for one unitary.
+/// `d_in`, `d_out` are in `1..=MAX_DIM`, with product at most `MAX_DIM`.
+/// `kraus` is a non-empty list of finite, row-major `d_out x d_in` blocks.
+/// `out` needs at least `(d_in * d_out)^2` entries; its unused tail is unchanged.
+/// The dimensionless Choi matrix is unnormalized, with input-first index `i d_out + a`.
+/// Do not transpose the Kraus blocks or divide the result by `d_in`.
+/// Trace preservation is not checked; use [`choi_output_trace`] to inspect it.
 ///
 /// # Errors
 ///
@@ -135,22 +140,28 @@ fn trace_entry<T: Float>(
 /// length is not a multiple of `d_in * d_out`, or an entry is not finite; `"out"` when it is
 /// shorter than `(d_in d_out)^2`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_diamond::choi_from_kraus;
 /// use ricemath_diamond::Complex;
 /// let id = [
 ///     Complex::<f64>::one(), Complex::zero(),
 ///     Complex::zero(), Complex::one(),
 /// ];
 /// let mut out = [Complex::zero(); 16];
-/// ricemath_diamond::choi::choi_from_kraus(2, 2, &id, &mut out).unwrap();
+/// choi_from_kraus(2, 2, &id, &mut out).unwrap();
 /// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
 /// assert_eq!(out[3].re.to_bits(), 1.0_f64.to_bits());
 /// assert_eq!(out[12].re.to_bits(), 1.0_f64.to_bits());
 /// assert_eq!(out[15].re.to_bits(), 1.0_f64.to_bits());
 /// assert_eq!(out[1].re.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`choi_of_unitary`]: constructs a unitary channel.
+/// - [`choi_output_trace`]: checks the trace-preservation condition.
 pub fn choi_from_kraus<T: Float>(
     d_in: usize,
     d_out: usize,
@@ -166,9 +177,14 @@ pub fn choi_from_kraus<T: Float>(
 
 /// The Choi matrix of the unitary channel `X -> u X u^dagger`, in `out[..d^4]` (row-major).
 ///
-/// `J[(i d + a), (j d + b)] = u[a][i] conj(u[b][j])`. This is the Kraus formula with the one
-/// operator `u`, so the product is added to 0. `u` is `d x d`, row-major, and the index is
-/// input first.
+/// # Usage
+///
+/// Use for a unitary channel; use [`choi_from_kraus`] for several Kraus operators.
+/// `d` is in `1..=MAX_DIM`, with `d * d <= MAX_DIM`; `u` has exactly `d * d`
+/// finite, row-major entries, unitary within `2^-12` per entry of `u^dagger u - I`.
+/// `out` needs at least `d^4` entries; its unused tail is unchanged.
+/// The dimensionless Choi matrix is unnormalized and input first (`i d + a`).
+/// Do not normalize it to trace one: a unitary channel's Choi trace is `d`.
 ///
 /// # Errors
 ///
@@ -176,22 +192,28 @@ pub fn choi_from_kraus<T: Float>(
 /// `"u"` when it is not a `d x d` unitary (a length other than `d * d`, a non-finite entry, or
 /// `u^dagger u` farther than `2^-12` from `I`); `"out"` when it is shorter than `d^4`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_diamond::choi_of_unitary;
 /// use ricemath_diamond::Complex;
 /// let id = [
 ///     Complex::<f64>::one(), Complex::zero(),
 ///     Complex::zero(), Complex::one(),
 /// ];
 /// let mut out = [Complex::zero(); 16];
-/// ricemath_diamond::choi::choi_of_unitary(2, &id, &mut out).unwrap();
+/// choi_of_unitary(2, &id, &mut out).unwrap();
 /// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
 /// assert_eq!(out[3].re.to_bits(), 1.0_f64.to_bits());
 /// assert_eq!(out[12].re.to_bits(), 1.0_f64.to_bits());
 /// assert_eq!(out[15].re.to_bits(), 1.0_f64.to_bits());
 /// assert_eq!(out[0].im.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`choi_from_kraus`]: accepts several Kraus operators.
+/// - [`choi_output_trace`]: traces out the output.
 pub fn choi_of_unitary<T: Float>(
     d: usize,
     u: &[Complex<T>],
@@ -211,9 +233,15 @@ pub fn choi_of_unitary<T: Float>(
 
 /// The partial trace `Tr_out J` over the output, in `out[..d_in * d_in]` (row-major).
 ///
-/// `out[i d_in + k] = sum_a J[(i d_out + a), (k d_out + a)]`. The sum starts at 0 and adds
-/// `a` ascending. `J` is any `(d_in d_out) x (d_in d_out)` matrix: every entry is read, not
-/// only the lower triangle. For a trace-preserving map the result is `I`.
+/// # Usage
+///
+/// Use to inspect trace preservation: an unnormalized channel Choi matrix gives `I`.
+/// Use [`choi_from_kraus`] to construct that matrix from Kraus operators.
+/// `d_in`, `d_out` are in `1..=MAX_DIM`, with product at most `MAX_DIM`.
+/// `j` has exactly `(d_in * d_out)^2` finite entries in row-major, input-first order.
+/// `out` needs at least `d_in * d_in` entries; its unused tail is unchanged.
+/// Every entry is read; Hermiticity is not required. This traces the output, not the input.
+/// A trace-one Choi state gives `I / d_in`, not `I`; all entries are dimensionless.
 ///
 /// # Errors
 ///
@@ -221,23 +249,29 @@ pub fn choi_of_unitary<T: Float>(
 /// `d_out` is outside that range or `d_in * d_out > MAX_DIM`; `"j"` when its length is not
 /// `(d_in d_out)^2` or an entry is not finite; `"out"` when it is shorter than `d_in * d_in`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_diamond::choi_output_trace;
 /// use ricemath_diamond::Complex;
 /// let id = [
 ///     Complex::<f64>::one(), Complex::zero(),
 ///     Complex::zero(), Complex::one(),
 /// ];
 /// let mut j = [Complex::zero(); 16];
-/// ricemath_diamond::choi::choi_of_unitary(2, &id, &mut j).unwrap();
+/// ricemath_diamond::choi_of_unitary(2, &id, &mut j).unwrap();
 /// let mut out = [Complex::zero(); 4];
-/// ricemath_diamond::choi::choi_output_trace(2, 2, &j, &mut out).unwrap();
+/// choi_output_trace(2, 2, &j, &mut out).unwrap();
 /// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
 /// assert_eq!(out[3].re.to_bits(), 1.0_f64.to_bits());
 /// assert_eq!(out[1].re.to_bits(), 0.0_f64.to_bits());
 /// assert_eq!(out[2].im.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`choi_from_kraus`]: constructs a Choi matrix.
+/// - [`choi_of_unitary`]: constructs a unitary Choi matrix.
 pub fn choi_output_trace<T: Float>(
     d_in: usize,
     d_out: usize,
