@@ -1,14 +1,38 @@
-//! The Pauli twirl of a one- or two-qubit channel (its Pauli error probabilities) and the
-//! average gate fidelity of a channel against the identity, from the Choi matrix.
-//!
-//! Status: implemented (spec `spec/twirl.yaml`). Row `PAULI-TWIRL-AND-GATE-FIDELITY`.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn pauli_twirl<T: Float>(n: usize, j: &[Complex<T>], out: &mut [T]) -> Result<(), Error>
-//! pub fn average_gate_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, Error>
+/// Average gate fidelity `(d F_pro + 1) / (d + 1)` of a channel against the identity.
+///
+/// # Usage
+///
+/// Use to summarize a trace-preserving channel's fidelity against the identity;
+/// use [`crate::pauli_twirl`] when the individual Pauli error probabilities are needed.
+/// `d` is the system dimension in `1..=4`, not the qubit count. `j` is a row-major,
+/// input-first Hermitian Choi matrix with `d^4` finite entries, using the unnormalized
+/// convention (trace `d` for a channel). A trace-1 Choi state gives the wrong normalization.
+/// `F_pro = sum_{i,k} re J[(i d + i), (k d + k)] / d^2`; the result is dimensionless.
+/// Complete positivity and trace preservation are assumed for fidelity, not checked.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `d` outside `1..=4`, or `j` for a length other than
+/// `d^4`, a nonfinite entry or failure of the Hermitian check. Checks run in that order.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_diamond::{average_gate_fidelity, choi_of_unitary, Complex};
+/// let (one, zero) = (Complex::<f64>::one(), Complex::zero());
+/// let identity = [one, zero, zero, one];
+/// let mut j = [zero; 16];
+/// choi_of_unitary(2, &identity, &mut j).unwrap();
+/// let fidelity = average_gate_fidelity(2, &j).unwrap();
+/// assert_eq!(fidelity.to_bits(), 1.0_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`crate::pauli_twirl`]: individual Pauli error probabilities after twirling.
+/// - [`crate::choi_of_unitary`]: construct a unitary channel's Choi matrix.
+/// - [`crate::diamond_distance_bounds`]: bound the worst-case distance of two channels.
+pub fn average_gate_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, Error>
 //! ```
 //!
 //! Meaning: twirling a channel over the Pauli group keeps the diagonal of its Pauli transfer

@@ -1,15 +1,46 @@
-//! Lower bounds of the diamond norm from a stated input: a reference state `sigma` (an
-//! entangled input) or a pure product input `|phi>`.
-//!
-//! Status: implemented. Row `INPUT-STATE-LOWER-BOUNDS` writes this module and its test file
-//! `tests/witness.rs`, and sets `status: implemented` in `spec/witness.yaml`.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn diamond_lower_at<T: Float>(d_in: usize, d_out: usize, j: &[Complex<T>], sigma: &[Complex<T>]) -> Result<T, Error>
-//! pub fn diamond_lower_product<T: Float>(d_in: usize, d_out: usize, j: &[Complex<T>], ket: &[Complex<T>]) -> Result<T, Error>
+/// Returns `||Phi(|phi><phi|)||_1`, a diamond-norm lower bound for product input `ket`.
+///
+/// # Usage
+///
+/// Use for a pure input without a reference system; use [`diamond_lower_at`] for an
+/// entangled input specified by a reference state. Dimensions are in `1..=MAX_DIM` with
+/// product at most `MAX_DIM`; `j` has exactly `(d_in * d_out)^2` finite Hermitian entries,
+/// row-major with input first. `ket` has exactly `d_in` finite amplitudes and squared
+/// norm 1 within `2^-12`. Supply amplitudes, not probabilities or a density matrix.
+/// The output matrix has entries `sum_i sum_k phi_i conj(phi_k) J[(i,a),(k,b)]`.
+/// The result is dimensionless for channel differences and evaluates only this input;
+/// it need not attain the diamond norm.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `d_in` or `d_out` outside `1..=MAX_DIM`, or `d_out`
+/// when the dimension product exceeds [`MAX_DIM`]; `j` for a wrong length, nonfinite
+/// entry or failure of the Hermitian check; `ket` for a length other than `d_in`, a
+/// nonfinite amplitude or squared norm differing from 1 by more than `2^-12`.
+/// Checks run in that order. [`Error::NoValue`] means the output eigen decomposition
+/// did not converge.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_diamond::{diamond_lower_product, choi_of_unitary, Complex};
+/// let (one, zero) = (Complex::<f64>::one(), Complex::zero());
+/// let mut j = [zero; 16];
+/// let mut j_x = [zero; 16];
+/// choi_of_unitary(2, &[one, zero, zero, one], &mut j).unwrap();
+/// choi_of_unitary(2, &[zero, one, one, zero], &mut j_x).unwrap();
+/// for (entry, x) in j.iter_mut().zip(j_x) { *entry = *entry - x; }
+/// // Input |0> distinguishes identity from a bit flip without a reference.
+/// let lower = diamond_lower_product(2, 2, &j, &[one, zero]).unwrap();
+/// assert!((lower - 2.0).abs() <= 32.0 * f64::EPSILON * 2.0);
+/// ```
+///
+/// # See also
+///
+/// - [`diamond_lower_at`]: allow a reference system, including entangled inputs.
+/// - [`crate::diamond_bounds`]: bounds without selecting an input state.
+/// - [`crate::diamond_distance_bounds`]: bounds from two separate channel Choi matrices.
+pub fn diamond_lower_product<T: Float>(d_in: usize, d_out: usize, j: &[Complex<T>], ket: &[Complex<T>]) -> Result<T, Error>
 //! ```
 //!
 //! Meaning (`PLAN.md`, section "Bounds"): every pure input of the input and a reference system is
