@@ -223,7 +223,10 @@ fn guide_index_covers_readme_tasks_and_questions() -> Result<(), Box<dyn core::e
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
     let readme = include_str!("../README.md");
-    let tasks = readme.split("## Install").next().ok_or("missing task groups")?;
+    let tasks = readme
+        .split("## Install")
+        .next()
+        .ok_or("missing task groups")?;
     for link in tasks.split("](docs/guide/").skip(1) {
         let target = link.split(')').next().ok_or("unclosed task link")?;
         if target != "index.md" {
@@ -231,13 +234,19 @@ fn guide_index_covers_readme_tasks_and_questions() -> Result<(), Box<dyn core::e
             assert!(root.join("docs/guide").join(target).is_file());
         }
     }
-    let questions = index.split("## Which function do I need?").nth(1).ok_or("missing question map")?;
+    let questions = index
+        .split("## Which function do I need?")
+        .nth(1)
+        .ok_or("missing question map")?;
     for export in include_str!("../src/lib.rs").split("pub use ").skip(1) {
         let statement = export.split(';').next().unwrap_or_default();
         if let Some((_, names)) = statement.split_once("::{") {
             for name in names.trim_end_matches('}').split(',').map(str::trim) {
                 if name.starts_with(char::is_lowercase) {
-                    assert!(questions.contains(&format!("`{name}`")), "missing function: {name}");
+                    assert!(
+                        questions.contains(&format!("`{name}`")),
+                        "missing function: {name}"
+                    );
                 }
             }
         }
@@ -248,7 +257,9 @@ fn guide_index_covers_readme_tasks_and_questions() -> Result<(), Box<dyn core::e
 #[test]
 fn hermitian_eigenvalues_and_matrix_norms_block_1() -> Result<(), Box<dyn core::error::Error>> {
     // Given valid guide inputs, when the public API runs, then the example assertions hold.
-    use ricemath_diamond::{Complex, hermitian_eigen, hermitian_eigenvalues, operator_norm, psd_sqrt, trace_norm};
+    use ricemath_diamond::{
+        Complex, hermitian_eigen, hermitian_eigenvalues, operator_norm, psd_sqrt, trace_norm,
+    };
     use std::io::Write;
     let zero = Complex::<f64>::zero();
     let a = [Complex::real(1.0), zero, zero, Complex::real(4.0)];
@@ -261,17 +272,31 @@ fn hermitian_eigenvalues_and_matrix_norms_block_1() -> Result<(), Box<dyn core::
     psd_sqrt(2, &a, &mut root)?;
     let trace = trace_norm(2, &a)?;
     let operator = operator_norm(2, &a)?;
-    assert!(values.iter().zip(spectrum).all(|(a, b)| (*a - b).abs() <= f64::EPSILON));
+    assert!(
+        values
+            .iter()
+            .zip(spectrum)
+            .all(|(a, b)| (*a - b).abs() <= f64::EPSILON)
+    );
     assert!(trace >= operator);
-    assert!(root.iter().zip([1.0, 0.0, 0.0, 2.0]).all(|(a, b)| (*a - Complex::real(b)).abs() <= f64::EPSILON));
-    writeln!(std::io::stdout(), "Eigenvalues: {values:?}; trace norm: {trace}; operator norm: {operator}")?;
+    assert!(
+        root.iter()
+            .zip([1.0, 0.0, 0.0, 2.0])
+            .all(|(a, b)| (*a - Complex::real(b)).abs() <= f64::EPSILON)
+    );
+    writeln!(
+        std::io::stdout(),
+        "Eigenvalues: {values:?}; trace norm: {trace}; operator norm: {operator}"
+    )?;
     Ok(())
 }
 
 #[test]
 fn helstrom_state_and_channel_discrimination_block_1() -> Result<(), Box<dyn core::error::Error>> {
     // Given valid guide inputs, when the public API runs, then the example assertions hold.
-    use ricemath_diamond::{Complex, helstrom_success, unitary_discrimination_from_phases, unitary_discrimination_qubit};
+    use ricemath_diamond::{
+        Complex, helstrom_success, unitary_discrimination_from_phases, unitary_discrimination_qubit,
+    };
     use std::io::Write;
     let one = Complex::<f64>::one();
     let zero = Complex::zero();
@@ -287,7 +312,10 @@ fn helstrom_state_and_channel_discrimination_block_1() -> Result<(), Box<dyn cor
     assert!((states - 1.0).abs() <= f64::EPSILON);
     assert!((channels - from_phases).abs() <= f64::EPSILON);
     assert!((channels - 1.0).abs() <= f64::EPSILON);
-    writeln!(std::io::stdout(), "State success: {states}; channel success: {channels}")?;
+    writeln!(
+        std::io::stdout(),
+        "State success: {states}; channel success: {channels}"
+    )?;
     Ok(())
 }
 
@@ -304,8 +332,16 @@ fn pauli_twirl_and_average_gate_fidelity_block_1() -> Result<(), Box<dyn core::e
     let mut probabilities = [0.0_f64; 4];
     pauli_twirl(1, &j, &mut probabilities)?;
     let fidelity = average_gate_fidelity(2, &j)?;
-    assert!(probabilities.iter().zip([1.0, 0.0, 0.0, 0.0]).all(|(a, b)| (*a - b).abs() <= f64::EPSILON));
+    assert!(
+        probabilities
+            .iter()
+            .zip([1.0, 0.0, 0.0, 0.0])
+            .all(|(a, b)| (*a - b).abs() <= f64::EPSILON)
+    );
     assert!((fidelity - 1.0).abs() <= f64::EPSILON);
-    writeln!(std::io::stdout(), "Pauli probabilities: {probabilities:?}; average fidelity: {fidelity}")?;
+    writeln!(
+        std::io::stdout(),
+        "Pauli probabilities: {probabilities:?}; average fidelity: {fidelity}"
+    )?;
     Ok(())
 }
