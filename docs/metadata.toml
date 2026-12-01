@@ -1,0 +1,28 @@
+description = "Compute quantum channel diamond-norm distances in Rust: closed forms for unitary, Pauli and depolarizing channels; Choi-matrix bounds and input-state lower bounds; Helstrom discrimination, Pauli twirls and average gate fidelity. Supports f32, f64 and no_std without allocation or an SDP solver."
+topics = [
+    "quantum-information", "quantum-computing", "quantum-channels", "diamond-norm",
+    "diamond-distance", "choi-matrix", "kraus-operators", "pauli-channels",
+    "depolarizing-noise", "unitary-channels", "helstrom", "gate-fidelity",
+    "pauli-twirl", "trace-norm", "hermitian-matrix", "jacobi-method",
+    "rust", "no-std", "numerical-computing", "quantum-gates",
+]
+search_phrases = [
+    "quantum channel diamond norm Rust",
+    "diamond distance between quantum gates",
+    "unitary channel diamond distance eigenphases",
+    "Pauli channel diamond norm distance",
+    "depolarizing channel diamond distance",
+    "qubit Pauli transfer matrix distance",
+    "diamond norm bounds from Choi matrix",
+    "diamond norm input state lower bound",
+    "Choi matrix from Kraus operators Rust",
+    "partial trace quantum channel Choi matrix",
+    "Helstrom quantum state discrimination probability",
+    "unitary channel discrimination with prior",
+    "Pauli twirl channel error probabilities",
+    "average quantum gate fidelity Rust",
+    "Hermitian trace norm operator norm Rust",
+    "complex Jacobi eigenvalues no_std Rust",
+    "positive semidefinite matrix square root Rust",
+    "quantum channel distance without SDP solver",
+]
