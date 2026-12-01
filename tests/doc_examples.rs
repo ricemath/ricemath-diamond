@@ -13,7 +13,7 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_diamond::Error> {
     // Distance is the full diamond norm; the prior is an equal probability.
     let half_distance = distance / 2.0;
     assert!((0.0..=1.0).contains(&half_distance));
-    assert!((success - (1.0 + half_distance) / 2.0).abs() < 1e-15);
+    assert!((success - (0.5 + half_distance * 0.5)).abs() < 1e-15);
     Ok::<(), ricemath_diamond::Error>(())
 }
 
@@ -35,7 +35,10 @@ fn readme_rust_blocks_match_runnable_tests() {
             .chars()
             .filter(|c| !c.is_whitespace())
             .collect();
-        assert!(tests.contains(&body), "README example differs from its test");
+        assert!(
+            tests.contains(&body),
+            "README example differs from its test"
+        );
     }
 }
 

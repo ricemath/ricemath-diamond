@@ -37,7 +37,7 @@ let success = unitary_discrimination_from_phases(0.5, &phases)?;
 // Distance is the full diamond norm; the prior is an equal probability.
 let half_distance = distance / 2.0;
 assert!((0.0..=1.0).contains(&half_distance));
-assert!((success - (1.0 + half_distance) / 2.0).abs() < 1e-15);
+assert!((success - (0.5 + half_distance * 0.5)).abs() < 1e-15);
 Ok::<(), ricemath_diamond::Error>(())
 ```
 
