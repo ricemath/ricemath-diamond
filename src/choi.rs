@@ -140,7 +140,7 @@ fn trace_entry<T: Float>(
 /// ```
 /// use ricemath_diamond::Complex;
 /// let id = [
-///     Complex::one(), Complex::zero(),
+///     Complex::<f64>::one(), Complex::zero(),
 ///     Complex::zero(), Complex::one(),
 /// ];
 /// let mut out = [Complex::zero(); 16];
@@ -181,7 +181,7 @@ pub fn choi_from_kraus<T: Float>(
 /// ```
 /// use ricemath_diamond::Complex;
 /// let id = [
-///     Complex::one(), Complex::zero(),
+///     Complex::<f64>::one(), Complex::zero(),
 ///     Complex::zero(), Complex::one(),
 /// ];
 /// let mut out = [Complex::zero(); 16];
@@ -226,7 +226,7 @@ pub fn choi_of_unitary<T: Float>(
 /// ```
 /// use ricemath_diamond::Complex;
 /// let id = [
-///     Complex::one(), Complex::zero(),
+///     Complex::<f64>::one(), Complex::zero(),
 ///     Complex::zero(), Complex::one(),
 /// ];
 /// let mut j = [Complex::zero(); 16];
