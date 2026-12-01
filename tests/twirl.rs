@@ -33,7 +33,11 @@ fn replay_f32() {
 }
 
 /// Calls `body` for every value row of `function` (and of `case`, when set). Returns the count.
-fn each_value<T: Float>(function: &str, case: Option<&str>, mut body: impl FnMut(&[usize], &[T])) -> usize {
+fn each_value<T: Float>(
+    function: &str,
+    case: Option<&str>,
+    mut body: impl FnMut(&[usize], &[T]),
+) -> usize {
     let t = common::Table::read::<T>();
     let (cf, cc, ce, ci, ca) = (
         t.col("function"),
@@ -71,24 +75,32 @@ fn generic_twirl_sums_to_one() {
     let run = |n_rows| {
         assert_eq!(n_rows, 2);
     };
-    run(each_value::<f64>("pauli_twirl", Some("generic"), |ints, args| {
-        let p = twirl_of(ints[0], args);
-        let sum = p.iter().fold(0.0_f64, |s, v| s + v.to_f64());
-        assert!(
-            common::within((sum - 1.0).abs(), 16.0 * common::eps::<f64>()),
-            "f64 n={} sum={sum}",
-            ints[0]
-        );
-    }));
-    run(each_value::<f32>("pauli_twirl", Some("generic"), |ints, args| {
-        let p = twirl_of(ints[0], args);
-        let sum = p.iter().fold(0.0_f64, |s, v| s + v.to_f64());
-        assert!(
-            common::within((sum - 1.0).abs(), 16.0 * common::eps::<f32>()),
-            "f32 n={} sum={sum}",
-            ints[0]
-        );
-    }));
+    run(each_value::<f64>(
+        "pauli_twirl",
+        Some("generic"),
+        |ints, args| {
+            let p = twirl_of(ints[0], args);
+            let sum = p.iter().fold(0.0_f64, |s, v| s + v.to_f64());
+            assert!(
+                common::within((sum - 1.0).abs(), 16.0 * common::eps::<f64>()),
+                "f64 n={} sum={sum}",
+                ints[0]
+            );
+        },
+    ));
+    run(each_value::<f32>(
+        "pauli_twirl",
+        Some("generic"),
+        |ints, args| {
+            let p = twirl_of(ints[0], args);
+            let sum = p.iter().fold(0.0_f64, |s, v| s + v.to_f64());
+            assert!(
+                common::within((sum - 1.0).abs(), 16.0 * common::eps::<f32>()),
+                "f32 n={} sum={sum}",
+                ints[0]
+            );
+        },
+    ));
 }
 
 /// Row-major `I, X, Y, Z`. `Y = [[0, -i], [i, 0]]`.
