@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: twirl
+module: twirl
+status: planned
+row: PAULI-TWIRL-AND-GATE-FIDELITY
+functions: [pauli_twirl, average_gate_fidelity]
+signatures: |
+  pub fn pauli_twirl<T: Float>(n: usize, j: &[Complex<T>], out: &mut [T]) -> Result<(), Error>
+  pub fn average_gate_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, Error>
+summary: "the Pauli twirl of a one- or two-qubit channel and the average gate fidelity of a channel, from the Choi matrix"
+fixture: values.tsv pauli_twirl
+formula: "p_P = <<P|J|P>> / d^2 with |P>>_(i d + a) = P[a][i]; F_pro = sum_ij re J[(i d + i), (j d + j)] / d^2; F_avg = (d F_pro + 1) / (d + 1)"
+range_note: "n in 1..=2 (else InvalidInput n); d in 1..=4 (else InvalidInput d); j Hermitian with d^4 finite entries (else InvalidInput j); out at least 4^n entries (else InvalidInput out)"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits by index sums (route S: the diagonal R_QQ = Tr(Q Phi(Q)) / d of the Pauli transfer matrix and p_P = sum_Q chi(P, Q) R_QQ / d^2; F_pro from the d^2 clock and shift operators), values.tsv and its _f32 twin; the error rows"
+    test: tests/twirl.rs
+  - route: X
+    what: "numpy 2.5.5 (BSD-3-Clause): vec(P)^dagger J vec(P); float64; check as in the fixture header"
+    test: tests/twirl.rs
+  - route: P
+    what: "the twirl of a trace-preserving channel sums to 1; the twirl of a Pauli channel gives its probabilities; average_gate_fidelity is (d p_I + 1) / (d + 1) for qubits; the identity gives 1; f32 agrees with f64"
+    test: tests/twirl.rs
+types: [f32, f64]

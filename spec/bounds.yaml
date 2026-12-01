@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: bounds
+module: bounds
+status: planned
+row: CHOI-DIAMOND-BOUNDS
+functions: [diamond_bounds, diamond_distance_bounds]
+signatures: |
+  pub fn diamond_bounds<T: Float>(d_in: usize, d_out: usize, j: &[Complex<T>]) -> Result<DiamondBounds<T>, Error>
+  pub fn diamond_distance_bounds<T: Float>(d_in: usize, d_out: usize, j1: &[Complex<T>], j2: &[Complex<T>]) -> Result<DiamondBounds<T>, Error>
+summary: "two-sided bounds of the diamond norm of a Hermiticity-preserving map from its Choi matrix, and of the diamond distance of two channels"
+fixture: values.tsv diamond_bounds
+formula: "||J||_1 / d_in <= ||Phi||_diamond <= max(lambda_max(Tr_out |J|), lower); distance: J = J1 - J2"
+range_note: "d_in, d_out in 1..=MAX_DIM with d_in d_out <= MAX_DIM (else InvalidInput d_in or d_out); j, j1, j2 Hermitian with (d_in d_out)^2 finite entries (else InvalidInput with their name); NoValue when the Jacobi iteration does not converge"
+citations:
+  - source: "Watrous, J., The Theory of Quantum Information (book; the diamond norm, the Choi representation and the semidefinite programs of the norm; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath eighe at 60 digits (route S: singular values for the trace norm, |J| from the singular value decomposition, the partial trace by products, the largest singular value of Tr_out |J|), values.tsv and its _f32 twin; the error rows"
+    test: tests/bounds.rs
+  - route: X
+    what: "numpy 2.5.5 (BSD-3-Clause): linalg.eigh, einsum, eigvalsh; float64; check as in the fixture header"
+    test: tests/bounds.rs
+  - route: P
+    what: "lower <= upper; the bounds meet for Pauli-diagonal maps (to pauli_diagonal_diamond) and for d_in = 1; the bounds of two unitary channels hold unitary_diamond_from_phases; diamond_distance_bounds(j1, j2) equals diamond_bounds(j1 - j2); f32 agrees with f64"
+    test: tests/bounds.rs
+types: [f32, f64]

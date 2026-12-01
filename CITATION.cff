@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-diamond"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Diamond-norm distances of quantum channels for f32 and f64 without an SDP solver: exact closed forms for unitary and Pauli-diagonal channels, two-sided Choi-matrix bounds, input-state lower bounds, channel discrimination, Pauli twirls."

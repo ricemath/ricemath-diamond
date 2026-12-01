@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: witness
+module: witness
+status: planned
+row: INPUT-STATE-LOWER-BOUNDS
+functions: [diamond_lower_at, diamond_lower_product]
+signatures: |
+  pub fn diamond_lower_at<T: Float>(d_in: usize, d_out: usize, j: &[Complex<T>], sigma: &[Complex<T>]) -> Result<T, Error>
+  pub fn diamond_lower_product<T: Float>(d_in: usize, d_out: usize, j: &[Complex<T>], ket: &[Complex<T>]) -> Result<T, Error>
+summary: "lower bounds of the diamond norm from a stated input: a reference state sigma or a pure product input"
+fixture: values.tsv diamond_lower_at
+formula: "||(sqrt(sigma) x I) J (sqrt(sigma) x I)||_1 and ||Phi(|phi><phi|)||_1, Phi(|phi><phi|)_ab = sum_ij phi_i conj(phi_j) J[(i d_out + a), (j d_out + b)]"
+range_note: "d_in, d_out as for bounds; j Hermitian (else InvalidInput j); sigma Hermitian d_in x d_in with trace 1 within 2^-12 and no eigenvalue below -c (else InvalidInput sigma); ket d_in finite entries with norm 1 within 2^-12 (else InvalidInput ket)"
+citations:
+  - source: "Watrous, J., The Theory of Quantum Information (book; the diamond norm, the Choi representation and the semidefinite programs of the norm; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits with eighe (route S: the root of sigma from the singular value decomposition, Kronecker products, singular values; Phi(X) = Tr_in[(X^T x I) J] by products), values.tsv and its _f32 twin; the error rows"
+    test: tests/witness.rs
+  - route: X
+    what: "numpy 2.5.5 (BSD-3-Clause): eigh, kron, svd, einsum; float64; check as in the fixture header"
+    test: tests/witness.rs
+  - route: P
+    what: "sigma = I / d_in gives the lower value of diamond_bounds; each result is at most the upper value of diamond_bounds; a pure sigma = |psi><psi| gives diamond_lower_product of conj(psi); f32 agrees with f64"
+    test: tests/witness.rs
+types: [f32, f64]
