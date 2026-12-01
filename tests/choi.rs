@@ -171,7 +171,12 @@ fn unitary_gates<T: Float>() {
     assert_one_unitary_matches::<T>(&[o, z, z, o], 2);
     assert_one_unitary_matches::<T>(&[z, o, o, z], 2);
     assert_one_unitary_matches::<T>(
-        &[z, Complex::new(T::ZERO, -T::ONE), Complex::new(T::ZERO, T::ONE), z],
+        &[
+            z,
+            Complex::new(T::ZERO, -T::ONE),
+            Complex::new(T::ZERO, T::ONE),
+            z,
+        ],
         2,
     );
     assert_one_unitary_matches::<T>(&[o, z, z, Complex::real(-T::ONE)], 2);
@@ -213,8 +218,13 @@ fn short_output_names_out() {
         choi_output_trace(1, 1, &u, &mut short),
         Err(Error::InvalidInput { name: "out", .. })
     ));
-    let id = [Complex::one(), Complex::zero(), Complex::zero(), Complex::one()];
-    let mut one = [Complex::zero()];
+    let id = [
+        Complex::<f64>::one(),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::one(),
+    ];
+    let mut one = [Complex::<f64>::zero()];
     assert!(matches!(
         choi_of_unitary(2, &id, &mut one),
         Err(Error::InvalidInput { name: "out", .. })
@@ -242,7 +252,7 @@ fn evaluated<T: Float>(name: &str, ints: &[usize], args: &[T]) -> Vec<f64> {
         }
         _ => panic!("not a choi function"),
     };
-    flat.iter().map(Float::to_f64).collect()
+    flat.iter().map(|v| v.to_f64()).collect()
 }
 
 /// Route P: f32 agrees with f64 within 64 eps of f32 on every value row.
@@ -270,9 +280,13 @@ fn f32_agrees_with_f64() {
             .fold(1.0_f64, |m, v| m.max(v.abs()));
         for (p, q) in y32.iter().zip(&y64) {
             assert!(
-                common::within((p - q).abs(), 64.0 * common::eps::<f32>() * scale.max(q.abs())),
+                common::within(
+                    (p - q).abs(),
+                    64.0 * common::eps::<f32>() * scale.max(q.abs())
+                ),
                 "{} {} {p} {q}",
-                r[f], r[ci]
+                r[f],
+                r[ci]
             );
         }
         n += 1;
