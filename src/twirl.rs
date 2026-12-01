@@ -152,7 +152,7 @@ fn pauli_entry<T: Float>(kind: usize, row: usize, col: usize) -> Complex<T> {
     let one = Complex::<T>::one();
     let imag = Complex::new(T::ZERO, T::ONE);
     match (kind, row, col) {
-        (0, 0, 0) | (0, 1, 1) | (1, 0, 1) | (1, 1, 0) | (3, 0, 0) => one,
+        (0 | 3, 0, 0) | (0, 1, 1) | (1, 0, 1) | (1, 1, 0) => one,
         (2, 0, 1) => -imag,
         (2, 1, 0) => imag,
         (3, 1, 1) => -one,
