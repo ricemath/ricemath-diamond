@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: choi
 module: choi
-status: planned
+status: implemented
 row: CHOI-MATRICES
 functions: [choi_from_kraus, choi_of_unitary, choi_output_trace]
 signatures: |
