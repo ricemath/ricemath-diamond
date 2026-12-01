@@ -53,7 +53,7 @@ Eigen and square-root calls return `Result<(), Error>`; norms return `Result<T, 
 |---|---|---|
 | `hermitian_eigenvalues` | 1.348 / 32 | 1.563 / 32 |
 | `hermitian_eigen` | 0.822 / 32 | 0.667 / 32 |
-| `psd_sqrt` | 2.518 / 32 | 2.721 / 32 |
+| `psd_sqrt` | 3.500 / 32 | 2.721 / 32 |
 | `trace_norm` | 1.835 / 32 | 0.929 / 32 |
 | `operator_norm` | 0.935 / 32 | 1.928 / 32 |
 
