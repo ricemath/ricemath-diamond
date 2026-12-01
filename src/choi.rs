@@ -1,9 +1,8 @@
 //! Choi matrices: of a map in Kraus form, of a unitary channel, and the partial trace over the
 //! output (the trace-preservation check `Tr_out J = I`).
 //!
-//! Status: planned. Row `CHOI-MATRICES` writes this module and its test file
-//! `tests/choi.rs`, and sets `status: implemented` in `spec/choi.yaml`. Nothing else is
-//! in this file yet.
+//! Status: implemented. Row `CHOI-MATRICES` writes this module and its test file
+//! `tests/choi.rs`, and sets `status: implemented` in `spec/choi.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -35,3 +34,222 @@
 //! choi_of_unitary:   out[(i d + a) d^2 + (j d + b)] = u[a][i] * conj(u[b][j])
 //! choi_output_trace: out[i d_in + k] = sum_a j[(i d_out + a) D + (k d_out + a)]  (a ascending)
 //! ```
+
+use crate::complex::Complex;
+use crate::error::{Error, check_dim, check_room, check_unitary, check_values, invalid};
+use crate::float::Float;
+use crate::matrix::{get, set};
+use crate::types::MAX_DIM;
+
+/// Checks `d_in` and `d_out`, then `d_in * d_out <= MAX_DIM` (that failure is named `d_out`).
+fn check_map_dims(d_in: usize, d_out: usize) -> Result<usize, Error> {
+    check_dim("d_in", d_in)?;
+    check_dim("d_out", d_out)?;
+    let big = d_in * d_out;
+    if big > MAX_DIM {
+        return Err(invalid("d_out", "d_in * d_out must be at most MAX_DIM"));
+    }
+    Ok(big)
+}
+
+/// `kraus` is a non-empty multiple of one `d_out x d_in` operator, and every entry is finite.
+fn check_kraus<T: Float>(block: usize, kraus: &[Complex<T>]) -> Result<(), Error> {
+    if kraus.is_empty() || !kraus.len().is_multiple_of(block) {
+        return Err(invalid(
+            "kraus",
+            "must be a non-empty multiple of d_in * d_out entries",
+        ));
+    }
+    check_values("kraus", kraus, kraus.len())
+}
+
+/// One Choi entry: `sum_m K_m[a][i] conj(K_m[b][j])`, `m` ascending, starting at 0.
+fn choi_entry<T: Float>(
+    kraus: &[Complex<T>],
+    d_in: usize,
+    d_out: usize,
+    i: usize,
+    a: usize,
+    j: usize,
+    b: usize,
+) -> Complex<T> {
+    let block = d_in * d_out;
+    let count = kraus.len() / block;
+    let mut sum = Complex::zero();
+    for m in 0..count {
+        let left = get(kraus, m * block + a * d_in + i);
+        let right = get(kraus, m * block + b * d_in + j);
+        sum = sum + left * right.conj();
+    }
+    sum
+}
+
+/// Writes `J` of the Kraus list into `out[..(d_in d_out)^2]`. The inputs are already checked.
+fn write_choi<T: Float>(d_in: usize, d_out: usize, kraus: &[Complex<T>], out: &mut [Complex<T>]) {
+    let big = d_in * d_out;
+    for i in 0..d_in {
+        for a in 0..d_out {
+            let row = i * d_out + a;
+            for j in 0..d_in {
+                for b in 0..d_out {
+                    let col = j * d_out + b;
+                    set(
+                        out,
+                        row * big + col,
+                        choi_entry(kraus, d_in, d_out, i, a, j, b),
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// One partial-trace entry `sum_a J[(i d_out + a), (k d_out + a)]`, `a` ascending, from 0.
+fn trace_entry<T: Float>(
+    j: &[Complex<T>],
+    d_in: usize,
+    d_out: usize,
+    i: usize,
+    k: usize,
+) -> Complex<T> {
+    let big = d_in * d_out;
+    let mut sum = Complex::zero();
+    for a in 0..d_out {
+        sum = sum + get(j, (i * d_out + a) * big + (k * d_out + a));
+    }
+    sum
+}
+
+/// The Choi matrix `J` of a map in Kraus form, in `out[..(d_in d_out)^2]` (row-major).
+///
+/// `J[(i d_out + a), (j d_out + b)] = sum_m K_m[a][i] conj(K_m[b][j])`. The sum starts at 0
+/// and adds one operator after another, `m` ascending. Each operator is `d_out x d_in`,
+/// row-major, and the operators follow one another in `kraus`. The index is input first
+/// (`i d_out + a`).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"d_in"` when `d_in` is outside `1..=MAX_DIM`; `"d_out"` when
+/// `d_out` is outside that range or `d_in * d_out > MAX_DIM`; `"kraus"` when it is empty, its
+/// length is not a multiple of `d_in * d_out`, or an entry is not finite; `"out"` when it is
+/// shorter than `(d_in d_out)^2`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_diamond::Complex;
+/// let id = [
+///     Complex::one(), Complex::zero(),
+///     Complex::zero(), Complex::one(),
+/// ];
+/// let mut out = [Complex::zero(); 16];
+/// ricemath_diamond::choi::choi_from_kraus(2, 2, &id, &mut out).unwrap();
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[3].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[12].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[15].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[1].re.to_bits(), 0.0_f64.to_bits());
+/// ```
+pub fn choi_from_kraus<T: Float>(
+    d_in: usize,
+    d_out: usize,
+    kraus: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
+    let big = check_map_dims(d_in, d_out)?;
+    check_kraus(big, kraus)?;
+    check_room("out", out.len(), big * big)?;
+    write_choi(d_in, d_out, kraus, out);
+    Ok(())
+}
+
+/// The Choi matrix of the unitary channel `X -> u X u^dagger`, in `out[..d^4]` (row-major).
+///
+/// `J[(i d + a), (j d + b)] = u[a][i] conj(u[b][j])`. This is the Kraus formula with the one
+/// operator `u`, so the product is added to 0. `u` is `d x d`, row-major, and the index is
+/// input first.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"d"` when `d` is outside `1..=MAX_DIM` or `d * d > MAX_DIM`;
+/// `"u"` when it is not a `d x d` unitary (a length other than `d * d`, a non-finite entry, or
+/// `u^dagger u` farther than `2^-12` from `I`); `"out"` when it is shorter than `d^4`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_diamond::Complex;
+/// let id = [
+///     Complex::one(), Complex::zero(),
+///     Complex::zero(), Complex::one(),
+/// ];
+/// let mut out = [Complex::zero(); 16];
+/// ricemath_diamond::choi::choi_of_unitary(2, &id, &mut out).unwrap();
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[3].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[12].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[15].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[0].im.to_bits(), 0.0_f64.to_bits());
+/// ```
+pub fn choi_of_unitary<T: Float>(
+    d: usize,
+    u: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
+    check_dim("d", d)?;
+    let big = d * d;
+    if big > MAX_DIM {
+        return Err(invalid("d", "d * d must be at most MAX_DIM"));
+    }
+    check_unitary("u", d, u)?;
+    check_room("out", out.len(), big * big)?;
+    // The same sum as one Kraus operator, so the bits match `choi_from_kraus`.
+    write_choi(d, d, u, out);
+    Ok(())
+}
+
+/// The partial trace `Tr_out J` over the output, in `out[..d_in * d_in]` (row-major).
+///
+/// `out[i d_in + k] = sum_a J[(i d_out + a), (k d_out + a)]`. The sum starts at 0 and adds
+/// `a` ascending. `J` is any `(d_in d_out) x (d_in d_out)` matrix: every entry is read, not
+/// only the lower triangle. For a trace-preserving map the result is `I`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"d_in"` when `d_in` is outside `1..=MAX_DIM`; `"d_out"` when
+/// `d_out` is outside that range or `d_in * d_out > MAX_DIM`; `"j"` when its length is not
+/// `(d_in d_out)^2` or an entry is not finite; `"out"` when it is shorter than `d_in * d_in`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_diamond::Complex;
+/// let id = [
+///     Complex::one(), Complex::zero(),
+///     Complex::zero(), Complex::one(),
+/// ];
+/// let mut j = [Complex::zero(); 16];
+/// ricemath_diamond::choi::choi_of_unitary(2, &id, &mut j).unwrap();
+/// let mut out = [Complex::zero(); 4];
+/// ricemath_diamond::choi::choi_output_trace(2, 2, &j, &mut out).unwrap();
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[3].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[1].re.to_bits(), 0.0_f64.to_bits());
+/// assert_eq!(out[2].im.to_bits(), 0.0_f64.to_bits());
+/// ```
+pub fn choi_output_trace<T: Float>(
+    d_in: usize,
+    d_out: usize,
+    j: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
+    let big = check_map_dims(d_in, d_out)?;
+    check_values("j", j, big * big)?;
+    check_room("out", out.len(), d_in * d_in)?;
+    for i in 0..d_in {
+        for k in 0..d_in {
+            set(out, i * d_in + k, trace_entry(j, d_in, d_out, i, k));
+        }
+    }
+    Ok(())
+}
