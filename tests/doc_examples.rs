@@ -58,3 +58,134 @@ fn readme_indexes_every_root_function() {
         }
     }
 }
+
+#[test]
+fn guide_pages_have_required_sections_and_matching_rust_tests() {
+    // Given a guide, when its Rust block changes, then its runnable test must match.
+    let pages = [
+        include_str!("../docs/guide/unitary-channel-diamond-distance.md"),
+        include_str!("../docs/guide/pauli-depolarizing-diamond-distance.md"),
+        include_str!("../docs/guide/choi-matrix-from-kraus-operators.md"),
+        include_str!("../docs/guide/diamond-norm-bounds-from-choi-matrix.md"),
+    ];
+    let tests: String = include_str!("doc_examples.rs")
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect();
+    for page in pages {
+        assert!(page.lines().count() <= 70);
+        for section in [
+            "## Inputs",
+            "## Handle errors",
+            "## Accuracy",
+            "## Pitfalls",
+            "## Related",
+        ] {
+            assert!(page.contains(section), "missing {section}");
+        }
+        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1, "each guide needs one complete example");
+        for block in blocks {
+            let body: String = block
+                .split("```")
+                .next()
+                .unwrap_or_default()
+                .chars()
+                .filter(|c| !c.is_whitespace())
+                .collect();
+            assert!(tests.contains(&body), "guide example differs from its test");
+        }
+    }
+}
+
+#[test]
+fn unitary_channel_diamond_distance_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    // Given valid guide inputs, when the public API runs, then it returns the printed result.
+    use ricemath_diamond::{Complex, unitary_diamond_from_phases, unitary_diamond_qubit};
+    use std::io::Write;
+    // Eigenphases of U^dagger V, in radians: identity versus Pauli Z.
+    let phases = [0.0_f64, core::f64::consts::PI];
+    let distance = unitary_diamond_from_phases(&phases)?;
+    let one = Complex::<f64>::one();
+    let zero = Complex::zero();
+    let identity = [one, zero, zero, one];
+    let z = [one, zero, zero, -one];
+    let matrix_distance = unitary_diamond_qubit(&identity, &z)?;
+    assert!((distance - matrix_distance).abs() <= f64::EPSILON);
+    writeln!(std::io::stdout(), "Full diamond distance: {distance}")?;
+    Ok(())
+}
+
+#[test]
+fn pauli_depolarizing_diamond_distance_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    // Given valid guide inputs, when the public API runs, then it returns the printed result.
+    use ricemath_diamond::{depolarizing_diamond, pauli_channel_diamond};
+    use std::io::Write;
+    // Dimensionless Pauli probabilities in I, X, Y, Z order; one qubit.
+    let identity = [1.0_f64, 0.0, 0.0, 0.0];
+    let bit_flip = [0.0, 1.0, 0.0, 0.0];
+    let distance = pauli_channel_diamond(1, &identity, &bit_flip)?;
+    // Dimension count 2; dimensionless depolarizing strengths.
+    let depolarizing = depolarizing_diamond(2, 0.0_f64, 1.0)?;
+    assert!((0.0..=2.0).contains(&distance));
+    writeln!(
+        std::io::stdout(),
+        "Pauli: {distance}; depolarizing: {depolarizing}"
+    )?;
+    Ok(())
+}
+
+#[test]
+fn choi_matrix_from_kraus_operators_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    // Given valid guide inputs, when the public API runs, then it returns the printed result.
+    use ricemath_diamond::{Complex, choi_from_kraus, choi_of_unitary, choi_output_trace};
+    use std::io::Write;
+    // One dimensionless 2 by 2 Kraus operator: the identity channel.
+    let one = Complex::<f64>::one();
+    let zero = Complex::zero();
+    let kraus = [one, zero, zero, one];
+    let mut choi = [zero; 16];
+    choi_from_kraus(2, 2, &kraus, &mut choi)?;
+    let mut unitary_choi = [zero; 16];
+    choi_of_unitary(2, &kraus, &mut unitary_choi)?;
+    assert!(
+        choi.iter()
+            .zip(unitary_choi)
+            .all(|(a, b)| (*a - b).abs() <= f64::EPSILON)
+    );
+    let mut output_trace = [zero; 4];
+    choi_output_trace(2, 2, &choi, &mut output_trace)?;
+    assert!(
+        output_trace
+            .iter()
+            .zip(kraus)
+            .all(|(a, b)| (*a - b).abs() <= f64::EPSILON)
+    );
+    writeln!(
+        std::io::stdout(),
+        "Choi: {choi:?}; output trace: {output_trace:?}"
+    )?;
+    Ok(())
+}
+
+#[test]
+fn diamond_norm_bounds_from_choi_matrix_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    // Given valid guide inputs, when the public API runs, then it returns the printed result.
+    use ricemath_diamond::{Complex, choi_of_unitary, diamond_bounds, diamond_distance_bounds};
+    use std::io::Write;
+    let one = Complex::<f64>::one();
+    let zero = Complex::zero();
+    let identity = [one, zero, zero, one];
+    let x = [zero, one, one, zero];
+    // Dimensionless, input-first Choi matrices for two qubit channels.
+    let mut j_identity = [zero; 16];
+    let mut j_x = [zero; 16];
+    choi_of_unitary(2, &identity, &mut j_identity)?;
+    choi_of_unitary(2, &x, &mut j_x)?;
+    let norm = diamond_bounds(2, 2, &j_identity)?;
+    let distance = diamond_distance_bounds(2, 2, &j_identity, &j_x)?;
+    assert!(norm.lower <= norm.upper);
+    assert!(distance.lower <= distance.upper);
+    writeln!(std::io::stdout(), "Norm: {norm:?}; distance: {distance:?}")?;
+    Ok(())
+}
