@@ -3,3 +3,4 @@ Read the plan, existing replay helpers, and module tests to preserve their valid
 Prove the root API through a doc test, generate the report, and wire its comparison into the gate.
 Check a corrupted oracle value in a scratch copy and run the project gate before finishing.
 The replay helper already checks routes O/X and reports per-row failures; reuse it and catch validation panics to return exit code 1. The report needs all 23 functions, including the five seed functions.
+Root exports and the report now compile; replay passes for all 23 functions in both types. Clippy names four helper lints (dead_code, panic, indexing_slicing, print_stderr); the checker counts lint names, so the single module-level expectation requires baseline count 4, rather than the packet's suggested count 1.
