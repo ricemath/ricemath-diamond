@@ -47,9 +47,10 @@
 //! depolarizing_diamond:   g = |p - q|; f = d^2 (from_usize); result (g + g) * ((f - 1) / f)
 //! ```
 
+use crate::Complex;
 use crate::error::{Error, check_dim, invalid};
 use crate::float::Float;
-use crate::matrix::get_real;
+use crate::matrix::{get_real, set};
 
 fn pauli_count(n: usize) -> Result<usize, Error> {
     if !(1..=4).contains(&n) {
@@ -231,23 +232,19 @@ pub fn depolarizing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> 
 /// Exact diamond distance of Weyl maps with weights at index `x d + z`.
 ///
 /// # Usage
-///
 /// Supply `d^2` weights for `S^x C^z`; normalization is a caller precondition.
 ///
 /// # Errors
-///
 /// Returns [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, or `p`, `q`
 /// with the wrong length, nonfinite entries, or entries outside `[0, 1]`.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_diamond::pauli::weyl_channel_diamond;
 /// assert!(weyl_channel_diamond(1, &[1.0], &[1.0]).unwrap() < 1e-15);
 /// ```
 ///
 /// # See also
-///
 /// [`weyl_channel_choi`], [`pauli_channel_diamond`].
 pub fn weyl_channel_diamond<T: Float>(d: usize, p: &[T], q: &[T]) -> Result<T, Error> {
     check_dim("d", d)?;
@@ -263,22 +260,18 @@ pub fn weyl_channel_diamond<T: Float>(d: usize, p: &[T], q: &[T]) -> Result<T, E
 /// Exact diamond distance of `rho -> (1 - p) rho + p diag(rho)` maps.
 ///
 /// # Usage
-///
 /// Returns `2 |p - q| (d - 1) / d`, also for finite signed parameters.
 ///
 /// # Errors
-///
 /// Returns [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM` or nonfinite `p`, `q`.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_diamond::pauli::dephasing_diamond;
 /// assert!(dephasing_diamond(2, 0.0, 1.0).unwrap() > 0.99);
 /// ```
 ///
 /// # See also
-///
 /// [`weyl_channel_diamond`], [`depolarizing_diamond`].
 pub fn dephasing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
     check_dim("d", d)?;
@@ -292,17 +285,14 @@ pub fn dephasing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
 /// Input-first Choi matrix of a Weyl map, `W = S^x C^z`, index `x d + z`.
 ///
 /// # Usage
-///
 /// `S|i> = |i+1 mod d>` and `C|i> = exp(2 pi i i/d)|i>`.
 /// Supply `d^2` weights and room for `d^4` complex entries; the output tail is untouched.
 ///
 /// # Errors
-///
 /// Returns [`Error::InvalidInput`] for `d` outside `1..=4`, invalid `p` weights
 /// (length, finiteness, or range `[0, 1]`), or a short `out`, in argument order.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_diamond::{Complex, pauli::weyl_channel_choi};
 /// let mut j = [Complex::zero(); 1];
@@ -311,41 +301,32 @@ pub fn dephasing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
 /// ```
 ///
 /// # See also
-///
 /// [`weyl_channel_diamond`], [`crate::choi_output_trace`].
-pub fn weyl_channel_choi<T: Float>(
-    d: usize,
-    p: &[T],
-    out: &mut [crate::Complex<T>],
-) -> Result<(), Error> {
+pub fn weyl_channel_choi<T: Float>(d: usize, p: &[T], out: &mut [Complex<T>]) -> Result<(), Error> {
     if !(1..=4).contains(&d) {
         return Err(invalid("d", "must be in 1..=4"));
     }
     check_probabilities("p", p, d * d)?;
     crate::error::check_room("out", out.len(), d * d * d * d)?;
-    for i in 0..d {
-        for a in 0..d {
-            let x = (a + d - i) % d;
-            for j in 0..d {
-                for b in 0..d {
-                    let mut s = crate::Complex::zero();
-                    if x == (b + d - j) % d {
-                        for z in 0..d {
-                            let angle = T::from_f64(core::f64::consts::TAU)
-                                * T::from_usize(z)
-                                * (T::from_usize(i) - T::from_usize(j))
-                                / T::from_usize(d);
-                            let phase = if z == 0 || i == j {
-                                crate::Complex::one()
-                            } else {
-                                crate::Complex::new(angle.cos(), angle.sin())
-                            };
-                            s = s + phase.scale(get_real(p, x * d + z));
-                        }
-                    }
-                    crate::matrix::set(out, (i * d + a) * d * d + j * d + b, s);
+    for row in 0..d * d {
+        let (i, a) = (row / d, row % d);
+        let x = (a + d - i) % d;
+        for col in 0..d * d {
+            let (j, b) = (col / d, col % d);
+            let mut s = Complex::zero();
+            if x == (b + d - j) % d {
+                for z in 0..d {
+                    let tau_z = T::from_f64(core::f64::consts::TAU) * T::from_usize(z);
+                    let angle = tau_z * (T::from_usize(i) - T::from_usize(j)) / T::from_usize(d);
+                    let phase = if z == 0 || i == j {
+                        Complex::one()
+                    } else {
+                        Complex::new(angle.cos(), angle.sin())
+                    };
+                    s = s + phase.scale(get_real(p, x * d + z));
                 }
             }
+            set(out, row * d * d + col, s);
         }
     }
     Ok(())
