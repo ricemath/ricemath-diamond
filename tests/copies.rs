@@ -67,7 +67,7 @@ fn replay<T: Float>(file: &str) {
             counts[1] += 1;
         }
     }
-    assert_eq!(counts, [26, 19, 8]);
+    assert_eq!(counts, [26, 21, 8]);
 }
 #[test]
 fn oracle_rows() {

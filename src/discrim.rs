@@ -133,11 +133,9 @@ fn success<T: Float>(w: T, s: T) -> T {
     let t = (w * q) * (s * s);
     ((T::ONE + (g * g + t * T::from_f64(4.0)).sqrt()) * T::HALF).min(T::ONE)
 }
-
-/// Diamond distance of `copies` parallel uses of two unitary channels: `2 s_N`.
+/// Distance: `2 sin(N a/2)` for `N a < pi`, else 2; `a` is the shortest phase arc.
 /// # Usage
 /// Supply `1..=MAX_DIM` finite relative eigenphases in radians and a positive copy count.
-/// `s_N = sin(N a / 2)` until `N a >= pi`, then one; `a` is the shortest arc.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid `phases`, then for zero `copies`.
 /// # Examples
@@ -162,7 +160,7 @@ pub fn unitary_diamond_copies_from_phases<T: Float>(phases: &[T], copies: u32) -
 /// assert!(unitary_discrimination_copies_from_phases(0.5_f64, &[0.0, 1.0], 4).unwrap() > 0.99);
 /// ```
 /// # See also
-/// [`unitary_diamond_copies_from_phases`], [`unitary_discrimination_from_phases`].
+/// [`unitary_discrimination_from_phases`].
 pub fn unitary_discrimination_copies_from_phases<T: Float>(
     prior: T,
     phases: &[T],
@@ -176,8 +174,7 @@ pub fn unitary_discrimination_copies_from_phases<T: Float>(
 /// # Usage
 /// Supply `1..=MAX_DIM` finite relative eigenphases in radians.
 /// # Errors
-/// [`Error::InvalidInput`] for invalid `phases`; [`Error::NoValue`] for a zero arc
-/// or when no count through `u32::MAX` satisfies the threshold.
+/// [`Error::InvalidInput`] for phases; [`Error::NoValue`] for zero arc or counts above `u32::MAX`.
 /// # Examples
 /// ```
 /// use ricemath_diamond::discrim::copies_for_perfect_discrimination;

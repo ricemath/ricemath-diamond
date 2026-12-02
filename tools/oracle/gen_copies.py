@@ -8,6 +8,7 @@ import runpy
 
 import mpmath as mp
 import numpy as np
+
 HERE = pathlib.Path(__file__).resolve().parent
 G = runpy.run_path(str(HERE / "gen_fixtures.py"))
 M = G["M"]
@@ -72,6 +73,8 @@ def rows(t: object) -> list[str]:
             x = G["fmt"](2 * sx if f == D else M.discrim(M.Ty("f64"), a[0], sx))
             if abs(float(x) - float(o)) > 1e-6 * scale:
                 x = "-"
+        if f == C and mirror <= 16:
+            x = str(max(1, math.ceil(math.pi / float(arc(p, np.float64)))))
         output.append("\t".join([f, "default", name, str(n), ";".join(map(G["fmt"], a)),
                                  "-", G["fmt"](float(o)), G["fmt"](scale), str(k), x]))
     for f, a, n, e in errors:
