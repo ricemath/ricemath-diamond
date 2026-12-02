@@ -154,7 +154,6 @@ pub fn unitary_diamond_copies_from_phases<T: Float>(phases: &[T], copies: u32) -
 /// Optimal success probability with prior `prior` and `copies` parallel channel uses.
 /// # Usage
 /// Supply a finite prior in `[0, 1]`, finite relative eigenphases in radians, and positive copies.
-/// Returns `min(1, (1 + sqrt((1 - 2 w)^2 + 4 w (1 - w) s_N^2)) / 2)`.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid `prior`, then `phases`, then zero `copies`.
 /// # Examples
@@ -175,7 +174,7 @@ pub fn unitary_discrimination_copies_from_phases<T: Float>(
 }
 /// Smallest positive `N` such that `from_u32(N) * a >= pi` in the input float type.
 /// # Usage
-/// Supply `1..=MAX_DIM` finite relative eigenphases in radians. An arc at least pi gives one.
+/// Supply `1..=MAX_DIM` finite relative eigenphases in radians.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid `phases`; [`Error::NoValue`] for a zero arc
 /// or when no count through `u32::MAX` satisfies the threshold.
