@@ -88,11 +88,11 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     for t, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-        header = [f"# gen_copies.py 1.0; Python {platform.python_version()}; "
-                  f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; 60 digits",
+        header = [(f"# gen_copies.py 1.0; Python {platform.python_version()}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; 60 digits"),
                   "# bound: k eps scale; scale=max(1,abs(o),N*norm(phases)); copies exact in T",
-                  "# k: least power of two >= 8*mirror error/(eps*scale), at least 32; "
-                  "X bound 1e-6 scale; '-' means no X",
+                  ("# k: least power of two >= 8*mirror error/(eps*scale), at least 32; "
+                  "X bound 1e-6 scale; '-' means no X"),
                   "\t".join(G["COLUMNS"])]
         path = HERE.parent.parent / "tests" / "data" / f"copies{suffix}.tsv"
         path.parent.mkdir(exist_ok=True)
