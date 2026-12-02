@@ -1,7 +1,7 @@
 //! Stateless C interface with no allocation.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_diamond::{Complex, Error, Float};
+use ricemath_diamond::{Complex, DiamondBounds, Error, Float};
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -34,6 +34,23 @@ pub struct RmDiamondComplex<T> {
     pub re: T,
     /// Imaginary part.
     pub im: T,
+}
+/// C-compatible diamond-norm bounds.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmDiamondBounds<T> {
+    /// Lower bound.
+    pub lower: T,
+    /// Upper bound.
+    pub upper: T,
+}
+/// Copies core bounds to the C representation.
+#[must_use]
+pub fn bounds_of<T: Float>(b: &DiamondBounds<T>) -> RmDiamondBounds<T> {
+    RmDiamondBounds {
+        lower: b.lower,
+        upper: b.upper,
+    }
 }
 /// Copies a C complex number to the core representation.
 #[must_use]
@@ -200,6 +217,7 @@ macro_rules! ty {
     (in_real, $t:ty) => { *const $t }; (out_real, $t:ty) => { *mut $t };
     (in_complex, $t:ty) => { *const RmDiamondComplex<$t> };
     (out_complex, $t:ty) => { *mut RmDiamondComplex<$t> };
+    (out_bounds, $t:ty) => { *mut RmDiamondBounds<$t> };
 }
 macro_rules! is_null {
     (size, $a:ident) => {
@@ -450,6 +468,82 @@ export!("Helstrom success probability.", rm_diamond_helstrom_success, rm_diamond
 export!("Choi matrix from Kraus operators.", rm_diamond_choi_from_kraus, rm_diamond_choi_from_kraus_f32, kraus, (d_in: size, d_out: size, kraus: in_complex, kraus_len: size, out: out_complex, out_len: size));
 export!("Choi matrix of a unitary channel.", rm_diamond_choi_of_unitary, rm_diamond_choi_of_unitary_f32, choi_unitary, (d: size, u: in_complex, u_len: size, out: out_complex, out_len: size));
 export!("Partial trace over the Choi output.", rm_diamond_choi_output_trace, rm_diamond_choi_output_trace_f32, output_trace, (d_in: size, d_out: size, j: in_complex, j_len: size, out: out_complex, out_len: size));
+unsafe fn bounds<T: Float>(
+    d_in: usize,
+    d_out: usize,
+    j: *const RmDiamondComplex<T>,
+    j_len: usize,
+    out: *mut RmDiamondBounds<T>,
+) -> Result<(), Fail> {
+    inputs!(j, j_len);
+    let value = bounds_of(&ricemath_diamond::bounds::diamond_bounds(d_in, d_out, j)?);
+    // SAFETY: caller guarantees aligned output writable for one value.
+    unsafe { out.write(value) };
+    Ok(())
+}
+unsafe fn distance_bounds<T: Float>(
+    d_in: usize,
+    d_out: usize,
+    j1: *const RmDiamondComplex<T>,
+    j1_len: usize,
+    j2: *const RmDiamondComplex<T>,
+    j2_len: usize,
+    out: *mut RmDiamondBounds<T>,
+) -> Result<(), Fail> {
+    inputs!(j1, j1_len);
+    inputs!(j2, j2_len);
+    let value = bounds_of(&ricemath_diamond::bounds::diamond_distance_bounds(
+        d_in, d_out, j1, j2,
+    )?);
+    // SAFETY: caller guarantees aligned output writable for one value.
+    unsafe { out.write(value) };
+    Ok(())
+}
+macro_rules! witness_adapter {
+    ($name:ident, $core:ident, $input:ident, $len:ident) => {
+        unsafe fn $name<T: Float>(
+            d_in: usize,
+            d_out: usize,
+            j: *const RmDiamondComplex<T>,
+            j_len: usize,
+            $input: *const RmDiamondComplex<T>,
+            $len: usize,
+            out: *mut T,
+        ) -> Result<(), Fail> {
+            inputs!(j, j_len);
+            inputs!($input, $len);
+            let value = ricemath_diamond::witness::$core(d_in, d_out, j, $input)?;
+            // SAFETY: caller guarantees aligned output writable for one value.
+            unsafe { out.write(value) };
+            Ok(())
+        }
+    };
+}
+witness_adapter!(lower_at, diamond_lower_at, sigma, sigma_len);
+witness_adapter!(lower_product, diamond_lower_product, ket, ket_len);
+unsafe fn twirl<T: Float>(
+    n: usize,
+    j: *const RmDiamondComplex<T>,
+    j_len: usize,
+    out: *mut T,
+    out_len: usize,
+) -> Result<(), Fail> {
+    inputs!(j, j_len);
+    let mut work = [T::ZERO; RM_DIAMOND_MAX_DIM];
+    ricemath_diamond::twirl::pauli_twirl(n, j, room(&mut work, out_len))?;
+    // SAFETY: core validation established capacity for 4^n entries; work is distinct storage.
+    unsafe { core::ptr::copy_nonoverlapping(work.as_ptr(), out, 1 << (2 * n)) };
+    Ok(())
+}
+norm_adapter!(fidelity, average_gate_fidelity);
+// C group: Diamond bounds and input witnesses
+export!("Choi diamond-norm bounds.", rm_diamond_diamond_bounds, rm_diamond_diamond_bounds_f32, bounds, (d_in: size, d_out: size, j: in_complex, j_len: size, out: out_bounds));
+export!("Choi diamond-distance bounds.", rm_diamond_diamond_distance_bounds, rm_diamond_diamond_distance_bounds_f32, distance_bounds, (d_in: size, d_out: size, j1: in_complex, j1_len: size, j2: in_complex, j2_len: size, out: out_bounds));
+export!("Diamond lower bound at a reference state.", rm_diamond_diamond_lower_at, rm_diamond_diamond_lower_at_f32, lower_at, (d_in: size, d_out: size, j: in_complex, j_len: size, sigma: in_complex, sigma_len: size, out: out_real));
+export!("Diamond lower bound at a product input.", rm_diamond_diamond_lower_product, rm_diamond_diamond_lower_product_f32, lower_product, (d_in: size, d_out: size, j: in_complex, j_len: size, ket: in_complex, ket_len: size, out: out_real));
+// C group: Pauli twirl and fidelity
+export!("Pauli twirl probabilities.", rm_diamond_pauli_twirl, rm_diamond_pauli_twirl_f32, twirl, (n: size, j: in_complex, j_len: size, out: out_real, out_len: size));
+export!("Average gate fidelity against identity.", rm_diamond_average_gate_fidelity, rm_diamond_average_gate_fidelity_f32, fidelity, (d: size, j: in_complex, j_len: size, out: out_real));
 /// Returns the kind from an encoded error.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_diamond_error_kind(code: i32) -> i32 {
@@ -806,6 +900,127 @@ mod tests {
     }
     matrix_cases!(matrix_double; f64, rm_diamond_hermitian_eigenvalues, rm_diamond_hermitian_eigen, rm_diamond_psd_sqrt, rm_diamond_trace_norm, rm_diamond_operator_norm, rm_diamond_helstrom_success, rm_diamond_choi_from_kraus, rm_diamond_choi_of_unitary, rm_diamond_choi_output_trace);
     matrix_cases!(matrix_single; f32, rm_diamond_hermitian_eigenvalues_f32, rm_diamond_hermitian_eigen_f32, rm_diamond_psd_sqrt_f32, rm_diamond_trace_norm_f32, rm_diamond_operator_norm_f32, rm_diamond_helstrom_success_f32, rm_diamond_choi_from_kraus_f32, rm_diamond_choi_of_unitary_f32, rm_diamond_choi_output_trace_f32);
+    macro_rules! bound_check {
+        ($f:ident, $code:expr, $expected:expr; $($arg:expr),*) => {{
+            let expected = $expected;
+            let mut out = RmDiamondBounds { lower: T::from_f64(-99.0), upper: T::from_f64(77.0) };
+            // SAFETY: inputs live through the call; oversized inputs are rejected before reads.
+            let code = unsafe { $f($($arg,)* &raw mut out, core::ptr::null_mut()) };
+            assert_eq!(code, $code);
+            assert_eq!([out.lower.to_bits(), out.upper.to_bits()], [expected.lower.to_bits(), expected.upper.to_bits()]);
+        }};
+    }
+    macro_rules! bounds_cases {
+        ($module:ident; $t:ty, $bounds:ident, $distance:ident, $at:ident, $product:ident, $twirl:ident, $fidelity:ident) => {
+            mod $module {
+                use super::*;
+                type T = $t;
+                fn c(re: T) -> RmDiamondComplex<T> { RmDiamondComplex { re, im: T::ZERO } }
+                fn channels() -> ([Complex<T>; 16], [Complex<T>; 16]) {
+                    let (one, zero) = (Complex::one(), Complex::zero());
+                    let h = Float::sqrt(T::HALF);
+                    let mut j1 = [zero; 16];
+                    let mut jt = [zero; 16];
+                    ricemath_diamond::choi_of_unitary(2, &[one, zero, zero, one], &mut j1).unwrap();
+                    ricemath_diamond::choi_of_unitary(2, &[one, zero, zero, Complex::new(h, h)], &mut jt).unwrap();
+                    (j1, jt)
+                }
+                #[test]
+                fn bounds_witness_twirl_core_bits() {
+                    let (j1, jt) = channels();
+                    let j = core::array::from_fn::<_, 16, _>(|i| j1[i] - jt[i]);
+                    let (a, b, diff) = (j1.map(|x| complex_of(&x)), jt.map(|x| complex_of(&x)), j.map(|x| complex_of(&x)));
+                    bound_check!($bounds, 0, bounds_of(&ricemath_diamond::diamond_bounds(2, 2, &j).unwrap()); 2, 2, diff.as_ptr(), 16);
+                    bound_check!($distance, 0, bounds_of(&ricemath_diamond::diamond_distance_bounds(2, 2, &j1, &jt).unwrap()); 2, 2, a.as_ptr(), 16, b.as_ptr(), 16);
+                    for sigma in [[c(0.5), c(0.0), c(0.0), c(0.5)], [c(1.0), c(0.0), c(0.0), c(0.0)]] {
+                        check!(T; $at, ricemath_diamond::diamond_lower_at(2, 2, &j, &sigma.map(|x| complex(&x))).unwrap(), 2, 2, diff.as_ptr(), 16, sigma.as_ptr(), 4);
+                    }
+                    let ket = [c(1.0), c(0.0)];
+                    check!(T; $product, ricemath_diamond::diamond_lower_product(2, 2, &j, &ket.map(|x| complex(&x))).unwrap(), 2, 2, diff.as_ptr(), 16, ket.as_ptr(), 2);
+                    for input in [j1, jt] {
+                        let data = input.map(|x| complex_of(&x));
+                        let mut expected = [marker!(real); 6];
+                        ricemath_diamond::pauli_twirl(1, &input, &mut expected).unwrap();
+                        buffer!(real, $twirl, expected, 0; 1, data.as_ptr(), 16);
+                        check!(T; $fidelity, ricemath_diamond::average_gate_fidelity(2, &input).unwrap(), 2, data.as_ptr(), 16);
+                    }
+                }
+                #[test]
+                fn bounds_witness_twirl_exact_values() {
+                    let two = [c(2.0)];
+                    let neg = [c(-2.0)];
+                    let one = [c(1.0)];
+                    bound_check!($bounds, 0, RmDiamondBounds { lower: T::TWO, upper: T::TWO }; 1, 1, two.as_ptr(), 1);
+                    check!(T; $at, T::TWO, 1, 1, neg.as_ptr(), 1, one.as_ptr(), 1);
+                    check!(T; $product, T::TWO, 1, 1, neg.as_ptr(), 1, one.as_ptr(), 1);
+                    let (j1, _) = channels();
+                    buffer!(real, $twirl, [T::ONE, T::ZERO, T::ZERO, T::ZERO], 0; 1, j1.map(|x| complex_of(&x)).as_ptr(), 16);
+                    check!(T; $fidelity, T::ONE, 1, one.as_ptr(), 1);
+                }
+                #[test]
+                fn bounds_witness_twirl_errors() {
+                    let (j1, _) = channels();
+                    let a = j1.map(|x| complex_of(&x));
+                    for (di, dout, len, code) in [(0, 2, 16, 257), (4, 5, 16, 513), (2, 2, 15, 769), (2, 2, 257, 769)] {
+                        bound_check!($bounds, code, RmDiamondBounds { lower: marker!(real), upper: T::from_f64(77.0) }; di, dout, a.as_ptr(), len);
+                    }
+                    let mut bad = a;
+                    bad[1] = c(1.0);
+                    bound_check!($distance, 1281, RmDiamondBounds { lower: marker!(real), upper: T::from_f64(77.0) }; 2, 2, a.as_ptr(), 16, bad.as_ptr(), 16);
+                    let sigma = [c(0.5), c(0.0), c(0.0), c(0.4)];
+                    let ket = [c(1.0); 2];
+                    check!(@bad T; 1281, $at, 2, 2, a.as_ptr(), 16, sigma.as_ptr(), 4);
+                    check!(@bad T; 1281, $product, 2, 2, a.as_ptr(), 16, ket.as_ptr(), 2);
+                    buffer!(real, $twirl, [marker!(real); 4], 257; 3, a.as_ptr(), 16);
+                    buffer!(real, $twirl, [marker!(real); 3], 1025; 1, a.as_ptr(), 16);
+                    check!(@bad T; 257, $fidelity, 5, a.as_ptr(), 16);
+                    bound_check!($distance, 1283, RmDiamondBounds { lower: marker!(real), upper: T::from_f64(77.0) }; 2, 2, a.as_ptr(), 16, core::ptr::null(), 16);
+                    // SAFETY: null output pointers are rejected before access.
+                    assert_eq!(unsafe { $twirl(1, a.as_ptr(), 16, core::ptr::null_mut(), 4, core::ptr::null_mut()) }, 1027);
+                    // SAFETY: null output pointers are rejected before access.
+                    assert_eq!(unsafe { $bounds(2, 2, a.as_ptr(), 16, core::ptr::null_mut(), core::ptr::null_mut()) }, 1283);
+                }
+                #[test]
+                fn bounds_twirl_details() {
+                    let (j1, _) = channels();
+                    let a = j1.map(|x| complex_of(&x));
+                    let mut bad = a;
+                    bad[1] = c(1.0);
+                    for (b, code, reason) in [(bad.as_ptr(), 1281, "must be Hermitian"), (core::ptr::null(), 1283, "the pointer is null")] {
+                        for with_detail in [true, false] {
+                            let mut detail = junk();
+                            let dp = if with_detail { &raw mut detail } else { core::ptr::null_mut() };
+                            let mut out = RmDiamondBounds { lower: marker!(real), upper: T::from_f64(77.0) };
+                            // SAFETY: null input is rejected; other arrays and output storage are valid.
+                            assert_eq!(unsafe { $distance(2, 2, a.as_ptr(), 16, b, 16, &raw mut out, dp) }, code);
+                            assert_eq!([out.lower.to_bits(), out.upper.to_bits()], [marker!(real).to_bits(), T::from_f64(77.0).to_bits()]);
+                            if with_detail { assert_eq!((detail.code, detail.set, str_of(&detail.field), str_of(&detail.reason)), (code, 0, "j2", reason)); }
+                        }
+                    }
+                    for with_detail in [true, false] {
+                        let mut detail = junk();
+                        let dp = if with_detail { &raw mut detail } else { core::ptr::null_mut() };
+                        let mut out = [marker!(real); 4];
+                        // SAFETY: all arrays and distinct detail storage are valid.
+                        assert_eq!(unsafe { $twirl(3, a.as_ptr(), 16, out.as_mut_ptr(), 4, dp) }, 257);
+                        assert_eq!(out.map(T::to_bits), [marker!(real); 4].map(T::to_bits));
+                        if with_detail { assert_eq!((detail.code, detail.set, str_of(&detail.field), str_of(&detail.reason)), (257, 0, "n", "must be in 1 ..= 2")); }
+                    }
+                }
+            }
+        };
+    }
+    bounds_cases!(bounds_double; f64, rm_diamond_diamond_bounds, rm_diamond_diamond_distance_bounds, rm_diamond_diamond_lower_at, rm_diamond_diamond_lower_product, rm_diamond_pauli_twirl, rm_diamond_average_gate_fidelity);
+    bounds_cases!(bounds_single; f32, rm_diamond_diamond_bounds_f32, rm_diamond_diamond_distance_bounds_f32, rm_diamond_diamond_lower_at_f32, rm_diamond_diamond_lower_product_f32, rm_diamond_pauli_twirl_f32, rm_diamond_average_gate_fidelity_f32);
+    #[test]
+    fn bounds_layout() {
+        assert_eq!(size_of::<RmDiamondBounds<f64>>(), 16);
+        assert_eq!(core::mem::offset_of!(RmDiamondBounds<f64>, lower), 0);
+        assert_eq!(core::mem::offset_of!(RmDiamondBounds<f64>, upper), 8);
+        assert_eq!(size_of::<RmDiamondBounds<f32>>(), 8);
+        assert_eq!(core::mem::offset_of!(RmDiamondBounds<f32>, lower), 0);
+        assert_eq!(core::mem::offset_of!(RmDiamondBounds<f32>, upper), 4);
+    }
     #[test]
     fn codes_names_version_layout() {
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &["d"]), 2);
