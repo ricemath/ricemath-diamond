@@ -133,3 +133,110 @@ fn success<T: Float>(w: T, s: T) -> T {
     let t = (w * q) * (s * s);
     ((T::ONE + (g * g + t * T::from_f64(4.0)).sqrt()) * T::HALF).min(T::ONE)
 }
+
+/// Diamond distance of `copies` parallel uses of two unitary channels: `2 s_N`.
+/// # Usage
+/// Supply `1..=MAX_DIM` finite relative eigenphases in radians and a positive copy count.
+/// Here `s_N = sin(N a / 2)` until `N a >= pi`, then one; `a` is the shortest arc.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid `phases`, then for zero `copies`.
+/// # Examples
+/// ```
+/// use ricemath_diamond::discrim::unitary_diamond_copies_from_phases;
+/// assert!(unitary_diamond_copies_from_phases(&[0.0_f64, 1.0], 4).unwrap() > 1.99);
+/// ```
+/// # See also
+/// [`copies_for_perfect_discrimination`], [`unitary_discrimination_copies_from_phases`].
+pub fn unitary_diamond_copies_from_phases<T: Float>(phases: &[T], copies: u32) -> Result<T, Error> {
+    check_phases(phases)?;
+    Ok(T::TWO * copies_sine(phases, copies)?)
+}
+
+/// Optimal success probability with prior `prior` and `copies` parallel channel uses.
+/// # Usage
+/// Supply a finite prior in `[0, 1]`, finite relative eigenphases in radians, and positive copies.
+/// Returns `min(1, (1 + sqrt((1 - 2 w)^2 + 4 w (1 - w) s_N^2)) / 2)`.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid `prior`, then `phases`, then zero `copies`.
+/// # Examples
+/// ```
+/// use ricemath_diamond::discrim::unitary_discrimination_copies_from_phases;
+/// assert!(unitary_discrimination_copies_from_phases(0.5_f64, &[0.0, 1.0], 4).unwrap() > 0.99);
+/// ```
+/// # See also
+/// [`unitary_diamond_copies_from_phases`], [`unitary_discrimination_from_phases`].
+pub fn unitary_discrimination_copies_from_phases<T: Float>(
+    prior: T,
+    phases: &[T],
+    copies: u32,
+) -> Result<T, Error> {
+    check_prior(prior)?;
+    check_phases(phases)?;
+    Ok(success(prior, copies_sine(phases, copies)?))
+}
+
+/// Smallest positive `N` such that `from_u32(N) * a >= pi` in the input float type.
+/// # Usage
+/// Supply `1..=MAX_DIM` finite relative eigenphases in radians. An arc at least pi gives one.
+/// Integer conversion and the threshold comparison use `T`, including its rounding.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid `phases`; [`Error::NoValue`] for a zero arc
+/// or when no count through `u32::MAX` satisfies the threshold.
+/// # Examples
+/// ```
+/// use ricemath_diamond::discrim::copies_for_perfect_discrimination;
+/// assert_eq!(copies_for_perfect_discrimination(&[0.0_f64, 1.0]).unwrap(), 4);
+/// ```
+/// # See also
+/// [`unitary_diamond_copies_from_phases`], [`unitary_discrimination_copies_from_phases`].
+pub fn copies_for_perfect_discrimination<T: Float>(phases: &[T]) -> Result<u32, Error> {
+    check_phases(phases)?;
+    let a = copies_arc(phases);
+    let pi = T::from_f64(core::f64::consts::PI);
+    if a >= pi {
+        return Ok(1);
+    }
+    if a <= T::ZERO || T::from_u32(u32::MAX) * a < pi {
+        return Err(Error::NoValue { reason: "no perfect discrimination within u32 copies" });
+    }
+    let (mut lo, mut hi) = (1, u32::MAX);
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2;
+        if T::from_u32(mid) * a >= pi { hi = mid; } else { lo = mid + 1; }
+    }
+    Ok(lo)
+}
+
+fn copies_sine<T: Float>(phases: &[T], copies: u32) -> Result<T, Error> {
+    if copies == 0 { return Err(invalid("copies", "must be positive")); }
+    let b = T::from_u32(copies) * copies_arc(phases);
+    Ok(if b >= T::from_f64(core::f64::consts::PI) { T::ONE } else { (b * T::HALF).sin() })
+}
+
+// Steps 1-4 of unitary's arc method, retaining the arc before applying sine.
+fn copies_arc<T: Float>(phases: &[T]) -> T {
+    use crate::matrix::{get_real, set_real};
+    let tau = T::from_f64(core::f64::consts::TAU);
+    let n = phases.len();
+    let mut x = [T::ZERO; crate::MAX_DIM];
+    for (k, &theta) in phases.iter().enumerate() {
+        let mut r = theta - tau * (theta / tau).floor();
+        if r >= tau || r < T::ZERO { r = T::ZERO; }
+        let mut j = k;
+        while j > 0 && get_real(&x, j - 1) > r {
+            let prev = get_real(&x, j - 1);
+            set_real(&mut x, j, prev);
+            j -= 1;
+        }
+        set_real(&mut x, j, r);
+    }
+    let first = get_real(&x, 0);
+    let last = get_real(&x, n - 1);
+    let mut best = (first + tau) - last;
+    let mut at = n - 1;
+    for k in 0..n - 1 {
+        let gap = get_real(&x, k + 1) - get_real(&x, k);
+        if gap > best { best = gap; at = k; }
+    }
+    if at == n - 1 { last - first } else { (get_real(&x, at) + tau) - get_real(&x, at + 1) }
+}
