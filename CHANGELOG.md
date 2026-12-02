@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, no_std build, generated header `capi/include/ricemath_diamond.h`, 23 functions in f64 and f32, stateless error codes, caller-owned error details, not published).
+
 ## 0.1.0
 
 First release, prepared and not yet published. Diamond-norm math for `f32` and `f64` without an SDP
