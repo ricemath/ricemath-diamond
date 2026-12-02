@@ -1,5 +1,10 @@
 package diamond
 
+// Parsers panic on malformed fields; '-' denotes no values. args rounds to T.
+// cm drops an odd final real; split clamps n. closeValue uses k*eps*max(1,|b|).
+// maxDiff returns infinity for unequal lengths and ignores NaN differences.
+// Replays preserve k*eps*scale for O and add max|x-o| for X; errors match kind/name.
+
 import (
 	"errors"
 	"fmt"
@@ -7,22 +12,15 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-
-	"github.com/ricemath/ricemath-diamond-rust/go/internal/fixture"
 )
 
-// must keeps malformed fixture fields fatal, matching the Rust parser.
 func must[T any](v T, err error) T {
 	if err != nil {
 		panic(err)
 	}
 	return v
 }
-
-// num parses nan, inf, -inf and round-trip decimal text.
 func num(field string) float64 { return must(strconv.ParseFloat(field, 64)) }
-
-// fields parses semicolon-separated values; a dash means no values.
 func fields[T any](field string, parse func(string) T) []T {
 	if field == "-" {
 		return nil
@@ -45,16 +43,11 @@ func ints(field string) []int {
 	})
 }
 
-// args rounds each parsed value to T; fixture arguments are exactly f32 values.
 func args[T Float](field string) []T {
 	return fields(field, func(p string) T { return T(num(p)) })
 }
-
-// within is err <= bound, false for NaN.
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
-
-// cm drops an unmatched last real value.
 func cm[T Float](a []T) []Complex[T] {
 	out := make([]Complex[T], len(a)/2)
 	for i := range out {
@@ -71,19 +64,15 @@ func flat[T Float](z []Complex[T]) []T {
 	return out
 }
 
-// split cuts n to the slice length.
 func split[T any](a []T, n int) ([]T, []T) {
 	n = min(n, len(a))
 	return a[:n], a[n:]
 }
 func zeros[T Float](n int) []Complex[T] { return make([]Complex[T], n) }
-
-// closeValue checks |a-b| <= k eps max(1, |b|), using f64 differences.
 func closeValue[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Max(1, math.Abs(float64(b))))
 }
 
-// maxDiff is infinite for different lengths. NaN differences are ignored as by Rust f64::max.
 func maxDiff[T Float](a []T, b []float64) float64 {
 	if len(a) != len(b) {
 		return math.Inf(1)
@@ -110,7 +99,6 @@ func replayTable[T Float](t *testing.T) *fixture.Table {
 	return must(fixture.Read("../tests/fixtures/" + file))
 }
 
-// errorMatches checks both the variant and input name, never the reason text.
 func errorMatches(want string, err error) bool {
 	if name, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
 		var e *InvalidInputError
@@ -121,7 +109,7 @@ func errorMatches(want string, err error) bool {
 }
 
 // valueChecks preserves routes O and X: k eps scale, and that bound + max |x-o|.
-func valueChecks[T Float](r []string, table *fixture.Table, y []T, report *replayReport) []string {
+func valueChecks[T Float](at string, r []string, table *fixture.Table, y []T, report *replayReport) []string {
 	o := nums(r[table.Col("o")])
 	unit := eps[T]() * num(r[table.Col("scale")])
 	bound := num(r[table.Col("k")]) * unit
@@ -129,13 +117,13 @@ func valueChecks[T Float](r []string, table *fixture.Table, y []T, report *repla
 	report.worst = math.Max(report.worst, diff/unit)
 	var failures []string
 	if !within(diff, bound) {
-		failures = append(failures, fmt.Sprintf("route O: error %e, bound %e (%d values, oracle %d)", diff, bound, len(y), len(o)))
+		failures = append(failures, fmt.Sprintf(at+": route O: error %e, bound %e (%d values, oracle %d)", diff, bound, len(y), len(o)))
 	}
 	if field := r[table.Col("x")]; field != "-" {
 		x := nums(field)
 		report.xRows++
 		if !within(maxDiff(y, x), bound+maxDiff(x, o)) {
-			failures = append(failures, fmt.Sprintf("route X: error %e", maxDiff(y, x)))
+			failures = append(failures, fmt.Sprintf(at+": route X: error %e", maxDiff(y, x)))
 		}
 	}
 	return failures
@@ -161,9 +149,7 @@ func replayRows[T Float](table *fixture.Table, function string, f replayFunc[T])
 		} else if err != nil {
 			failures = append(failures, fmt.Sprintf("%s: expected value, got %v", at, err))
 		} else {
-			for _, failure := range valueChecks(r, table, y, &report) {
-				failures = append(failures, at+": "+failure)
-			}
+			failures = append(failures, valueChecks(at, r, table, y, &report)...)
 		}
 	}
 	if report.rows == 0 {
@@ -176,7 +162,6 @@ func failureMessage(failures []string) string {
 	return fmt.Sprintf("failed rows (%d):\n%s", len(failures), strings.Join(failures, "\n"))
 }
 
-// replay accepts every fixture argument shape through a function value; adapters handle output slices.
 func replay[T Float](t *testing.T, function string, f replayFunc[T]) replayReport {
 	t.Helper()
 	report, failures := replayRows(replayTable[T](t), function, f)
@@ -187,7 +172,6 @@ func replay[T Float](t *testing.T, function string, f replayFunc[T]) replayRepor
 	return report
 }
 
-// replayMatrix adapts a dimension and complex input/output slices.
 func replayMatrix[T Float](f func(int, []Complex[T], []Complex[T]) error, size func([]int) int) replayFunc[T] {
 	return func(_ string, i []int, a []T) ([]T, error) {
 		out := zeros[T](size(i))
@@ -196,7 +180,6 @@ func replayMatrix[T Float](f func(int, []Complex[T], []Complex[T]) error, size f
 	}
 }
 
-// replayMap adapts two dimensions and complex input/output slices.
 func replayMap[T Float](f func(int, int, []Complex[T], []Complex[T]) error, size func([]int) int) replayFunc[T] {
 	return func(_ string, i []int, a []T) ([]T, error) {
 		out := zeros[T](size(i))

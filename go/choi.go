@@ -30,12 +30,10 @@ func writeChoi[T Float](dIn, dOut int, kraus, out []Complex[T]) {
 	}
 }
 
-// ChoiFromKraus writes the dimensionless, unnormalized J = sum_m |K_m>><<K_m|.
-// Kraus blocks are row-major dOut by dIn; J uses input-first index i*dOut+a.
-// Dimensions must be in 1..MaxDim with product <= MaxDim. The output needs
-// (dIn*dOut)^2 entries; its tail is unchanged. Trace preservation is not checked.
-// InvalidInputError names d_in, d_out, kraus (empty, wrong block length or
-// nonfinite), or out (too short), checked in that order.
+// ChoiFromKraus writes dimensionless J = sum_m |K_m>><<K_m|, unnormalized.
+// Kraus blocks are row-major dOut by dIn; J has input-first index i*dOut+a.
+// InvalidInputError checks d_in, d_out (1..MaxDim, product <= MaxDim), kraus
+// (nonempty finite whole blocks), then out (at least (dIn*dOut)^2; tail unchanged).
 func ChoiFromKraus[T Float](dIn, dOut int, kraus, out []Complex[T]) error {
 	big, err := checkMapDims(dIn, dOut)
 	if err != nil {
@@ -54,17 +52,14 @@ func ChoiFromKraus[T Float](dIn, dOut int, kraus, out []Complex[T]) error {
 	return nil
 }
 
-// ChoiOfUnitary writes the dimensionless J = |u>><<u| of X -> u X u^dagger.
-// J is unnormalized (trace d), row-major, with input-first index i*d+a.
-// InvalidInputError names d (outside 1..MaxDim or d*d > MaxDim), u (not
-// exactly d*d finite entries or u^dagger u differs from I by more than 2^-12
-// per entry), then out (fewer than d^4 entries). The output tail is unchanged.
+// ChoiOfUnitary writes dimensionless J = |u>><<u|, trace d, input first.
+// InvalidInputError checks d (1..MaxDim, d*d <= MaxDim), u (d*d finite entries,
+// u^dagger*u within 2^-12 of I per entry), then out (d^4 entries; tail unchanged).
 func ChoiOfUnitary[T Float](d int, u, out []Complex[T]) error {
 	if err := checkDim("d", d); err != nil {
 		return err
 	}
-	big := d * d
-	if big > MaxDim {
+	if d*d > MaxDim {
 		return &InvalidInputError{Name: "d", Reason: "d * d must be at most MAX_DIM"}
 	}
 	if err := checkUnitary("u", d, u); err != nil {
@@ -73,11 +68,9 @@ func ChoiOfUnitary[T Float](d int, u, out []Complex[T]) error {
 	return ChoiFromKraus(d, d, u, out)
 }
 
-// ChoiOutputTrace writes the dimensionless Tr_out J, with entry
-// out[i*dIn+k] = sum_a J[(i*dOut+a),(k*dOut+a)], summing a in ascending order.
-// J may be non-Hermitian. The output is row-major; its tail is unchanged.
-// InvalidInputError names d_in, d_out (each in 1..MaxDim, product <= MaxDim),
-// j (not exactly (dIn*dOut)^2 finite entries), then out (fewer than dIn^2 entries).
+// ChoiOutputTrace writes dimensionless out[i*dIn+k] = sum_a J[i*dOut+a,k*dOut+a].
+// InvalidInputError checks d_in, d_out (1..MaxDim, product <= MaxDim), j (exactly
+// (dIn*dOut)^2 finite entries), then out (dIn^2 entries; tail unchanged).
 func ChoiOutputTrace[T Float](dIn, dOut int, j, out []Complex[T]) error {
 	big, err := checkMapDims(dIn, dOut)
 	if err != nil {
@@ -89,14 +82,13 @@ func ChoiOutputTrace[T Float](dIn, dOut int, j, out []Complex[T]) error {
 	if err := checkRoom("out", len(out), dIn*dIn); err != nil {
 		return err
 	}
-	for i := 0; i < dIn; i++ {
-		for k := 0; k < dIn; k++ {
-			sum := ComplexZero[T]()
-			for a := 0; a < dOut; a++ {
-				sum = sum.Add(get(j, (i*dOut+a)*big+k*dOut+a))
-			}
-			set(out, i*dIn+k, sum)
+	for n := 0; n < dIn*dIn; n++ {
+		i, k := n/dIn, n%dIn
+		sum := ComplexZero[T]()
+		for a := 0; a < dOut; a++ {
+			sum = sum.Add(get(j, (i*dOut+a)*big+k*dOut+a))
 		}
+		set(out, n, sum)
 	}
 	return nil
 }
