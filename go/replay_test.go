@@ -3,12 +3,11 @@ package diamond
 import (
 	"errors"
 	"fmt"
+	"github.com/ricemath/ricemath-diamond-rust/go/internal/fixture"
 	"math"
 	"strconv"
 	"strings"
 	"testing"
-
-	"github.com/ricemath/ricemath-diamond-rust/go/internal/fixture"
 )
 
 // num parses nan, inf, -inf and shortest round-trip decimal text.
@@ -20,40 +19,32 @@ func num(field string) float64 {
 	return v
 }
 
-// nums parses semicolon-separated numbers; a dash means no values.
-func nums(field string) []float64 {
-	v, err := fixture.Floats(field, ";")
-	if err != nil {
-		panic(err)
-	}
-	return v
-}
-
-// ints parses nonnegative integer arguments; a dash means none.
-func ints(field string) []int {
+// fields parses semicolon-separated values; a dash means no values.
+func fields[T any](field string, parse func(string) T) []T {
 	if field == "-" {
 		return nil
 	}
 	parts := strings.Split(field, ";")
-	out := make([]int, len(parts))
+	out := make([]T, len(parts))
 	for i, p := range parts {
+		out[i] = parse(p)
+	}
+	return out
+}
+func nums(field string) []float64 { return fields(field, num) }
+func ints(field string) []int {
+	return fields(field, func(p string) int {
 		v, err := strconv.Atoi(p)
 		if err != nil || v < 0 {
 			panic("bad integer: " + p)
 		}
-		out[i] = v
-	}
-	return out
+		return v
+	})
 }
 
-// args rounds the float arguments to T (fixture arguments are exactly f32 values).
+// args rounds each parsed value to T; fixture arguments are exactly f32 values.
 func args[T Float](field string) []T {
-	v := nums(field)
-	out := make([]T, len(v))
-	for i, x := range v {
-		out[i] = T(x)
-	}
-	return out
+	return fields(field, func(p string) T { return T(num(p)) })
 }
 
 // within is err <= bound, false for NaN.
@@ -68,7 +59,6 @@ func cm[T Float](a []T) []Complex[T] {
 	}
 	return out
 }
-
 func flat[T Float](z []Complex[T]) []T {
 	out := make([]T, 2*len(z))
 	for i, v := range z {
@@ -82,7 +72,6 @@ func split[T any](a []T, n int) ([]T, []T) {
 	n = min(n, len(a))
 	return a[:n], a[n:]
 }
-
 func zeros[T Float](n int) []Complex[T] { return make([]Complex[T], n) }
 
 // closeValue checks |a-b| <= k eps max(1, |b|), using f64 differences.
@@ -109,7 +98,6 @@ type replayReport struct {
 	rows, errorRows, xRows int
 	worst                  float64 // Largest route O error in units of eps * scale; the bound is k.
 }
-
 type replayFunc[T Float] func(string, []int, []T) ([]T, error)
 
 func replayTable[T Float](t *testing.T) *fixture.Table {
@@ -165,7 +153,7 @@ func replayRows[T Float](table *fixture.Table, function string, f replayFunc[T])
 			continue
 		}
 		report.rows++
-		at := fmt.Sprintf("%s variant=%s case=%s ints=%s", function, r[table.Col("variant")], r[table.Col("case")], r[table.Col("ints")])
+		at := function + " " + strings.Join(r[1:4], " ")
 		y, err := f(r[table.Col("variant")], ints(r[table.Col("ints")]), args[T](r[table.Col("args")]))
 		want := r[table.Col("error")]
 		if want != "-" {
@@ -188,23 +176,17 @@ func replayRows[T Float](table *fixture.Table, function string, f replayFunc[T])
 	}
 	return report, failures
 }
-
 func failureMessage(failures []string) string {
 	return fmt.Sprintf("failed rows (%d):\n%s", len(failures), strings.Join(failures, "\n"))
-}
-
-func finish(t *testing.T, failures []string) {
-	t.Helper()
-	if len(failures) > 0 {
-		t.Errorf("%s", failureMessage(failures))
-	}
 }
 
 // replay accepts every fixture argument shape through a function value; adapters handle output slices.
 func replay[T Float](t *testing.T, function string, f replayFunc[T]) replayReport {
 	t.Helper()
 	report, failures := replayRows(replayTable[T](t), function, f)
-	finish(t, failures)
+	if len(failures) > 0 {
+		t.Errorf("%s", failureMessage(failures))
+	}
 	t.Logf("%s %T: %+v", function, T(0), report)
 	return report
 }

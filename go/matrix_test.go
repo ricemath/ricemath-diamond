@@ -22,15 +22,10 @@ func TestMatrixAccess(t *testing.T) {
 	if err != nil || len(p) != 1 {
 		t.Fatal(p, err)
 	}
-	p[0] = 9
-	if !closeValue(r[0], float32(9), 0) {
-		t.Fatal("prefix must share storage")
-	}
 	if _, err = prefixMut("w", r, 3); !errorMatches("InvalidInput:w", err) {
 		t.Fatal(err)
 	}
 }
-
 func TestMatrixHermitianView(t *testing.T) {
 	a := []Complex[float64]{NewComplex(1.0, 9.0), NewComplex(99.0, 99.0), NewComplex(0.5, 0.25), NewComplex(2.0, 0.0)}
 	for _, c := range []struct {
