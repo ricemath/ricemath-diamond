@@ -5,19 +5,22 @@ import math
 import pathlib
 import platform
 import runpy
+from collections.abc import Callable
+from typing import Any, TypeVar
 
-import mpmath as mp
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
 G = runpy.run_path(str(HERE / "gen_fixtures.py"))
+mp = G["mp"]
 M = G["M"]
 D = "unitary_diamond_copies_from_phases"
 S = "unitary_discrimination_copies_from_phases"
 C = "copies_for_perfect_discrimination"
+Scalar = TypeVar("Scalar", np.float32, np.float64)
 
 
-def arc(p: list, t: object) -> object:
+def arc(p: list[Any], t: Callable[[Any], Scalar]) -> Scalar:
     """Shortest arc in mpmath or in a specified numpy float type."""
     tau = t(2 * mp.pi)
     x = sorted(t(t(v) - t(tau * t(np.floor(t(t(v) / tau))))) for v in p)
@@ -27,7 +30,7 @@ def arc(p: list, t: object) -> object:
     return t(x[-1] - x[0]) if at == 0 else t(t(x[at - 1] + tau) - x[at])
 
 
-def rows(t: object) -> list[str]:
+def rows(t: type[np.float32] | type[np.float64]) -> list[str]:
     """Calculate O at 60 digits, X from tensor phase sums, and C9 mirror bounds."""
     cases = [("tiny", [0, 2**-20]), ("spread", [0, 2.1, 4.2]),
              ("wrap", [-0.125, 0.125]), ("large", [1000, 1000.25])]
@@ -62,7 +65,7 @@ def rows(t: object) -> list[str]:
                 copies -= 1
             o = mirror = copies
         scale = max(1, abs(float(o)), n * math.sqrt(sum(v * v for v in p)))
-        error = float(abs(mp.mpf(mirror) - o)) / (float(np.finfo(t).eps) * scale)
+        error = float(abs(mp.mpf(mirror) - o)) / (float(np.finfo("float32" if t == np.float32 else "float64").eps) * scale)
         k = G["pow2_at_least"](8 * error)
         x = "-"
         if f != C and n <= 7:
@@ -87,7 +90,7 @@ def rows(t: object) -> list[str]:
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--date", required=True)
 date = parser.parse_args().date
-for t, suffix in [(np.float64, ""), (np.float32, "_f32")]:
+for t, suffix in ((np.float64, ""), (np.float32, "_f32")):
     header = [(f"# gen_copies.py 1.0; Python {platform.python_version()}; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; 60 digits; "
               "# bound: k eps scale; scale=max(1,abs(o),N*norm(phases)); copies exact in T; "
