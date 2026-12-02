@@ -2,11 +2,9 @@ package diamond
 
 import "math"
 
-// Abs and floor are exact, and sqrt is correctly rounded, including the
-// float32 conversion. Frexp is exact; Ldexp rounds only at range boundaries.
-// The other math wrappers use Go algorithms rather than Rust libm, computing
-// float32 inputs in float64 before rounding; agreement uses fixture tolerances,
-// not a promise of identical bits for those transcendental functions.
+// Abs/floor are exact and sqrt correctly rounded, also for float32; Frexp is exact.
+// Ldexp rounds at range boundaries. Other wrappers use Go algorithms rather than
+// Rust libm, rounding float64 calculations to float32; agreement uses fixture tolerances.
 func is32[T Float]() bool { return T(16777216)+1 == T(16777216) }
 
 func epsilon[T Float]() T {
