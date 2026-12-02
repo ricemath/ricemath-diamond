@@ -48,7 +48,7 @@
    module of another row.
 2. The stub module doc gives the signatures and the method to write. Keep them exactly.
 3. When the functions of a spec exist, set `status: implemented` in it. `tools/check_specs.py` checks this.
-4. A row adds at most 400 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
+4. A row adds at most 800 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
    `#[allow]` of a lint, no `todo!()`, no `unimplemented!()`, no allocation in `src/` (work matrices are
    stack arrays of `MAX_DIM * MAX_DIM` entries). Indexing is denied
    in `src/` (`clippy::indexing_slicing`): use `crate::matrix::{get, set, get_real, set_real, herm_at}`. Exception: the crate `capi/` (the C library) uses `unsafe` only at the C boundary, each time with a `// SAFETY:` comment; `src/lib.rs` keeps `#![forbid(unsafe_code)]`.
