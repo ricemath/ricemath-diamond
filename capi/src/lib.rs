@@ -199,6 +199,7 @@ macro_rules! ty {
     (size, $t:ty) => { usize }; (real, $t:ty) => { $t };
     (in_real, $t:ty) => { *const $t }; (out_real, $t:ty) => { *mut $t };
     (in_complex, $t:ty) => { *const RmDiamondComplex<$t> };
+    (out_complex, $t:ty) => { *mut RmDiamondComplex<$t> };
 }
 macro_rules! is_null {
     (size, $a:ident) => {
@@ -307,6 +308,148 @@ export!("Qubit unitary diamond distance.", rm_diamond_unitary_diamond_qubit, rm_
 // C group: Unitary discrimination
 export!("Unitary discrimination from phases.", rm_diamond_unitary_discrimination_from_phases, rm_diamond_unitary_discrimination_from_phases_f32, discrimination, (prior: real, phases: in_real, phases_len: size, out: out_real));
 export!("Qubit unitary discrimination.", rm_diamond_unitary_discrimination_qubit, rm_diamond_unitary_discrimination_qubit_f32, discrimination_qubit, (prior: real, u: in_complex, u_len: size, v: in_complex, v_len: size, out: out_real));
+macro_rules! inputs {
+    ($a:ident, $len:ident) => {
+        // SAFETY: caller guarantees storage; copy_complex rejects excessive lengths before reads.
+        let $a = unsafe { copy_complex($a, $len, stringify!($a)) }?;
+        let $a = $a
+            .get(..$len)
+            .ok_or(Fail::At(1, stringify!($a), "has more than 256 entries"))?;
+    };
+}
+fn room<T>(work: &mut [T], len: usize) -> &mut [T] {
+    let n = len.min(work.len());
+    work.split_at_mut(n).0
+}
+unsafe fn write_complex<T: Float>(out: *mut RmDiamondComplex<T>, work: &[Complex<T>], n: usize) {
+    for (i, value) in work.iter().take(n).enumerate() {
+        // SAFETY: the successful core call established capacity for n entries; caller guarantees storage.
+        unsafe { out.wrapping_add(i).write(complex_of(value)) };
+    }
+}
+unsafe fn eigenvalues<T: Float>(
+    d: usize,
+    a: *const RmDiamondComplex<T>,
+    a_len: usize,
+    values: *mut T,
+    values_len: usize,
+) -> Result<(), Fail> {
+    inputs!(a, a_len);
+    let mut work = [T::ZERO; RM_DIAMOND_MAX_DIM];
+    ricemath_diamond::hermitian_eigenvalues(d, a, room(&mut work, values_len))?;
+    // SAFETY: successful core validation established capacity for d entries; work is distinct storage.
+    unsafe { core::ptr::copy_nonoverlapping(work.as_ptr(), values, d) };
+    Ok(())
+}
+unsafe fn eigen<T: Float>(
+    d: usize,
+    a: *const RmDiamondComplex<T>,
+    a_len: usize,
+    values: *mut T,
+    values_len: usize,
+    vectors: *mut RmDiamondComplex<T>,
+    vectors_len: usize,
+) -> Result<(), Fail> {
+    inputs!(a, a_len);
+    let mut vals = [T::ZERO; RM_DIAMOND_MAX_DIM];
+    let mut vecs = [Complex::zero(); RM_DIAMOND_MAX_ENTRIES];
+    ricemath_diamond::hermitian_eigen(
+        d,
+        a,
+        room(&mut vals, values_len),
+        room(&mut vecs, vectors_len),
+    )?;
+    // SAFETY: successful core validation established capacity for d entries; vals is distinct storage.
+    unsafe { core::ptr::copy_nonoverlapping(vals.as_ptr(), values, d) };
+    // SAFETY: successful core validation established capacity for d*d entries.
+    unsafe { write_complex(vectors, &vecs, d * d) };
+    Ok(())
+}
+macro_rules! matrix_output {
+    ($name:ident, $module:ident, $core:ident, ($($d:ident),+), $a:ident, $len:ident, $count:expr) => {
+        unsafe fn $name<T: Float>($($d: usize,)+ $a: *const RmDiamondComplex<T>, $len: usize, out: *mut RmDiamondComplex<T>, out_len: usize) -> Result<(), Fail> {
+            inputs!($a, $len);
+            let mut work = [Complex::zero(); RM_DIAMOND_MAX_ENTRIES];
+            ricemath_diamond::$module::$core($($d,)+ $a, room(&mut work, out_len))?;
+            // SAFETY: successful core validation established capacity for the required entries.
+            unsafe { write_complex(out, &work, $count) };
+            Ok(())
+        }
+    };
+}
+matrix_output!(sqrt, eigen, psd_sqrt, (d), a, a_len, d * d);
+matrix_output!(
+    kraus,
+    choi,
+    choi_from_kraus,
+    (d_in, d_out),
+    kraus,
+    kraus_len,
+    (d_in * d_out) * (d_in * d_out)
+);
+matrix_output!(
+    choi_unitary,
+    choi,
+    choi_of_unitary,
+    (d),
+    u,
+    u_len,
+    d * d * d * d
+);
+matrix_output!(
+    output_trace,
+    choi,
+    choi_output_trace,
+    (d_in, d_out),
+    j,
+    j_len,
+    d_in * d_in
+);
+macro_rules! norm_adapter {
+    ($name:ident, $core:ident) => {
+        unsafe fn $name<T: Float>(
+            d: usize,
+            a: *const RmDiamondComplex<T>,
+            a_len: usize,
+            out: *mut T,
+        ) -> Result<(), Fail> {
+            inputs!(a, a_len);
+            let value = ricemath_diamond::$core(d, a)?;
+            // SAFETY: caller guarantees aligned output writable for one value.
+            unsafe { out.write(value) };
+            Ok(())
+        }
+    };
+}
+norm_adapter!(trace_norm, trace_norm);
+norm_adapter!(operator_norm, operator_norm);
+unsafe fn helstrom<T: Float>(
+    d: usize,
+    prior: T,
+    rho: *const RmDiamondComplex<T>,
+    rho_len: usize,
+    sigma: *const RmDiamondComplex<T>,
+    sigma_len: usize,
+    out: *mut T,
+) -> Result<(), Fail> {
+    inputs!(rho, rho_len);
+    inputs!(sigma, sigma_len);
+    let value = ricemath_diamond::helstrom_success(d, prior, rho, sigma)?;
+    // SAFETY: caller guarantees aligned output writable for one value.
+    unsafe { out.write(value) };
+    Ok(())
+}
+// C group: Eigen decomposition and norms
+export!("Hermitian eigenvalues.", rm_diamond_hermitian_eigenvalues, rm_diamond_hermitian_eigenvalues_f32, eigenvalues, (d: size, a: in_complex, a_len: size, values: out_real, values_len: size));
+export!("Hermitian eigen decomposition.", rm_diamond_hermitian_eigen, rm_diamond_hermitian_eigen_f32, eigen, (d: size, a: in_complex, a_len: size, values: out_real, values_len: size, vectors: out_complex, vectors_len: size));
+export!("Positive semidefinite square root.", rm_diamond_psd_sqrt, rm_diamond_psd_sqrt_f32, sqrt, (d: size, a: in_complex, a_len: size, out: out_complex, out_len: size));
+export!("Hermitian trace norm.", rm_diamond_trace_norm, rm_diamond_trace_norm_f32, trace_norm, (d: size, a: in_complex, a_len: size, out: out_real));
+export!("Hermitian operator norm.", rm_diamond_operator_norm, rm_diamond_operator_norm_f32, operator_norm, (d: size, a: in_complex, a_len: size, out: out_real));
+export!("Helstrom success probability.", rm_diamond_helstrom_success, rm_diamond_helstrom_success_f32, helstrom, (d: size, prior: real, rho: in_complex, rho_len: size, sigma: in_complex, sigma_len: size, out: out_real));
+// C group: Choi matrices
+export!("Choi matrix from Kraus operators.", rm_diamond_choi_from_kraus, rm_diamond_choi_from_kraus_f32, kraus, (d_in: size, d_out: size, kraus: in_complex, kraus_len: size, out: out_complex, out_len: size));
+export!("Choi matrix of a unitary channel.", rm_diamond_choi_of_unitary, rm_diamond_choi_of_unitary_f32, choi_unitary, (d: size, u: in_complex, u_len: size, out: out_complex, out_len: size));
+export!("Partial trace over the Choi output.", rm_diamond_choi_output_trace, rm_diamond_choi_output_trace_f32, output_trace, (d_in: size, d_out: size, j: in_complex, j_len: size, out: out_complex, out_len: size));
 /// Returns the kind from an encoded error.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_diamond_error_kind(code: i32) -> i32 {
@@ -508,8 +651,12 @@ mod tests {
     cases!(double; f64, rm_diamond_pauli_diagonal_diamond, rm_diamond_pauli_channel_diamond, rm_diamond_qubit_ptm_diamond, rm_diamond_depolarizing_diamond, rm_diamond_unitary_diamond_from_phases, rm_diamond_unitary_diamond_qubit, rm_diamond_unitary_discrimination_from_phases, rm_diamond_unitary_discrimination_qubit);
     cases!(single; f32, rm_diamond_pauli_diagonal_diamond_f32, rm_diamond_pauli_channel_diamond_f32, rm_diamond_qubit_ptm_diamond_f32, rm_diamond_depolarizing_diamond_f32, rm_diamond_unitary_diamond_from_phases_f32, rm_diamond_unitary_diamond_qubit_f32, rm_diamond_unitary_discrimination_from_phases_f32, rm_diamond_unitary_discrimination_qubit_f32);
     macro_rules! output_bits {
-        (real, $a:expr) => { $a.map(T::to_bits) };
-        (complex, $a:expr) => { $a.map(|c| (c.re.to_bits(), c.im.to_bits())) };
+        (real, $a:expr) => {
+            $a.map(T::to_bits)
+        };
+        (complex, $a:expr) => {
+            $a.map(|c| (c.re.to_bits(), c.im.to_bits()))
+        };
     }
     macro_rules! buffer {
         ($kind:ident, $f:ident, $expected:expr, $code:expr; $($arg:expr),*) => {{
@@ -522,8 +669,15 @@ mod tests {
         }};
     }
     macro_rules! marker {
-        (real) => { T::from_f64(-99.0) };
-        (complex) => { RmDiamondComplex { re: T::from_f64(-99.0), im: T::from_f64(77.0) } };
+        (real) => {
+            T::from_f64(-99.0)
+        };
+        (complex) => {
+            RmDiamondComplex {
+                re: T::from_f64(-99.0),
+                im: T::from_f64(77.0),
+            }
+        };
     }
     macro_rules! matrix_cases {
         ($module:ident; $t:ty, $ev:ident, $eig:ident, $sqrt:ident, $tn:ident, $on:ident, $hs:ident, $ck:ident, $cu:ident, $ct:ident) => {
