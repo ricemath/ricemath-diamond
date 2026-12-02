@@ -13,3 +13,4 @@ Gate rerun passed Rust, C, no_std, docs and fixture checks; Go checks now runnin
 Gate blocked at staticcheck by read-only default cache, not a source error. Rerun with XDG_CACHE_HOME in task temp directory to isolate lint caches and locks.
 With the task-local cache, staticcheck and golangci-lint passed: 0 issues; the reported lock failure did not recur.
 Gate now running race tests, benchmarks and cross builds; no production code or gate changes needed.
+All Go race tests and benchmark invocation passed; cross builds are still in progress with a cold task-local cache.
