@@ -74,3 +74,15 @@ func replayComplex[T Float](t *testing.T, name string) {
 	}
 	t.Logf("%s: %d complex input pairs replayed (representation and modulus)", name, count)
 }
+
+func TestComplexProductRounding(t *testing.T) {
+	x, y := float32(1+0x1p-23), float32(1-0x1p-23)
+	z := NewComplex(x, float32(1)).Mul(NewComplex(y, float32(1)))
+	if math.Float32bits(z.Re) != 0 {
+		t.Fatal("product must round before subtraction", z)
+	}
+	a, b := 1+0x1p-27, 1-0x1p-27
+	if math.Float64bits(NewComplex(a, 1.0).Mul(NewComplex(b, 1.0)).Re) != 0 {
+		t.Fatal("f64 product rounding")
+	}
+}

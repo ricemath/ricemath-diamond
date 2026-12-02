@@ -92,3 +92,31 @@ func TestDiamondBoundsChecks(t *testing.T) {
 		}
 	}
 }
+
+func TestDiamondBoundsValidationBoundaries(t *testing.T) {
+	checkBoundaries[float32](t)
+	checkBoundaries[float64](t)
+}
+
+func checkBoundaries[T Float](t *testing.T) {
+	t.Helper()
+	h := []Complex[T]{NewComplex(T(1), T(64)*epsilon[T]())}
+	if checkHermitian("a", 1, h) != nil {
+		t.Fatal("Hermitian tolerance boundary")
+	}
+	h[0].Im *= 2
+	if checkHermitian("a", 1, h) == nil {
+		t.Fatal("Hermitian tolerance exceeded")
+	}
+	h[0] = ComplexReal(T(1) + fromF64[T](physicalTol/4))
+	if checkUnitary("u", 1, h) != nil {
+		t.Fatal("near unitary")
+	}
+	h[0] = ComplexReal(T(math.MaxFloat64))
+	if checkUnitary("u", 1, h) == nil {
+		t.Fatal("overflow or nonfinite input")
+	}
+	if !isNaN(fmax(T(1), T(math.NaN()))) || fmin(T(math.NaN()), T(2)) != T(2) {
+		t.Fatal("NaN ordering")
+	}
+}
