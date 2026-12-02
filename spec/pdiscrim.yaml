@@ -1,0 +1,28 @@
+name: pdiscrim
+module: discrim
+status: implemented
+row: DIAMOND-PAULI-CHANNEL-DISCRIMINATION
+functions: [pauli_channel_discrimination, depolarizing_discrimination, qubit_ptm_discrimination]
+signatures: |
+  pub fn pauli_channel_discrimination<T: Float>(prior: T, n: usize, p: &[T], q: &[T]) -> Result<T, Error>
+  pub fn depolarizing_discrimination<T: Float>(prior: T, d: usize, p: T, q: T) -> Result<T, Error>
+  pub fn qubit_ptm_discrimination<T: Float>(prior: T, a: &[T], b: &[T]) -> Result<T, Error>
+summary: Best success probability to tell two Pauli, qubit PTM-diagonal or depolarizing channels apart with a prior.
+fixture: ../data/pdiscrim.tsv pauli_channel_discrimination
+formula: "w = prior, v = 1 - w; P = min(1, (1 + sum_k |w p_k - v q_k|) / 2); depolarizing: f = d^2, c0 = w (1 - p + p/f) - v (1 - q + q/f), c1 = (w p - v q) / f, sum = |c0| + (f - 1) |c1|; qubit PTM: probabilities of the diagonal (1, a), (1, b)"
+range_note: "prior finite in [0,1]; n in 1..=4; p, q 4^n finite values in [0,1]; d in 1..=MAX_DIM; depolarizing p, q finite in [0,1]; a, b 3 finite values; checks in argument order"
+citations:
+  - source: "Watrous, The Theory of Quantum Information"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath 60 digits; oracle_rows replays both precisions with named errors"
+    test: tests/pdiscrim.rs
+  - route: X
+    what: "numpy float64 svd trace norm of the weighted Choi matrix (n 1, 2), plain sum (n 3, 4)"
+    test: tests/pdiscrim.rs
+  - route: P
+    what: "prior one half against pauli_channel_diamond, priors zero and one, equal channels, swap symmetry, depolarizing and qubit forms against the Pauli form"
+    test: tests/pdiscrim.rs
+types: [f32, f64]
