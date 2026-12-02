@@ -234,10 +234,9 @@ pub fn depolarizing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> 
 }
 /// Exact diamond distance of Weyl maps with weights at index `x d + z`.
 /// # Usage
-/// Supply `d^2` weights for `S^x C^z`; normalization is a caller precondition.
+/// For `d` in `1..=MAX_DIM`, supply `d^2` finite weights; normalization is a precondition.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, or `p`, `q`
-/// with the wrong length, nonfinite entries, or entries outside `[0, 1]`.
+/// Returns [`Error::InvalidInput`] for invalid dimensions, lengths or weights outside `[0, 1]`.
 /// # Examples
 /// ```
 /// use ricemath_diamond::pauli::weyl_channel_diamond;
@@ -274,10 +273,9 @@ pub fn dephasing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
 /// Input-first Choi matrix of a Weyl map, `W = S^x C^z`, index `x d + z`.
 /// # Usage
 /// `S|i> = |i+1 mod d>` and `C|i> = exp(2 pi i i/d)|i>`.
-/// Supply `d^2` weights and room for `d^4` complex entries; the output tail is untouched.
+/// For `d` in `1..=4`, supply `d^2` finite weights in `[0, 1]` and `d^4` output entries.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for `d` outside `1..=4`, invalid `p` weights
-/// (length, finiteness, or range `[0, 1]`), or a short `out`, in argument order.
+/// Returns [`Error::InvalidInput`] for invalid `d`, `p` or short `out`, in argument order.
 /// # Examples
 /// ```
 /// use ricemath_diamond::{Complex, pauli::weyl_channel_choi};
