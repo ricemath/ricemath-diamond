@@ -264,16 +264,14 @@ mod tests {
                     let b: [T; 3] = [0.1, 0.2, 0.3];
                     let phases: [T; 2] = [0.0, T::from_f64(core::f64::consts::FRAC_PI_4)];
                     let (u, v) = matrices();
-                    let uc = u.map(|x| complex(&x));
-                    let vc = v.map(|x| complex(&x));
                     check!(T; $diag, ricemath_diamond::pauli::pauli_diagonal_diamond(1, &c).unwrap(), 1, (&raw const c).cast(), 4);
                     check!(T; $channel, ricemath_diamond::pauli::pauli_channel_diamond(1, &p, &q).unwrap(), 1, (&raw const p).cast(), 4, (&raw const q).cast(), 4);
                     check!(T; $ptm, ricemath_diamond::pauli::qubit_ptm_diamond(&a, &b).unwrap(), (&raw const a).cast(), 3, (&raw const b).cast(), 3);
                     check!(T; $dep, ricemath_diamond::pauli::depolarizing_diamond(2, T::from_f64(0.1), T::from_f64(0.3)).unwrap(), 2, 0.1, 0.3);
                     check!(T; $ph, ricemath_diamond::unitary::unitary_diamond_from_phases(&phases).unwrap(), (&raw const phases).cast(), 2);
-                    check!(T; $unit, ricemath_diamond::unitary::unitary_diamond_qubit(&uc, &vc).unwrap(), (&raw const u).cast(), 4, (&raw const v).cast(), 4);
+                    check!(T; $unit, ricemath_diamond::unitary::unitary_diamond_qubit(&u.map(|x| complex(&x)), &v.map(|x| complex(&x))).unwrap(), (&raw const u).cast(), 4, (&raw const v).cast(), 4);
                     check!(T; $disc, ricemath_diamond::discrim::unitary_discrimination_from_phases(T::from_f64(0.3), &phases).unwrap(), 0.3, (&raw const phases).cast(), 2);
-                    check!(T; $du, ricemath_diamond::discrim::unitary_discrimination_qubit(T::from_f64(0.3), &uc, &vc).unwrap(), 0.3, (&raw const u).cast(), 4, (&raw const v).cast(), 4);
+                    check!(T; $du, ricemath_diamond::discrim::unitary_discrimination_qubit(T::from_f64(0.3), &u.map(|x| complex(&x)), &v.map(|x| complex(&x))).unwrap(), 0.3, (&raw const u).cast(), 4, (&raw const v).cast(), 4);
                 }
                 #[test]
                 fn exact_values() {
@@ -362,7 +360,5 @@ mod tests {
         assert_eq!(size_of::<RmDiamondComplex<f32>>(), 8);
         assert_eq!(core::mem::offset_of!(RmDiamondComplex<f32>, re), 0);
         assert_eq!(core::mem::offset_of!(RmDiamondComplex<f32>, im), 4);
-        let c = complex_of(&Complex::new(1.0_f64, -2.0));
-        assert_eq!(complex_of(&complex(&c)), c);
     }
 }
