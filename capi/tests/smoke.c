@@ -99,7 +99,9 @@ TEST(float, rm_diamond_complex_f32, rm_diamond_bounds_f32, _f32, 1e-6, 1e-5)
 
 static void detail_checks(void)
 {
-    rm_diamond_error_detail d, zero;
+    rm_diamond_error_detail d;
+    const unsigned char *bytes = (const unsigned char *)&d;
+    size_t nonzero = 0;
     rm_diamond_complex a[1] = { {1, 0} };
     double out = -12345.25;
     CHECK(sizeof(rm_diamond_error_detail) == 208);
@@ -122,9 +124,9 @@ static void detail_checks(void)
     CHECK(rm_diamond_trace_norm(1, a, 1, NULL, &d) == 1027);
     CHECK(d.code == 1027 && strcmp(d.field, "out") == 0);
     CHECK(strcmp(d.reason, "the pointer is null") == 0);
-    memset(&zero, 0, sizeof zero);
     CHECK(rm_diamond_trace_norm(1, a, 1, &out, &d) == 0);
-    CHECK(memcmp(&d, &zero, sizeof d) == 0);
+    for (size_t i = 0; i < sizeof d; ++i) { nonzero += (size_t)(bytes[i] != 0); }
+    CHECK(nonzero == 0);
 }
 
 int main(void)
