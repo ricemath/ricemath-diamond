@@ -1,0 +1,112 @@
+/* C99 ABI, linkage, layout and numerical checks for both float types. */
+#include "ricemath_diamond.h"
+#include <math.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+static size_t checks;
+static int failed;
+static void check(int ok, const char *name)
+{
+    ++checks;
+    if (!ok) { printf("FAIL: %s\n", name); failed = 1; }
+}
+#define CHECK(expr) check((expr), #expr)
+#define FN_I(name, suffix) rm_diamond_##name##suffix
+#define FN(name, suffix) FN_I(name, suffix)
+#define REAL(T, S, name, ...) do { \
+    out = (T)-12345.25; \
+    CHECK(FN(name, S)(__VA_ARGS__, &out, NULL) == 0); \
+    CHECK(isfinite(out)); \
+} while (0)
+#define TEST(T, Z, B, S, tolerance, bounds_tolerance) do { \
+    const double pi = acos(-1.0), want = 2 * sin(pi / 8); \
+    const T c[4] = { (T)0.5, (T)-0.5, 0, 0 }; \
+    const T p[4] = { 1, 0, 0, 0 }, q[4] = { 0, 1, 0, 0 }; \
+    const T a[3] = { 1, 1, 1 }, b[3] = { 0, 0, 0 }; \
+    const T phases[2] = { 0, (T)(pi / 4) }; \
+    const Z identity[4] = { {1,0}, {0,0}, {0,0}, {1,0} }; \
+    const Z gate[4] = { {1,0}, {0,0}, {0,0}, {(T)cos(pi / 4),(T)sin(pi / 4)} }; \
+    const Z h[4] = { {2,0}, {0,-1}, {0,1}, {2,0} }; \
+    const Z negative[1] = { {-3,0} }, ket[2] = { {1,0}, {0,0} }; \
+    const Z state[4] = { {1,0}, {0,0}, {0,0}, {0,0} }; \
+    const Z oversized[257] = { {0,0} }; \
+    Z j[16] = {{0,0}}, k[16] = {{0,0}}, work[4] = {{0,0}}; \
+    T out = 0, values[2] = {0,0}, probabilities[4] = {0,0,0,0}; \
+    B bounds = {0,0}; \
+    CHECK(sizeof(Z) == 2 * sizeof(T)); \
+    CHECK(offsetof(Z, re) == 0); \
+    CHECK(offsetof(Z, im) == sizeof(T)); \
+    CHECK(sizeof(((Z *)0)->im) == sizeof(T)); \
+    CHECK(sizeof(B) == 2 * sizeof(T)); \
+    CHECK(offsetof(B, lower) == 0); \
+    CHECK(offsetof(B, upper) == sizeof(T)); \
+    REAL(T, S, pauli_diagonal_diamond, 1, c, 4); CHECK(out == (T)1); \
+    REAL(T, S, pauli_channel_diamond, 1, p, 4, q, 4); CHECK(out == (T)2); \
+    REAL(T, S, qubit_ptm_diamond, a, 3, b, 3); CHECK(out == (T)1.5); \
+    REAL(T, S, depolarizing_diamond, 2, (T)0.1, (T)0.3); \
+    REAL(T, S, unitary_diamond_from_phases, phases, 2); \
+    CHECK(fabs((double)out - want) <= (tolerance)); \
+    REAL(T, S, unitary_diamond_qubit, identity, 4, gate, 4); \
+    CHECK(fabs((double)out - want) <= (tolerance)); \
+    REAL(T, S, unitary_discrimination_from_phases, (T)0.5, phases, 2); \
+    REAL(T, S, unitary_discrimination_qubit, (T)0.5, identity, 4, gate, 4); \
+    CHECK(FN(hermitian_eigenvalues, S)(2, h, 4, values, 2, NULL) == 0); \
+    CHECK(isfinite(values[0]) && isfinite(values[1])); \
+    CHECK(FN(hermitian_eigen, S)(2, h, 4, values, 2, work, 4, NULL) == 0); \
+    CHECK(isfinite(values[0]) && isfinite(values[1])); \
+    for (size_t i = 0; i < 4; ++i) CHECK(isfinite(work[i].re) && isfinite(work[i].im)); \
+    CHECK(FN(psd_sqrt, S)(2, h, 4, work, 4, NULL) == 0); \
+    for (size_t i = 0; i < 4; ++i) CHECK(isfinite(work[i].re) && isfinite(work[i].im)); \
+    REAL(T, S, trace_norm, 1, negative, 1); CHECK(out == (T)3); \
+    REAL(T, S, operator_norm, 2, h, 4); \
+    REAL(T, S, helstrom_success, 2, (T)0.5, state, 4, state, 4); \
+    CHECK(FN(choi_from_kraus, S)(2, 2, identity, 4, k, 16, NULL) == 0); \
+    for (size_t i = 0; i < 16; ++i) CHECK(isfinite(k[i].re) && isfinite(k[i].im)); \
+    CHECK(FN(choi_of_unitary, S)(2, identity, 4, j, 16, NULL) == 0); \
+    for (size_t i = 0; i < 16; ++i) { \
+        CHECK(j[i].re == (T)((i == 0 || i == 3 || i == 12 || i == 15) ? 1 : 0)); \
+        CHECK(j[i].im == (T)0); \
+    } \
+    CHECK(FN(choi_of_unitary, S)(2, gate, 4, k, 16, NULL) == 0); \
+    for (size_t i = 0; i < 16; ++i) CHECK(isfinite(k[i].re) && isfinite(k[i].im)); \
+    CHECK(FN(choi_output_trace, S)(2, 2, j, 16, work, 4, NULL) == 0); \
+    for (size_t i = 0; i < 4; ++i) CHECK(isfinite(work[i].re) && isfinite(work[i].im)); \
+    CHECK(FN(diamond_bounds, S)(2, 2, j, 16, &bounds, NULL) == 0); \
+    CHECK(isfinite(bounds.lower) && isfinite(bounds.upper)); \
+    CHECK(FN(diamond_distance_bounds, S)(2, 2, j, 16, k, 16, &bounds, NULL) == 0); \
+    CHECK(isfinite(bounds.lower) && isfinite(bounds.upper) && bounds.lower <= bounds.upper); \
+    CHECK(fabs((double)bounds.lower - want) <= (bounds_tolerance)); \
+    REAL(T, S, diamond_lower_at, 2, 2, j, 16, state, 4); \
+    REAL(T, S, diamond_lower_product, 2, 2, j, 16, ket, 2); \
+    CHECK(FN(pauli_twirl, S)(1, j, 16, probabilities, 4, NULL) == 0); \
+    for (size_t i = 0; i < 4; ++i) CHECK(isfinite(probabilities[i])); \
+    REAL(T, S, average_gate_fidelity, 2, j, 16); \
+    out = (T)-12345.25; \
+    CHECK(FN(depolarizing_diamond, S)(17, 0, 0, &out, NULL) == 257); \
+    CHECK(out == (T)-12345.25); \
+    values[0] = (T)-12345.25; values[1] = (T)-12345.25; \
+    CHECK(FN(hermitian_eigenvalues, S)(2, h, 4, values, 1, NULL) == 1025); \
+    CHECK(values[0] == (T)-12345.25 && values[1] == (T)-12345.25); \
+    CHECK(FN(trace_norm, S)(1, oversized, 257, &out, NULL) == 513); \
+    CHECK(out == (T)-12345.25); \
+    CHECK(FN(trace_norm, S)(1, negative, 1, NULL, NULL) == 1027); \
+    CHECK(out == (T)-12345.25); \
+} while (0)
+
+int main(void)
+{
+    const char *const names[] = { "ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error" };
+    TEST(double, rm_diamond_complex, rm_diamond_bounds, , 1e-15, 1e-12);
+    TEST(float, rm_diamond_complex_f32, rm_diamond_bounds_f32, _f32, 1e-6, 1e-5);
+    CHECK(rm_diamond_error_kind(1 + 256 * 3) == 1);
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i)
+        CHECK(strcmp(rm_diamond_error_kind_name((int32_t)i), names[i]) == 0);
+    CHECK(strcmp(rm_diamond_error_kind_name(769), "invalid_input") == 0);
+    CHECK(strcmp(rm_diamond_error_kind_name(99), "unknown") == 0);
+    CHECK(rm_diamond_version()[0] != '\0');
+    printf("%zu checks\n", checks);
+    return failed;
+}
