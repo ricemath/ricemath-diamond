@@ -90,8 +90,7 @@ type replayReport struct {
 }
 type replayFunc[T Float] func(string, []int, []T) ([]T, error)
 
-func replayTable[T Float](t *testing.T) *fixture.Table {
-	t.Helper()
+func replayTable[T Float]() *fixture.Table {
 	file := "values.tsv"
 	if is32[T]() {
 		file = "values_f32.tsv"
@@ -164,7 +163,7 @@ func failureMessage(failures []string) string {
 
 func replay[T Float](t *testing.T, function string, f replayFunc[T]) replayReport {
 	t.Helper()
-	report, failures := replayRows(replayTable[T](t), function, f)
+	report, failures := replayRows(replayTable[T](), function, f)
 	if len(failures) > 0 {
 		t.Errorf("%s", failureMessage(failures))
 	}
@@ -173,17 +172,13 @@ func replay[T Float](t *testing.T, function string, f replayFunc[T]) replayRepor
 }
 
 func replayMatrix[T Float](f func(int, []Complex[T], []Complex[T]) error, size func([]int) int) replayFunc[T] {
-	return func(_ string, i []int, a []T) ([]T, error) {
-		out := zeros[T](size(i))
-		err := f(i[0], cm(a), out)
-		return flat(out), err
-	}
+	return replayMap(func(d, _ int, a, out []Complex[T]) error { return f(d, a, out) }, size)
 }
 
 func replayMap[T Float](f func(int, int, []Complex[T], []Complex[T]) error, size func([]int) int) replayFunc[T] {
 	return func(_ string, i []int, a []T) ([]T, error) {
 		out := zeros[T](size(i))
-		err := f(i[0], i[1], cm(a), out)
+		err := f(get(i, 0), get(i, 1), cm(a), out)
 		return flat(out), err
 	}
 }

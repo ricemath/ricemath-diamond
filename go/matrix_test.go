@@ -26,13 +26,10 @@ func TestMatrixAccess(t *testing.T) {
 
 func TestMatrixHermitianView(t *testing.T) {
 	a := []Complex[float64]{NewComplex(1.0, 9.0), NewComplex(99.0, 99.0), NewComplex(0.5, 0.25), NewComplex(2.0, 0.0)}
-	for _, c := range []struct {
-		i, j   int
-		re, im float64
-	}{{0, 0, 1, 0}, {1, 0, 0.5, 0.25}, {0, 1, 0.5, -0.25}} {
-		got := hermAt(a, 2, c.i, c.j)
-		if !closeValue(got.Re, c.re, 0) || !closeValue(got.Im, c.im, 0) {
-			t.Fatal(c, got)
+	for n, want := range []Complex[float64]{{Re: 1}, {Re: 0.5, Im: -0.25}, {Re: 0.5, Im: 0.25}, {Re: 2}} {
+		got := hermAt(a, 2, n/2, n%2)
+		if !closeValue(got.Re, want.Re, 0) || !closeValue(got.Im, want.Im, 0) {
+			t.Fatal(n, got)
 		}
 	}
 }
