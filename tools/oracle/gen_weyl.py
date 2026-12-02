@@ -1,11 +1,10 @@
-"""Generate Weyl oracle rows with independent Choi singular-value checks."""
+"""Generate independent Weyl oracle values and C9 float-mirror bounds."""
 import argparse
 import math
 import pathlib
 import platform
 import runpy
 from typing import Any
-
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -14,111 +13,99 @@ mp = G["mp"]
 D, H, C = "weyl_channel_diamond", "dephasing_diamond", "weyl_channel_choi"
 
 
-def choi(d: int, p: list[Any]) -> Any:
-    """Definition O: input-first matrix entries at 60 digits."""
-    return mp.matrix([
-        [sum(mp.mpf(p[x*d+z]) * mp.exp(2j*mp.pi*z*(i-j)/d) for z in range(d))
-         if (b-j) % d == x else mp.mpc(0)
-         for j in range(d) for b in range(d)]
-        for i in range(d) for a in range(d) for x in [(a-i) % d]])
+def choi(d: int, p: list[Any]) -> mp.matrix:
+    """Route O, from input-first entries; each shift gives an orthogonal block."""
+    return mp.matrix([[sum(p[x*d+z]*mp.exp(2j*mp.pi*z*(i-j)/d) for z in range(d))
+                       if (b-j) % d == x else mp.mpc(0)
+                       for j in range(d) for b in range(d)]
+                      for i in range(d) for a in range(d) for x in [(a-i) % d]])
 
 
 def cross(d: int, p: list[float]) -> np.ndarray:
-    """Route X: Kraus vectors from Kronecker products, then SVD."""
-    identity = np.eye(d)
-    shift = np.roll(identity, 1, axis=0)
-    clock = np.diag(np.exp(2j*np.pi*np.arange(d)/d))
-    omega = identity.reshape(-1)
+    """Route X, from Kronecker Kraus vectors."""
+    eye = np.eye(d)
+    shift, clock = np.roll(eye, 1, axis=0), np.diag(np.exp(2j*np.pi*np.arange(d)/d))
     j = np.zeros((d*d, d*d), complex)
     for x in range(d):
         for z in range(d):
             w = np.linalg.matrix_power(shift, x) @ np.linalg.matrix_power(clock, z)
-            v = np.kron(identity, w) @ omega
-            j += p[x*d+z] * np.outer(v, v.conj())
+            v = np.kron(eye, w) @ eye.reshape(-1)
+            j += p[x*d+z]*np.outer(v, v.conj())
     return j
 
 
 def inputs() -> list[tuple[str, int, list[float], str]]:
-    """Seeded, dyadic, dimension-limit and named-error cases."""
-    rng = np.random.default_rng(20261201)
-    cases = []
+    """Seeded, dyadic, dimension-limit and named-error cases, all f32 inputs."""
+    rng, cases = np.random.default_rng(20261201), []
     for d in [1, 2, 3, 4, 16, 2, 3, 4]:
         p, q = [G["reals"](rng.dirichlet(np.ones(d*d))) for _ in range(2)]
-        if len(cases) == 0 or d == 2:
-            p, q = [1.0] + [0.0]*(d*d-1), [1/(d*d)]*(d*d)
-        cases.append((D, d, p+q, "-"))
-        cases.append((H, d, [0.125, 0.875] if d != 1 else [-2.0, 3.0], "-"))
+        if d in (1, 2):
+            p, q = [1.0]+[0.0]*(d*d-1), [1/(d*d)]*(d*d)
+        cases.extend([(D, d, p+q, "-"), (H, d, [0.125, 0.875], "-")])
         if d <= 4:
             cases.append((C, d, p, "-"))
-    cases.append((C, 4, [1/16]*16, "-"))
-    cases += [(D, 0, [], "d"), (D, 2, [], "p"), (D, 1, [1, math.nan], "q"),
-              (D, 1, [-0.25, 1], "p"), (H, 0, [math.nan]*2, "d"),
-              (H, 17, [0, 1], "d"), (H, 2, [math.nan, 0], "p"),
-              (H, 2, [0, math.inf], "q"), (C, 5, [], "d"),
-              (C, 2, [], "p"), (C, 1, [math.inf], "p"), (C, 1, [1], "out")]
-    return cases
+    return cases + [(C, 4, [1/16]*16, "-"), (D, 0, [], "d"), (D, 2, [], "p"),
+                    (D, 1, [1, math.nan], "q"), (D, 1, [-0.25, 1], "p"),
+                    (H, 0, [math.nan]*2, "d"), (H, 17, [0, 1], "d"),
+                    (H, 2, [math.nan, 0], "p"), (H, 2, [0, math.inf], "q"),
+                    (C, 5, [], "d"), (C, 2, [], "p"), (C, 1, [math.inf], "p"),
+                    (C, 1, [1], "out")]
 
 
-def rows(t: type[np.float32] | type[np.float64]) -> list[str]:
-    """Round inputs to f32; measure the float method for C9 bounds."""
-    cases = inputs()
-    out = []
-    for f, d, a, error in cases:
-        o, x, scale, k = [], [], 1, 32
-        if error == "-":
-            if f == H:
-                delta = mp.mpf(a[0])-mp.mpf(a[1])
-                weights = [delta*(1-mp.mpf(1)/d)] + [-delta/d]*(d-1) + [0]*(d*d-d)
-                o = [sum(abs(v) for v in weights)]
-                g, fd = abs(t(a[0])-t(a[1])), t(d)
-                mirror = [t(t(g+g)*t(t(fd-t(1))/fd))]
-            elif f == D:
-                weights = [mp.mpf(v)-mp.mpf(w) for v, w in zip(a[:d*d], a[d*d:], strict=True)]
-                o = [sum(abs(v) for v in weights)]
-                mirror = [t(0)]
-                for v, w in zip(a[:d*d], a[d*d:], strict=True):
-                    mirror[0] = t(mirror[0]+abs(t(t(v)-t(w))))
-            else:
-                weights = list(map(mp.mpf, a))
-                j = choi(d, weights)
-                o = [v for value in j for v in (value.real, value.imag)]
-                mirror = [t(0)]*(2*d**4)
-                for i in range(d):
-                    for b in range(d):
-                        for h in range(d):
-                            c = (b+h-i) % d
-                            s = np.complex64(0) if t == np.float32 else np.complex128(0)
-                            for z in range(d):
-                                angle = t(t(t(t(2*math.pi)*t(z))*t(t(i)-t(h)))/t(d))
-                                phase = complex(t(np.cos(angle)), t(np.sin(angle)))
-                                s += phase * t(a[((b-i) % d)*d+z])
-                            at = 2*((i*d+b)*d*d+h*d+c)
-                            mirror[at:at+2] = [t(s.real), t(s.imag)]
-            jx = cross(d, list(map(float, weights)))
-            x = ([v for value in jx.flat for v in (value.real, value.imag)] if f == C
-                 else [sum(np.linalg.svd(jx, compute_uv=False))/d])
-            if f != C:
-                # The Choi matrix splits into d orthogonal shift blocks, each d by d.
-                trace = sum(sum(abs(v) for v in mp.eighe(mp.matrix([
-                    [sum(weights[b*d+z]*mp.exp(2j*mp.pi*z*(i-h)/d) for z in range(d))
-                     for h in range(d)] for i in range(d)]), eigvals_only=True))
-                            for b in range(d))/d
-                assert abs(trace-o[0]) < mp.mpf("1e-50")
-            scale = max(1, *(abs(float(v)) for v in o), math.hypot(*a))
-            eps = float(np.finfo(t).eps)
-            err = max(float(abs(mp.mpf(float(v))-w)) for v, w in zip(mirror, o, strict=True))
-            k = G["pow2_at_least"](8*err/(eps*scale))
-            assert max(abs(float(v)-float(w)) for v, w in zip(x, o, strict=True)) <= 1e-6*scale
-        out.append("\t".join([f, "short" if error == "out" else "default",
-                             "error" if error != "-" else "channel", str(d), fmt(a),
-                             "-" if error == "-" else f"InvalidInput:{error}",
-                             fmt(o), G["fmt"](scale), str(k), fmt(x)]))
-    return out
+def values(f: str, d: int, a: list[float], t: type[np.float32] | type[np.float64]
+           ) -> tuple[list[Any], list[float], list[float]]:
+    """Definition, float mirror, and independent X values (no Rust calls)."""
+    if f == H:
+        delta = mp.mpf(a[0])-mp.mpf(a[1])
+        p = [delta*(1-mp.mpf(1)/d)]+[-delta/d]*(d-1)+[0]*(d*d-d)
+        g, fd = abs(t(a[0])-t(a[1])), t(d)
+        mirror = [float(t(t(g+g)*t(t(fd-t(1))/fd)))]
+    elif f == D:
+        p = [mp.mpf(v)-mp.mpf(w) for v, w in zip(a[:d*d], a[d*d:], strict=True)]
+        mirror = [float(np.cumsum(abs(np.array(a[:d*d], t)-np.array(a[d*d:], t)), dtype=t)[-1])]
+    else:
+        p = list(map(mp.mpf, a))
+        r, c = np.indices((d*d, d*d))
+        i, j, x = r//d, c//d, (r % d-r//d) % d
+        re, im = np.zeros_like(r, dtype=t), np.zeros_like(r, dtype=t)
+        for z in range(d):
+            angle = t(2*math.pi)*t(z)*(i.astype(t)-j.astype(t))/t(d)
+            weight = np.array(a, t)[x*d+z]
+            re, im = re+np.cos(angle)*weight, im+np.sin(angle)*weight
+        mask = (c % d-j) % d == x
+        mirror = np.stack((re*mask, im*mask), axis=-1).ravel().tolist()
+    jx = cross(d, list(map(float, p)))
+    if f == C:
+        return ([v for z in choi(d, p) for v in (z.real, z.imag)], mirror,
+                np.stack((jx.real, jx.imag), axis=-1).ravel().tolist())
+    o = sum(abs(v) for v in p)
+    blocks = [mp.matrix([[sum(p[b*d+z]*mp.exp(2j*mp.pi*z*(i-j)/d) for z in range(d))
+                          for j in range(d)] for i in range(d)]) for b in range(d)]
+    trace = sum(sum(abs(v) for v in mp.eighe(b, eigvals_only=True)) for b in blocks)/d
+    assert abs(trace-o) < mp.mpf("1e-50")
+    return [o], mirror, [float(sum(np.linalg.svd(jx, compute_uv=False))/d)]
 
 
 def fmt(values: list[Any]) -> str:
     """Serialize scalar or flattened complex entries."""
     return ";".join(G["fmt"](float(v)) for v in values) or "-"
+
+
+def rows(t: type[np.float32] | type[np.float64]) -> list[str]:
+    """Measure k: least power of two >=8 mirror error/(eps scale), minimum 32."""
+    out = []
+    for f, d, a, error in inputs():
+        o, x, scale, k = [], [], 1, 32
+        if error == "-":
+            o, mirror, x = values(f, d, a, t)
+            scale = max(1, *(abs(float(v)) for v in o), math.hypot(*a))
+            err = max(float(abs(mp.mpf(v)-w)) for v, w in zip(mirror, o, strict=True))
+            k = G["pow2_at_least"](8*err/(float(np.finfo(t).eps)*scale))
+            assert max(abs(v-float(w)) for v, w in zip(x, o, strict=True)) <= 1e-6*scale
+        out.append("\t".join([f, "short" if error == "out" else "default", "channel", str(d),
+                             fmt(a), "-" if error == "-" else f"InvalidInput:{error}",
+                             fmt(o), G["fmt"](scale), str(k), fmt(x)]))
+    return out
 
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -130,5 +117,4 @@ for t, suffix in [(np.float64, ""), (np.float32, "_f32")]:
               "# bound: k eps scale; scale=max(1,max abs(O),norm(args)); "
               "k least power of two >=8 mirror error/(eps scale), minimum 32; X bound 1e-6 scale\n")
     path = HERE.parent.parent / "tests" / "data" / f"weyl{suffix}.tsv"
-    path.write_text(header + "\t".join(G["COLUMNS"]) + "\n" + "\n".join(rows(t)) + "\n",
-                    encoding="utf-8")
+    path.write_text(header+"\t".join(G["COLUMNS"])+"\n"+"\n".join(rows(t))+"\n", encoding="utf-8")
