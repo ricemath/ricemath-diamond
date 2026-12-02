@@ -34,12 +34,7 @@ const CALLS: [Call; 12] = [
         let mut out = -12345.25_f32;
         // SAFETY: p is readable for two entries and out is a distinct writable scalar.
         let code = unsafe {
-            c::rm_diamond_unitary_diamond_from_phases_f32(
-                p.as_ptr(),
-                p.len(),
-                &raw mut out,
-                null_mut(),
-            )
+            c::rm_diamond_unitary_diamond_from_phases_f32(p.as_ptr(), p.len(), &raw mut out, null_mut())
         };
         (code, vec![u64::from(out.to_bits())])
     }),
@@ -54,16 +49,7 @@ const CALLS: [Call; 12] = [
         let mut vectors = [Z { re: -12345.25, im: -12345.25 }; 4];
         // SAFETY: a, values and vectors are separate arrays with the declared capacities.
         let code = unsafe {
-            c::rm_diamond_hermitian_eigen(
-                2,
-                a.as_ptr(),
-                a.len(),
-                values.as_mut_ptr(),
-                values.len(),
-                vectors.as_mut_ptr(),
-                vectors.len(),
-                null_mut(),
-            )
+            c::rm_diamond_hermitian_eigen(2, a.as_ptr(), a.len(), values.as_mut_ptr(), values.len(), vectors.as_mut_ptr(), vectors.len(), null_mut())
         };
         let mut bits: Vec<_> = values.iter().map(|v| v.to_bits()).collect();
         bits.extend(flat(&vectors));
@@ -80,14 +66,7 @@ const CALLS: [Call; 12] = [
         let mut out = [Z { re: -12345.25, im: -12345.25 }; 16];
         // SAFETY: u and out are distinct arrays of the stated lengths.
         let code = unsafe {
-            c::rm_diamond_choi_of_unitary(
-                2,
-                u.as_ptr(),
-                u.len(),
-                out.as_mut_ptr(),
-                out.len(),
-                null_mut(),
-            )
+            c::rm_diamond_choi_of_unitary(2, u.as_ptr(), u.len(), out.as_mut_ptr(), out.len(), null_mut())
         };
         (code, flat(&out))
     }),
@@ -108,8 +87,7 @@ const CALLS: [Call; 12] = [
     }),
     (257, || {
         real!(
-            c::rm_diamond_unitary_discrimination_from_phases,
-            (1.5, [0.0, 0.5].as_ptr(), 2)
+            c::rm_diamond_unitary_discrimination_from_phases, (1.5, [0.0, 0.5].as_ptr(), 2)
         )
     }),
     (513, || {
@@ -122,21 +100,13 @@ const CALLS: [Call; 12] = [
         let mut out = [Z { re: -12345.25, im: -12345.25 }; 4];
         // SAFETY: a and out are distinct four-entry arrays.
         let code = unsafe {
-            c::rm_diamond_psd_sqrt(
-                2,
-                a.as_ptr(),
-                a.len(),
-                out.as_mut_ptr(),
-                out.len(),
-                null_mut(),
-            )
+            c::rm_diamond_psd_sqrt(2, a.as_ptr(), a.len(), out.as_mut_ptr(), out.len(), null_mut())
         };
         (code, flat(&out))
     }),
     (513, || {
         real!(
-            c::rm_diamond_trace_norm,
-            (1, [Z { re: 0.0, im: 0.0 }; 257].as_ptr(), 257)
+            c::rm_diamond_trace_norm, (1, [Z { re: 0.0, im: 0.0 }; 257].as_ptr(), 257)
         )
     }),
     (1027, || {

@@ -83,7 +83,9 @@ fn inputs<'a, T>(
     input: &'a [T],
 ) -> Result<(&'a [T], &'a [T]), String> {
     let k = match name {
-        "pauli_channel_diamond" => 4_usize.pow(u32::try_from(d).map_err(|_| "bad n")?),
+        "pauli_channel_diamond" => 4_usize
+            .checked_pow(u32::try_from(d).map_err(|_| "bad n")?)
+            .ok_or("n overflow")?,
         "qubit_ptm_diamond" => 3,
         "unitary_diamond_qubit" | "unitary_discrimination_qubit" => 8,
         "helstrom_success" => 2 * d * d,
@@ -99,10 +101,12 @@ macro_rules! replay {
         mod $test {
         use super::{bits, cm, expected, inputs, numbers, split, c, Complex, Float, RmDiamondBounds, RmDiamondComplex, FUNCTIONS, null_mut};
         fn check(name: &str, i: &[usize], a: &[$t], positions: &[(&str, i32)]) -> Result<(bool, bool, i32, i32), String> {
+                let needed = if name.starts_with("diamond_") || matches!(name, "choi_from_kraus" | "choi_output_trace") { 2 } else if name.contains("from_phases") || name.contains("diamond_qubit") || name == "unitary_discrimination_qubit" || name == "qubit_ptm_diamond" { 0 } else { 1 };
+                if i.len() != needed || i.iter().any(|v| *v > 64) || (name == "depolarizing_diamond" && a.len() != 2) || ((name.starts_with("unitary_discrimination") || name == "helstrom_success") && a.is_empty()) { return Err(format!("{name}: malformed arguments")); }
                 let d = i.first().copied().unwrap_or(0);
                 let e = i.get(1).copied().unwrap_or(0);
                 let prior = a.first().copied().unwrap_or(0.0);
-                let rest = split(&a, 1).1;
+                let rest = split(a, 1).1;
                 let input = if name.starts_with("unitary_discrimination") || name == "helstrom_success" { rest } else { a };
                 let (p, q) = inputs(name, d, e, input)?;
                 let (zp, zq) = (cm(p), cm(q));
