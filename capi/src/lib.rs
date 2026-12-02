@@ -176,7 +176,7 @@ fn finish(result: Result<(), Fault>, detail: *mut RmDiamondErrorDetail) -> i32 {
         Ok(()) => (RM_DIAMOND_OK, ZERO),
         Err(fault) => (fault.code, fault.detail()),
     };
-    if !detail.is_null() {
+    if !detail.is_null() && code != RM_DIAMOND_OK {
         // SAFETY: the caller guarantees a null pointer or an aligned pointer valid for one write.
         unsafe { detail.write(value) };
     }
