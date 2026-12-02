@@ -9,7 +9,6 @@ import pathlib
 import platform
 import runpy
 from collections.abc import Callable
-from typing import Any
 
 import numpy as np
 
@@ -19,6 +18,7 @@ mp = G["mp"]
 P = "pauli_channel_discrimination"
 D = "depolarizing_discrimination"
 Q = "qubit_ptm_discrimination"
+Num = float | np.float32 | np.float64 | object
 RNG = np.random.default_rng(20261202)
 
 
@@ -28,19 +28,19 @@ def r32(v: float) -> float:
 
 
 def dist(n: int, k: int) -> list[float]:
-    """A seeded probability list of 4^n f32 values."""
+    """Return a seeded probability list of f32 values (first k of 4^n)."""
     v = RNG.random(4**n) + 0.01
     return [r32(x / v.sum()) for x in v][:k]
 
 
-def qubit_probs(a: list[Any], one: Any, quarter: Any) -> list[Any]:
-    """The four Pauli probabilities of a qubit transfer diagonal."""
+def qubit_probs(a: list[Num], one: Num, quarter: Num) -> list[Num]:
+    """Return the four Pauli probabilities of a qubit transfer diagonal."""
     x, y, z = a
     return [(((one + x) + y) + z) * quarter, ((one + x) - y - z) * quarter,
             ((one - x) + y - z) * quarter, ((one - x) - y + z) * quarter]
 
 
-def total(f: str, w: Any, args: list[Any], t: Callable[[Any], Any], one: Any) -> Any:
+def total(f: str, w: Num, args: list[Num], t: Callable[[Num], Num], one: Num) -> Num:
     """Return the success probability by the method, in the arithmetic t."""
     v = t(one - w)
     if f == D:
@@ -91,7 +91,7 @@ def x_value(f: str, w: float, args: list[float]) -> str:
     return G["fmt"](min(1.0, (1 + trace_norm(n, c)) / 2))
 
 
-def oracle(f: str, w: float, args: list[float]) -> Any:
+def oracle(f: str, w: float, args: list[float]) -> Num:
     """Route O: mpmath, 60 digits."""
     a = [mp.mpf(v) for v in args]
     one = mp.mpf(1)
