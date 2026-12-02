@@ -6,6 +6,14 @@ use ricemath_diamond::discrim::{
     unitary_discrimination_copies_from_phases as success,
 };
 use ricemath_diamond::{Error, Float, unitary_diamond_from_phases as one};
+fn certainty<T: Float>(a: &[T]) -> Result<f64, Error> {
+    let n = count(a)?;
+    assert!(common::close(diamond(a, n).unwrap(), T::TWO, 0.0));
+    if n > 1 && n < 1000 {
+        assert!(diamond(a, n - 1).unwrap() < T::TWO);
+    }
+    Ok(f64::from(n))
+}
 fn replay<T: Float>(file: &str) {
     let t = common::Table::read_file(file);
     let mut counts = [0; 3];
@@ -14,14 +22,7 @@ fn replay<T: Float>(file: &str) {
         let n = common::ints(&r[t.col("ints")]);
         let f = &r[t.col("function")];
         let y = if f == "copies_for_perfect_discrimination" {
-            let n = count(&a);
-            if let Ok(n) = n {
-                assert!(common::close(diamond(&a, n).unwrap(), T::TWO, 0.0));
-                if n > 1 && n < 1000 {
-                    assert!(diamond(&a, n - 1).unwrap() < T::TWO);
-                }
-            }
-            n.map(f64::from)
+            certainty(&a)
         } else if f == "unitary_diamond_copies_from_phases" {
             let n = u32::try_from(n[0]).unwrap();
             let d = diamond(&a, n);

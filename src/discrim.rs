@@ -216,7 +216,6 @@ fn copies_sine<T: Float>(phases: &[T], copies: u32) -> Result<T, Error> {
         (b * T::HALF).sin()
     })
 }
-// Steps 1-4 of unitary's arc method, retaining the arc before applying sine.
 fn copies_arc<T: Float>(phases: &[T]) -> T {
     use crate::matrix::{get_real, set_real};
     let tau = T::from_f64(core::f64::consts::TAU);
