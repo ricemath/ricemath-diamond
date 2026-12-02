@@ -91,29 +91,33 @@ def constant(line: str) -> str:
 def structure(lines: list[str], start: int) -> tuple[list[str], int]:
     """Read a repr(C) structure and generate its scalar variants."""
     index = start + 1
-    while lines[index].startswith("#[derive("):
+    while index < len(lines) and lines[index].startswith("#[derive("):
         index += 1
+    if index >= len(lines):
+        raise ValueError(lines[start])
     line = lines[index]
     name = require(r"pub struct (\w+(?:<T>)?) \{", line)[1]
     if name not in STRUCTS:
         raise ValueError(line)
     fields = []
     index += 1
-    while lines[index].strip() != "}":
+    while index < len(lines) and lines[index].strip() != "}":
         field = lines[index].strip()
         if not field.startswith("///"):
             match = require(r"pub (\w+): (.+),", field)
-            fields.append(match.groups())
+            fields.append((*match.groups(), field))
         index += 1
+    if index >= len(lines):
+        raise ValueError(line)
     result = []
     for suffix, real in [("", "double"), ("_f32", "float")] if "<T>" in name else [("", "")]:
         entries = []
-        for field, kind in fields:
+        for field, kind, field_line in fields:
             array = re.fullmatch(r"\[c_char; (32|128)\]", kind)
             if array:
                 entries.append(f"char {field}[{array[1]}];")
             else:
-                mapped = real if kind == "T" and real else c_type(kind, line)
+                mapped = real if kind == "T" and real else c_type(kind, field_line)
                 entries.append(declaration(mapped, field) + ";")
         tag = STRUCTS[name] + suffix
         result.append(f"typedef struct {tag} {{ {' '.join(entries)} }} {tag};")
@@ -174,7 +178,7 @@ def generate(source: str) -> str:
             out.extend(structs)
         elif line.startswith("// C group:"):
             out.append("/* " + line.removeprefix("// ") + " */")
-        elif line.startswith("export!(") and not line.startswith("export!(@"):
+        elif line.startswith("export!") and not line.startswith("export!(@"):
             out.extend(exports(line))
         elif re.match(r'pub (?:unsafe )?extern "C" fn ', line) and "$f(" not in line:
             while "{" not in line and index + 1 < len(lines):
