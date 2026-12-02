@@ -17,7 +17,7 @@ M = G["M"]
 D = "unitary_diamond_copies_from_phases"
 S = "unitary_discrimination_copies_from_phases"
 C = "copies_for_perfect_discrimination"
-Scalar = TypeVar("Scalar", np.float32, np.float64)
+Scalar = TypeVar("Scalar", bound=np.float32 | np.float64)
 
 
 def arc(p: list[Any], t: Callable[[Any], Scalar]) -> Scalar:
@@ -65,7 +65,8 @@ def rows(t: type[np.float32] | type[np.float64]) -> list[str]:
                 copies -= 1
             o = mirror = copies
         scale = max(1, abs(float(o)), n * math.sqrt(sum(v * v for v in p)))
-        error = float(abs(mp.mpf(mirror) - o)) / (float(np.finfo("float32" if t == np.float32 else "float64").eps) * scale)
+        eps = float(np.finfo("float32" if t == np.float32 else "float64").eps)
+        error = float(abs(mp.mpf(mirror) - o)) / (eps * scale)
         k = G["pow2_at_least"](8 * error)
         x = "-"
         if f != C and n <= 7:
