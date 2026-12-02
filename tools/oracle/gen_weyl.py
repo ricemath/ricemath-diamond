@@ -5,6 +5,7 @@ import pathlib
 import platform
 import runpy
 from typing import Any
+
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -44,7 +45,7 @@ def inputs() -> list[tuple[str, int, list[float], str]]:
         cases.extend([(D, d, p+q, "-"), (H, d, [0.125, 0.875], "-")])
         if d <= 4:
             cases.append((C, d, p, "-"))
-    return cases + [(C, 4, [1/16]*16, "-"), (D, 0, [], "d"), (D, 2, [], "p"),
+    return [*cases, (C, 4, [1/16]*16, "-"), (D, 0, [], "d"), (D, 2, [], "p"),
                     (D, 1, [1, math.nan], "q"), (D, 1, [-0.25, 1], "p"),
                     (H, 0, [math.nan]*2, "d"), (H, 17, [0, 1], "d"),
                     (H, 2, [math.nan, 0], "p"), (H, 2, [0, math.inf], "q"),
