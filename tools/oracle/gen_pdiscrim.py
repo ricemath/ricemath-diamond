@@ -9,7 +9,6 @@ import pathlib
 import platform
 import runpy
 from collections.abc import Callable
-from typing import Any
 
 import numpy as np
 
@@ -19,7 +18,7 @@ mp = G["mp"]
 P = "pauli_channel_discrimination"
 D = "depolarizing_discrimination"
 Q = "qubit_ptm_discrimination"
-Num = Any
+Num = float
 r32 = G["r32"]
 RNG = np.random.default_rng(20261202)
 
@@ -84,7 +83,7 @@ def x_value(f: str, w: float, args: list[float]) -> str:
     return G["fmt"](min(1.0, (1 + norm) / 2))
 
 
-def rows(t: Any) -> list[str]:
+def rows(t: type[np.floating]) -> list[str]:
     """Value rows and error rows of one precision."""
     eps = float(np.finfo(t).eps)
     cases = [
