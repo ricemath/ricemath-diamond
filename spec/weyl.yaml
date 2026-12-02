@@ -1,0 +1,28 @@
+name: weyl
+module: pauli
+status: implemented
+row: WEYL-AND-DEPHASING-CHANNELS
+functions: [weyl_channel_diamond, dephasing_diamond, weyl_channel_choi]
+signatures: |
+  pub fn weyl_channel_diamond<T: Float>(d: usize, p: &[T], q: &[T]) -> Result<T, Error>
+  pub fn dephasing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error>
+  pub fn weyl_channel_choi<T: Float>(d: usize, p: &[T], out: &mut [Complex<T>]) -> Result<(), Error>
+summary: Exact Weyl and dephasing distances and input-first Weyl Choi matrices.
+fixture: ../data/weyl.tsv weyl_channel_diamond
+formula: "W=S^x C^z, index x d+z; distance=sum abs(p-q); dephasing=2 abs(p-q)(d-1)/d; J[id+a,jd+b]=sum_z p[xd+z] exp(2 pi i z(i-j)/d) when x=(a-i) mod d=(b-j) mod d, else zero"
+range_note: "d 1..=16 for distances, 1..=4 for Choi; weights exactly d^2 finite values in [0,1], sums unchecked; dephasing scalars finite; out at least d^4, tail untouched; checks in argument order"
+citations:
+  - source: "Watrous, The Theory of Quantum Information"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "oracle_rows checks both precisions and named errors; mpmath 60-digit sums and Choi entries, distance checked against Choi block trace norms"
+    test: tests/weyl.rs
+  - route: X
+    what: "oracle_rows checks numpy Kronecker Kraus vectors and SVD against O and Rust"
+    test: tests/weyl.rs
+  - route: P
+    what: "route_p checks Pauli equivalence, dephasing and depolarizing weights, meeting bounds, trace preservation"
+    test: tests/weyl.rs
+types: [f32, f64]
