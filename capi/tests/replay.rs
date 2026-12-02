@@ -213,8 +213,7 @@ macro_rules! replay {
                 let mut out = cr.clone();
                 let mut zout = vec![RmDiamondComplex { re: marker, im: marker }; cl + 2];
                 let mut bout = [RmDiamondBounds { lower: marker, upper: marker }; 2];
-                let mut det = filled();
-                let dp: Cell<*mut RmDiamondErrorDetail> = Cell::new(&raw mut det);
+                let mut det = filled(); let dp = Cell::<*mut RmDiamondErrorDetail>::new(&raw mut det);
                 macro_rules! core_out {
                     (scalar, $dollar f:path, ($dollar ($dollar a:expr),*)) => { $dollar f($dollar ($dollar a),*).map(|v| cr[0] = v) };
                     (bounds, $dollar f:path, ($dollar ($dollar a:expr),*)) => { $dollar f($dollar ($dollar a),*).map(|v| cb = [v.lower, v.upper]) };
@@ -264,16 +263,11 @@ macro_rules! replay {
                     _ => return Err(format!("missing dispatch {name}")),
                 } } }
                 let (result, code) = call!();
-                let want = result.as_ref().err().map_or(0, |err| expected(err, positions));
-                if result.is_err() { cr.fill(marker); cz.fill(Complex::new(marker, marker)); cb.fill(marker); }
-                let mut ok = code == want && same(&out, &zout, &bout, (&cr, &cz, cb), marker);
-                ok &= detail_ok(&det, &result, code, err, name);
-                if result.is_err() {
-                    // Same call again with fresh outputs and a null detail.
-                    (out.fill(marker), zout.fill(RmDiamondComplex { re: marker, im: marker }), bout.fill(RmDiamondBounds { lower: marker, upper: marker }));
-                    dp.set(null_mut());
-                    ok &= call!().1 == code && same(&out, &zout, &bout, (&cr, &cz, cb), marker);
-                }
+                let want = result.as_ref().err().map_or(0, |err| expected(err, positions)); if result.is_err() { cr.fill(marker); cz.fill(Complex::new(marker, marker)); cb.fill(marker); }
+                let mut ok = code == want && same(&out, &zout, &bout, (&cr, &cz, cb), marker) && detail_ok(&det, &result, code, err, name);
+                if result.is_err() { // again, with fresh outputs and a null detail
+                    (out.fill(marker), zout.fill(RmDiamondComplex { re: marker, im: marker }), bout.fill(RmDiamondBounds { lower: marker, upper: marker })); dp.set(null_mut());
+                    ok &= call!().1 == code && same(&out, &zout, &bout, (&cr, &cz, cb), marker); }
                 Ok((result.is_err(), ok, code, want))
         }
         #[test]
