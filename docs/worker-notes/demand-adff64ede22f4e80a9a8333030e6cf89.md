@@ -8,3 +8,4 @@ Focused tests and strict host clippy pass without exceptions; full gate and thum
 Thumb no_std clippy passed (target reports its expected unsupported cdylib warning). The first gate passed earlier checks; final verification follows the pointer-style cleanup.
 Full gate ended GATE GREEN; final cleanup keeps the implementation within 400 added lines, including the required notes. No named core signatures or results changed.
 Completed all eight paired exports and tests; full gate and thumb no_std clippy pass. Final verification reruns after the line-budget cleanup; no core, fixture, gate, or lint-baseline edits.
+- 2026-12-02T07:11:23Z launcher: no commit for 60 s; 457 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, capi/Cargo.toml, capi/src/lib.rs, docs/worker-notes/demand-adff64ede22f4e80a9a8333030e6cf89.md.
