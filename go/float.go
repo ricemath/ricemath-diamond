@@ -8,6 +8,7 @@ import "math"
 // float32 inputs in float64 before rounding; agreement uses fixture tolerances,
 // not a promise of identical bits for those transcendental functions.
 func is32[T Float]() bool { return T(16777216)+1 == T(16777216) }
+
 func epsilon[T Float]() T {
 	if is32[T]() {
 		return fromF64[T](0x1p-23)
@@ -29,6 +30,7 @@ func fmin[T Float](x, y T) T {
 	}
 	return y
 }
+
 func fmax[T Float](x, y T) T {
 	if x > y {
 		return x
@@ -58,6 +60,7 @@ func checkDim(name string, d int) error {
 	}
 	return &InvalidInputError{Name: name, Reason: "must be in 1 ..= MAX_DIM"}
 }
+
 func checkValues[T Float](name string, values []Complex[T], length int) error {
 	if len(values) != length {
 		return &InvalidInputError{Name: name, Reason: "has the wrong length"}
@@ -69,6 +72,7 @@ func checkValues[T Float](name string, values []Complex[T], length int) error {
 	}
 	return nil
 }
+
 func checkHermitian[T Float](name string, d int, a []Complex[T]) error {
 	if err := checkValues(name, a, d*d); err != nil {
 		return err
@@ -91,6 +95,7 @@ func checkHermitian[T Float](name string, d int, a []Complex[T]) error {
 	}
 	return nil
 }
+
 func checkUnitary[T Float](name string, d int, u []Complex[T]) error {
 	if err := checkValues(name, u, d*d); err != nil {
 		return err
@@ -113,6 +118,7 @@ func checkUnitary[T Float](name string, d int, u []Complex[T]) error {
 	}
 	return nil
 }
+
 func checkRoom(name string, length, need int) error {
 	if length >= need {
 		return nil
