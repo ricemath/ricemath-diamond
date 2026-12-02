@@ -23,34 +23,17 @@ fn run<T: Float>(f: &str, n: &[usize], a: &[T]) -> Result<T, Error> {
     }
 }
 
-fn properties<T: Float>(f: &str, n: &[usize], a: &[T], y: T) {
-    let w = a[0];
-    let v = T::ONE - w;
-    assert!(y >= w.min(v) && y <= T::ONE);
-    if f == "pauli_channel_discrimination" {
-        let (p, q) = a[1..].split_at((a.len() - 1) / 2);
-        if (w.to_f64() - 0.5).abs() < 1e-12 {
-            let d = pauli_channel_diamond(n[0], p, q).unwrap();
-            assert!(common::close(y, (T::ONE + d * T::HALF) * T::HALF, 8.0));
-        }
-        if w.min(v).to_f64().abs() < 1e-12 {
-            assert!(common::close(y, T::ONE, 0.0));
-        }
-        let same = pauli(w, n[0], p, p).unwrap();
-        let mass: f64 = p.iter().map(|x| x.to_f64()).sum();
-        let want = f64::midpoint(1.0, (w.to_f64() - v.to_f64()).abs() * mass).min(1.0);
-        assert!(common::close(
-            same,
-            T::from_f64(want),
-            4.0 * f64::from(u32::try_from(p.len()).unwrap())
-        ));
-        assert!(mass < 1.0 + 1e-5 && mass > 1.0 - 1e-5);
-        let swapped = pauli(v, n[0], q, p).unwrap();
-        assert!(common::close(swapped, y, 8.0));
-    }
-}
-
 fn forms<T: Float>(w: T) {
+    let ptm_probs = |l: &[T; 3]| {
+        let q = T::from_f64(0.25);
+        let (x, y, z) = (l[0], l[1], l[2]);
+        [
+            (T::ONE + x + y + z) * q,
+            (T::ONE + x - y - z) * q,
+            (T::ONE - x + y - z) * q,
+            (T::ONE - x - y + z) * q,
+        ]
+    };
     let tp = |x: T| {
         let e = x * T::from_f64(0.25);
         [T::ONE - e * T::from_f64(3.0), e, e, e]
@@ -67,17 +50,6 @@ fn forms<T: Float>(w: T) {
     );
     let by_pauli = pauli(w, 1, &ptm_probs(&a), &ptm_probs(&b)).unwrap();
     assert!(common::close(ptm(w, &a, &b).unwrap(), by_pauli, 16.0));
-}
-
-fn ptm_probs<T: Float>(l: &[T; 3]) -> [T; 4] {
-    let q = T::from_f64(0.25);
-    let (x, y, z) = (l[0], l[1], l[2]);
-    [
-        (T::ONE + x + y + z) * q,
-        (T::ONE + x - y - z) * q,
-        (T::ONE - x + y - z) * q,
-        (T::ONE - x - y + z) * q,
-    ]
 }
 
 fn replay<T: Float>(file: &str) -> [usize; 2] {
@@ -109,28 +81,47 @@ fn replay<T: Float>(file: &str) -> [usize; 2] {
         for x in common::nums(&r[t.col("x")]) {
             assert!(common::within((x - o).abs(), 1e-6 * scale), "{r:?} X");
         }
-        properties(f, &n, &a, y);
+        {
+            let w = a[0];
+            let v = T::ONE - w;
+            assert!(y >= w.min(v) && y <= T::ONE);
+            if f == "pauli_channel_discrimination" {
+                let (p, q) = a[1..].split_at((a.len() - 1) / 2);
+                if (w.to_f64() - 0.5).abs() < 1e-12 {
+                    let d = pauli_channel_diamond(n[0], p, q).unwrap();
+                    assert!(common::close(y, (T::ONE + d * T::HALF) * T::HALF, 8.0));
+                }
+                if w.min(v).to_f64().abs() < 1e-12 {
+                    assert!(common::close(y, T::ONE, 0.0));
+                }
+                let same = pauli(w, n[0], p, p).unwrap();
+                let mass: f64 = p.iter().map(|x| x.to_f64()).sum();
+                let want = f64::midpoint(1.0, (w.to_f64() - v.to_f64()).abs() * mass).min(1.0);
+                assert!(common::close(
+                    same,
+                    T::from_f64(want),
+                    4.0 * f64::from(u32::try_from(p.len()).unwrap())
+                ));
+                assert!(mass < 1.0 + 1e-5 && mass > 1.0 - 1e-5);
+                let swapped = pauli(v, n[0], q, p).unwrap();
+                assert!(common::close(swapped, y, 8.0));
+            }
+        }
         counts[0] += 1;
     }
     counts
 }
 
 #[test]
-fn oracle_rows() {
+fn pdiscrim() {
     assert_eq!(replay::<f64>("../data/pdiscrim.tsv"), [9, 3]);
     assert_eq!(replay::<f32>("../data/pdiscrim_f32.tsv"), [9, 3]);
-}
 
-#[test]
-fn equivalent_forms() {
     for w in [0.0_f64, 0.25, 0.5, 1.0] {
         forms(w);
         forms(f32::from_f64(w));
     }
-}
 
-#[test]
-fn error_order() {
     let id = [1.0_f64, 0.0, 0.0, 0.0];
     assert!(matches!(
         pauli(2.0, 0, &id, &id),
