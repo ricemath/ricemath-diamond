@@ -8,7 +8,6 @@ import runpy
 
 import mpmath as mp
 import numpy as np
-
 HERE = pathlib.Path(__file__).resolve().parent
 G = runpy.run_path(str(HERE / "gen_fixtures.py"))
 M = G["M"]
