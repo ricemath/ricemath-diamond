@@ -189,7 +189,11 @@ pub fn average_gate_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, 
 /// - [`pauli_twirl`]: the diagonal of `R` as error probabilities.
 /// - [`unitarity`]: the unitarity from the same matrix.
 /// - [`process_fidelity`]: the process fidelity against the identity.
-pub fn pauli_transfer_matrix<T: Float>(n: usize, j: &[Complex<T>], out: &mut [T]) -> Result<(), Error> {
+pub fn pauli_transfer_matrix<T: Float>(
+    n: usize,
+    j: &[Complex<T>],
+    out: &mut [T],
+) -> Result<(), Error> {
     if !(1..=2).contains(&n) {
         return Err(invalid("n", "must be in 1 ..= 2"));
     }
