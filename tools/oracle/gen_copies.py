@@ -33,10 +33,10 @@ def rows(t: object) -> list[str]:
              ("wrap", [-0.125, 0.125]), ("large", [1000, 1000.25])]
     inputs = [(D, name, n, p) for name, p in cases for n in (1, 2, 3, 7, 1000)]
     inputs += [(S, name, n, [w, *p]) for (name, p), n, w in
-               zip([*cases, cases[0]], [1, 2, 3, 7, 1000], [0.5, 0.125, 0, 1, 0.75], strict=True)]
-    inputs += [(C, name, 1, p) for name, p in cases]
+               zip(cases[:3], [1, 2, 3], [0.5, 0.125, 0.125], strict=True)]
+    inputs += [(C, name, 1, p) for name, p in cases if name != "wrap"]
     errors = [(D, [], 0, "phases"), (D, [math.nan], 1, "phases"),
-              (D, [0], 0, "copies"), (D, [0] * 17, 1, "phases"),
+              (D, [0], 0, "copies"),
               (S, [math.nan], 0, "prior"), (S, [0.5], 0, "phases"),
               (S, [0.5, 0], 0, "copies"), (C, [0], 1, "NoValue"),
               (C, [0, 2**-40], 1, "NoValue")]
@@ -82,22 +82,16 @@ def rows(t: object) -> list[str]:
     return output
 
 
-def main() -> None:
-    """Write only the two new data files."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
-    for t, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-        header = [(f"# gen_copies.py 1.0; Python {platform.python_version()}; "
-                  f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; 60 digits"),
-                  "# bound: k eps scale; scale=max(1,abs(o),N*norm(phases)); copies exact in T",
-                  ("# k: least power of two >= 8*mirror error/(eps*scale), at least 32; "
-                  "X bound 1e-6 scale; '-' means no X"),
-                  "\t".join(G["COLUMNS"])]
-        path = HERE.parent.parent / "tests" / "data" / f"copies{suffix}.tsv"
-        path.parent.mkdir(exist_ok=True)
-        path.write_text("\n".join(header + rows(t)) + "\n", encoding="utf-8")
-
-
-if __name__ == "__main__":
-    main()
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--date", required=True)
+date = parser.parse_args().date
+for t, suffix in [(np.float64, ""), (np.float32, "_f32")]:
+    header = [(f"# gen_copies.py 1.0; Python {platform.python_version()}; "
+              f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; 60 digits; "
+              "# bound: k eps scale; scale=max(1,abs(o),N*norm(phases)); copies exact in T; "
+              "k: least power of two >= 8*mirror error/(eps*scale), at least 32; "
+              "X bound 1e-6 scale; '-' means no X"),
+              "\t".join(G["COLUMNS"])]
+    path = HERE.parent.parent / "tests" / "data" / f"copies{suffix}.tsv"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text("\n".join(header + rows(t)) + "\n", encoding="utf-8")

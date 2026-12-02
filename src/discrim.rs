@@ -137,7 +137,7 @@ fn success<T: Float>(w: T, s: T) -> T {
 /// Diamond distance of `copies` parallel uses of two unitary channels: `2 s_N`.
 /// # Usage
 /// Supply `1..=MAX_DIM` finite relative eigenphases in radians and a positive copy count.
-/// Here `s_N = sin(N a / 2)` until `N a >= pi`, then one; `a` is the shortest arc.
+/// `s_N = sin(N a / 2)` until `N a >= pi`, then one; `a` is the shortest arc.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid `phases`, then for zero `copies`.
 /// # Examples
@@ -151,7 +151,6 @@ pub fn unitary_diamond_copies_from_phases<T: Float>(phases: &[T], copies: u32) -
     check_phases(phases)?;
     Ok(T::TWO * copies_sine(phases, copies)?)
 }
-
 /// Optimal success probability with prior `prior` and `copies` parallel channel uses.
 /// # Usage
 /// Supply a finite prior in `[0, 1]`, finite relative eigenphases in radians, and positive copies.
@@ -174,11 +173,9 @@ pub fn unitary_discrimination_copies_from_phases<T: Float>(
     check_phases(phases)?;
     Ok(success(prior, copies_sine(phases, copies)?))
 }
-
 /// Smallest positive `N` such that `from_u32(N) * a >= pi` in the input float type.
 /// # Usage
 /// Supply `1..=MAX_DIM` finite relative eigenphases in radians. An arc at least pi gives one.
-/// Integer conversion and the threshold comparison use `T`, including its rounding.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid `phases`; [`Error::NoValue`] for a zero arc
 /// or when no count through `u32::MAX` satisfies the threshold.
@@ -193,9 +190,6 @@ pub fn copies_for_perfect_discrimination<T: Float>(phases: &[T]) -> Result<u32, 
     check_phases(phases)?;
     let a = copies_arc(phases);
     let pi = T::from_f64(core::f64::consts::PI);
-    if a >= pi {
-        return Ok(1);
-    }
     if a <= T::ZERO || T::from_u32(u32::MAX) * a < pi {
         return Err(Error::NoValue {
             reason: "no perfect discrimination within u32 copies",
@@ -212,7 +206,6 @@ pub fn copies_for_perfect_discrimination<T: Float>(phases: &[T]) -> Result<u32, 
     }
     Ok(lo)
 }
-
 fn copies_sine<T: Float>(phases: &[T], copies: u32) -> Result<T, Error> {
     if copies == 0 {
         return Err(invalid("copies", "must be positive"));
@@ -224,7 +217,6 @@ fn copies_sine<T: Float>(phases: &[T], copies: u32) -> Result<T, Error> {
         (b * T::HALF).sin()
     })
 }
-
 // Steps 1-4 of unitary's arc method, retaining the arc before applying sine.
 fn copies_arc<T: Float>(phases: &[T]) -> T {
     use crate::matrix::{get_real, set_real};

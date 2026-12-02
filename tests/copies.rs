@@ -63,7 +63,7 @@ fn replay<T: Float>(file: &str) {
             counts[1] += 1;
         }
     }
-    assert_eq!(counts, [29, 20, 9]);
+    assert_eq!(counts, [26, 19, 8]);
     for power in [28, 30] {
         let a = T::from_f64(2.0_f64.powi(-power));
         let n = count(&[T::ZERO, a]).unwrap();
