@@ -1,4 +1,6 @@
-"""Write tests/data/fidelity.tsv and tests/data/fidelity_f32.tsv (rows of schatten_norm and state_fidelity).
+"""Write tests/data/fidelity.tsv and tests/data/fidelity_f32.tsv.
+
+The rows are those of schatten_norm and state_fidelity.
 
 Run from the repository root with the oracle Python (mpmath, numpy):
 
@@ -69,25 +71,25 @@ def cnormal(*shape: int) -> np.ndarray:
 
 
 def hermitian(d: int) -> np.ndarray:
-    """A generic Hermitian matrix."""
+    """Return a generic Hermitian matrix."""
     g = cnormal(d, d)
     return (g + g.conj().T) / 2
 
 
 def state(d: int) -> np.ndarray:
-    """A generic full-rank state."""
+    """Return a generic full-rank state."""
     g = cnormal(d, 2 * d)
     r = g @ g.conj().T
     return r / np.trace(r).real
 
 
 def ket(d: int) -> np.ndarray:
-    """A vector of d entries from 1, i, -1, -i (so |v|^2 = d)."""
+    """Return d entries from 1, i, -1, -i (so |v|^2 = d)."""
     return np.array([1, 1j, -1, -1j])[RNG.integers(0, 4, size=d)]
 
 
 def proj(d: int, weight: float = 1.0) -> np.ndarray:
-    """weight * v v^dagger / d: exact in f32 for d a power of two."""
+    """Return weight * v v^dagger / d: exact in f32 for d a power of two."""
     v = ket(d)
     return weight * np.outer(v, v.conj()) / d
 
@@ -163,7 +165,7 @@ def route_o(c: dict) -> float:
 
 
 def route_x(c: dict, rt: type = np.float64) -> float:
-    """numpy value in the type rt (float64 for route X, float32 for the mirror of f32)."""
+    """Return the numpy value in the type rt (float64: route X; float32: the f32 mirror)."""
     ct = np.complex64 if rt is np.float32 else np.complex128
     d, first, rest = split(c)
 
@@ -191,7 +193,7 @@ def scale_of(c: dict, o: float) -> float:
 
 
 def pow2_at_least(v: float) -> int:
-    """The smallest power of two >= v, at least K_FLOOR."""
+    """Return the smallest power of two >= v, at least K_FLOOR."""
     k = K_FLOOR
     while k < v:
         k *= 2
@@ -260,8 +262,9 @@ def header(ty: str, date: str, stats: dict) -> list[str]:
         ("# bound: max |y - o| <= k * eps * scale; scale: max(1, |o|, the 2-norm of the matrix"
          " arguments, p not counted)"),
         (f"# k: the smallest power of two >= {K_FACTOR} * (error of numpy in this type, in units"
-         f" of eps * scale) per function and case, at least {K_FLOOR}; for a state_fidelity case with"
-         " a zero eigenvalue at least 2 d sqrt(8 d / eps) eps (the root of rounding noise)"),
+         f" of eps * scale) per function and case, at least {K_FLOOR}; for a state_fidelity"
+         " case with a zero eigenvalue at least 2 d sqrt(8 d / eps) eps"
+         " (the root of rounding noise)"),
         ("# x (route X): numpy eigvalsh and eigh in float64 ('-': dropped, farther than"
          f" {X_TOL} * scale from o); check max |y - x| <= k * eps * scale + |x - o|"),
         f"# x values dropped: {stats['x_dropped']}",

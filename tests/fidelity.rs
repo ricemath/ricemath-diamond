@@ -42,7 +42,7 @@ fn replay_file<T: Float>(
             }
             continue;
         }
-        let Ok(y) = got.map(|v| v.to_f64()) else {
+        let Ok(y) = got.map(Float::to_f64) else {
             failures.push(format!("{at}: expected a value"));
             continue;
         };
@@ -87,7 +87,10 @@ fn replay_f32() {
 }
 
 /// (case, d, matrix a or rho, then the rest) of the value rows of a function in the f64 file.
-fn inputs(function: &str) -> Vec<(String, usize, Vec<Complex<f64>>, Vec<f64>)> {
+/// One input row: case, dimension, first matrix, the rest of the arguments.
+type Input = (String, usize, Vec<Complex<f64>>, Vec<f64>);
+
+fn inputs(function: &str) -> Vec<Input> {
     let t = Table::read_file("../data/fidelity.tsv");
     let (cf, cc, ci, ca, ce) = (
         t.col("function"),
