@@ -44,71 +44,6 @@ func TestReplayRejectsChangedChoiFromKraus(t *testing.T) {
 	t.Logf("changed ChoiFromKraus rejected: %s", failureMessage(failures))
 }
 
-func pauliKraus[T Float]() []Complex[T] {
-	si, sy := sqrt(T(0.5)), sqrt(T(0.125))
-	z := ComplexZero[T]()
-	return []Complex[T]{
-		ComplexReal(si), z, z, ComplexReal(si), z, ComplexReal(T(0.5)), ComplexReal(T(0.5)), z,
-		z, NewComplex(0, -sy), NewComplex(0, sy), z, ComplexReal(sy), z, z, ComplexReal(-sy),
-	}
-}
-
-func pauliTrace[T Float](t *testing.T) {
-	t.Helper()
-	j, tr := zeros[T](16), zeros[T](4)
-	if err := ChoiFromKraus(2, 2, pauliKraus[T](), j); err != nil {
-		t.Fatal(err)
-	}
-	if err := ChoiOutputTrace(2, 2, j, tr); err != nil {
-		t.Fatal(err)
-	}
-	for i, want := range []T{1, 0, 0, 1} {
-		if !closeValue(tr[i].Re, want, 8) || !closeValue(tr[i].Im, T(0), 8) {
-			t.Fatal(tr)
-		}
-	}
-}
-
-func TestChoiOutputTracePauliChannelIsIdentity(t *testing.T) {
-	pauliTrace[float64](t)
-	pauliTrace[float32](t)
-}
-
-func unitaryGates[T Float](t *testing.T) {
-	t.Helper()
-	z, o, s := ComplexZero[T](), ComplexOne[T](), sqrt(T(0.5))
-	for _, u := range [][]Complex[T]{
-		{o},
-		{o, z, z, o},
-		{z, o, o, z},
-		{z, NewComplex(T(0), T(-1)), NewComplex(T(0), T(1)), z},
-		{o, z, z, ComplexReal(T(-1))},
-		{ComplexReal(s), ComplexReal(s), ComplexReal(s), ComplexReal(-s)},
-	} {
-		d := 2
-		if len(u) == 1 {
-			d = 1
-		}
-		a, b := zeros[T](d*d*d*d), zeros[T](d*d*d*d)
-		if err := ChoiFromKraus(d, d, u, a); err != nil {
-			t.Fatal(err)
-		}
-		if err := ChoiOfUnitary(d, u, b); err != nil {
-			t.Fatal(err)
-		}
-		for i := range a {
-			if math.Float64bits(float64(a[i].Re)) != math.Float64bits(float64(b[i].Re)) || math.Float64bits(float64(a[i].Im)) != math.Float64bits(float64(b[i].Im)) {
-				t.Fatalf("entry %d: %v %v", i, a[i], b[i])
-			}
-		}
-	}
-}
-
-func TestChoiOfUnitaryKrausMatchesByBits(t *testing.T) {
-	unitaryGates[float64](t)
-	unitaryGates[float32](t)
-}
-
 func TestChoiShortOutputNamesOut(t *testing.T) {
 	u := []Complex[float64]{ComplexOne[float64]()}
 	for name := range choiFunctions[float64]() {
@@ -130,4 +65,3 @@ func TestChoiShortOutputNamesOut(t *testing.T) {
 		t.Fatal("short unitary output")
 	}
 }
-

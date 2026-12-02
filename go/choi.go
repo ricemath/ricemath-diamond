@@ -14,41 +14,20 @@ func checkMapDims(dIn, dOut int) (int, error) {
 	return big, nil
 }
 
-func checkKraus[T Float](block int, kraus []Complex[T]) error {
-	if len(kraus) == 0 || len(kraus)%block != 0 {
-		return &InvalidInputError{Name: "kraus", Reason: "must be a non-empty multiple of d_in * d_out entries"}
-	}
-	return checkValues("kraus", kraus, len(kraus))
-}
-
-// choiEntry sums K_m[a,i] conj(K_m[b,j]) in ascending m, starting at zero.
-func choiEntry[T Float](kraus []Complex[T], dIn, dOut, i, a, j, b int) Complex[T] {
-	block := dIn * dOut
-	sum := ComplexZero[T]()
-	for m := 0; m < len(kraus)/block; m++ {
-		left := get(kraus, m*block+a*dIn+i)
-		right := get(kraus, m*block+b*dIn+j)
-		sum = sum.Add(left.Mul(right.Conj()))
-	}
-	return sum
-}
-
+// writeChoi visits input-first rows and columns, summing Kraus blocks in order.
 func writeChoi[T Float](dIn, dOut int, kraus, out []Complex[T]) {
 	big := dIn * dOut
 	for row := 0; row < big; row++ {
 		for col := 0; col < big; col++ {
-			set(out, row*big+col, choiEntry(kraus, dIn, dOut, row/dOut, row%dOut, col/dOut, col%dOut))
+			sum := ComplexZero[T]()
+			for m := 0; m < len(kraus)/big; m++ {
+				left := get(kraus, m*big+(row%dOut)*dIn+row/dOut)
+				right := get(kraus, m*big+(col%dOut)*dIn+col/dOut)
+				sum = sum.Add(left.Mul(right.Conj()))
+			}
+			set(out, row*big+col, sum)
 		}
 	}
-}
-
-func traceEntry[T Float](j []Complex[T], dIn, dOut, i, k int) Complex[T] {
-	big := dIn * dOut
-	sum := ComplexZero[T]()
-	for a := 0; a < dOut; a++ {
-		sum = sum.Add(get(j, (i*dOut+a)*big+k*dOut+a))
-	}
-	return sum
 }
 
 // ChoiFromKraus writes the dimensionless, unnormalized J = sum_m |K_m>><<K_m|.
@@ -62,7 +41,10 @@ func ChoiFromKraus[T Float](dIn, dOut int, kraus, out []Complex[T]) error {
 	if err != nil {
 		return err
 	}
-	if err := checkKraus(big, kraus); err != nil {
+	if len(kraus) == 0 || len(kraus)%big != 0 {
+		return &InvalidInputError{Name: "kraus", Reason: "must be a non-empty multiple of d_in * d_out entries"}
+	}
+	if err := checkValues("kraus", kraus, len(kraus)); err != nil {
 		return err
 	}
 	if err := checkRoom("out", len(out), big*big); err != nil {
@@ -113,7 +95,11 @@ func ChoiOutputTrace[T Float](dIn, dOut int, j, out []Complex[T]) error {
 	}
 	for i := 0; i < dIn; i++ {
 		for k := 0; k < dIn; k++ {
-			set(out, i*dIn+k, traceEntry(j, dIn, dOut, i, k))
+			sum := ComplexZero[T]()
+			for a := 0; a < dOut; a++ {
+				sum = sum.Add(get(j, (i*dOut+a)*big+k*dOut+a))
+			}
+			set(out, i*dIn+k, sum)
 		}
 	}
 	return nil
