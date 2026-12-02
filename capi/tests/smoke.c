@@ -97,11 +97,42 @@ static void FN(smoke, S)(void) { \
 TEST(double, rm_diamond_complex, rm_diamond_bounds, , 1e-15, 1e-12)
 TEST(float, rm_diamond_complex_f32, rm_diamond_bounds_f32, _f32, 1e-6, 1e-5)
 
+static void detail_checks(void)
+{
+    rm_diamond_error_detail d, zero;
+    rm_diamond_complex a[1] = { {1, 0} };
+    double out = -12345.25;
+    CHECK(sizeof(rm_diamond_error_detail) == 208);
+    CHECK(offsetof(rm_diamond_error_detail, code) == 0);
+    CHECK(offsetof(rm_diamond_error_detail, set) == 4);
+    CHECK(offsetof(rm_diamond_error_detail, expected) == 8);
+    CHECK(offsetof(rm_diamond_error_detail, found) == 16);
+    CHECK(offsetof(rm_diamond_error_detail, index) == 24);
+    CHECK(offsetof(rm_diamond_error_detail, expected_value) == 32);
+    CHECK(offsetof(rm_diamond_error_detail, found_value) == 40);
+    CHECK(offsetof(rm_diamond_error_detail, field) == 48);
+    CHECK(offsetof(rm_diamond_error_detail, reason) == 80);
+    CHECK(RM_DIAMOND_DETAIL_EXPECTED == 1 && RM_DIAMOND_DETAIL_FOUND == 2 && RM_DIAMOND_DETAIL_INDEX == 4);
+    CHECK(RM_DIAMOND_DETAIL_EXPECTED_VALUE == 8 && RM_DIAMOND_DETAIL_FOUND_VALUE == 16);
+    memset(&d, 0xA5, sizeof d);
+    CHECK(rm_diamond_depolarizing_diamond(17, 0, 0, &out, &d) == 257);
+    CHECK(d.code == 257 && d.set == 0);
+    CHECK(strcmp(d.field, "d") == 0);
+    CHECK(strcmp(d.reason, "must be in 1 ..= MAX_DIM") == 0);
+    CHECK(rm_diamond_trace_norm(1, a, 1, NULL, &d) == 1027);
+    CHECK(d.code == 1027 && strcmp(d.field, "out") == 0);
+    CHECK(strcmp(d.reason, "the pointer is null") == 0);
+    memset(&zero, 0, sizeof zero);
+    CHECK(rm_diamond_trace_norm(1, a, 1, &out, &d) == 0);
+    CHECK(memcmp(&d, &zero, sizeof d) == 0);
+}
+
 int main(void)
 {
     const char *const names[] = { "ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error" };
     rm_diamond_smoke();
     rm_diamond_smoke_f32();
+    detail_checks();
     CHECK(rm_diamond_error_kind(1 + 256 * 3) == 1);
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
         CHECK(strcmp(rm_diamond_error_kind_name((int32_t)i), names[i]) == 0);
