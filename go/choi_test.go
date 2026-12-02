@@ -60,7 +60,7 @@ func TestReplayHelpers(t *testing.T) {
 	if len(left) != 3 || len(right) != 0 || len(zeros[float32](3)) != 3 {
 		t.Fatal("slices")
 	}
-	if within(math.NaN(), 1) || !math.IsInf(maxDiff([]float64{1}, nil), 1) || !close(1.0, 1.0, 0) || close(float32(1), float32(1.5), 4) {
+	if within(math.NaN(), 1) || !math.IsInf(maxDiff([]float64{1}, nil), 1) || !closeValue(1.0, 1.0, 0) || closeValue(float32(1), float32(1.5), 4) {
 		t.Fatal("bounds")
 	}
 	if maxDiff([]float64{math.NaN()}, []float64{0}) > 0 {
@@ -105,7 +105,7 @@ func pauliTrace[T Float](t *testing.T) {
 		t.Fatal(err)
 	}
 	for i, want := range []T{1, 0, 0, 1} {
-		if !close(tr[i].Re, want, 8) || !close(tr[i].Im, T(0), 8) {
+		if !closeValue(tr[i].Re, want, 8) || !closeValue(tr[i].Im, T(0), 8) {
 			t.Fatal(tr)
 		}
 	}
@@ -153,8 +153,7 @@ func TestChoiOfUnitaryKrausMatchesByBits(t *testing.T) {
 
 func TestChoiShortOutputNamesOut(t *testing.T) {
 	u := []Complex[float64]{ComplexOne[float64]()}
-	for name, f := range choiFunctions[float64]() {
-		_ = f
+	for name := range choiFunctions[float64]() {
 		var err error
 		switch name {
 		case "choi_from_kraus":
@@ -237,7 +236,7 @@ func TestChoiValidationOrderAndOutputTail(t *testing.T) {
 		},
 	} {
 		out := []Complex[float64]{{}, {Re: 7, Im: 9}}
-		if err := f(out); err != nil || !close(out[0].Re, 1.0, 0) || !close(out[1].Re, 7.0, 0) || !close(out[1].Im, 9.0, 0) {
+		if err := f(out); err != nil || !closeValue(out[0].Re, 1.0, 0) || !closeValue(out[1].Re, 7.0, 0) || !closeValue(out[1].Im, 9.0, 0) {
 			t.Fatal(name, out, err)
 		}
 	}

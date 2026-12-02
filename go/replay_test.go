@@ -85,8 +85,8 @@ func split[T any](a []T, n int) ([]T, []T) {
 
 func zeros[T Float](n int) []Complex[T] { return make([]Complex[T], n) }
 
-// close checks |a-b| <= k eps max(1, |b|), using f64 differences.
-func close[T Float](a, b T, k float64) bool {
+// closeValue checks |a-b| <= k eps max(1, |b|), using f64 differences.
+func closeValue[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Max(1, math.Abs(float64(b))))
 }
 
