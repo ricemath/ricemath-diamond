@@ -5,3 +5,4 @@ Verify failure behavior first, then focused tests and the full project gate.
 Tests written first; base failed with missing crate. Initial build found macro shadowing and const-slice limitations; correcting these before lint checks.
 All seven focused tests pass for f64/f32. Lint review found const MSRV and formatting issues; tightening test macros and fixing them without lint exceptions.
 Focused tests and strict host clippy pass without exceptions; full gate and thumb no_std clippy are running. Reduced duplication to meet the row line budget.
+Thumb no_std clippy passed (target reports its expected unsupported cdylib warning). The first gate passed earlier checks; final verification follows the pointer-style cleanup.
