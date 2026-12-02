@@ -197,20 +197,32 @@ pub fn copies_for_perfect_discrimination<T: Float>(phases: &[T]) -> Result<u32, 
         return Ok(1);
     }
     if a <= T::ZERO || T::from_u32(u32::MAX) * a < pi {
-        return Err(Error::NoValue { reason: "no perfect discrimination within u32 copies" });
+        return Err(Error::NoValue {
+            reason: "no perfect discrimination within u32 copies",
+        });
     }
     let (mut lo, mut hi) = (1, u32::MAX);
     while lo < hi {
         let mid = lo + (hi - lo) / 2;
-        if T::from_u32(mid) * a >= pi { hi = mid; } else { lo = mid + 1; }
+        if T::from_u32(mid) * a >= pi {
+            hi = mid;
+        } else {
+            lo = mid + 1;
+        }
     }
     Ok(lo)
 }
 
 fn copies_sine<T: Float>(phases: &[T], copies: u32) -> Result<T, Error> {
-    if copies == 0 { return Err(invalid("copies", "must be positive")); }
+    if copies == 0 {
+        return Err(invalid("copies", "must be positive"));
+    }
     let b = T::from_u32(copies) * copies_arc(phases);
-    Ok(if b >= T::from_f64(core::f64::consts::PI) { T::ONE } else { (b * T::HALF).sin() })
+    Ok(if b >= T::from_f64(core::f64::consts::PI) {
+        T::ONE
+    } else {
+        (b * T::HALF).sin()
+    })
 }
 
 // Steps 1-4 of unitary's arc method, retaining the arc before applying sine.
@@ -221,7 +233,9 @@ fn copies_arc<T: Float>(phases: &[T]) -> T {
     let mut x = [T::ZERO; crate::MAX_DIM];
     for (k, &theta) in phases.iter().enumerate() {
         let mut r = theta - tau * (theta / tau).floor();
-        if r >= tau || r < T::ZERO { r = T::ZERO; }
+        if r >= tau || r < T::ZERO {
+            r = T::ZERO;
+        }
         let mut j = k;
         while j > 0 && get_real(&x, j - 1) > r {
             let prev = get_real(&x, j - 1);
@@ -236,7 +250,14 @@ fn copies_arc<T: Float>(phases: &[T]) -> T {
     let mut at = n - 1;
     for k in 0..n - 1 {
         let gap = get_real(&x, k + 1) - get_real(&x, k);
-        if gap > best { best = gap; at = k; }
+        if gap > best {
+            best = gap;
+            at = k;
+        }
     }
-    if at == n - 1 { last - first } else { (get_real(&x, at) + tau) - get_real(&x, at + 1) }
+    if at == n - 1 {
+        last - first
+    } else {
+        (get_real(&x, at) + tau) - get_real(&x, at + 1)
+    }
 }
