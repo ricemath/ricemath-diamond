@@ -3,7 +3,6 @@ package diamond
 // Parsers panic on malformed fields; '-' denotes no values. args rounds to T.
 // cm drops an odd final real; split clamps n. closeValue uses k*eps*max(1,|b|).
 // maxDiff returns infinity for unequal lengths and ignores NaN differences.
-// Replays preserve k*eps*scale for O and add max|x-o| for X; errors match kind/name.
 
 import (
 	"errors"
@@ -12,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/ricemath/ricemath-diamond-rust/go/internal/fixture"
 )
 
 func must[T any](v T, err error) T {
@@ -34,13 +35,7 @@ func fields[T any](field string, parse func(string) T) []T {
 }
 func nums(field string) []float64 { return fields(field, num) }
 func ints(field string) []int {
-	return fields(field, func(p string) int {
-		v := must(strconv.Atoi(p))
-		if v < 0 {
-			panic("negative integer: " + p)
-		}
-		return v
-	})
+	return fields(field, func(p string) int { return int(must(strconv.ParseUint(p, 10, strconv.IntSize-1))) })
 }
 
 func args[T Float](field string) []T {
@@ -107,7 +102,6 @@ func errorMatches(want string, err error) bool {
 	return want == "NoValue" && errors.As(err, &e)
 }
 
-// valueChecks preserves routes O and X: k eps scale, and that bound + max |x-o|.
 func valueChecks[T Float](at string, r []string, table *fixture.Table, y []T, report *replayReport) []string {
 	o := nums(r[table.Col("o")])
 	unit := eps[T]() * num(r[table.Col("scale")])
@@ -116,19 +110,18 @@ func valueChecks[T Float](at string, r []string, table *fixture.Table, y []T, re
 	report.worst = math.Max(report.worst, diff/unit)
 	var failures []string
 	if !within(diff, bound) {
-		failures = append(failures, fmt.Sprintf(at+": route O: error %e, bound %e (%d values, oracle %d)", diff, bound, len(y), len(o)))
+		failures = append(failures, fmt.Sprintf("%s: route O: error %e, bound %e (%d values, oracle %d)", at, diff, bound, len(y), len(o)))
 	}
 	if field := r[table.Col("x")]; field != "-" {
 		x := nums(field)
 		report.xRows++
 		if !within(maxDiff(y, x), bound+maxDiff(x, o)) {
-			failures = append(failures, fmt.Sprintf(at+": route X: error %e", maxDiff(y, x)))
+			failures = append(failures, fmt.Sprintf("%s: route X: error %e", at, maxDiff(y, x)))
 		}
 	}
 	return failures
 }
 
-// replayRows collects every failure, including missing functions, without stopping on a bad row.
 func replayRows[T Float](table *fixture.Table, function string, f replayFunc[T]) (replayReport, []string) {
 	var report replayReport
 	var failures []string

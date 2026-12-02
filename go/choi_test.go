@@ -38,7 +38,6 @@ func TestReplayRejectsChangedChoiFromKraus(t *testing.T) {
 	if r.rows != 15 || len(failures) == 0 || !strings.HasPrefix(failureMessage(failures), "failed rows") {
 		t.Fatalf("mutation escaped: %+v %v", r, failures)
 	}
-	t.Logf("changed ChoiFromKraus rejected: %s", failureMessage(failures))
 }
 
 func TestChoiShortOutputNamesOut(t *testing.T) {
