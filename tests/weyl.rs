@@ -21,14 +21,14 @@ fn evaluate<T: Float>(f: &str, d: usize, a: &[T], short: bool) -> Result<Vec<T>,
 }
 fn replay<T: Float>(file: &str) {
     let t = common::Table::read_file(file);
-    let mut counts = [0; 2];
+    let mut errors = 0;
     for r in &t.rows {
         let a = common::args::<T>(&r[t.col("args")]);
         let d = common::ints(&r[t.col("ints")])[0];
         let got = evaluate(&r[t.col("function")], d, &a, r[t.col("variant")] == "short");
         if let Some(want) = r[t.col("error")].strip_prefix("InvalidInput:") {
             assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == want));
-            counts[1] += 1;
+            errors += 1;
             continue;
         }
         let y = got.unwrap();
@@ -42,9 +42,8 @@ fn replay<T: Float>(file: &str) {
             assert!(within((v.to_f64() - o).abs(), bound), "{r:?}: {v:?}");
             assert!(within((x - o).abs(), 1e-6 * scale));
         }
-        counts[0] += 1;
     }
-    assert_eq!(counts, [18, 12]);
+    assert_eq!((t.rows.len(), errors), (30, 12));
 }
 #[test]
 fn oracle_rows() {

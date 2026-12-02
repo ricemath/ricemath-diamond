@@ -7,6 +7,7 @@ import runpy
 from typing import Any
 
 import numpy as np
+
 HERE = pathlib.Path(__file__).resolve().parent
 G = runpy.run_path(str(HERE / "gen_fixtures.py"))
 mp = G["mp"]

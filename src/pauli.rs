@@ -235,17 +235,14 @@ pub fn depolarizing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> 
 /// Exact diamond distance of Weyl maps with weights at index `x d + z`.
 /// # Usage
 /// Supply `d^2` weights for `S^x C^z`; normalization is a caller precondition.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, or `p`, `q`
 /// with the wrong length, nonfinite entries, or entries outside `[0, 1]`.
-///
 /// # Examples
 /// ```
 /// use ricemath_diamond::pauli::weyl_channel_diamond;
 /// assert!(weyl_channel_diamond(1, &[1.0], &[1.0]).unwrap() < 1e-15);
 /// ```
-///
 /// # See also
 /// [`weyl_channel_choi`], [`pauli_channel_diamond`].
 pub fn weyl_channel_diamond<T: Float>(d: usize, p: &[T], q: &[T]) -> Result<T, Error> {
@@ -256,16 +253,13 @@ pub fn weyl_channel_diamond<T: Float>(d: usize, p: &[T], q: &[T]) -> Result<T, E
 /// Exact diamond distance of `rho -> (1 - p) rho + p diag(rho)` maps.
 /// # Usage
 /// Returns `2 |p - q| (d - 1) / d`, also for finite signed parameters.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM` or nonfinite `p`, `q`.
-///
 /// # Examples
 /// ```
 /// use ricemath_diamond::pauli::dephasing_diamond;
 /// assert!(dephasing_diamond(2, 0.0, 1.0).unwrap() > 0.99);
 /// ```
-///
 /// # See also
 /// [`weyl_channel_diamond`], [`depolarizing_diamond`].
 pub fn dephasing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
@@ -281,11 +275,9 @@ pub fn dephasing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
 /// # Usage
 /// `S|i> = |i+1 mod d>` and `C|i> = exp(2 pi i i/d)|i>`.
 /// Supply `d^2` weights and room for `d^4` complex entries; the output tail is untouched.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for `d` outside `1..=4`, invalid `p` weights
 /// (length, finiteness, or range `[0, 1]`), or a short `out`, in argument order.
-///
 /// # Examples
 /// ```
 /// use ricemath_diamond::{Complex, pauli::weyl_channel_choi};
@@ -293,7 +285,6 @@ pub fn dephasing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
 /// weyl_channel_choi(1, &[1.0], &mut j).unwrap();
 /// assert!(j[0].re > 0.99);
 /// ```
-///
 /// # See also
 /// [`weyl_channel_diamond`], [`crate::choi_output_trace`].
 pub fn weyl_channel_choi<T: Float>(d: usize, p: &[T], out: &mut [Complex<T>]) -> Result<(), Error> {
