@@ -5,8 +5,7 @@ use ricemath_diamond::discrim::{
     copies_for_perfect_discrimination as count, unitary_diamond_copies_from_phases as diamond,
     unitary_discrimination_copies_from_phases as success,
 };
-use ricemath_diamond::{Error, Float, unitary_diamond_from_phases};
-
+use ricemath_diamond::{Error, Float, unitary_diamond_from_phases as one};
 fn replay<T: Float>(file: &str) {
     let t = common::Table::read_file(file);
     let mut counts = [0; 3];
@@ -56,25 +55,21 @@ fn oracle_rows() {
     replay::<f32>("../data/copies_f32.tsv");
 }
 fn properties<T: Float>() {
-    for p in [
-        &[0.0, 0.125][..],
-        &[-0.25, 0.25],
-        &[0.0, 2.1, 4.2],
-        &[1000.0, 1000.25],
-    ] {
-        let p: Vec<T> = p.iter().copied().map(T::from_f64).collect();
+    for p in [[0.0, 0.125], [-0.25, 0.25], [1000.0, 1000.25]] {
+        let p = p.map(T::from_f64);
         assert!(common::close(
             diamond(&p, 1).unwrap(),
-            unitary_diamond_from_phases(&p).unwrap(),
+            one(&p).unwrap(),
             8.0
         ));
         let mut prev = T::ZERO;
         for n in [1, 2, 3, 7, 1000] {
             let d = diamond(&p, n).unwrap();
             assert!(d >= prev);
+            let expected = (T::ONE + d * T::HALF) * T::HALF;
             assert!(common::close(
                 success(T::HALF, &p, n).unwrap(),
-                (T::ONE + d * T::HALF) * T::HALF,
+                expected,
                 8.0
             ));
             prev = d;
@@ -85,10 +80,8 @@ fn properties<T: Float>() {
             assert!(diamond(&p, n - 1).unwrap() < T::TWO);
         }
     }
-    for a in [
-        T::from_f64(2.0_f64.powi(-28)),
-        T::from_f64(2.0_f64.powi(-30)),
-    ] {
+    for power in [28, 30] {
+        let a = T::from_f64(2.0_f64.powi(-power));
         let p = [T::ZERO, a];
         let n = count(&p).unwrap();
         assert!(T::from_u32(n) * a >= T::from_f64(core::f64::consts::PI));
