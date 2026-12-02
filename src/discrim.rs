@@ -254,7 +254,10 @@ fn check_unit_values<T: Float>(name: &'static str, a: &[T], len: usize) -> Resul
     if a.len() != len {
         return Err(invalid(name, "has the wrong length"));
     }
-    if !a.iter().all(|&v| v.is_finite() && v >= T::ZERO && v <= T::ONE) {
+    if !a
+        .iter()
+        .all(|&v| v.is_finite() && v >= T::ZERO && v <= T::ONE)
+    {
         return Err(invalid(name, "each entry must be finite and in [0, 1]"));
     }
     Ok(())

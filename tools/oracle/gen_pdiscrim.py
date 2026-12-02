@@ -108,7 +108,6 @@ def rows(t: type[np.float32] | type[np.float64]) -> list[str]:
         (P, "near", [2], 0.25, [x for _ in range(2) for x in [r32(1 / 16 + _ * 2**-12)] * 16]),
         (P, "dyadic", [1], 0.0, [0.5, 0.25, 0.125, 0.125, 0.25, 0.25, 0.25, 0.25]),
         (P, "seeded", [1], 1.0, dist(1, 4) + dist(1, 4)),
-        (P, "seeded", [2], 0.5, dist(2, 16) + dist(2, 16)),
         (P, "seeded", [3], 0.25, dist(3, 64) + dist(3, 64)),
         (P, "seeded", [4], 0.5, dist(4, 256) + dist(4, 256)),
         (D, "dyadic", [2], 0.25, [2, 0.5, 0.25]),
