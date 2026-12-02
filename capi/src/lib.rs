@@ -507,6 +507,151 @@ mod tests {
     }
     cases!(double; f64, rm_diamond_pauli_diagonal_diamond, rm_diamond_pauli_channel_diamond, rm_diamond_qubit_ptm_diamond, rm_diamond_depolarizing_diamond, rm_diamond_unitary_diamond_from_phases, rm_diamond_unitary_diamond_qubit, rm_diamond_unitary_discrimination_from_phases, rm_diamond_unitary_discrimination_qubit);
     cases!(single; f32, rm_diamond_pauli_diagonal_diamond_f32, rm_diamond_pauli_channel_diamond_f32, rm_diamond_qubit_ptm_diamond_f32, rm_diamond_depolarizing_diamond_f32, rm_diamond_unitary_diamond_from_phases_f32, rm_diamond_unitary_diamond_qubit_f32, rm_diamond_unitary_discrimination_from_phases_f32, rm_diamond_unitary_discrimination_qubit_f32);
+    macro_rules! output_bits {
+        (real, $a:expr) => { $a.map(T::to_bits) };
+        (complex, $a:expr) => { $a.map(|c| (c.re.to_bits(), c.im.to_bits())) };
+    }
+    macro_rules! buffer {
+        ($kind:ident, $f:ident, $expected:expr, $code:expr; $($arg:expr),*) => {{
+            let expected = $expected;
+            let mut out = expected.map(|_| marker!($kind));
+            // SAFETY: arrays remain valid through the call; oversized inputs are rejected before reads.
+            let code = unsafe { $f($($arg,)* out.as_mut_ptr(), out.len(), core::ptr::null_mut()) };
+            assert_eq!(code, $code);
+            assert_eq!(output_bits!($kind, out), output_bits!($kind, expected));
+        }};
+    }
+    macro_rules! marker {
+        (real) => { T::from_f64(-99.0) };
+        (complex) => { RmDiamondComplex { re: T::from_f64(-99.0), im: T::from_f64(77.0) } };
+    }
+    macro_rules! matrix_cases {
+        ($module:ident; $t:ty, $ev:ident, $eig:ident, $sqrt:ident, $tn:ident, $on:ident, $hs:ident, $ck:ident, $cu:ident, $ct:ident) => {
+            mod $module {
+                use super::*;
+                type T = $t;
+                fn c(re: T, im: T) -> RmDiamondComplex<T> { RmDiamondComplex { re, im } }
+                fn a() -> [RmDiamondComplex<T>; 4] { [c(2.0, 0.0), c(0.0, -1.0), c(0.0, 1.0), c(2.0, 0.0)] }
+                fn id() -> [RmDiamondComplex<T>; 4] { [c(1.0, 0.0), c(0.0, 0.0), c(0.0, 0.0), c(1.0, 0.0)] }
+                #[test]
+                fn eigen_norm_bits_and_tails() {
+                    let r = [c(3.0, 0.0), c(1.0, -0.5), c(-0.25, 0.75), c(1.0, 0.5), c(4.0, 0.0), c(0.5, -1.0), c(-0.25, -0.75), c(0.5, 1.0), c(5.0, 0.0)];
+                    for (d, input) in [(2, a().as_slice()), (3, r.as_slice())] {
+                        let core = input.iter().map(complex).collect::<Vec<_>>();
+                        let mut expected = [marker!(real); 18];
+                        ricemath_diamond::hermitian_eigenvalues(d, &core, &mut expected).unwrap();
+                        buffer!(real, $ev, expected, 0; d, input.as_ptr(), input.len());
+                        let mut vectors = [Complex::new(-99.0, 77.0); 258];
+                        ricemath_diamond::hermitian_eigen(d, &core, &mut expected, &mut vectors).unwrap();
+                        let (mut values, mut out) = ([marker!(real); 18], [marker!(complex); 258]);
+                        // SAFETY: all input and output arrays are distinct and live throughout the call.
+                        assert_eq!(unsafe { $eig(d, input.as_ptr(), input.len(), values.as_mut_ptr(), values.len(), out.as_mut_ptr(), out.len(), core::ptr::null_mut()) }, 0);
+                        assert_eq!(output_bits!(real, values), output_bits!(real, expected));
+                        assert_eq!(output_bits!(complex, out), output_bits!(complex, vectors.map(|x| complex_of(&x))));
+                        check!(T; $tn, ricemath_diamond::trace_norm(d, &core).unwrap(), d, input.as_ptr(), input.len());
+                        check!(T; $on, ricemath_diamond::operator_norm(d, &core).unwrap(), d, input.as_ptr(), input.len());
+                    }
+                }
+                #[test]
+                fn sqrt_and_helstrom_bits() {
+                    let diag = [c(4.0, 0.0), c(0.0, 0.0), c(0.0, 0.0), c(9.0, 0.0)];
+                    for input in [diag, a()] {
+                        let mut expected = [Complex::new(-99.0, 77.0); 258];
+                        ricemath_diamond::psd_sqrt(2, &input.map(|x| complex(&x)), &mut expected).unwrap();
+                        buffer!(complex, $sqrt, expected.map(|x| complex_of(&x)), 0; 2, input.as_ptr(), 4);
+                    }
+                    let rho = [c(1.0, 0.0), c(0.0, 0.0), c(0.0, 0.0), c(0.0, 0.0)];
+                    let sigma = [c(0.5, 0.0); 4];
+                    check!(T; $hs, ricemath_diamond::helstrom_success(2, 0.3, &rho.map(|x| complex(&x)), &sigma.map(|x| complex(&x))).unwrap(), 2, 0.3, rho.as_ptr(), 4, sigma.as_ptr(), 4);
+                }
+                #[test]
+                fn choi_bits_and_tails() {
+                    let z = c(0.0, 0.0);
+                    let kraus = [c(1.0, 0.0), z, z, c(Float::sqrt(0.75), 0.0), z, c(0.5, 0.0), z, z];
+                    let mut expected = [Complex::new(-99.0, 77.0); 258];
+                    ricemath_diamond::choi_from_kraus(2, 2, &kraus.map(|x| complex(&x)), &mut expected).unwrap();
+                    buffer!(complex, $ck, expected.map(|x| complex_of(&x)), 0; 2, 2, kraus.as_ptr(), 8);
+                    let mut t = id();
+                    t[3] = c(Float::sqrt(0.5), Float::sqrt(0.5));
+                    for u in [id(), t] {
+                        ricemath_diamond::choi_of_unitary(2, &u.map(|x| complex(&x)), &mut expected).unwrap();
+                        buffer!(complex, $cu, expected.map(|x| complex_of(&x)), 0; 2, u.as_ptr(), 4);
+                    }
+                    let mut j = [Complex::zero(); 16];
+                    ricemath_diamond::choi_of_unitary(2, &id().map(|x| complex(&x)), &mut j).unwrap();
+                    let mut trace = [Complex::new(-99.0, 77.0); 258];
+                    ricemath_diamond::choi_output_trace(2, 2, &j, &mut trace).unwrap();
+                    buffer!(complex, $ct, trace.map(|x| complex_of(&x)), 0; 2, 2, j.map(|x| complex_of(&x)).as_ptr(), 16);
+                }
+                #[test]
+                fn exact_matrix_values() {
+                    let neg = [c(-3.0, 0.0)];
+                    check!(T; $tn, T::from_f64(3.0), 1, neg.as_ptr(), 1);
+                    check!(T; $on, T::from_f64(3.0), 1, neg.as_ptr(), 1);
+                    check!(T; $hs, T::HALF, 1, 0.5, id().as_ptr(), 1, id().as_ptr(), 1);
+                    let mut j = [c(0.0, 0.0); 16];
+                    for i in [0, 3, 12, 15] { j[i] = c(1.0, 0.0); }
+                    buffer!(complex, $cu, j, 0; 2, id().as_ptr(), 4);
+                    buffer!(complex, $ct, id(), 0; 2, 2, j.as_ptr(), 16);
+                }
+                #[test]
+                fn matrix_errors() {
+                    let bad = [c(1.0, 0.0), c(1.0, 0.0), c(0.0, 0.0), c(1.0, 0.0)];
+                    let neg = [c(-1.0, 0.0), c(0.0, 0.0), c(0.0, 0.0), c(1.0, 0.0)];
+                    check!(@bad T; 257, $tn, 0, a().as_ptr(), 4);
+                    check!(@bad T; 513, $tn, 2, bad.as_ptr(), 4);
+                    buffer!(real, $ev, [marker!(real); 1], 1025; 2, a().as_ptr(), 4);
+                    buffer!(complex, $sqrt, [marker!(complex); 4], 513; 2, neg.as_ptr(), 4);
+                    buffer!(complex, $sqrt, [marker!(complex); 3], 1025; 2, a().as_ptr(), 4);
+                    check!(@bad T; 513, $hs, 2, -0.1, id().as_ptr(), 4, id().as_ptr(), 4);
+                    check!(@bad T; 769, $hs, 2, 0.3, bad.as_ptr(), 4, id().as_ptr(), 4);
+                    buffer!(complex, $cu, [marker!(complex); 16], 257; 5, id().as_ptr(), 4);
+                    for (di, dout, len, code) in [(2, 2, 0, 769), (2, 2, 257, 769), (0, 2, 4, 257), (2, 17, 4, 513), (4, 5, 4, 513)] {
+                        buffer!(complex, $ck, [marker!(complex); 16], code; di, dout, id().as_ptr(), len);
+                    }
+                    buffer!(complex, $ct, [marker!(complex); 4], 769; 2, 2, [c(0.0, 0.0); 16].as_ptr(), 15);
+                    let (mut values, mut vectors) = ([marker!(real); 2], [marker!(complex); 3]);
+                    // SAFETY: all arrays are valid; insufficient vector capacity must fail before writes.
+                    assert_eq!(unsafe { $eig(2, a().as_ptr(), 4, values.as_mut_ptr(), 2, vectors.as_mut_ptr(), 3, core::ptr::null_mut()) }, 1537);
+                    assert_eq!(output_bits!(real, values), output_bits!(real, [marker!(real); 2]));
+                    assert_eq!(output_bits!(complex, vectors), output_bits!(complex, [marker!(complex); 3]));
+                }
+                #[test]
+                fn matrix_nulls_and_details() {
+                    let (mut values, mut vectors) = ([marker!(real); 2], [marker!(complex); 4]);
+                    for with_detail in [false, true] {
+                        let mut detail = junk();
+                        let dp = if with_detail { &raw mut detail } else { core::ptr::null_mut() };
+                        for len in [0, 2] {
+                            // SAFETY: null output is rejected before any access.
+                            assert_eq!(unsafe { $ev(2, a().as_ptr(), 4, core::ptr::null_mut(), len, dp) }, 1027);
+                            if with_detail { assert_eq!((detail.code, detail.set, str_of(&detail.field), str_of(&detail.reason)), (1027, 0, "values", "the pointer is null")); }
+                        }
+                        // SAFETY: null vectors are rejected before any output access.
+                        assert_eq!(unsafe { $eig(2, a().as_ptr(), 4, values.as_mut_ptr(), 2, core::ptr::null_mut(), 4, dp) }, 1539);
+                        // SAFETY: null output is rejected before any access.
+                        assert_eq!(unsafe { $cu(2, id().as_ptr(), 4, core::ptr::null_mut(), 16, dp) }, 1027);
+                        // SAFETY: null output is rejected before any access.
+                        assert_eq!(unsafe { $tn(2, a().as_ptr(), 4, core::ptr::null_mut(), dp) }, 1027);
+                        // SAFETY: valid storage; short values must be rejected without writes.
+                        assert_eq!(unsafe { $ev(2, a().as_ptr(), 4, values.as_mut_ptr(), 1, dp) }, 1025);
+                        if with_detail { assert_eq!((detail.code, detail.set, str_of(&detail.field), str_of(&detail.reason)), (1025, 0, "values", "is too short")); }
+                        let neg = [c(-1.0, 0.0), c(0.0, 0.0), c(0.0, 0.0), c(1.0, 0.0)];
+                        // SAFETY: arrays are valid and distinct; negative eigenvalue must preserve output.
+                        assert_eq!(unsafe { $sqrt(2, neg.as_ptr(), 4, vectors.as_mut_ptr(), 4, dp) }, 513);
+                        if with_detail { assert_eq!((detail.code, detail.set, str_of(&detail.field), str_of(&detail.reason)), (513, 0, "a", "has a negative eigenvalue")); }
+                        // SAFETY: oversized input is rejected before reads.
+                        assert_eq!(unsafe { $ck(2, 2, id().as_ptr(), 257, vectors.as_mut_ptr(), 4, dp) }, 769);
+                        if with_detail { assert_eq!((detail.code, detail.set, str_of(&detail.field), str_of(&detail.reason)), (769, 0, "kraus", "has more than 256 entries")); }
+                    }
+                    assert_eq!(output_bits!(real, values), output_bits!(real, [marker!(real); 2]));
+                    assert_eq!(output_bits!(complex, vectors), output_bits!(complex, [marker!(complex); 4]));
+                }
+            }
+        };
+    }
+    matrix_cases!(matrix_double; f64, rm_diamond_hermitian_eigenvalues, rm_diamond_hermitian_eigen, rm_diamond_psd_sqrt, rm_diamond_trace_norm, rm_diamond_operator_norm, rm_diamond_helstrom_success, rm_diamond_choi_from_kraus, rm_diamond_choi_of_unitary, rm_diamond_choi_output_trace);
+    matrix_cases!(matrix_single; f32, rm_diamond_hermitian_eigenvalues_f32, rm_diamond_hermitian_eigen_f32, rm_diamond_psd_sqrt_f32, rm_diamond_trace_norm_f32, rm_diamond_operator_norm_f32, rm_diamond_helstrom_success_f32, rm_diamond_choi_from_kraus_f32, rm_diamond_choi_of_unitary_f32, rm_diamond_choi_output_trace_f32);
     #[test]
     fn codes_names_version_layout() {
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &["d"]), 2);
