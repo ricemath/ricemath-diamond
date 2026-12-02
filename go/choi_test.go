@@ -1,7 +1,6 @@
 package diamond
 
 import (
-	"math"
 	"strings"
 	"testing"
 )
@@ -13,7 +12,6 @@ func choiFunctions[T Float]() map[string]replayFunc[T] {
 		"choi_output_trace": replayMap(ChoiOutputTrace[T], func(i []int) int { return i[0] * i[0] }),
 	}
 }
-
 func replayChoi[T Float](t *testing.T) {
 	t.Helper()
 	counts := map[string][2]int{"choi_from_kraus": {15, 6}, "choi_of_unitary": {7, 2}, "choi_output_trace": {13, 3}}
@@ -24,10 +22,8 @@ func replayChoi[T Float](t *testing.T) {
 		}
 	}
 }
-
 func TestReplayF64(t *testing.T) { replayChoi[float64](t) }
 func TestReplayF32(t *testing.T) { replayChoi[float32](t) }
-
 func TestReplayRejectsChangedChoiFromKraus(t *testing.T) {
 	f := choiFunctions[float64]()["choi_from_kraus"]
 	changed := func(v string, i []int, a []float64) ([]float64, error) {
@@ -43,21 +39,11 @@ func TestReplayRejectsChangedChoiFromKraus(t *testing.T) {
 	}
 	t.Logf("changed ChoiFromKraus rejected: %s", failureMessage(failures))
 }
-
 func TestChoiShortOutputNamesOut(t *testing.T) {
 	u := []Complex[float64]{ComplexOne[float64]()}
-	for name := range choiFunctions[float64]() {
-		var err error
-		switch name {
-		case "choi_from_kraus":
-			err = ChoiFromKraus(1, 1, u, nil)
-		case "choi_of_unitary":
-			err = ChoiOfUnitary(1, u, nil)
-		case "choi_output_trace":
-			err = ChoiOutputTrace(1, 1, u, nil)
-		}
+	for _, err := range []error{ChoiFromKraus(1, 1, u, nil), ChoiOfUnitary(1, u, nil), ChoiOutputTrace(1, 1, u, nil)} {
 		if !errorMatches("InvalidInput:out", err) {
-			t.Fatalf("%s: %v", name, err)
+			t.Fatal(err)
 		}
 	}
 	id := []Complex[float64]{ComplexOne[float64](), {}, {}, ComplexOne[float64]()}
