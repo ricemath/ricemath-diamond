@@ -74,13 +74,14 @@ def values(f: str, d: int, a: list[float], t: type[np.float32] | type[np.float64
 def rows(t: type[np.float32] | type[np.float64]) -> list[str]:
     """Measure k: least power of two >=8 mirror error/(eps scale), minimum 32."""
     out = []
+    eps = float(np.finfo("float32" if t is np.float32 else "float64").eps)
     for f, d, a, error in CASES:
         o, x, scale, k = [], [], 1, 32
         if error == "-":
             o, mirror, x = values(f, d, a, t)
             scale = max(1, *(abs(float(v)) for v in o), math.hypot(*a))
             err = max(float(abs(mp.mpf(v)-w)) for v, w in zip(mirror, o, strict=True))
-            k = G["pow2_at_least"](8*err/(float(np.finfo("float32" if t is np.float32 else "float64").eps)*scale))
+            k = G["pow2_at_least"](8*err/(eps*scale))
             assert max(abs(v-float(w)) for v, w in zip(x, o, strict=True)) <= 1e-6*scale
         args, oracle, cross = (";".join(G["fmt"](float(v)) for v in entries) or "-"
                                for entries in (a, o, x))
