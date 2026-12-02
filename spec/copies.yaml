@@ -23,6 +23,6 @@ validation:
     what: "numpy float64 N-fold phase sums and largest gap for small N; oracle_rows checks x against O"
     test: tests/copies.rs
   - route: P
-    what: "copy_properties_and_integer_rounding checks one-copy equivalence, monotonicity, prior relation, certainty and predecessor, including large f32 counts"
+    what: "oracle_rows checks one-copy equivalence, monotonicity, prior relation, certainty and predecessor, including large f32 counts"
     test: tests/copies.rs
 types: [f32, f64]

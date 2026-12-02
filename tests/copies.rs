@@ -14,9 +14,25 @@ fn replay<T: Float>(file: &str) {
         let n = common::ints(&r[t.col("ints")]);
         let f = &r[t.col("function")];
         let y = if f == "copies_for_perfect_discrimination" {
-            count(&a).map(f64::from)
+            let n = count(&a);
+            if let Ok(n) = n {
+                assert!(common::close(diamond(&a, n).unwrap(), T::TWO, 0.0));
+                if n > 1 && n < 1000 {
+                    assert!(diamond(&a, n - 1).unwrap() < T::TWO);
+                }
+            }
+            n.map(f64::from)
         } else if f == "unitary_diamond_copies_from_phases" {
-            diamond(&a, u32::try_from(n[0]).unwrap()).map(Float::to_f64)
+            let n = u32::try_from(n[0]).unwrap();
+            let d = diamond(&a, n);
+            if let Ok(d) = d {
+                assert!(d >= diamond(&a, n.saturating_sub(1).max(1)).unwrap());
+                let single = diamond(&a, 1).unwrap();
+                assert!(common::close(single, one(&a).unwrap(), 8.0));
+                let p = success(T::HALF, &a, n).unwrap();
+                assert!(common::close(p, (T::ONE + d * T::HALF) * T::HALF, 8.0));
+            }
+            d.map(Float::to_f64)
         } else {
             success(a[0], &a[1..], u32::try_from(n[0]).unwrap()).map(Float::to_f64)
         };
@@ -48,48 +64,15 @@ fn replay<T: Float>(file: &str) {
         }
     }
     assert_eq!(counts, [29, 20, 9]);
+    for power in [28, 30] {
+        let a = T::from_f64(2.0_f64.powi(-power));
+        let n = count(&[T::ZERO, a]).unwrap();
+        let pi = T::from_f64(core::f64::consts::PI);
+        assert!(T::from_u32(n) * a >= pi && T::from_u32(n - 1) * a < pi);
+    }
 }
 #[test]
 fn oracle_rows() {
     replay::<f64>("../data/copies.tsv");
     replay::<f32>("../data/copies_f32.tsv");
-}
-fn properties<T: Float>() {
-    for p in [[0.0, 0.125], [-0.25, 0.25], [1000.0, 1000.25]] {
-        let p = p.map(T::from_f64);
-        assert!(common::close(
-            diamond(&p, 1).unwrap(),
-            one(&p).unwrap(),
-            8.0
-        ));
-        let mut prev = T::ZERO;
-        for n in [1, 2, 3, 7, 1000] {
-            let d = diamond(&p, n).unwrap();
-            assert!(d >= prev);
-            let expected = (T::ONE + d * T::HALF) * T::HALF;
-            assert!(common::close(
-                success(T::HALF, &p, n).unwrap(),
-                expected,
-                8.0
-            ));
-            prev = d;
-        }
-        let n = count(&p).unwrap();
-        assert!(common::close(diamond(&p, n).unwrap(), T::TWO, 0.0));
-        if n > 1 {
-            assert!(diamond(&p, n - 1).unwrap() < T::TWO);
-        }
-    }
-    for power in [28, 30] {
-        let a = T::from_f64(2.0_f64.powi(-power));
-        let p = [T::ZERO, a];
-        let n = count(&p).unwrap();
-        assert!(T::from_u32(n) * a >= T::from_f64(core::f64::consts::PI));
-        assert!(T::from_u32(n - 1) * a < T::from_f64(core::f64::consts::PI));
-    }
-}
-#[test]
-fn copy_properties_and_integer_rounding() {
-    properties::<f64>();
-    properties::<f32>();
 }
