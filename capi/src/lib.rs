@@ -121,7 +121,7 @@ pub struct Fault {
 #[must_use]
 pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
     let (field, reason) = match e {
-        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::InvalidInput { name: _, reason } => ("", *reason),
         Error::NoValue { reason } => ("", *reason),
         _ => ("", ""),
     };
