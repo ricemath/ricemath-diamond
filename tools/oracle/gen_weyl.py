@@ -4,6 +4,7 @@ import math
 import pathlib
 import platform
 import runpy
+from typing import Any
 
 import numpy as np
 
@@ -13,16 +14,16 @@ mp = G["mp"]
 D, H, C = "weyl_channel_diamond", "dephasing_diamond", "weyl_channel_choi"
 
 
-def choi(d, p):
+def choi(d: int, p: list[Any]) -> Any:
     """Definition O: input-first matrix entries at 60 digits."""
-    return mp.matrix(d*d, d*d, lambda r, c: 0) if not p else mp.matrix([
+    return mp.matrix([
         [sum(mp.mpf(p[x*d+z]) * mp.exp(2j*mp.pi*z*(i-j)/d) for z in range(d))
          if (b-j) % d == x else mp.mpc(0)
          for j in range(d) for b in range(d)]
         for i in range(d) for a in range(d) for x in [(a-i) % d]])
 
 
-def cross(d, p):
+def cross(d: int, p: list[float]) -> np.ndarray:
     """Route X: Kraus vectors from Kronecker products, then SVD."""
     identity = np.eye(d)
     shift = np.roll(identity, 1, axis=0)
@@ -37,8 +38,8 @@ def cross(d, p):
     return j
 
 
-def rows(t):
-    """Round inputs to f32; measure the float method for C9 bounds."""
+def inputs() -> list[tuple[str, int, list[float], str]]:
+    """Seeded, dyadic, dimension-limit and named-error cases."""
     rng = np.random.default_rng(20261201)
     cases = []
     for d in [1, 2, 3, 4, 16, 2, 3, 4]:
@@ -55,6 +56,12 @@ def rows(t):
               (H, 17, [0, 1], "d"), (H, 2, [math.nan, 0], "p"),
               (H, 2, [0, math.inf], "q"), (C, 5, [], "d"),
               (C, 2, [], "p"), (C, 1, [math.inf], "p"), (C, 1, [1], "out")]
+    return cases
+
+
+def rows(t: type[np.float32] | type[np.float64]) -> list[str]:
+    """Round inputs to f32; measure the float method for C9 bounds."""
+    cases = inputs()
     out = []
     for f, d, a, error in cases:
         o, x, scale, k = [], [], 1, 32
@@ -83,29 +90,45 @@ def rows(t):
                             s = np.complex64(0) if t == np.float32 else np.complex128(0)
                             for z in range(d):
                                 angle = t(t(t(t(2*math.pi)*t(z))*t(t(i)-t(h)))/t(d))
-                                s += complex(t(np.cos(angle)), t(np.sin(angle))) * t(a[((b-i) % d)*d+z])
+                                phase = complex(t(np.cos(angle)), t(np.sin(angle)))
+                                s += phase * t(a[((b-i) % d)*d+z])
                             at = 2*((i*d+b)*d*d+h*d+c)
                             mirror[at:at+2] = [t(s.real), t(s.imag)]
             jx = cross(d, list(map(float, weights)))
-            x = [v for value in jx.flat for v in (value.real, value.imag)] if f == C else [sum(np.linalg.svd(jx, compute_uv=False))/d]
+            x = ([v for value in jx.flat for v in (value.real, value.imag)] if f == C
+                 else [sum(np.linalg.svd(jx, compute_uv=False))/d])
             if f != C:
                 # The Choi matrix splits into d orthogonal shift blocks, each d by d.
                 trace = sum(sum(abs(v) for v in mp.eighe(mp.matrix([
                     [sum(weights[b*d+z]*mp.exp(2j*mp.pi*z*(i-h)/d) for z in range(d))
-                     for h in range(d)] for i in range(d)]), eigvals_only=True)) for b in range(d))/d
+                     for h in range(d)] for i in range(d)]), eigvals_only=True))
+                            for b in range(d))/d
                 assert abs(trace-o[0]) < mp.mpf("1e-50")
-            scale = max(1, max(map(lambda v: abs(float(v)), o)), math.hypot(*a))
+            scale = max(1, *(abs(float(v)) for v in o), math.hypot(*a))
             eps = float(np.finfo(t).eps)
-            k = G["pow2_at_least"](8*max(float(abs(mp.mpf(float(v))-w)) for v, w in zip(mirror, o, strict=True))/(eps*scale))
+            err = max(float(abs(mp.mpf(float(v))-w)) for v, w in zip(mirror, o, strict=True))
+            k = G["pow2_at_least"](8*err/(eps*scale))
             assert max(abs(float(v)-float(w)) for v, w in zip(x, o, strict=True)) <= 1e-6*scale
-        fmt = lambda values: ";".join(G["fmt"](float(v)) for v in values) or "-"
-        out.append("\t".join([f, "short" if error == "out" else "default", "error" if error != "-" else "channel", str(d), fmt(a), "-" if error == "-" else f"InvalidInput:{error}", fmt(o), G["fmt"](scale), str(k), fmt(x)]))
+        out.append("\t".join([f, "short" if error == "out" else "default",
+                             "error" if error != "-" else "channel", str(d), fmt(a),
+                             "-" if error == "-" else f"InvalidInput:{error}",
+                             fmt(o), G["fmt"](scale), str(k), fmt(x)]))
     return out
+
+
+def fmt(values: list[Any]) -> str:
+    """Serialize scalar or flattened complex entries."""
+    return ";".join(G["fmt"](float(v)) for v in values) or "-"
 
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--date", required=True)
 date = parser.parse_args().date
 for t, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-    header = f"# gen_weyl.py 1.0; Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; {date}; 60 digits\n# bound: k eps scale; scale=max(1,max abs(O),norm(args)); k least power of two >=8 mirror error/(eps scale), minimum 32; X bound 1e-6 scale\n"
-    (HERE.parent.parent / "tests" / "data" / f"weyl{suffix}.tsv").write_text(header + "\t".join(G["COLUMNS"]) + "\n" + "\n".join(rows(t)) + "\n", encoding="utf-8")
+    header = (f"# gen_weyl.py 1.0; Python {platform.python_version()}; "
+              f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; 60 digits\n"
+              "# bound: k eps scale; scale=max(1,max abs(O),norm(args)); "
+              "k least power of two >=8 mirror error/(eps scale), minimum 32; X bound 1e-6 scale\n")
+    path = HERE.parent.parent / "tests" / "data" / f"weyl{suffix}.tsv"
+    path.write_text(header + "\t".join(G["COLUMNS"]) + "\n" + "\n".join(rows(t)) + "\n",
+                    encoding="utf-8")
