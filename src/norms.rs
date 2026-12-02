@@ -35,9 +35,9 @@
 //!                   for all i, j; t = trace norm of m (as above); result min(1, (1 + t) * 0.5)
 //! ```
 
-use crate::eigen::eigen_lower;
-use crate::error::{check_dim, check_hermitian, invalid};
-use crate::matrix::{get_real, herm_at, prefix_mut, set};
+use crate::eigen::{cutoff, eigen_lower};
+use crate::error::{PHYSICAL_TOL, check_dim, check_hermitian, invalid};
+use crate::matrix::{get, get_real, herm_at, prefix_mut, set};
 use crate::{Complex, Error, Float, MAX_DIM};
 
 /// The trace norm `sum_k |lambda_k|` of the Hermitian matrix `a`.
@@ -165,6 +165,164 @@ pub fn helstrom_success<T: Float>(
         }
     }
     Ok(T::ONE.min((T::ONE + trace_lower(d, m)?) * T::HALF))
+}
+
+/// The Schatten `p`-norm `(sum_k |lambda_k|^p)^(1/p)` of the Hermitian matrix `a`.
+///
+/// # Usage
+///
+/// Use for a norm between the trace norm (`p = 1`) and the operator norm (`p` large).
+/// `d` is in `1..=MAX_DIM`; `a` has exactly `d * d` finite, row-major Hermitian entries,
+/// checked as for [`trace_norm`]. `p` is finite and at least 1. The sum is scaled by the
+/// largest `|lambda|`, so a large `p` or a large `a` does not overflow. The result has the
+/// units of `a`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`; then for `a` with a length
+/// other than `d * d`, a non-finite entry, or failed Hermiticity check; then `p` (name `"p"`)
+/// non-finite or below 1. [`Error::NoValue`] if the Jacobi iteration does not converge.
+///
+/// # Examples
+/// ```
+/// use ricemath_diamond::{Complex, norms::schatten_norm};
+/// let a = [Complex::real(-3.0_f64)];
+/// assert_eq!(schatten_norm(1, &a, 2.0).unwrap().to_bits(), 3.0_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`trace_norm`]: the case `p = 1`.
+/// - [`operator_norm`]: the limit of large `p`.
+pub fn schatten_norm<T: Float>(d: usize, a: &[Complex<T>], p: T) -> Result<T, Error> {
+    check_dim("d", d)?;
+    check_hermitian("a", d, a)?;
+    if !p.is_finite() || p < T::ONE {
+        return Err(invalid("p", "must be finite and at least 1"));
+    }
+    let mut values = [T::ZERO; MAX_DIM];
+    let mut work = [Complex::zero(); MAX_DIM * MAX_DIM];
+    eigen_lower(d, a, &mut values, None, &mut work)?;
+    let top = get_real(&values, 0)
+        .abs()
+        .max(get_real(&values, d - 1).abs());
+    if top <= T::ZERO {
+        return Ok(T::ZERO);
+    }
+    let s = values
+        .iter()
+        .take(d)
+        .fold(T::ZERO, |s, v| s + (v.abs() / top).powf(p));
+    Ok(top * s.powf(T::ONE / p))
+}
+
+/// The squared fidelity `(Tr sqrt(sqrt(rho) sigma sqrt(rho)))^2` of two states.
+///
+/// # Usage
+///
+/// Use to compare two density matrices; the result is in `[0, 1]` up to rounding and is not
+/// clamped. `d` is in `1..=MAX_DIM`; each state has `d * d` finite, row-major Hermitian
+/// entries (checked as for [`trace_norm`]) with real trace within `1/4096` of 1. Small negative
+/// eigenvalues of rounding size count as 0; a larger one is an error. This is the squared form,
+/// not the root fidelity.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`; `rho` or `sigma` (in that order) with a
+/// bad length, a non-finite entry, a failed Hermiticity check, or a trace not near 1; `rho`
+/// with an eigenvalue below the cutoff `-8 d eps top`; `sigma` when `sqrt(rho) sigma sqrt(rho)`
+/// has one. [`Error::NoValue`] if the Jacobi iteration does not converge.
+///
+/// # Examples
+/// ```
+/// use ricemath_diamond::{Complex, norms::state_fidelity};
+/// let rho = [Complex::real(1.0_f64)];
+/// assert_eq!(state_fidelity(1, &rho, &rho).unwrap().to_bits(), 1.0_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`trace_norm`]: bounds the trace distance of the states with this fidelity.
+/// - [`helstrom_success`]: the discrimination probability of the same states.
+pub fn state_fidelity<T: Float>(
+    d: usize,
+    rho: &[Complex<T>],
+    sigma: &[Complex<T>],
+) -> Result<T, Error> {
+    check_dim("d", d)?;
+    check_hermitian("rho", d, rho)?;
+    check_hermitian("sigma", d, sigma)?;
+    check_trace("rho", d, rho)?;
+    check_trace("sigma", d, sigma)?;
+    let mut values = [T::ZERO; MAX_DIM];
+    let mut va = [Complex::zero(); MAX_DIM * MAX_DIM];
+    let mut vb = [Complex::zero(); MAX_DIM * MAX_DIM];
+    let mut vc = [Complex::zero(); MAX_DIM * MAX_DIM];
+    eigen_lower(d, rho, &mut values, Some(&mut va), &mut vb)?;
+    let c = cutoff(d, top_modulus(d, &values));
+    for k in 0..d {
+        let v = get_real(&values, k);
+        if v < -c {
+            return Err(invalid("rho", "has a negative eigenvalue"));
+        }
+        let root = if v <= c { T::ZERO } else { v.sqrt() };
+        crate::matrix::set_real(&mut values, k, root);
+    }
+    // vb = S = V diag(sqrt) V^dagger.
+    for i in 0..d {
+        for j in 0..d {
+            let mut s = Complex::zero();
+            for k in 0..d {
+                let t = get(&va, i * d + k) * get(&va, j * d + k).conj();
+                s = s + t.scale(get_real(&values, k));
+            }
+            set(&mut vb, i * d + j, s);
+        }
+    }
+    // va = sigma S, vc = S (sigma S).
+    for i in 0..d {
+        for j in 0..d {
+            let mut s = Complex::zero();
+            for k in 0..d {
+                s = s + herm_at(sigma, d, i, k) * get(&vb, k * d + j);
+            }
+            set(&mut va, i * d + j, s);
+        }
+    }
+    for i in 0..d {
+        for j in 0..d {
+            let mut s = Complex::zero();
+            for k in 0..d {
+                s = s + get(&vb, i * d + k) * get(&va, k * d + j);
+            }
+            set(&mut vc, i * d + j, s);
+        }
+    }
+    eigen_lower(d, &vc, &mut values, None, &mut vb)?;
+    let c = cutoff(d, top_modulus(d, &values));
+    let mut sum = T::ZERO;
+    for k in 0..d {
+        let mu = get_real(&values, k);
+        if mu < -c {
+            return Err(invalid("sigma", "has a negative eigenvalue"));
+        }
+        sum = sum + mu.max(T::ZERO).sqrt();
+    }
+    Ok(sum * sum)
+}
+
+/// The largest modulus of the first `d` values.
+fn top_modulus<T: Float>(d: usize, values: &[T]) -> T {
+    values.iter().take(d).fold(T::ZERO, |m, v| m.max(v.abs()))
+}
+
+/// Checks `|sum re diag - 1| <= PHYSICAL_TOL`.
+fn check_trace<T: Float>(name: &'static str, d: usize, a: &[Complex<T>]) -> Result<(), Error> {
+    let tr = (0..d).fold(T::ZERO, |s, i| s + get(a, i * d + i).re);
+    if (tr - T::ONE).abs() > T::from_f64(PHYSICAL_TOL) {
+        return Err(invalid(name, "must have trace 1"));
+    }
+    Ok(())
 }
 
 /// Sum absolute eigenvalues in ascending eigenvalue order, without a cutoff.
