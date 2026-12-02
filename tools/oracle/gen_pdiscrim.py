@@ -97,7 +97,7 @@ def oracle(f: str, w: float, args: list[float]) -> Num:
     return total(f, mp.mpf(w), a, lambda v: v, one)
 
 
-def rows(t: type[np.float32] | type[np.float64]) -> list[str]:
+def rows(t: Any) -> list[str]:
     """Value rows and error rows of one precision."""
     eps = float(np.finfo(t).eps)
     cases = [
