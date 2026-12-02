@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -17,7 +18,7 @@ type Table struct {
 
 // Read reads a tab-separated table, ignoring lines beginning with #.
 func Read(path string) (*Table, error) {
-	data, err := os.ReadFile(path) //nolint:gosec // Tests choose the fixture path; arbitrary paths are part of this reader's API.
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}
