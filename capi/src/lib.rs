@@ -60,26 +60,139 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
         _ => RM_DIAMOND_UNKNOWN_ERROR,
     }
 }
+/// Bit of `set`: `expected` holds a number.
+pub const RM_DIAMOND_DETAIL_EXPECTED: u32 = 1;
+/// Bit of `set`: `found` holds a number.
+pub const RM_DIAMOND_DETAIL_FOUND: u32 = 2;
+/// Bit of `set`: `index` holds a number.
+pub const RM_DIAMOND_DETAIL_INDEX: u32 = 4;
+/// Bit of `set`: `expected_value` holds a number.
+pub const RM_DIAMOND_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// Bit of `set`: `found_value` holds a number.
+pub const RM_DIAMOND_DETAIL_FOUND_VALUE: u32 = 16;
+/// Caller-owned error detail. The library writes it once per call and never reads it.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmDiamondErrorDetail {
+    /// The encoded error code, as returned by the function; 0 on success.
+    pub code: i32,
+    /// Bits `RM_DIAMOND_DETAIL_*` of the numbers that hold a value. A number without its bit is 0.
+    pub set: u32,
+    /// Expected integer, when the `EXPECTED` bit is set.
+    pub expected: u64,
+    /// Found integer, when the `FOUND` bit is set.
+    pub found: u64,
+    /// Index of the entry, when the `INDEX` bit is set.
+    pub index: u64,
+    /// Expected real value, when the `EXPECTED_VALUE` bit is set.
+    pub expected_value: f64,
+    /// Found real value, when the `FOUND_VALUE` bit is set.
+    pub found_value: f64,
+    /// Core name of the argument, UTF-8, nul-terminated; empty when none.
+    pub field: [c_char; 32],
+    /// Reason, UTF-8, nul-terminated; empty when none.
+    pub reason: [c_char; 128],
+}
+/// Error code, field name and reason of one failure.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+/// Builds the [`Fault`] of a core error; its code is [`error_code`].
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+fn text<const N: usize>(s: &str) -> [c_char; N] {
+    let mut end = 0;
+    for (i, c) in s.char_indices() {
+        let e = i + c.len_utf8();
+        if e < N {
+            end = e;
+        } else {
+            break;
+        }
+    }
+    let mut out = [0; N];
+    let bytes = s.as_bytes().get(..end).unwrap_or_default();
+    for (d, b) in out.iter_mut().zip(bytes) {
+        *d = c_char::from_ne_bytes([*b]);
+    }
+    out
+}
+const ZERO: RmDiamondErrorDetail = RmDiamondErrorDetail {
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.0,
+    found_value: 0.0,
+    field: [0; 32],
+    reason: [0; 128],
+};
+impl Fault {
+    /// Copies the fault to a detail struct; the texts are cut at a character boundary.
+    #[must_use]
+    pub fn detail(&self) -> RmDiamondErrorDetail {
+        RmDiamondErrorDetail {
+            code: self.code,
+            field: text(self.field),
+            reason: text(self.reason),
+            ..ZERO
+        }
+    }
+}
+fn finish(result: Result<(), Fault>, detail: *mut RmDiamondErrorDetail) -> i32 {
+    let (code, value) = match result {
+        Ok(()) => (RM_DIAMOND_OK, ZERO),
+        Err(fault) => (fault.code, fault.detail()),
+    };
+    if !detail.is_null() {
+        // SAFETY: the caller guarantees a null pointer or an aligned pointer valid for one write.
+        unsafe { detail.write(value) };
+    }
+    code
+}
 enum Fail {
     Core(Error),
-    At(i32, &'static str),
+    At(i32, &'static str, &'static str),
 }
 impl From<Error> for Fail {
     fn from(e: Error) -> Self {
         Self::Core(e)
     }
 }
-fn run(f: impl FnOnce() -> Result<(), Fail>, inputs: &[&str]) -> i32 {
+fn run(f: impl FnOnce() -> Result<(), Fail>, inputs: &[&str]) -> Result<(), Fault> {
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
-        return RM_DIAMOND_PANIC;
+        return Err(Fault {
+            code: RM_DIAMOND_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let result = f();
     match result {
-        Ok(()) => RM_DIAMOND_OK,
-        Err(Fail::Core(e)) => error_code(&e, inputs),
-        Err(Fail::At(kind, name)) => at(kind, name, inputs),
+        Ok(()) => Ok(()),
+        Err(Fail::Core(e)) => Err(fault_of(&e, inputs)),
+        Err(Fail::At(kind, name, reason)) => Err(Fault {
+            code: at(kind, name, inputs),
+            field: name,
+            reason,
+        }),
     }
 }
 macro_rules! ty {
@@ -111,12 +224,17 @@ macro_rules! export {
         /// Non-null pointers must be aligned and valid for their stated lengths, even for
         /// empty slices. Output pointers must be writable for one value. Inputs must remain
         /// readable throughout the call. Null pointers are rejected, including empty inputs.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it does not
+        /// overlap another argument. Overlap is not checked. One struct per call in progress.
+        /// The core `reason` crosses the boundary only in the caller's struct.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f($($a: ty!($kind, $t)),*) -> i32 {
+        pub unsafe extern "C" fn $f($($a: ty!($kind, $t),)* detail: *mut RmDiamondErrorDetail) -> i32 {
             let names = &[$(stringify!($a)),*];
-            $(if is_null!($kind, $a) { return at(RM_DIAMOND_NULL_POINTER, stringify!($a), names); })*
+            $(if is_null!($kind, $a) {
+                return finish(Err(Fault { code: at(RM_DIAMOND_NULL_POINTER, stringify!($a), names), field: stringify!($a), reason: "the pointer is null" }), detail);
+            })*
             // SAFETY: nulls were checked; caller guarantees valid input and output storage.
-            run(|| unsafe { crate::$adapter($($a),*) }, names)
+            finish(run(|| unsafe { crate::$adapter($($a),*) }, names), detail)
         }
     };
 }
@@ -126,7 +244,11 @@ unsafe fn copy_complex<T: Float>(
     name: &'static str,
 ) -> Result<[Complex<T>; RM_DIAMOND_MAX_ENTRIES], Fail> {
     if len > RM_DIAMOND_MAX_ENTRIES {
-        return Err(Fail::At(RM_DIAMOND_INVALID_INPUT, name));
+        return Err(Fail::At(
+            RM_DIAMOND_INVALID_INPUT,
+            name,
+            "has more than 256 entries",
+        ));
     }
     // SAFETY: caller guarantees len readable entries; length is bounded before access.
     let input = unsafe { core::slice::from_raw_parts(p, len) };
@@ -165,7 +287,7 @@ macro_rules! qubit_adapter {
             let u = unsafe { copy_complex(u, u_len, "u") }?;
             // SAFETY: caller guarantees input storage; helper checks the limit before reading.
             let v = unsafe { copy_complex(v, v_len, "v") }?;
-            let value = ricemath_diamond::$module::$core($($prior,)* u.get(..u_len).ok_or(Fail::At(1, "u"))?, v.get(..v_len).ok_or(Fail::At(1, "v"))?)?;
+            let value = ricemath_diamond::$module::$core($($prior,)* u.get(..u_len).ok_or(Fail::At(1, "u", "has more than 256 entries"))?, v.get(..v_len).ok_or(Fail::At(1, "v", "has more than 256 entries"))?)?;
             // SAFETY: caller guarantees aligned output writable for one value.
             unsafe { out.write(value); }
             Ok(())
@@ -235,9 +357,48 @@ mod tests {
         (@call $t:ty; $code:expr, $expected:expr, $f:ident, $($arg:expr),*) => {{
             let mut out: $t = -99.0;
             // SAFETY: input arrays live through the call; excessive complex lengths are rejected before reads.
-            let code = unsafe { $f($($arg,)* &raw mut out) };
+            let code = unsafe { $f($($arg,)* &raw mut out, core::ptr::null_mut()) };
             assert_eq!(code, $code);
             assert_eq!(out.to_bits(), $expected.to_bits());
+        }};
+    }
+    fn junk() -> RmDiamondErrorDetail {
+        RmDiamondErrorDetail {
+            code: -1,
+            set: 99,
+            expected: 7,
+            found: 7,
+            index: 7,
+            expected_value: 7.0,
+            found_value: 7.0,
+            field: [90; 32],
+            reason: [90; 128],
+        }
+    }
+    fn str_of<const N: usize>(a: &[c_char; N]) -> &str {
+        let bytes: Vec<u8> = a.iter().map(|c| c.to_ne_bytes()[0]).collect();
+        let n = bytes.iter().position(|b| *b == 0).expect("nul at the end");
+        assert!(bytes[n..].iter().all(|b| *b == 0));
+        let leaked: &'static [u8] = Vec::leak(bytes);
+        core::str::from_utf8(&leaked[..n]).expect("utf8")
+    }
+    /// Calls with a detail struct and with null; both give the same code and keep `out`.
+    macro_rules! det {
+        ($t:ty; $f:ident, $code:expr, $field:expr, $reason:expr, $($arg:expr),*) => {{
+            let mut d = junk();
+            let mut out: $t = -99.0;
+            // SAFETY: inputs live through the call; d and out are distinct valid storage.
+            let code = unsafe { $f($($arg,)* &raw mut out, &raw mut d) };
+            assert_eq!(code, $code);
+            assert_eq!(out.to_bits(), <$t>::from_f64(-99.0).to_bits());
+            assert_eq!((d.code, d.set, d.expected, d.found, d.index), ($code, 0, 0, 0, 0));
+            assert_eq!(str_of(&d.field), $field);
+            assert_eq!(str_of(&d.reason), $reason);
+            let mut out2: $t = -99.0;
+            // SAFETY: as above, with a null detail.
+            let code2 = unsafe { $f($($arg,)* &raw mut out2, core::ptr::null_mut()) };
+            assert_eq!(code2, $code);
+            assert_eq!(out2.to_bits(), out.to_bits());
         }};
     }
     macro_rules! cases {
@@ -287,6 +448,30 @@ mod tests {
                     check!(T; $du, T::from_f64(0.75), 0.75, (&raw const u).cast(), 4, (&raw const u).cast(), 4);
                 }
                 #[test]
+                fn details() {
+                    let q: [T; 4] = [0.0; 4];
+                    let bad_p: [T; 4] = [1.5, 0.0, 0.0, 0.0];
+                    let big = [RmDiamondComplex { re: T::ONE, im: T::ZERO }; 257];
+                    let (u, _) = matrices();
+                    det!(T; $diag, 257, "n", "must be in 1..=4", 5, (&raw const q).cast(), 4);
+                    det!(T; $disc, 257, "prior", "must be finite and in [0, 1]", 1.5, (&raw const q).cast(), 2);
+                    det!(T; $channel, 513, "p", "each entry must be in [0, 1]", 1, (&raw const bad_p).cast(), 4, (&raw const q).cast(), 4);
+                    det!(T; $unit, 257, "u", "has more than 256 entries", (&raw const big).cast(), 257, (&raw const u).cast(), 4);
+                    det!(T; $ph, 259, "phases", "the pointer is null", core::ptr::null(), 2);
+                    let mut d = junk();
+                    // SAFETY: null output is rejected before any access.
+                    let code = unsafe { $ph((&raw const q).cast(), 2, core::ptr::null_mut(), &raw mut d) };
+                    assert_eq!((code, d.code, str_of(&d.field), str_of(&d.reason)), (771, 771, "out", "the pointer is null"));
+                    // a success clears the struct
+                    let phases: [T; 2] = [0.0, 0.5];
+                    let mut d = junk();
+                    let mut out: T = 0.0;
+                    // SAFETY: valid inputs and distinct storage.
+                    let code = unsafe { $ph((&raw const phases).cast(), 2, &raw mut out, &raw mut d) };
+                    assert_eq!(code, 0);
+                    assert_eq!(d, ZERO);
+                }
+                #[test]
                 fn errors_preserve_output() {
                     let p: [T; 4] = [1.5, 0.0, 0.0, 0.0];
                     let q: [T; 4] = [0.0; 4];
@@ -308,11 +493,11 @@ mod tests {
                     check!(@bad T; 259, $ph, core::ptr::null(), 2);
                     check!(@bad T; 259, $ph, core::ptr::null(), 0);
                     // SAFETY: null pointers must be rejected before any access.
-                    assert_eq!(unsafe { $ph((&raw const q).cast(), 2, core::ptr::null_mut()) }, 771);
+                    assert_eq!(unsafe { $ph((&raw const q).cast(), 2, core::ptr::null_mut(), core::ptr::null_mut()) }, 771);
                     assert_eq!(
                         // SAFETY: the first null pointer is rejected before any access.
                         unsafe {
-                            $unit(core::ptr::null(), 4, (&raw const v).cast(), 4, core::ptr::null_mut())
+                            $unit(core::ptr::null(), 4, (&raw const v).cast(), 4, core::ptr::null_mut(), core::ptr::null_mut())
                         },
                         259
                     );
@@ -359,5 +544,99 @@ mod tests {
         assert_eq!(size_of::<RmDiamondComplex<f32>>(), 8);
         assert_eq!(core::mem::offset_of!(RmDiamondComplex<f32>, re), 0);
         assert_eq!(core::mem::offset_of!(RmDiamondComplex<f32>, im), 4);
+    }
+    #[test]
+    fn detail_layout_fault_text() {
+        use core::mem::offset_of;
+        assert_eq!(size_of::<RmDiamondErrorDetail>(), 208);
+        assert_eq!(
+            [
+                offset_of!(RmDiamondErrorDetail, code),
+                offset_of!(RmDiamondErrorDetail, set),
+                offset_of!(RmDiamondErrorDetail, expected),
+                offset_of!(RmDiamondErrorDetail, found),
+                offset_of!(RmDiamondErrorDetail, index),
+                offset_of!(RmDiamondErrorDetail, expected_value),
+                offset_of!(RmDiamondErrorDetail, found_value),
+                offset_of!(RmDiamondErrorDetail, field),
+                offset_of!(RmDiamondErrorDetail, reason),
+            ],
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]
+        );
+        let nv = fault_of(
+            &Error::NoValue {
+                reason: "the Jacobi iteration did not converge",
+            },
+            &[],
+        );
+        let d = nv.detail();
+        assert_eq!((d.code, d.set, str_of(&d.field)), (2, 0, ""));
+        assert_eq!(str_of(&d.reason), "the Jacobi iteration did not converge");
+        for (name, code) in [("a", 513), ("zz", 1)] {
+            let d = fault_of(&Error::InvalidInput { name, reason: "r" }, &["d", "a"]).detail();
+            assert_eq!((d.code, d.set, str_of(&d.field)), (code, 0, name));
+        }
+        for (len, want) in [(31, 31), (32, 31), (40, 31)] {
+            let s = "x".repeat(len);
+            let a: [c_char; 32] = text(&s);
+            assert_eq!(str_of(&a).len(), want);
+        }
+        let s = format!("{}é{}", "x".repeat(30), "y");
+        let a: [c_char; 32] = text(&s);
+        assert_eq!(str_of(&a).len(), 30);
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_fills_detail() {
+        let mut d = junk();
+        let code = finish(run(|| panic!("boom"), &[]), &raw mut d);
+        assert_eq!(code, 4);
+        assert_eq!(str_of(&d.reason), "the library had an internal error");
+        assert_eq!(str_of(&d.field), "");
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn threads_keep_own_structs() {
+        let hs: Vec<_> = (0..4usize)
+            .map(|i| {
+                std::thread::spawn(move || {
+                    let q = [0.0f64; 4];
+                    let mut d = junk();
+                    let mut out = 0.0f64;
+                    let code = if i % 2 == 0 {
+                        // SAFETY: valid storage owned by this thread.
+                        unsafe {
+                            rm_diamond_pauli_diagonal_diamond(
+                                5,
+                                q.as_ptr(),
+                                4,
+                                &raw mut out,
+                                &raw mut d,
+                            )
+                        }
+                    } else {
+                        // SAFETY: valid storage owned by this thread.
+                        unsafe {
+                            rm_diamond_unitary_diamond_from_phases(
+                                core::ptr::null(),
+                                0,
+                                &raw mut out,
+                                &raw mut d,
+                            )
+                        }
+                    };
+                    (code, d.code, str_of(&d.field).to_owned())
+                })
+            })
+            .collect();
+        for (i, h) in hs.into_iter().enumerate() {
+            let (code, dcode, field) = h.join().unwrap();
+            let want = if i % 2 == 0 {
+                (257, "n")
+            } else {
+                (259, "phases")
+            };
+            assert_eq!((code, dcode, field.as_str()), (want.0, want.0, want.1));
+        }
     }
 }
