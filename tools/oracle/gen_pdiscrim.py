@@ -9,6 +9,7 @@ import pathlib
 import platform
 import runpy
 from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 
@@ -18,13 +19,9 @@ mp = G["mp"]
 P = "pauli_channel_discrimination"
 D = "depolarizing_discrimination"
 Q = "qubit_ptm_discrimination"
-Num = float | np.float32 | np.float64 | object
+Num = Any
+r32 = G["r32"]
 RNG = np.random.default_rng(20261202)
-
-
-def r32(v: float) -> float:
-    """Round to the nearest f32 value."""
-    return G["r32"](v)
 
 
 def dist(n: int, k: int) -> list[float]:
