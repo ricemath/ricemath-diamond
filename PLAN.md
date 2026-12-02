@@ -65,8 +65,7 @@ Adjustments to the plan row QUANTUM-5 (2026-12-01):
 
 Later, not in 0.1: an SDP solver and the general diamond norm (the Watrous programs; a separate
 `alloc` feature or a separate crate, owner decision); the fidelity of channels and other SDP measures;
-an eigen solver for unitary matrices; the Python package (its own repository), calculator pages, a C ABI
-and other languages, the platform matrix of the owner decision of 2026-11-28.
+an eigen solver for unitary matrices; the Python package (its own repository), calculator pages, other languages, the platform matrix of the owner decision of 2026-11-28.
 
 ## Unitary channels
 
@@ -155,6 +154,7 @@ the fixture bound, and the method used. The owner then decides on a new generato
 | PAULI-TWIRL-AND-GATE-FIDELITY | `twirl`: 2 functions | - | done |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
+| C-LIBRARY-1 to -7 | C library `capi/`: 23 functions in f64 and f32 with stateless error codes and error details, generated header, no_std build, fixture replay, thread test, C smoke test, docs/c-api.md | RELEASE-0-1-DRY-RUN | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 seven rows without a dependency run in parallel without conflicts. They call only the seed functions and
