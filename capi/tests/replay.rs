@@ -1,30 +1,79 @@
 //! Bitwise fixture replay through the exported C functions; oracle columns are unused.
 #![cfg(test)]
+use core::ffi::c_char;
 use core::ptr::null_mut;
 use ricemath_diamond::{Complex, Error, Float};
-use core::ffi::c_char;
 use ricemath_diamond_capi::{self as c, RmDiamondBounds, RmDiamondComplex, RmDiamondErrorDetail};
 
 /// A detail struct full of other data: every byte is 0xA5.
 fn filled() -> RmDiamondErrorDetail {
     let (w, q) = (u32::from_ne_bytes([0xA5; 4]), u64::from_ne_bytes([0xA5; 8]));
-    RmDiamondErrorDetail { code: i32::from_ne_bytes([0xA5; 4]), set: w, expected: q, found: q, index: q,
-        expected_value: f64::from_bits(q), found_value: f64::from_bits(q), field: [c_char::from_ne_bytes([0xA5]); 32], reason: [c_char::from_ne_bytes([0xA5]); 128] }
+    RmDiamondErrorDetail {
+        code: i32::from_ne_bytes([0xA5; 4]),
+        set: w,
+        expected: q,
+        found: q,
+        index: q,
+        expected_value: f64::from_bits(q),
+        found_value: f64::from_bits(q),
+        field: [c_char::from_ne_bytes([0xA5]); 32],
+        reason: [c_char::from_ne_bytes([0xA5]); 128],
+    }
 }
 fn filled_zero() -> RmDiamondErrorDetail {
-    RmDiamondErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+    RmDiamondErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
+}
+/// All zero on success; else the fault of the core error, with the field of the fixture `error` column.
+fn detail_ok(
+    det: &RmDiamondErrorDetail,
+    result: &Result<(), Error>,
+    code: i32,
+    err: &str,
+    name: &str,
+) -> bool {
+    let Err(e) = result else {
+        return *det == filled_zero();
+    };
+    let field = err.strip_prefix("InvalidInput:");
+    *det == c::fault_of(e, &header_names(name)).detail()
+        && det.code == code
+        && field.is_none_or(|f| cstr(&det.field) == f && !cstr(&det.reason).is_empty())
 }
 fn cstr(a: &[c_char]) -> String {
-    let bytes: Vec<u8> = a.iter().map(|c| c.to_ne_bytes()[0]).take_while(|b| *b != 0).collect();
+    let bytes: Vec<u8> = a
+        .iter()
+        .map(|c| c.to_ne_bytes()[0])
+        .take_while(|b| *b != 0)
+        .collect();
     String::from_utf8_lossy(&bytes).into_owned()
 }
 /// The C argument names of a function in header order, without `detail`.
 fn header_names(name: &str) -> Vec<&'static str> {
     let head = include_str!("../include/ricemath_diamond.h");
     let key = format!("int32_t rm_diamond_{name}(");
-    let line = head.lines().find(|l| l.starts_with(&key)).unwrap_or_default();
-    let args = line.split_once('(').map_or("", |(_, r)| r).trim_end_matches(';').trim_end_matches(')');
-    let mut v: Vec<&str> = args.split(',').filter_map(|a| a.trim().rsplit([' ', '*']).next()).collect();
+    let line = head
+        .lines()
+        .find(|l| l.starts_with(&key))
+        .unwrap_or_default();
+    let args = line
+        .split_once('(')
+        .map_or("", |(_, r)| r)
+        .trim_end_matches(';')
+        .trim_end_matches(')');
+    let mut v: Vec<&str> = args
+        .split(',')
+        .filter_map(|a| a.trim().rsplit([' ', '*']).next())
+        .collect();
     v.pop();
     v
 }
@@ -124,7 +173,7 @@ fn inputs<'a, T>(
 macro_rules! replay {
     ($test:ident, $t:ty, $pick:ident, $file:literal, $dollar:tt) => {
         mod $test {
-        use super::{bits, cm, cstr, expected, filled, filled_zero, header_names, inputs, numbers, split, c, Complex, Float, RmDiamondBounds, RmDiamondComplex, RmDiamondErrorDetail, FUNCTIONS, null_mut};
+        use super::{bits, cm, detail_ok, expected, filled, filled_zero, header_names, inputs, numbers, split, c, Complex, Float, RmDiamondBounds, RmDiamondComplex, RmDiamondErrorDetail, FUNCTIONS, null_mut};
         use core::cell::Cell;
         fn check(name: &str, i: &[usize], a: &[$t], positions: &[(&str, i32)], err: &str) -> Result<(bool, bool, i32, i32), String> {
                 let needed = if name.starts_with("diamond_") || matches!(name, "choi_from_kraus" | "choi_output_trace") { 2 } else if name.contains("from_phases") || name.contains("diamond_qubit") || name == "unitary_discrimination_qubit" || name == "qubit_ptm_diamond" { 0 } else { 1 };
@@ -212,15 +261,7 @@ macro_rules! replay {
                     actual == bits(&cr, &cz, cb) && guard == bits::<$t>(&[], &[], [marker; 2])
                 }} }
                 let mut ok = code == want && same!();
-                // The detail struct: all zero on success, else the fault of the core error with the field of the fixture.
-                ok &= match &result {
-                    Ok(()) => det == filled_zero(),
-                    Err(e) => {
-                        let want_field = err.strip_prefix("InvalidInput:");
-                        det == c::fault_of(e, &header_names(name)).detail() && det.code == code
-                            && want_field.is_none_or(|f| cstr(&det.field) == f && !cstr(&det.reason).is_empty())
-                    }
-                };
+                ok &= detail_ok(&det, &result, code, err, name);
                 if result.is_err() {
                     // Same call again with fresh outputs and a null detail.
                     out.fill(marker); zout.fill(RmDiamondComplex { re: marker, im: marker }); bout.fill(RmDiamondBounds { lower: marker, upper: marker });

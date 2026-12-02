@@ -1,17 +1,45 @@
 //! Concurrent calls reproduce the codes and bits of serial calls without shared storage.
 #![cfg(test)]
 use core::ffi::c_char;
-use ricemath_diamond_capi::{self as c, RmDiamondBounds, RmDiamondComplex as Z, RmDiamondErrorDetail as D};
+use ricemath_diamond_capi::{
+    self as c, RmDiamondBounds, RmDiamondComplex as Z, RmDiamondErrorDetail as D,
+};
 
 type Answer = (i32, Vec<u64>, D);
 /// A detail struct full of other data: every byte is 0xA5.
 fn filled() -> D {
     let q = u64::from_ne_bytes([0xA5; 8]);
-    D { code: i32::from_ne_bytes([0xA5; 4]), set: u32::from_ne_bytes([0xA5; 4]), expected: q, found: q, index: q,
-        expected_value: f64::from_bits(q), found_value: f64::from_bits(q), field: [c_char::from_ne_bytes([0xA5]); 32], reason: [c_char::from_ne_bytes([0xA5]); 128] }
+    D {
+        code: i32::from_ne_bytes([0xA5; 4]),
+        set: u32::from_ne_bytes([0xA5; 4]),
+        expected: q,
+        found: q,
+        index: q,
+        expected_value: f64::from_bits(q),
+        found_value: f64::from_bits(q),
+        field: [c_char::from_ne_bytes([0xA5]); 32],
+        reason: [c_char::from_ne_bytes([0xA5]); 128],
+    }
+}
+fn zero() -> D {
+    D {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
 }
 fn text(a: &[c_char]) -> String {
-    let b: Vec<u8> = a.iter().map(|c| c.to_ne_bytes()[0]).take_while(|b| *b != 0).collect();
+    let b: Vec<u8> = a
+        .iter()
+        .map(|c| c.to_ne_bytes()[0])
+        .take_while(|b| *b != 0)
+        .collect();
     String::from_utf8_lossy(&b).into_owned()
 }
 type Call = (i32, fn() -> Answer);
@@ -144,7 +172,7 @@ fn concurrent_calls_match_serial_bits() {
             assert_eq!(result.0, *code);
             assert_eq!(result.2.code, *code);
             if *code == 0 {
-                assert!(result.2 == D { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] });
+                assert_eq!(result.2, zero());
             }
             result
         })
@@ -166,7 +194,13 @@ fn concurrent_calls_match_serial_bits() {
 #[test]
 fn detail_fields_of_known_calls() {
     let (_, _, d) = (CALLS[7].1)();
-    assert_eq!((text(&d.field), text(&d.reason).is_empty()), ("d".to_string(), false));
+    assert_eq!(
+        (text(&d.field), text(&d.reason).is_empty()),
+        ("d".to_string(), false)
+    );
     let (code, _, d) = (CALLS[11].1)();
-    assert_eq!((code, text(&d.field), text(&d.reason)), (1027, "out".to_string(), "the pointer is null".to_string()));
+    assert_eq!(
+        (code, text(&d.field), text(&d.reason)),
+        (1027, "out".to_string(), "the pointer is null".to_string())
+    );
 }
