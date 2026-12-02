@@ -32,8 +32,7 @@ func writeChoi[T Float](dIn, dOut int, kraus, out []Complex[T]) {
 
 // ChoiFromKraus writes dimensionless J = sum_m |K_m>><<K_m|, unnormalized.
 // Kraus blocks are row-major dOut by dIn; J has input-first index i*dOut+a.
-// InvalidInputError checks d_in, d_out (1..MaxDim, product <= MaxDim), kraus
-// (nonempty finite whole blocks), then out (at least (dIn*dOut)^2; tail unchanged).
+// InvalidInputError checks d_in, d_out (1..MaxDim, product <= MaxDim), kraus (nonempty finite whole blocks), then out (at least (dIn*dOut)^2; tail unchanged).
 func ChoiFromKraus[T Float](dIn, dOut int, kraus, out []Complex[T]) error {
 	big, err := checkMapDims(dIn, dOut)
 	if err != nil {
@@ -53,8 +52,7 @@ func ChoiFromKraus[T Float](dIn, dOut int, kraus, out []Complex[T]) error {
 }
 
 // ChoiOfUnitary writes dimensionless J = |u>><<u|, trace d, input first.
-// InvalidInputError checks d (1..MaxDim, d*d <= MaxDim), u (d*d finite entries,
-// u^dagger*u within 2^-12 of I per entry), then out (d^4 entries; tail unchanged).
+// InvalidInputError checks d (1..MaxDim, d*d <= MaxDim), u (d*d finite entries, u^dagger*u within 2^-12 of I per entry), then out (d^4 entries; tail unchanged).
 func ChoiOfUnitary[T Float](d int, u, out []Complex[T]) error {
 	if err := checkDim("d", d); err != nil {
 		return err
@@ -69,8 +67,7 @@ func ChoiOfUnitary[T Float](d int, u, out []Complex[T]) error {
 }
 
 // ChoiOutputTrace writes dimensionless out[i*dIn+k] = sum_a J[i*dOut+a,k*dOut+a].
-// InvalidInputError checks d_in, d_out (1..MaxDim, product <= MaxDim), j (exactly
-// (dIn*dOut)^2 finite entries), then out (dIn^2 entries; tail unchanged).
+// InvalidInputError checks d_in, d_out (1..MaxDim, product <= MaxDim), j (exactly (dIn*dOut)^2 finite entries), then out (dIn^2 entries; tail unchanged).
 func ChoiOutputTrace[T Float](dIn, dOut int, j, out []Complex[T]) error {
 	big, err := checkMapDims(dIn, dOut)
 	if err != nil {

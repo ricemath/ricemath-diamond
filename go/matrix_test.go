@@ -10,17 +10,15 @@ func TestMatrixAccess(t *testing.T) {
 	setReal(r, 1, 3)
 	setReal(r, 5, 3)
 	p, err := prefixMut("w", r, 1)
+	_, shortErr := prefixMut("w", r, 3)
 	for _, ok := range []bool{
 		closeValue(get(a, 1).Re, 3.0, 0), closeValue(get(a, 9).Re, 0.0, 0),
 		closeValue(get(a, 0).Re, 5.0, 0), getReal(r, 1) > 2.5, getReal(r, 7) <= 0,
-		err == nil && len(p) == 1,
+		err == nil && len(p) == 1, errorMatches("InvalidInput:w", shortErr),
 	} {
 		if !ok {
 			t.Fatal(a, r, p, err)
 		}
-	}
-	if _, err = prefixMut("w", r, 3); !errorMatches("InvalidInput:w", err) {
-		t.Fatal(err)
 	}
 }
 
