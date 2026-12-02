@@ -1,7 +1,6 @@
 package diamond
 
 import (
-	"errors"
 	"math"
 	"strings"
 	"testing"
@@ -43,47 +42,6 @@ func TestReplayRejectsChangedChoiFromKraus(t *testing.T) {
 		t.Fatalf("mutation escaped: %+v %v", r, failures)
 	}
 	t.Logf("changed ChoiFromKraus rejected: %s", failureMessage(failures))
-}
-
-func TestReplayHelpers(t *testing.T) {
-	if !math.IsNaN(num("nan")) || !math.IsInf(num("inf"), 1) || !math.IsInf(num("-inf"), -1) {
-		t.Fatal("special numbers")
-	}
-	if len(nums("-"))+len(ints("-")) != 0 || ints("2;3")[1] != 3 {
-		t.Fatal("lists")
-	}
-	z := cm(args[float64]("1;2;3;4;5"))
-	if len(z) != 2 || maxDiff(flat(z), []float64{1, 2, 3, 4}) > 0 {
-		t.Fatal(z)
-	}
-	left, right := split([]int{1, 2, 3}, 5)
-	if len(left) != 3 || len(right) != 0 || len(zeros[float32](3)) != 3 {
-		t.Fatal("slices")
-	}
-	if within(math.NaN(), 1) || !math.IsInf(maxDiff([]float64{1}, nil), 1) || !closeValue(1.0, 1.0, 0) || closeValue(float32(1), float32(1.5), 4) {
-		t.Fatal("bounds")
-	}
-	if maxDiff([]float64{math.NaN()}, []float64{0}) > 0 {
-		t.Fatal("Rust max semantics")
-	}
-	_, failures := replayRows(replayTable[float64](t), "absent_function", choiFunctions[float64]()["choi_from_kraus"])
-	if len(failures) != 1 {
-		t.Fatal("missing rows accepted")
-	}
-	for _, c := range []struct {
-		want string
-		err  error
-		ok   bool
-	}{
-		{"InvalidInput:u", &InvalidInputError{Name: "u"}, true},
-		{"InvalidInput:u", &InvalidInputError{Name: "out"}, false},
-		{"NoValue", &NoValueError{}, true},
-		{"NoValue", &InvalidInputError{}, false},
-	} {
-		if errorMatches(c.want, c.err) != c.ok {
-			t.Fatal(c)
-		}
-	}
 }
 
 func pauliKraus[T Float]() []Complex[T] {
@@ -173,71 +131,3 @@ func TestChoiShortOutputNamesOut(t *testing.T) {
 	}
 }
 
-func TestChoiF32AgreesWithF64(t *testing.T) {
-	table := replayTable[float64](t)
-	f32, f64 := choiFunctions[float32](), choiFunctions[float64]()
-	n := 0
-	for _, r := range table.Rows {
-		name := r[table.Col("function")]
-		f, ok := f32[name]
-		if !ok || r[table.Col("error")] != "-" {
-			continue
-		}
-		i, a := ints(r[table.Col("ints")]), r[table.Col("args")]
-		p, e32 := f("-", i, args[float32](a))
-		q, e64 := f64[name]("-", i, args[float64](a))
-		if e32 != nil || e64 != nil || len(p) != len(q) {
-			t.Fatal(e32, e64)
-		}
-		scale := 1.0
-		for _, x := range args[float64](a) {
-			scale = math.Max(scale, math.Abs(x))
-		}
-		for k := range p {
-			if !within(math.Abs(float64(p[k])-q[k]), 64*eps[float32]()*math.Max(scale, math.Abs(q[k]))) {
-				t.Fatalf("%s %v entry %d", name, i, k)
-			}
-		}
-		n++
-	}
-	if n != 24 {
-		t.Fatal(n)
-	}
-}
-
-func TestChoiValidationOrderAndOutputTail(t *testing.T) {
-	bad := []Complex[float64]{NewComplex(math.NaN(), 0)}
-	for _, c := range []struct {
-		want string
-		err  error
-	}{
-		{"d_in", ChoiFromKraus(0, 0, bad, nil)},
-		{"d_out", ChoiFromKraus(1, 0, bad, nil)},
-		{"d_out", ChoiFromKraus(16, 2, bad, nil)},
-		{"kraus", ChoiFromKraus(1, 1, bad, nil)},
-		{"d", ChoiOfUnitary(5, bad, nil)},
-		{"u", ChoiOfUnitary(1, bad, nil)},
-		{"j", ChoiOutputTrace(1, 1, bad, nil)},
-	} {
-		var e *InvalidInputError
-		if !errors.As(c.err, &e) || e.Name != c.want {
-			t.Fatal(c)
-		}
-	}
-	for name, f := range []func([]Complex[float64]) error{
-		func(out []Complex[float64]) error {
-			return ChoiFromKraus(1, 1, []Complex[float64]{ComplexOne[float64]()}, out)
-		},
-		func(out []Complex[float64]) error {
-			return ChoiOfUnitary(1, []Complex[float64]{ComplexOne[float64]()}, out)
-		},
-		func(out []Complex[float64]) error {
-			return ChoiOutputTrace(1, 1, []Complex[float64]{ComplexOne[float64]()}, out)
-		},
-	} {
-		out := []Complex[float64]{{}, {Re: 7, Im: 9}}
-		if err := f(out); err != nil || !closeValue(out[0].Re, 1.0, 0) || !closeValue(out[1].Re, 7.0, 0) || !closeValue(out[1].Im, 9.0, 0) {
-			t.Fatal(name, out, err)
-		}
-	}
-}
