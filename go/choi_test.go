@@ -34,7 +34,7 @@ func TestReplayRejectsChangedChoiFromKraus(t *testing.T) {
 		}
 		return y, err
 	}
-	r, failures := replayRows(replayTable[float64](t), "choi_from_kraus", changed)
+	r, failures := replayRows(replayTable[float64](), "choi_from_kraus", changed)
 	if r.rows != 15 || len(failures) == 0 || !strings.HasPrefix(failureMessage(failures), "failed rows") {
 		t.Fatalf("mutation escaped: %+v %v", r, failures)
 	}
