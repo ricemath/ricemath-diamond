@@ -24,10 +24,10 @@ r32 = G["r32"]
 RNG = np.random.default_rng(20261202)
 
 
-def dist(n: int, k: int) -> list[float]:
-    """Return a seeded probability list of f32 values (first k of 4^n)."""
-    v = RNG.random(4**n) + 0.01
-    return [r32(x / v.sum()) for x in v][:k]
+SEEDED = []  # seeded f32 probability lists, drawn in the order the cases use them
+for _n in (1, 1, 3, 3, 4, 4):
+    _v = RNG.random(4**_n) + 0.01
+    SEEDED.append([r32(x / _v.sum()) for x in _v])
 
 
 def qubit_probs(a: list[Num], one: Num, quarter: Num) -> list[Num]:
@@ -59,16 +59,6 @@ def total(f: str, w: Num, args: list[Num], t: Callable[[Num], Num], one: Num) ->
     return min(one, t(t(one + s) * t(0.5)))
 
 
-def trace_norm(n: int, c: list[float]) -> float:
-    """Trace norm / d of the weighted Choi matrix by svd (n 1, 2) or the plain sum."""
-    if n > 2:
-        return float(sum(abs(x) for x in c))
-    d = 2**n
-    j = sum(x * np.outer(v, v.conj()) for x, v in
-            ((x, G["pauli"](w).reshape(-1)) for x, w in zip(c, G["F"].words(n), strict=True))) / d
-    return float(np.linalg.svd(j, compute_uv=False).sum())
-
-
 def x_value(f: str, w: float, args: list[float]) -> str:
     """Route X: numpy float64."""
     one = np.float64(1)
@@ -85,16 +75,13 @@ def x_value(f: str, w: float, args: list[float]) -> str:
         pa = [1 - p + p / fd] + [p / fd] * (fd - 1)
         pb = [1 - q + q / fd] + [q / fd] * (fd - 1)
     c = [w * float(x) - (1 - w) * float(y) for x, y in zip(pa, pb, strict=True)]
-    return G["fmt"](min(1.0, (1 + trace_norm(n, c)) / 2))
-
-
-def oracle(f: str, w: float, args: list[float]) -> Num:
-    """Route O: mpmath, 60 digits."""
-    a = [mp.mpf(v) for v in args]
-    one = mp.mpf(1)
-    if f == D:
-        a = [mp.mpf(int(args[0])), *a[1:]]
-    return total(f, mp.mpf(w), a, lambda v: v, one)
+    if n > 2:
+        norm = float(sum(abs(x) for x in c))
+    else:
+        vs = [G["pauli"](x).reshape(-1) for x in G["F"].words(n)]
+        j = sum(x * np.outer(v, v.conj()) for x, v in zip(c, vs, strict=True)) / 2**n
+        norm = float(np.linalg.svd(j, compute_uv=False).sum())
+    return G["fmt"](min(1.0, (1 + norm) / 2))
 
 
 def rows(t: Any) -> list[str]:
@@ -104,16 +91,17 @@ def rows(t: Any) -> list[str]:
         (P, "equal", [1], 0.5, [0.5, 0.25, 0.125, 0.125] * 2),
         (P, "near", [2], 0.25, [x for _ in range(2) for x in [r32(1 / 16 + _ * 2**-12)] * 16]),
         (P, "dyadic", [1], 0.0, [0.5, 0.25, 0.125, 0.125, 0.25, 0.25, 0.25, 0.25]),
-        (P, "seeded", [1], 1.0, dist(1, 4) + dist(1, 4)),
-        (P, "seeded", [3], 0.25, dist(3, 64) + dist(3, 64)),
-        (P, "seeded", [4], 0.5, dist(4, 256) + dist(4, 256)),
+        (P, "seeded", [1], 1.0, SEEDED[0] + SEEDED[1]),
+        (P, "seeded", [3], 0.25, SEEDED[2] + SEEDED[3]),
+        (P, "seeded", [4], 0.5, SEEDED[4] + SEEDED[5]),
         (D, "dyadic", [2], 0.25, [2, 0.5, 0.25]),
         (D, "near", [4], 0.5, [4, r32(0.5), r32(0.5 + 2**-10)]),
         (Q, "dyadic", [], 0.5, [0.5, 0.25, 0.125, 0.5, 0.25, 0.0]),
     ]
     out = []
     for f, case, ints, w, args in cases:
-        o = oracle(f, w, args)
+        ma = [mp.mpf(int(v) if f == D and i == 0 else v) for i, v in enumerate(args)]
+        o = total(f, mp.mpf(w), ma, lambda v: v, mp.mpf(1))
         one = t(1)
         if f == D:
             targs = [t(args[0]), t(args[1]), t(args[2])]
