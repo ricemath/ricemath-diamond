@@ -1,8 +1,94 @@
 //! Bitwise fixture replay through the exported C functions; oracle columns are unused.
 #![cfg(test)]
+use core::ffi::c_char;
 use core::ptr::null_mut;
 use ricemath_diamond::{Complex, Error, Float};
-use ricemath_diamond_capi::{self as c, RmDiamondBounds, RmDiamondComplex};
+use ricemath_diamond_capi::{self as c, RmDiamondBounds, RmDiamondComplex, RmDiamondErrorDetail};
+
+/// A detail struct full of other data: every byte is 0xA5.
+fn filled() -> RmDiamondErrorDetail {
+    let (w, q) = (u32::from_ne_bytes([0xA5; 4]), u64::from_ne_bytes([0xA5; 8]));
+    RmDiamondErrorDetail {
+        code: i32::from_ne_bytes([0xA5; 4]),
+        set: w,
+        expected: q,
+        found: q,
+        index: q,
+        expected_value: f64::from_bits(q),
+        found_value: f64::from_bits(q),
+        field: [c_char::from_ne_bytes([0xA5]); 32],
+        reason: [c_char::from_ne_bytes([0xA5]); 128],
+    }
+}
+fn filled_zero() -> RmDiamondErrorDetail {
+    RmDiamondErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
+}
+/// The C outputs equal the core outputs bit for bit, and the guard bounds entry is untouched.
+fn same<T: Float>(
+    out: &[T],
+    zout: &[RmDiamondComplex<T>],
+    bout: &[RmDiamondBounds<T>; 2],
+    core: (&[T], &[Complex<T>], [T; 2]),
+    marker: T,
+) -> bool {
+    let z: Vec<_> = zout.iter().map(c::complex).collect();
+    bits(out, &z, [bout[0].lower, bout[0].upper]) == bits(core.0, core.1, core.2)
+        && bits::<T>(&[], &[], [bout[1].lower, bout[1].upper]) == bits::<T>(&[], &[], [marker; 2])
+}
+/// All zero on success; else the fault of the core error, with the field of the fixture `error` column.
+fn detail_ok(
+    det: &RmDiamondErrorDetail,
+    result: &Result<(), Error>,
+    code: i32,
+    err: &str,
+    name: &str,
+) -> bool {
+    let Err(e) = result else {
+        return *det == filled_zero();
+    };
+    let field = err.strip_prefix("InvalidInput:");
+    *det == c::fault_of(e, &header_names(name)).detail()
+        && det.code == code
+        && field.is_none_or(|f| cstr(&det.field) == f && !cstr(&det.reason).is_empty())
+}
+fn cstr(a: &[c_char]) -> String {
+    let bytes: Vec<u8> = a
+        .iter()
+        .map(|c| c.to_ne_bytes()[0])
+        .take_while(|b| *b != 0)
+        .collect();
+    String::from_utf8_lossy(&bytes).into_owned()
+}
+/// The C argument names of a function in header order, without `detail`.
+fn header_names(name: &str) -> Vec<&'static str> {
+    let head = include_str!("../include/ricemath_diamond.h");
+    let key = format!("int32_t rm_diamond_{name}(");
+    let line = head
+        .lines()
+        .find(|l| l.starts_with(&key))
+        .unwrap_or_default();
+    let args = line
+        .split_once('(')
+        .map_or("", |(_, r)| r)
+        .trim_end_matches(';')
+        .trim_end_matches(')');
+    let mut v: Vec<&str> = args
+        .split(',')
+        .filter_map(|a| a.trim().rsplit([' ', '*']).next())
+        .collect();
+    v.pop();
+    v
+}
 
 // Expected counts and zero-based C parameter positions, transcribed from the header.
 type Entry = (&'static str, usize, usize, &'static [(&'static str, i32)]);
@@ -99,8 +185,9 @@ fn inputs<'a, T>(
 macro_rules! replay {
     ($test:ident, $t:ty, $pick:ident, $file:literal, $dollar:tt) => {
         mod $test {
-        use super::{bits, cm, expected, inputs, numbers, split, c, Complex, Float, RmDiamondBounds, RmDiamondComplex, FUNCTIONS, null_mut};
-        fn check(name: &str, i: &[usize], a: &[$t], positions: &[(&str, i32)]) -> Result<(bool, bool, i32, i32), String> {
+        use super::{cm, detail_ok, expected, same, filled, inputs, numbers, split, c, Complex, Float, RmDiamondBounds, RmDiamondComplex, RmDiamondErrorDetail, FUNCTIONS, null_mut};
+        use core::cell::Cell;
+        fn check(name: &str, i: &[usize], a: &[$t], positions: &[(&str, i32)], err: &str) -> Result<(bool, bool, i32, i32), String> {
                 let needed = if name.starts_with("diamond_") || matches!(name, "choi_from_kraus" | "choi_output_trace") { 2 } else if name.contains("from_phases") || name.contains("diamond_qubit") || name == "unitary_discrimination_qubit" || name == "qubit_ptm_diamond" { 0 } else { 1 };
                 if i.len() != needed || i.iter().any(|v| *v > 64) || (name == "depolarizing_diamond" && a.len() != 2) || ((name.starts_with("unitary_discrimination") || name == "helstrom_success") && a.is_empty()) { return Err(format!("{name}: malformed arguments")); }
                 let d = i.first().copied().unwrap_or(0);
@@ -126,6 +213,7 @@ macro_rules! replay {
                 let mut out = cr.clone();
                 let mut zout = vec![RmDiamondComplex { re: marker, im: marker }; cl + 2];
                 let mut bout = [RmDiamondBounds { lower: marker, upper: marker }; 2];
+                let mut det = filled(); let dp = Cell::<*mut RmDiamondErrorDetail>::new(&raw mut det);
                 macro_rules! core_out {
                     (scalar, $dollar f:path, ($dollar ($dollar a:expr),*)) => { $dollar f($dollar ($dollar a),*).map(|v| cr[0] = v) };
                     (bounds, $dollar f:path, ($dollar ($dollar a:expr),*)) => { $dollar f($dollar ($dollar a),*).map(|v| cb = [v.lower, v.upper]) };
@@ -134,11 +222,11 @@ macro_rules! replay {
                     (eigen, $dollar f:path, ($dollar ($dollar a:expr),*)) => { $dollar f($dollar ($dollar a,)* &mut cr[..rl], &mut cz[..cl]) };
                 }
                 macro_rules! c_out {
-                    (scalar, $dollar f:expr, ($dollar ($dollar a:expr),*)) => { $dollar f($dollar ($dollar a,)* out.as_mut_ptr(), null_mut()) };
-                    (bounds, $dollar f:expr, ($dollar ($dollar a:expr),*)) => { $dollar f($dollar ($dollar a,)* bout.as_mut_ptr(), null_mut()) };
-                    (real, $dollar f:expr, ($dollar ($dollar a:expr),*)) => { $dollar f($dollar ($dollar a,)* out.as_mut_ptr(), rl, null_mut()) };
-                    (matrix, $dollar f:expr, ($dollar ($dollar a:expr),*)) => { $dollar f($dollar ($dollar a,)* zout.as_mut_ptr(), cl, null_mut()) };
-                    (eigen, $dollar f:expr, ($dollar ($dollar a:expr),*)) => { $dollar f($dollar ($dollar a,)* out.as_mut_ptr(), rl, zout.as_mut_ptr(), cl, null_mut()) };
+                    (scalar, $dollar f:expr, ($dollar ($dollar a:expr),*)) => { $dollar f($dollar ($dollar a,)* out.as_mut_ptr(), dp.get()) };
+                    (bounds, $dollar f:expr, ($dollar ($dollar a:expr),*)) => { $dollar f($dollar ($dollar a,)* bout.as_mut_ptr(), dp.get()) };
+                    (real, $dollar f:expr, ($dollar ($dollar a:expr),*)) => { $dollar f($dollar ($dollar a,)* out.as_mut_ptr(), rl, dp.get()) };
+                    (matrix, $dollar f:expr, ($dollar ($dollar a:expr),*)) => { $dollar f($dollar ($dollar a,)* zout.as_mut_ptr(), cl, dp.get()) };
+                    (eigen, $dollar f:expr, ($dollar ($dollar a:expr),*)) => { $dollar f($dollar ($dollar a,)* out.as_mut_ptr(), rl, zout.as_mut_ptr(), cl, dp.get()) };
                 }
                 macro_rules! row {
                     ($dollar kind:ident, $dollar core:path, $dollar c64:path, $dollar c32:path, $dollar ra:tt, $dollar ca:tt) => {{
@@ -148,7 +236,7 @@ macro_rules! replay {
                         (result, code)
                     }};
                 }
-                let (result, code) = match name {
+                macro_rules! call { () => { match name {
                     "pauli_diagonal_diamond" => row!(scalar, ricemath_diamond::pauli_diagonal_diamond, c::rm_diamond_pauli_diagonal_diamond, c::rm_diamond_pauli_diagonal_diamond_f32, (d, a), (d, a.as_ptr(), a.len())),
                     "pauli_channel_diamond" => row!(scalar, ricemath_diamond::pauli_channel_diamond, c::rm_diamond_pauli_channel_diamond, c::rm_diamond_pauli_channel_diamond_f32, (d, p, q), (d, p.as_ptr(), p.len(), q.as_ptr(), q.len())),
                     "qubit_ptm_diamond" => row!(scalar, ricemath_diamond::qubit_ptm_diamond, c::rm_diamond_qubit_ptm_diamond, c::rm_diamond_qubit_ptm_diamond_f32, (p, q), (p.as_ptr(), p.len(), q.as_ptr(), q.len())),
@@ -173,14 +261,14 @@ macro_rules! replay {
                     "pauli_twirl" => row!(real, ricemath_diamond::pauli_twirl, c::rm_diamond_pauli_twirl, c::rm_diamond_pauli_twirl_f32, (d, &zp), (d, cp.as_ptr(), cp.len())),
                     "average_gate_fidelity" => row!(scalar, ricemath_diamond::average_gate_fidelity, c::rm_diamond_average_gate_fidelity, c::rm_diamond_average_gate_fidelity_f32, (d, &zp), (d, cp.as_ptr(), cp.len())),
                     _ => return Err(format!("missing dispatch {name}")),
-                };
-                let want = result.as_ref().err().map_or(0, |err| expected(err, positions));
-                if result.is_err() { cr.fill(marker); cz.fill(Complex::new(marker, marker)); cb.fill(marker); }
-                let actual_z: Vec<_> = zout.iter().map(c::complex).collect();
-                let actual = bits(&out, &actual_z, [bout[0].lower, bout[0].upper]);
-                let expected_bits = bits(&cr, &cz, cb);
-                let guard = bits::<$t>(&[], &[], [bout[1].lower, bout[1].upper]);
-                Ok((result.is_err(), code == want && actual == expected_bits && guard == bits::<$t>(&[], &[], [marker; 2]), code, want))
+                } } }
+                let (result, code) = call!();
+                let want = result.as_ref().err().map_or(0, |err| expected(err, positions)); if result.is_err() { cr.fill(marker); cz.fill(Complex::new(marker, marker)); cb.fill(marker); }
+                let mut ok = code == want && same(&out, &zout, &bout, (&cr, &cz, cb), marker) && detail_ok(&det, &result, code, err, name);
+                if result.is_err() { // again, with fresh outputs and a null detail
+                    (out.fill(marker), zout.fill(RmDiamondComplex { re: marker, im: marker }), bout.fill(RmDiamondBounds { lower: marker, upper: marker })); dp.set(null_mut());
+                    ok &= call!().1 == code && same(&out, &zout, &bout, (&cr, &cz, cb), marker); }
+                Ok((result.is_err(), ok, code, want))
         }
         #[test]
         fn replay() -> Result<(), String> {
@@ -200,7 +288,7 @@ macro_rules! replay {
                 let Some(index) = FUNCTIONS.iter().position(|f| f.0 == name) else { continue; };
                 let i = numbers::<usize>(fields[cols[3]])?;
                 let a: Vec<$t> = numbers::<f64>(fields[cols[4]])?.into_iter().map(<$t>::from_f64).collect();
-                let (is_error, matches, code, want) = check(name, &i, &a, FUNCTIONS[index].3)?;
+                let (is_error, matches, code, want) = check(name, &i, &a, FUNCTIONS[index].3, fields[cols[5]])?;
                 counts[index].0 += 1;
                 counts[index].1 += usize::from(is_error);
                 if !matches || is_error != (fields[cols[5]] != "-") {
