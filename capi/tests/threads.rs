@@ -24,6 +24,7 @@ fn flat(z: &[Z<f64>]) -> Vec<u64> {
         .flat_map(|v| [v.re.to_bits(), v.im.to_bits()])
         .collect()
 }
+#[rustfmt::skip]
 const CALLS: [Call; 12] = [
     (0, || phases(&[0.0, 0.5])),
     (0, || phases(&[-1.0, 1.5])),
@@ -50,10 +51,7 @@ const CALLS: [Call; 12] = [
             Z { re: 2.0, im: 0.0 },
         ];
         let mut values = [-12345.25_f64; 2];
-        let mut vectors = [Z {
-            re: -12345.25,
-            im: -12345.25,
-        }; 4];
+        let mut vectors = [Z { re: -12345.25, im: -12345.25 }; 4];
         // SAFETY: a, values and vectors are separate arrays with the declared capacities.
         let code = unsafe {
             c::rm_diamond_hermitian_eigen(
@@ -77,15 +75,9 @@ const CALLS: [Call; 12] = [
             Z { re: 1.0, im: 0.0 },
             Z { re: 0.0, im: 0.0 },
             Z { re: 0.0, im: 0.0 },
-            Z {
-                re: t.cos(),
-                im: t.sin(),
-            },
+            Z { re: t.cos(), im: t.sin() },
         ];
-        let mut out = [Z {
-            re: -12345.25,
-            im: -12345.25,
-        }; 16];
+        let mut out = [Z { re: -12345.25, im: -12345.25 }; 16];
         // SAFETY: u and out are distinct arrays of the stated lengths.
         let code = unsafe {
             c::rm_diamond_choi_of_unitary(
@@ -127,10 +119,7 @@ const CALLS: [Call; 12] = [
             Z { re: 0.0, im: 0.0 },
             Z { re: 1.0, im: 0.0 },
         ];
-        let mut out = [Z {
-            re: -12345.25,
-            im: -12345.25,
-        }; 4];
+        let mut out = [Z { re: -12345.25, im: -12345.25 }; 4];
         // SAFETY: a and out are distinct four-entry arrays.
         let code = unsafe {
             c::rm_diamond_psd_sqrt(

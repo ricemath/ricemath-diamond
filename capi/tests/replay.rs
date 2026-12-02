@@ -76,40 +76,35 @@ macro_rules! f32_call {
         $b
     };
 }
+fn inputs<'a, T>(
+    name: &str,
+    d: usize,
+    e: usize,
+    input: &'a [T],
+) -> Result<(&'a [T], &'a [T]), String> {
+    let k = match name {
+        "pauli_channel_diamond" => 4_usize.pow(u32::try_from(d).map_err(|_| "bad n")?),
+        "qubit_ptm_diamond" => 3,
+        "unitary_diamond_qubit" | "unitary_discrimination_qubit" => 8,
+        "helstrom_success" => 2 * d * d,
+        "diamond_distance_bounds" | "diamond_lower_at" | "diamond_lower_product" => {
+            2 * (d * e).pow(2)
+        }
+        _ => input.len(),
+    };
+    Ok(split(input, k))
+}
 macro_rules! replay {
     ($test:ident, $t:ty, $pick:ident, $file:literal, $dollar:tt) => {
-        #[test]
-        fn $test() -> Result<(), String> {
-            let mut lines = include_str!(concat!("../../tests/fixtures/", $file))
-                .lines().filter(|l| !l.starts_with('#'));
-            let header: Vec<_> = lines.next().ok_or("missing header")?.split('\t').collect();
-            let mut cols = Vec::new();
-            for name in ["function", "variant", "case", "ints", "args", "error"] {
-                cols.push(header.iter().position(|h| *h == name).ok_or_else(|| format!("missing {name}"))?);
-            }
-            let mut counts = vec![(0, 0); FUNCTIONS.len()];
-            let mut failures = Vec::new();
-            for line in lines {
-                let fields: Vec<_> = line.split('\t').collect();
-                if fields.len() != header.len() { return Err(format!("{}: malformed row", $file)); }
-                let name = fields[cols[0]];
-                let Some(index) = FUNCTIONS.iter().position(|f| f.0 == name) else { continue; };
-                let i = numbers::<usize>(fields[cols[3]])?;
-                let a: Vec<$t> = numbers::<f64>(fields[cols[4]])?.into_iter().map(<$t>::from_f64).collect();
+        mod $test {
+        use super::{bits, cm, expected, inputs, numbers, split, c, Complex, Float, RmDiamondBounds, RmDiamondComplex, FUNCTIONS, null_mut};
+        fn check(name: &str, i: &[usize], a: &[$t], positions: &[(&str, i32)]) -> Result<(bool, bool, i32, i32), String> {
                 let d = i.first().copied().unwrap_or(0);
                 let e = i.get(1).copied().unwrap_or(0);
                 let prior = a.first().copied().unwrap_or(0.0);
                 let rest = split(&a, 1).1;
-                let input = if name.starts_with("unitary_discrimination") || name == "helstrom_success" { rest } else { &a };
-                let k = match name {
-                    "pauli_channel_diamond" => 4_usize.pow(u32::try_from(d).map_err(|_| "bad n")?),
-                    "qubit_ptm_diamond" => 3,
-                    "unitary_diamond_qubit" | "unitary_discrimination_qubit" => 8,
-                    "helstrom_success" => 2 * d * d,
-                    "diamond_distance_bounds" | "diamond_lower_at" | "diamond_lower_product" => 2 * (d * e).pow(2),
-                    _ => input.len(),
-                };
-                let (p, q) = split(input, k);
+                let input = if name.starts_with("unitary_discrimination") || name == "helstrom_success" { rest } else { a };
+                let (p, q) = inputs(name, d, e, input)?;
                 let (zp, zq) = (cm(p), cm(q));
                 assert!(zp.len() <= 256 && zq.len() <= 256, "{name}: complex input limit");
                 let cp: Vec<_> = zp.iter().map(c::complex_of).collect();
@@ -150,11 +145,11 @@ macro_rules! replay {
                     }};
                 }
                 let (result, code) = match name {
-                    "pauli_diagonal_diamond" => row!(scalar, ricemath_diamond::pauli_diagonal_diamond, c::rm_diamond_pauli_diagonal_diamond, c::rm_diamond_pauli_diagonal_diamond_f32, (d, &a), (d, a.as_ptr(), a.len())),
+                    "pauli_diagonal_diamond" => row!(scalar, ricemath_diamond::pauli_diagonal_diamond, c::rm_diamond_pauli_diagonal_diamond, c::rm_diamond_pauli_diagonal_diamond_f32, (d, a), (d, a.as_ptr(), a.len())),
                     "pauli_channel_diamond" => row!(scalar, ricemath_diamond::pauli_channel_diamond, c::rm_diamond_pauli_channel_diamond, c::rm_diamond_pauli_channel_diamond_f32, (d, p, q), (d, p.as_ptr(), p.len(), q.as_ptr(), q.len())),
                     "qubit_ptm_diamond" => row!(scalar, ricemath_diamond::qubit_ptm_diamond, c::rm_diamond_qubit_ptm_diamond, c::rm_diamond_qubit_ptm_diamond_f32, (p, q), (p.as_ptr(), p.len(), q.as_ptr(), q.len())),
                     "depolarizing_diamond" => row!(scalar, ricemath_diamond::depolarizing_diamond, c::rm_diamond_depolarizing_diamond, c::rm_diamond_depolarizing_diamond_f32, (d, a[0], a[1]), (d, a[0], a[1])),
-                    "unitary_diamond_from_phases" => row!(scalar, ricemath_diamond::unitary_diamond_from_phases, c::rm_diamond_unitary_diamond_from_phases, c::rm_diamond_unitary_diamond_from_phases_f32, (&a), (a.as_ptr(), a.len())),
+                    "unitary_diamond_from_phases" => row!(scalar, ricemath_diamond::unitary_diamond_from_phases, c::rm_diamond_unitary_diamond_from_phases, c::rm_diamond_unitary_diamond_from_phases_f32, (a), (a.as_ptr(), a.len())),
                     "unitary_diamond_qubit" => row!(scalar, ricemath_diamond::unitary_diamond_qubit, c::rm_diamond_unitary_diamond_qubit, c::rm_diamond_unitary_diamond_qubit_f32, (&zp, &zq), (cp.as_ptr(), cp.len(), cq.as_ptr(), cq.len())),
                     "unitary_discrimination_from_phases" => row!(scalar, ricemath_diamond::unitary_discrimination_from_phases, c::rm_diamond_unitary_discrimination_from_phases, c::rm_diamond_unitary_discrimination_from_phases_f32, (prior, rest), (prior, rest.as_ptr(), rest.len())),
                     "unitary_discrimination_qubit" => row!(scalar, ricemath_diamond::unitary_discrimination_qubit, c::rm_diamond_unitary_discrimination_qubit, c::rm_diamond_unitary_discrimination_qubit_f32, (prior, &zp, &zq), (prior, cp.as_ptr(), cp.len(), cq.as_ptr(), cq.len())),
@@ -175,16 +170,36 @@ macro_rules! replay {
                     "average_gate_fidelity" => row!(scalar, ricemath_diamond::average_gate_fidelity, c::rm_diamond_average_gate_fidelity, c::rm_diamond_average_gate_fidelity_f32, (d, &zp), (d, cp.as_ptr(), cp.len())),
                     _ => return Err(format!("missing dispatch {name}")),
                 };
-                counts[index].0 += 1;
-                counts[index].1 += usize::from(result.is_err());
-                let want = result.as_ref().err().map_or(0, |err| expected(err, FUNCTIONS[index].3));
+                let want = result.as_ref().err().map_or(0, |err| expected(err, positions));
                 if result.is_err() { cr.fill(marker); cz.fill(Complex::new(marker, marker)); cb.fill(marker); }
                 let actual_z: Vec<_> = zout.iter().map(c::complex).collect();
                 let actual = bits(&out, &actual_z, [bout[0].lower, bout[0].upper]);
                 let expected_bits = bits(&cr, &cz, cb);
                 let guard = bits::<$t>(&[], &[], [bout[1].lower, bout[1].upper]);
-                if code != want || actual != expected_bits || guard != bits::<$t>(&[], &[], [marker; 2])
-                    || result.is_err() != (fields[cols[5]] != "-") {
+                Ok((result.is_err(), code == want && actual == expected_bits && guard == bits::<$t>(&[], &[], [marker; 2]), code, want))
+        }
+        #[test]
+        fn replay() -> Result<(), String> {
+            let mut lines = include_str!(concat!("../../tests/fixtures/", $file))
+                .lines().filter(|l| !l.starts_with('#'));
+            let header: Vec<_> = lines.next().ok_or("missing header")?.split('\t').collect();
+            let mut cols = Vec::new();
+            for name in ["function", "variant", "case", "ints", "args", "error"] {
+                cols.push(header.iter().position(|h| *h == name).ok_or_else(|| format!("missing {name}"))?);
+            }
+            let mut counts = vec![(0, 0); FUNCTIONS.len()];
+            let mut failures = Vec::new();
+            for line in lines {
+                let fields: Vec<_> = line.split('\t').collect();
+                if fields.len() != header.len() { return Err(format!("{}: malformed row", $file)); }
+                let name = fields[cols[0]];
+                let Some(index) = FUNCTIONS.iter().position(|f| f.0 == name) else { continue; };
+                let i = numbers::<usize>(fields[cols[3]])?;
+                let a: Vec<$t> = numbers::<f64>(fields[cols[4]])?.into_iter().map(<$t>::from_f64).collect();
+                let (is_error, matches, code, want) = check(name, &i, &a, FUNCTIONS[index].3)?;
+                counts[index].0 += 1;
+                counts[index].1 += usize::from(is_error);
+                if !matches || is_error != (fields[cols[5]] != "-") {
                     if failures.len() < 20 { failures.push(format!("{} {name} {} {}: code {code}, expected {want}; output/error mismatch", $file, fields[cols[1]], fields[cols[2]])); }
                 }
             }
@@ -196,6 +211,7 @@ macro_rules! replay {
             println!("{}: {} rows, {} error rows", $file, totals.0, totals.1);
             if totals != (317, 79) && failures.len() < 20 { failures.push(format!("{}: totals {totals:?}", $file)); }
             if failures.is_empty() { Ok(()) } else { Err(failures.join("\n")) }
+        }
         }
     };
 }
