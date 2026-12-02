@@ -14,3 +14,5 @@ Gate blocked at staticcheck by read-only default cache, not a source error. Reru
 With the task-local cache, staticcheck and golangci-lint passed: 0 issues; the reported lock failure did not recur.
 Gate now running race tests, benchmarks and cross builds; no production code or gate changes needed.
 All Go race tests and benchmark invocation passed; cross builds are still in progress with a cold task-local cache.
+COMPLETE: tools/gate.sh exited 0 and ended GATE GREEN with XDG_CACHE_HOME in the task temp directory; diff check passed.
+Focused replay/race tests passed 35 rows per precision and rejected the 1e-6 mutation. Added three property ports; defer choi_of_random_kraus_is_hermitian_psd and eigen-seeded unitary case until Go eigen functions exist, as the packet permits.
