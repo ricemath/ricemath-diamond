@@ -64,11 +64,8 @@ fn properties<T: Float>() {
             let (p, q) = (weights(a), weights(b));
             let exact = weyl_channel_diamond(d, &p, &q).unwrap();
             let scalar = [dephasing_diamond(d, a, b), depolarizing_diamond(d, a, b)];
-            assert!(close(
-                exact,
-                scalar[usize::from(depolarize)].unwrap(),
-                128.0
-            ));
+            let scalar = scalar[usize::from(depolarize)].unwrap();
+            assert!(close(exact, scalar, 128.0));
             if d == 2 {
                 let reorder = |a: &[T]| [a[0], a[2], a[3], a[1]];
                 let pauli = pauli_channel_diamond(1, &reorder(&p), &reorder(&q)).unwrap();
