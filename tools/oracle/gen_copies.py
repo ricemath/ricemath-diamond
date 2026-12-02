@@ -51,7 +51,8 @@ def rows(t: object) -> list[str]:
         o = 2 * s if f == D else G["F"].discrim(mp.mpf(a[0]), s) if f == S else 0
         b = t(t(n) * arc(p, t))
         sm = t(1) if b >= t(math.pi) else t(np.sin(t(b * t(0.5))))
-        mirror = float(t(t(2) * sm)) if f == D else M.discrim(M.Ty("f32" if t == np.float32 else "f64"), a[0], sm) if f == S else 0
+        ty = M.Ty("f32" if t == np.float32 else "f64")
+        mirror = float(t(t(2) * sm)) if f == D else M.discrim(ty, a[0], sm) if f == S else 0
         if f == C:
             gap, pi = arc(p, t), t(math.pi)
             copies = max(1, int(mp.ceil(mp.pi / exact)))
@@ -61,18 +62,23 @@ def rows(t: object) -> list[str]:
                 copies -= 1
             o = mirror = copies
         scale = max(1, abs(float(o)), n * math.sqrt(sum(v * v for v in p)))
-        k = G["pow2_at_least"](8 * float(abs(mp.mpf(mirror) - o)) / (float(np.finfo(t).eps) * scale))
+        error = float(abs(mp.mpf(mirror) - o)) / (float(np.finfo(t).eps) * scale)
+        k = G["pow2_at_least"](8 * error)
         x = "-"
         if f != C and n <= 7:
             sums = np.array([sum(v) for v in itertools.product(p, repeat=n)])
-            sx = float(np.sin(min(float(arc(sums.tolist(), np.float64)), math.pi) / 2))
+            angles = np.sort(np.remainder(sums, 2 * np.pi))
+            gaps = np.diff(np.append(angles, angles[0] + 2 * np.pi))
+            sx = float(np.sin(min(2 * np.pi - float(max(gaps)), math.pi) / 2))
             x = G["fmt"](2 * sx if f == D else M.discrim(M.Ty("f64"), a[0], sx))
             if abs(float(x) - float(o)) > 1e-6 * scale:
                 x = "-"
-        output.append("\t".join([f, "default", name, str(n), ";".join(map(G["fmt"], a)), "-", G["fmt"](float(o)), G["fmt"](scale), str(k), x]))
+        output.append("\t".join([f, "default", name, str(n), ";".join(map(G["fmt"], a)),
+                                 "-", G["fmt"](float(o)), G["fmt"](scale), str(k), x]))
     for f, a, n, e in errors:
         error = e if e == "NoValue" else f"InvalidInput:{e}"
-        output.append("\t".join([f, "default", "error", str(n), ";".join(map(G["fmt"], a)) or "-", error, "-", "1", "32", "-"]))
+        output.append("\t".join([f, "default", "error", str(n),
+                                 ";".join(map(G["fmt"], a)) or "-", error, "-", "1", "32", "-"]))
     return output
 
 
@@ -82,9 +88,11 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     for t, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-        header = [f"# gen_copies.py 1.0; Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; {date}; 60 digits",
+        header = [f"# gen_copies.py 1.0; Python {platform.python_version()}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; 60 digits",
                   "# bound: k eps scale; scale=max(1,abs(o),N*norm(phases)); copies exact in T",
-                  "# k: least power of two >= 8*mirror error/(eps*scale), at least 32; X bound 1e-6 scale; '-' means no X",
+                  "# k: least power of two >= 8*mirror error/(eps*scale), at least 32; "
+                  "X bound 1e-6 scale; '-' means no X",
                   "\t".join(G["COLUMNS"])]
         path = HERE.parent.parent / "tests" / "data" / f"copies{suffix}.tsv"
         path.parent.mkdir(exist_ok=True)
