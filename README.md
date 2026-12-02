@@ -127,6 +127,12 @@ Fixture bounds are `k*eps*scale`, with row-specific `k` and scale; `eps` is `2^-
 The report's `worst` is measured in `eps*scale` units, and `k` is the largest fixture factor for a function: maxima are 9.549 / 128 for f64 and 7.634 / 64 for f32. Per-function values remain in the report.
 Route X is a coarse comparison, not an independent SDP solution. No comparison with an SDP solver is recorded.
 
+## C library
+
+The C library `capi/` exposes the functions to C with the results of the Rust crate.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+It is not published; see [docs/c-api.md](docs/c-api.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record these citations with `read: none` and
