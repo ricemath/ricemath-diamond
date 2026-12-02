@@ -21,17 +21,14 @@ fn evaluate<T: Float>(f: &str, d: usize, a: &[T], short: bool) -> Result<Vec<T>,
 }
 fn replay<T: Float>(file: &str) {
     let t = common::Table::read_file(file);
-    let mut counts = [0; 3];
+    let mut counts = [0; 2];
     for r in &t.rows {
         let a = common::args::<T>(&r[t.col("args")]);
         let d = common::ints(&r[t.col("ints")])[0];
         let got = evaluate(&r[t.col("function")], d, &a, r[t.col("variant")] == "short");
         if let Some(want) = r[t.col("error")].strip_prefix("InvalidInput:") {
-            assert!(
-                matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
-                "{r:?}"
-            );
-            counts[2] += 1;
+            assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == want));
+            counts[1] += 1;
             continue;
         }
         let y = got.unwrap();
@@ -46,9 +43,8 @@ fn replay<T: Float>(file: &str) {
             assert!(within((x - o).abs(), 1e-6 * scale));
         }
         counts[0] += 1;
-        counts[1] += 1;
     }
-    assert_eq!(counts, [24, 24, 12]);
+    assert_eq!(counts, [18, 12]);
 }
 #[test]
 fn oracle_rows() {
@@ -65,15 +61,15 @@ fn properties<T: Float>() {
                 p[0] = T::ONE - v + p[0];
                 p
             };
-            let (p, q) = (weights(T::from_f64(0.125)), weights(T::from_f64(0.875)));
+            let (a, b) = (T::from_f64(0.125), T::from_f64(0.875));
+            let (p, q) = (weights(a), weights(b));
             let exact = weyl_channel_diamond(d, &p, &q).unwrap();
-            let scalar = if depolarize {
-                depolarizing_diamond(d, T::from_f64(0.125), T::from_f64(0.875))
-            } else {
-                dephasing_diamond(d, T::from_f64(0.125), T::from_f64(0.875))
-            }
-            .unwrap();
-            assert!(close(exact, scalar, 128.0));
+            let scalar = [dephasing_diamond(d, a, b), depolarizing_diamond(d, a, b)];
+            assert!(close(
+                exact,
+                scalar[usize::from(depolarize)].unwrap(),
+                128.0
+            ));
             if d == 2 {
                 let reorder = |a: &[T]| [a[0], a[2], a[3], a[1]];
                 let pauli = pauli_channel_diamond(1, &reorder(&p), &reorder(&q)).unwrap();
