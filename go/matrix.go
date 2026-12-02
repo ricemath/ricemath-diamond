@@ -28,6 +28,7 @@ func hermAt[T Float](a []Complex[T], d, i, j int) Complex[T] {
 	}
 	return ComplexReal(get(a, i*d+i).Re)
 }
+
 func prefixMut[X any](name string, a []X, n int) ([]X, error) {
 	if n < 0 || n > len(a) {
 		return nil, &InvalidInputError{Name: name, Reason: "is too short"}

@@ -12,6 +12,7 @@ func choiFunctions[T Float]() map[string]replayFunc[T] {
 		"choi_output_trace": replayMap(ChoiOutputTrace[T], func(i []int) int { return i[0] * i[0] }),
 	}
 }
+
 func replayChoi[T Float](t *testing.T) {
 	t.Helper()
 	counts := map[string][2]int{"choi_from_kraus": {15, 6}, "choi_of_unitary": {7, 2}, "choi_output_trace": {13, 3}}
@@ -39,6 +40,7 @@ func TestReplayRejectsChangedChoiFromKraus(t *testing.T) {
 	}
 	t.Logf("changed ChoiFromKraus rejected: %s", failureMessage(failures))
 }
+
 func TestChoiShortOutputNamesOut(t *testing.T) {
 	u := []Complex[float64]{ComplexOne[float64]()}
 	for _, err := range []error{ChoiFromKraus(1, 1, u, nil), ChoiOfUnitary(1, u, nil), ChoiOutputTrace(1, 1, u, nil)} {
