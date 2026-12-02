@@ -331,10 +331,15 @@ pub fn weyl_channel_choi<T: Float>(
                     let mut s = crate::Complex::zero();
                     if x == (b + d - j) % d {
                         for z in 0..d {
-                            let angle = T::from_f64(core::f64::consts::TAU) * T::from_usize(z)
-                                * (T::from_usize(i) - T::from_usize(j)) / T::from_usize(d);
-                            let phase = if z == 0 || i == j { crate::Complex::one() }
-                                else { crate::Complex::new(angle.cos(), angle.sin()) };
+                            let angle = T::from_f64(core::f64::consts::TAU)
+                                * T::from_usize(z)
+                                * (T::from_usize(i) - T::from_usize(j))
+                                / T::from_usize(d);
+                            let phase = if z == 0 || i == j {
+                                crate::Complex::one()
+                            } else {
+                                crate::Complex::new(angle.cos(), angle.sin())
+                            };
                             s = s + phase.scale(get_real(p, x * d + z));
                         }
                     }
