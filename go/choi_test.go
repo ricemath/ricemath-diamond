@@ -14,7 +14,6 @@ func choiFunctions[T Float]() map[string]replayFunc[T] {
 }
 
 func replayChoi[T Float](t *testing.T) {
-	t.Helper()
 	counts := map[string][2]int{"choi_from_kraus": {15, 6}, "choi_of_unitary": {7, 2}, "choi_output_trace": {13, 3}}
 	for name, f := range choiFunctions[T]() {
 		r := replay(t, name, f)

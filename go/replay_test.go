@@ -1,7 +1,7 @@
 package diamond
 
-// Parsers panic on malformed fields; '-' denotes no values. args rounds to T.
-// cm drops an odd final real; split clamps n. closeValue uses k*eps*max(1,|b|).
+// Parsers panic on malformed fields; '-' means none. args rounds to T; cm drops an odd final real.
+// split clamps n. closeValue uses k*eps*max(1,|b|).
 // maxDiff returns infinity for unequal lengths and ignores NaN differences.
 
 import (
@@ -100,12 +100,10 @@ func replayTable[T Float]() *fixture.Table {
 }
 
 func errorMatches(want string, err error) bool {
-	if name, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
-		var e *InvalidInputError
-		return errors.As(err, &e) && e.Name == name
-	}
-	var e *NoValueError
-	return want == "NoValue" && errors.As(err, &e)
+	var input *InvalidInputError
+	var noValue *NoValueError
+	return (errors.As(err, &input) && want == "InvalidInput:"+input.Name) ||
+		(want == "NoValue" && errors.As(err, &noValue))
 }
 
 func valueChecks[T Float](at string, r []string, table *fixture.Table, y []T, report *replayReport) []string {

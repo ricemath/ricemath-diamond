@@ -14,7 +14,6 @@ func checkMapDims(dIn, dOut int) (int, error) {
 	return big, nil
 }
 
-// writeChoi visits input-first rows and columns, summing Kraus blocks in order.
 func writeChoi[T Float](dIn, dOut int, kraus, out []Complex[T]) {
 	big := dIn * dOut
 	for row := 0; row < big; row++ {
