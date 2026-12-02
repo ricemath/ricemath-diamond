@@ -33,8 +33,9 @@
 //! ```
 
 use crate::complex::Complex;
-use crate::error::{Error, check_unitary, invalid};
+use crate::error::{Error, check_dim, check_unitary, invalid};
 use crate::float::Float;
+use crate::matrix::get_real;
 use crate::unitary::{check_phases, half_arc_sine, qubit_half_gap};
 
 /// The best success probability to distinguish two unitary channels with prior `w = prior`,
@@ -247,4 +248,163 @@ fn copies_arc<T: Float>(phases: &[T]) -> T {
     } else {
         (get_real(&x, at) + tau) - get_real(&x, at + 1)
     }
+}
+
+fn check_unit_values<T: Float>(name: &'static str, a: &[T], len: usize) -> Result<(), Error> {
+    if a.len() != len {
+        return Err(invalid(name, "has the wrong length"));
+    }
+    if !a
+        .iter()
+        .all(|&v| v.is_finite() && v >= T::ZERO && v <= T::ONE)
+    {
+        return Err(invalid(name, "each entry must be finite and in [0, 1]"));
+    }
+    Ok(())
+}
+
+fn finish<T: Float>(s: T) -> T {
+    ((T::ONE + s) * T::HALF).min(T::ONE)
+}
+
+/// The best success probability to tell two Pauli channels apart, with prior `w = prior` for
+/// `p`: `min(1, (1 + sum_k |w p_k - (1 - w) q_k|) / 2)`.
+///
+/// # Usage
+///
+/// Use for two Pauli channels of `n` qubits given as probability lists in base-4 Pauli order
+/// `I, X, Y, Z`. `prior` is finite in `[0, 1]`; `n` is in `1..=4`; `p` and `q` each have
+/// `4^n` finite entries in `[0, 1]`. Sums of the lists are not checked. The result is a
+/// dimensionless success probability. Equal channels give the larger prior.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `prior` outside `[0, 1]` or non-finite; then for `n` outside
+/// `1..=4`; then for `p` or `q` with a wrong length or an entry outside `[0, 1]`, in that order.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_diamond::discrim::pauli_channel_discrimination;
+/// let p = pauli_channel_discrimination(0.5_f64, 1, &[1.0, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0])?;
+/// assert_eq!(p.to_bits(), 1.0_f64.to_bits());
+/// # Ok::<(), ricemath_diamond::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`depolarizing_discrimination`]: depolarizing channels.
+/// - [`qubit_ptm_discrimination`]: qubit transfer diagonals.
+pub fn pauli_channel_discrimination<T: Float>(
+    prior: T,
+    n: usize,
+    p: &[T],
+    q: &[T],
+) -> Result<T, Error> {
+    check_prior(prior)?;
+    if !(1..=4).contains(&n) {
+        return Err(invalid("n", "must be in 1..=4"));
+    }
+    let m = (0..n).fold(1, |m, _| m * 4);
+    check_unit_values("p", p, m)?;
+    check_unit_values("q", q, m)?;
+    let v = T::ONE - prior;
+    let mut s = T::ZERO;
+    for k in 0..m {
+        s = s + (prior * get_real(p, k) - v * get_real(q, k)).abs();
+    }
+    Ok(finish(s))
+}
+
+/// The best success probability to tell two depolarizing channels
+/// `rho -> (1 - p) rho + p Tr(rho) I / d` apart, with prior `prior` for the first.
+///
+/// # Usage
+///
+/// `prior` is finite in `[0, 1]`; `d` is a dimension in `1..=MAX_DIM`, not a qubit count;
+/// `p` and `q` are finite mixing weights in `[0, 1]`. The result is a probability.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `prior`, then `d`, then `p`, then `q`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_diamond::discrim::depolarizing_discrimination;
+/// let p = depolarizing_discrimination(0.5_f64, 2, 0.5, 0.5)?;
+/// assert_eq!(p.to_bits(), 0.5_f64.to_bits());
+/// # Ok::<(), ricemath_diamond::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`pauli_channel_discrimination`]: general Pauli channels.
+/// - [`qubit_ptm_discrimination`]: qubit transfer diagonals.
+pub fn depolarizing_discrimination<T: Float>(prior: T, d: usize, p: T, q: T) -> Result<T, Error> {
+    check_prior(prior)?;
+    check_dim("d", d)?;
+    check_unit_values("p", &[p], 1)?;
+    check_unit_values("q", &[q], 1)?;
+    let v = T::ONE - prior;
+    let f = T::from_usize(d * d);
+    let c0 = prior * (T::ONE - p + p / f) - v * (T::ONE - q + q / f);
+    let c1 = (prior * p - v * q) / f;
+    Ok(finish(c0.abs() + (f - T::ONE) * c1.abs()))
+}
+
+/// The best success probability to tell two qubit Pauli channels apart, given by the
+/// Pauli transfer diagonals `(1, a)` and `(1, b)`, with prior `prior` for the first.
+///
+/// # Usage
+///
+/// `prior` is finite in `[0, 1]`; `a` and `b` each have three finite values in `X, Y, Z`
+/// order. Probabilities follow `p_I = (1 + x + y + z) / 4` and its sign variants; they are
+/// not checked for positivity. The result is a probability.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `prior`, then `a`, then `b` (wrong length or non-finite).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_diamond::discrim::qubit_ptm_discrimination;
+/// let p = qubit_ptm_discrimination(0.5_f64, &[1.0; 3], &[1.0; 3])?;
+/// assert_eq!(p.to_bits(), 0.5_f64.to_bits());
+/// # Ok::<(), ricemath_diamond::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`pauli_channel_discrimination`]: general Pauli channels.
+/// - [`depolarizing_discrimination`]: depolarizing channels.
+pub fn qubit_ptm_discrimination<T: Float>(prior: T, a: &[T], b: &[T]) -> Result<T, Error> {
+    check_prior(prior)?;
+    check_finite3("a", a)?;
+    check_finite3("b", b)?;
+    let v = T::ONE - prior;
+    let quarter = T::from_f64(0.25);
+    let probs = |l: &[T]| {
+        let (x, y, z) = (get_real(l, 0), get_real(l, 1), get_real(l, 2));
+        [
+            ((T::ONE + x) + y + z) * quarter,
+            ((T::ONE + x) - y - z) * quarter,
+            ((T::ONE - x) + y - z) * quarter,
+            ((T::ONE - x) - y + z) * quarter,
+        ]
+    };
+    let (pa, pb) = (probs(a), probs(b));
+    let mut s = T::ZERO;
+    for (&x, &y) in pa.iter().zip(pb.iter()) {
+        s = s + (prior * x - v * y).abs();
+    }
+    Ok(finish(s))
+}
+
+fn check_finite3<T: Float>(name: &'static str, a: &[T]) -> Result<(), Error> {
+    if a.len() != 3 || !a.iter().all(|v| v.is_finite()) {
+        return Err(invalid(name, "must have three finite values"));
+    }
+    Ok(())
 }
