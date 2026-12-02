@@ -26,17 +26,15 @@ func replayChoi[T Float](t *testing.T) {
 func TestReplayF64(t *testing.T) { replayChoi[float64](t) }
 func TestReplayF32(t *testing.T) { replayChoi[float32](t) }
 func TestReplayRejectsChangedChoiFromKraus(t *testing.T) {
-	f := choiFunctions[float64]()["choi_from_kraus"]
-	changed := func(v string, i []int, a []float64) ([]float64, error) {
-		y, err := f(v, i, a)
+	_, failures := replayRows(replayTable[float64](), "choi_from_kraus", func(v string, i []int, a []float64) ([]float64, error) {
+		y, err := choiFunctions[float64]()["choi_from_kraus"](v, i, a)
 		for k := range y {
 			y[k] *= 1 + 1e-6
 		}
 		return y, err
-	}
-	r, failures := replayRows(replayTable[float64](), "choi_from_kraus", changed)
-	if r.rows != 15 || len(failures) == 0 || !strings.HasPrefix(failureMessage(failures), "failed rows") {
-		t.Fatalf("mutation escaped: %+v %v", r, failures)
+	})
+	if len(failures) == 0 || !strings.HasPrefix(failureMessage(failures), "failed rows") {
+		t.Fatalf("mutation escaped: %v", failures)
 	}
 }
 

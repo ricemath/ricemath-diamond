@@ -35,7 +35,13 @@ func fields[T any](field string, parse func(string) T) []T {
 }
 func nums(field string) []float64 { return fields(field, num) }
 func ints(field string) []int {
-	return fields(field, func(p string) int { return int(must(strconv.ParseUint(p, 10, strconv.IntSize-1))) })
+	return fields(field, func(p string) int {
+		v := must(strconv.Atoi(p))
+		if v < 0 {
+			panic("negative integer: " + p)
+		}
+		return v
+	})
 }
 
 func args[T Float](field string) []T {
@@ -133,14 +139,15 @@ func replayRows[T Float](table *fixture.Table, function string, f replayFunc[T])
 		at := function + " " + strings.Join(r[1:4], " ")
 		y, err := f(r[table.Col("variant")], ints(r[table.Col("ints")]), args[T](r[table.Col("args")]))
 		want := r[table.Col("error")]
-		if want != "-" {
+		switch {
+		case want != "-":
 			report.errorRows++
 			if !errorMatches(want, err) {
 				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v", at, want, err))
 			}
-		} else if err != nil {
+		case err != nil:
 			failures = append(failures, fmt.Sprintf("%s: expected value, got %v", at, err))
-		} else {
+		default:
 			failures = append(failures, valueChecks(at, r, table, y, &report)...)
 		}
 	}
