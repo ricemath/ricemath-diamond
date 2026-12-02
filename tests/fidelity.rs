@@ -15,8 +15,19 @@ fn replay_file<T: Float>(
     f: impl Fn(usize, &[T]) -> Result<T, Error>,
 ) -> (usize, usize, usize) {
     let t = Table::read_file(file);
-    let (cf, cc, ci, ca) = (t.col("function"), t.col("case"), t.col("ints"), t.col("args"));
-    let (ce, co, cs, ck, cx) = (t.col("error"), t.col("o"), t.col("scale"), t.col("k"), t.col("x"));
+    let (cf, cc, ci, ca) = (
+        t.col("function"),
+        t.col("case"),
+        t.col("ints"),
+        t.col("args"),
+    );
+    let (ce, co, cs, ck, cx) = (
+        t.col("error"),
+        t.col("o"),
+        t.col("scale"),
+        t.col("k"),
+        t.col("x"),
+    );
     let (mut rows, mut errors, mut xs) = (0, 0, 0);
     let mut failures = Vec::new();
     for r in t.rows.iter().filter(|r| r[cf] == function) {
@@ -98,7 +109,10 @@ fn inputs(function: &str) -> Vec<(String, usize, Vec<Complex<f64>>, Vec<f64>)> {
 }
 
 fn rel(a: f64, b: f64, k: f64) -> bool {
-    common::within((a - b).abs(), k * f64::EPSILON * b.abs().max(f64::MIN_POSITIVE))
+    common::within(
+        (a - b).abs(),
+        k * f64::EPSILON * b.abs().max(f64::MIN_POSITIVE),
+    )
 }
 
 #[test]
@@ -112,7 +126,11 @@ fn p_one_is_the_trace_norm_and_p_two_the_frobenius_norm() {
             n += 1;
         }
         if p[0].to_bits() == 2.0_f64.to_bits() {
-            let f = a.iter().map(|z| z.re * z.re + z.im * z.im).sum::<f64>().sqrt();
+            let f = a
+                .iter()
+                .map(|z| z.re * z.re + z.im * z.im)
+                .sum::<f64>()
+                .sqrt();
             assert!(rel(s.unwrap(), f, 64.0), "{at}");
             n += 1;
         }
@@ -126,11 +144,22 @@ fn schatten_norm_does_not_increase_with_p_and_bounds_the_operator_norm() {
     for g in all.chunks(5) {
         let (d, a) = (g[0].1, &g[0].2);
         let op = operator_norm(d, a).unwrap();
-        let v: Vec<f64> = g.iter().map(|x| schatten_norm(d, a, x.3[0]).unwrap()).collect();
+        let v: Vec<f64> = g
+            .iter()
+            .map(|x| schatten_norm(d, a, x.3[0]).unwrap())
+            .collect();
         for w in v.windows(2) {
-            assert!(w[1] <= w[0] * (1.0 + 16.0 * f64::EPSILON), "{} {v:?}", g[0].0);
+            assert!(
+                w[1] <= w[0] * (1.0 + 16.0 * f64::EPSILON),
+                "{} {v:?}",
+                g[0].0
+            );
         }
-        assert!(v.iter().all(|&x| x >= op * (1.0 - 16.0 * f64::EPSILON)), "{} {v:?}", g[0].0);
+        assert!(
+            v.iter().all(|&x| x >= op * (1.0 - 16.0 * f64::EPSILON)),
+            "{} {v:?}",
+            g[0].0
+        );
     }
 }
 
@@ -145,21 +174,42 @@ fn fidelity_properties() {
     for (case, d, rho, rest) in inputs("state_fidelity") {
         let sigma = common::cm(&rest);
         let at = format!("{case} d={d}");
-        let tol = if case == "generic" { 256.0 * f64::EPSILON } else { 1e-6 };
+        let tol = if case == "generic" {
+            256.0 * f64::EPSILON
+        } else {
+            1e-6
+        };
         let f = state_fidelity(d, &rho, &sigma).unwrap();
         let g = state_fidelity(d, &sigma, &rho).unwrap();
-        assert!(common::within((f - g).abs(), tol), "symmetric {at}: {f} {g}");
+        assert!(
+            common::within((f - g).abs(), tol),
+            "symmetric {at}: {f} {g}"
+        );
+        // F(rho, rho) = (Tr rho)^2, which is 1 up to the f32 rounding of the fixture trace.
         let same = state_fidelity(d, &rho, &rho).unwrap();
-        assert!(common::within((same - 1.0).abs(), tol), "F(rho, rho) {at}: {same}");
+        let tr = (0..d)
+            .map(|i| rho.get(i * d + i).map_or(0.0, |z| z.re))
+            .sum::<f64>();
+        assert!(
+            common::within((same - tr * tr).abs(), tol),
+            "F(rho, rho) {at}: {same}"
+        );
         if case == "pure" {
             // <psi|sigma|psi> = Tr(rho sigma) for rho = |psi><psi|.
-            let tr: f64 = rho.iter().zip(&sigma).map(|(r, s)| r.re * s.re + r.im * s.im).sum();
+            let tr: f64 = rho
+                .iter()
+                .zip(&sigma)
+                .map(|(r, s)| r.re * s.re + r.im * s.im)
+                .sum();
             assert!(common::within((f - tr).abs(), tol), "pure {at}: {f} {tr}");
             pure += 1;
         }
         let dist = trace_norm(d, &diff(&rho, &sigma)).unwrap() / 2.0;
         assert!(1.0 - f.sqrt() <= dist + tol, "lower {at}: {f} {dist}");
-        assert!(dist <= (1.0 - f).max(0.0).sqrt() + tol, "upper {at}: {f} {dist}");
+        assert!(
+            dist <= (1.0 - f).max(0.0).sqrt() + tol,
+            "upper {at}: {f} {dist}"
+        );
     }
     assert_eq!(pure, 4);
 }

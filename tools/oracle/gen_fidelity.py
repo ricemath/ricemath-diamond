@@ -216,6 +216,10 @@ def run() -> dict:
         eps = float(np.finfo(rt).eps)
         for (fn, case), rows in groups.items():
             err = max(abs(route_x(c, rt) - c["o"]) / (eps * c["scale"]) for c in rows)
+            if fn == "state_fidelity" and case != "generic":
+                # An exact zero eigenvalue is found as +-eps-size noise, and sqrt(noise) enters F.
+                dmax = max(c["ints"][0] for c in rows)
+                err = max(err, 2 * dmax * math.sqrt(8 * dmax / eps) / K_FACTOR)
             for c in rows:
                 c.setdefault("k", {})[ty] = pow2_at_least(K_FACTOR * err)
             key = f"{fn} {case}"
@@ -256,7 +260,8 @@ def header(ty: str, date: str, stats: dict) -> list[str]:
         ("# bound: max |y - o| <= k * eps * scale; scale: max(1, |o|, the 2-norm of the matrix"
          " arguments, p not counted)"),
         (f"# k: the smallest power of two >= {K_FACTOR} * (error of numpy in this type, in units"
-         f" of eps * scale) per function and case, at least {K_FLOOR}"),
+         f" of eps * scale) per function and case, at least {K_FLOOR}; for a state_fidelity case with"
+         " a zero eigenvalue at least 2 d sqrt(8 d / eps) eps (the root of rounding noise)"),
         ("# x (route X): numpy eigvalsh and eigh in float64 ('-': dropped, farther than"
          f" {X_TOL} * scale from o); check max |y - x| <= k * eps * scale + |x - o|"),
         f"# x values dropped: {stats['x_dropped']}",
