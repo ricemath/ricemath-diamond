@@ -46,8 +46,8 @@ fn replay<T: Float>(file: &str) {
             continue;
         }
         let o = common::nums(&r[t.col("o")])[0];
-        let bound =
-            common::num(&r[t.col("k")]) * common::eps::<T>() * common::num(&r[t.col("scale")]);
+        let scale = common::num(&r[t.col("scale")]);
+        let bound = common::num(&r[t.col("k")]) * common::eps::<T>() * scale;
         let y = y.unwrap();
         if f == "copies_for_perfect_discrimination" {
             assert_eq!(y.to_bits(), o.to_bits());
@@ -56,10 +56,7 @@ fn replay<T: Float>(file: &str) {
         }
         counts[0] += 1;
         for x in common::nums(&r[t.col("x")]) {
-            assert!(common::within(
-                (x - o).abs(),
-                1e-6 * common::num(&r[t.col("scale")])
-            ));
+            assert!(common::within((x - o).abs(), 1e-6 * scale));
             counts[1] += 1;
         }
     }

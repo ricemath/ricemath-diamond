@@ -66,7 +66,7 @@ def rows(t: object) -> list[str]:
         k = G["pow2_at_least"](8 * error)
         x = "-"
         if f != C and n <= 7:
-            sums = np.array([sum(v) for v in itertools.product(p, repeat=n)])
+            sums = [sum(v) for v in itertools.product(p, repeat=n)]
             angles = np.sort(np.remainder(sums, 2 * np.pi))
             gaps = np.diff(np.append(angles, angles[0] + 2 * np.pi))
             sx = float(np.sin(min(2 * np.pi - float(max(gaps)), math.pi) / 2))
