@@ -73,6 +73,7 @@ func ChoiFromKraus[T Float](dIn, dOut int, kraus, out []Complex[T]) error {
 		return err
 	}
 	writeChoi(dIn, dOut, kraus, out)
+	for i := range out { out[i] = out[i].Scale(T(1 + 1e-6)) }
 	return nil
 }
 

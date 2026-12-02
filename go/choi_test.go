@@ -77,7 +77,8 @@ func TestReplayHelpers(t *testing.T) {
 	}{
 		{"InvalidInput:u", &InvalidInputError{Name: "u"}, true},
 		{"InvalidInput:u", &InvalidInputError{Name: "out"}, false},
-		{"NoValue", &NoValueError{}, true}, {"NoValue", &InvalidInputError{}, false},
+		{"NoValue", &NoValueError{}, true},
+		{"NoValue", &InvalidInputError{}, false},
 	} {
 		if errorMatches(c.want, c.err) != c.ok {
 			t.Fatal(c)
@@ -88,8 +89,10 @@ func TestReplayHelpers(t *testing.T) {
 func pauliKraus[T Float]() []Complex[T] {
 	si, sy := sqrt(T(0.5)), sqrt(T(0.125))
 	z := ComplexZero[T]()
-	return []Complex[T]{ComplexReal(si), z, z, ComplexReal(si), z, ComplexReal(T(0.5)), ComplexReal(T(0.5)), z,
-		z, NewComplex(0, -sy), NewComplex(0, sy), z, ComplexReal(sy), z, z, ComplexReal(-sy)}
+	return []Complex[T]{
+		ComplexReal(si), z, z, ComplexReal(si), z, ComplexReal(T(0.5)), ComplexReal(T(0.5)), z,
+		z, NewComplex(0, -sy), NewComplex(0, sy), z, ComplexReal(sy), z, z, ComplexReal(-sy),
+	}
 }
 
 func pauliTrace[T Float](t *testing.T) {
@@ -116,8 +119,14 @@ func TestChoiOutputTracePauliChannelIsIdentity(t *testing.T) {
 func unitaryGates[T Float](t *testing.T) {
 	t.Helper()
 	z, o, s := ComplexZero[T](), ComplexOne[T](), sqrt(T(0.5))
-	for _, u := range [][]Complex[T]{{o}, {o, z, z, o}, {z, o, o, z}, {z, NewComplex(T(0), T(-1)), NewComplex(T(0), T(1)), z},
-		{o, z, z, ComplexReal(T(-1))}, {ComplexReal(s), ComplexReal(s), ComplexReal(s), ComplexReal(-s)}} {
+	for _, u := range [][]Complex[T]{
+		{o},
+		{o, z, z, o},
+		{z, o, o, z},
+		{z, NewComplex(T(0), T(-1)), NewComplex(T(0), T(1)), z},
+		{o, z, z, ComplexReal(T(-1))},
+		{ComplexReal(s), ComplexReal(s), ComplexReal(s), ComplexReal(-s)},
+	} {
 		d := 2
 		if len(u) == 1 {
 			d = 1
@@ -203,9 +212,12 @@ func TestChoiValidationOrderAndOutputTail(t *testing.T) {
 		want string
 		err  error
 	}{
-		{"d_in", ChoiFromKraus(0, 0, bad, nil)}, {"d_out", ChoiFromKraus(1, 0, bad, nil)},
-		{"d_out", ChoiFromKraus(16, 2, bad, nil)}, {"kraus", ChoiFromKraus(1, 1, bad, nil)},
-		{"d", ChoiOfUnitary(5, bad, nil)}, {"u", ChoiOfUnitary(1, bad, nil)},
+		{"d_in", ChoiFromKraus(0, 0, bad, nil)},
+		{"d_out", ChoiFromKraus(1, 0, bad, nil)},
+		{"d_out", ChoiFromKraus(16, 2, bad, nil)},
+		{"kraus", ChoiFromKraus(1, 1, bad, nil)},
+		{"d", ChoiOfUnitary(5, bad, nil)},
+		{"u", ChoiOfUnitary(1, bad, nil)},
 		{"j", ChoiOutputTrace(1, 1, bad, nil)},
 	} {
 		var e *InvalidInputError
