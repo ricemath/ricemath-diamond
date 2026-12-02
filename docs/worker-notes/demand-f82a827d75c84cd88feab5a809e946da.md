@@ -8,3 +8,4 @@ Focused race tests pass, including product-rounding and both-precision validatio
 Strict lint found the required DiamondBounds name stutters with package diamond; added the permitted documented Go exception. Linter cache is read-only by default, so subsequent runs use a temporary writable cache.
 Strict Go lint now reports zero issues; the standard Rust/C tests and validation-report check passed. The gate is checking no_std next; only the five Go files and this required worker note differ from the dependency head.
 The no_std tests, warning-free Rust docs, and microcontroller build passed; the gate is checking the C library before its Go steps. No fixture, dependency, plan, or gate configuration changed.
+The first full gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with writable temporary cache environment variables; strict golangci-lint already passed.
