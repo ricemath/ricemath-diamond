@@ -7,6 +7,12 @@ use ricemath_diamond::discrim::{
 };
 use ricemath_diamond::{Error, Float, unitary_diamond_from_phases as one};
 fn certainty<T: Float>(a: &[T]) -> Result<f64, Error> {
+    for power in [28, 30] {
+        let a = T::from_f64(2.0_f64.powi(-power));
+        let n = count(&[T::ZERO, a]).unwrap();
+        let pi = T::from_f64(core::f64::consts::PI);
+        assert!(T::from_u32(n) * a >= pi && T::from_u32(n - 1) * a < pi);
+    }
     let n = count(a)?;
     assert!(common::close(diamond(a, n).unwrap(), T::TWO, 0.0));
     if n > 1 && n < 1000 {
@@ -62,12 +68,6 @@ fn replay<T: Float>(file: &str) {
         }
     }
     assert_eq!(counts, [26, 19, 8]);
-    for power in [28, 30] {
-        let a = T::from_f64(2.0_f64.powi(-power));
-        let n = count(&[T::ZERO, a]).unwrap();
-        let pi = T::from_f64(core::f64::consts::PI);
-        assert!(T::from_u32(n) * a >= pi && T::from_u32(n - 1) * a < pi);
-    }
 }
 #[test]
 fn oracle_rows() {
