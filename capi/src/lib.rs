@@ -73,9 +73,8 @@ impl From<Error> for Fail {
 }
 fn run(f: impl FnOnce() -> Result<(), Fail>, inputs: &[&str]) -> i32 {
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
-        Ok(result) => result,
-        Err(_) => return RM_DIAMOND_PANIC,
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
+        return RM_DIAMOND_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let result = f();
@@ -210,7 +209,7 @@ pub extern "C" fn rm_diamond_error_kind_name(code: i32) -> *const c_char {
 static VERSION: [u8; ricemath_diamond::VERSION.len() + 1] = const {
     let mut source = ricemath_diamond::VERSION.as_bytes();
     let mut bytes = [0; ricemath_diamond::VERSION.len() + 1];
-    let mut output = bytes.as_mut_slice();
+    let mut output: &mut [u8] = &mut bytes;
     while let (Some((src, rest)), Some((dst, tail))) =
         (source.split_first(), output.split_first_mut())
     {
@@ -230,7 +229,7 @@ pub extern "C" fn rm_diamond_version() -> *const c_char {
 mod tests {
     use super::*;
     macro_rules! check {
-                    ($t:ty, $f:ident, $expected:expr, $($arg:expr),*) => {{
+                    ($t:ty; $f:ident, $expected:expr, $($arg:expr),*) => {{
                         let mut out: $t = -99.0;
                         // SAFETY: all input arrays live through the call and out is writable.
                         let code = unsafe { $f($($arg,)* &raw mut out) };
@@ -239,7 +238,7 @@ mod tests {
                     }};
                 }
     macro_rules! bad {
-                    ($t:ty, $code:expr, $f:ident, $($arg:expr),*) => {{
+                    ($t:ty; $code:expr, $f:ident, $($arg:expr),*) => {{
                         let mut out: $t = -99.0;
                         // SAFETY: non-null inputs name live arrays; rejected lengths are bounded before reads.
                         let code = unsafe { $f($($arg,)* &raw mut out) };
@@ -248,7 +247,7 @@ mod tests {
                     }};
                 }
     macro_rules! cases {
-        ($module:ident, $t:ty, $diag:ident, $channel:ident, $ptm:ident, $dep:ident, $ph:ident, $unit:ident, $disc:ident, $du:ident) => {
+        ($module:ident; $t:ty, $diag:ident, $channel:ident, $ptm:ident, $dep:ident, $ph:ident, $unit:ident, $disc:ident, $du:ident) => {
             mod $module {
                 use super::*;
                 type T = $t;
@@ -272,149 +271,49 @@ mod tests {
                     let (u, v) = matrices();
                     let uc = u.map(|x| complex(&x));
                     let vc = v.map(|x| complex(&x));
-                    check!(
-                        T,
-                        $diag,
-                        ricemath_diamond::pauli::pauli_diagonal_diamond(1, &c).unwrap(),
-                        1,
-                        c.as_ptr(),
-                        4
-                    );
-                    check!(
-                        T,
-                        $channel,
-                        ricemath_diamond::pauli::pauli_channel_diamond(1, &p, &q).unwrap(),
-                        1,
-                        p.as_ptr(),
-                        4,
-                        q.as_ptr(),
-                        4
-                    );
-                    check!(
-                        T,
-                        $ptm,
-                        ricemath_diamond::pauli::qubit_ptm_diamond(&a, &b).unwrap(),
-                        a.as_ptr(),
-                        3,
-                        b.as_ptr(),
-                        3
-                    );
-                    check!(
-                        T,
-                        $dep,
-                        ricemath_diamond::pauli::depolarizing_diamond(
-                            2,
-                            T::from_f64(0.1),
-                            T::from_f64(0.3)
-                        )
-                        .unwrap(),
-                        2,
-                        0.1,
-                        0.3
-                    );
-                    check!(
-                        T,
-                        $ph,
-                        ricemath_diamond::unitary::unitary_diamond_from_phases(&phases).unwrap(),
-                        phases.as_ptr(),
-                        2
-                    );
-                    check!(
-                        T,
-                        $unit,
-                        ricemath_diamond::unitary::unitary_diamond_qubit(&uc, &vc).unwrap(),
-                        u.as_ptr(),
-                        4,
-                        v.as_ptr(),
-                        4
-                    );
-                    check!(
-                        T,
-                        $disc,
-                        ricemath_diamond::discrim::unitary_discrimination_from_phases(
-                            T::from_f64(0.3),
-                            &phases
-                        )
-                        .unwrap(),
-                        0.3,
-                        phases.as_ptr(),
-                        2
-                    );
-                    check!(
-                        T,
-                        $du,
-                        ricemath_diamond::discrim::unitary_discrimination_qubit(
-                            T::from_f64(0.3),
-                            &uc,
-                            &vc
-                        )
-                        .unwrap(),
-                        0.3,
-                        u.as_ptr(),
-                        4,
-                        v.as_ptr(),
-                        4
-                    );
+                    check!(T; $diag, ricemath_diamond::pauli::pauli_diagonal_diamond(1, &c).unwrap(), 1, c.as_ptr(), 4);
+                    check!(T; $channel, ricemath_diamond::pauli::pauli_channel_diamond(1, &p, &q).unwrap(), 1, p.as_ptr(), 4, q.as_ptr(), 4);
+                    check!(T; $ptm, ricemath_diamond::pauli::qubit_ptm_diamond(&a, &b).unwrap(), a.as_ptr(), 3, b.as_ptr(), 3);
+                    check!(T; $dep, ricemath_diamond::pauli::depolarizing_diamond( 2, T::from_f64(0.1), T::from_f64(0.3) ) .unwrap(), 2, 0.1, 0.3);
+                    check!(T; $ph, ricemath_diamond::unitary::unitary_diamond_from_phases(&phases).unwrap(), phases.as_ptr(), 2);
+                    check!(T; $unit, ricemath_diamond::unitary::unitary_diamond_qubit(&uc, &vc).unwrap(), u.as_ptr(), 4, v.as_ptr(), 4);
+                    check!(T; $disc, ricemath_diamond::discrim::unitary_discrimination_from_phases( T::from_f64(0.3), &phases ) .unwrap(), 0.3, phases.as_ptr(), 2);
+                    check!(T; $du, ricemath_diamond::discrim::unitary_discrimination_qubit( T::from_f64(0.3), &uc, &vc ) .unwrap(), 0.3, u.as_ptr(), 4, v.as_ptr(), 4);
                 }
                 #[test]
                 fn exact_values() {
                     let p: [T; 4] = [1.0, 0.0, 0.0, 0.0];
                     let q: [T; 4] = [0.0, 1.0, 0.0, 0.0];
                     let (u, _) = matrices();
-                    check!(T, $diag, T::ONE, 1, [0.5, -0.5, 0.0, 0.0].as_ptr(), 4);
-                    check!(T, $channel, T::TWO, 1, p.as_ptr(), 4, q.as_ptr(), 4);
-                    check!(
-                        T,
-                        $ptm,
-                        T::from_f64(1.5),
-                        [1.0; 3].as_ptr(),
-                        3,
-                        [0.0; 3].as_ptr(),
-                        3
-                    );
-                    check!(T, $disc, T::HALF, 0.5, [0.0; 2].as_ptr(), 2);
-                    check!(
-                        T,
-                        $du,
-                        T::from_f64(0.75),
-                        0.75,
-                        u.as_ptr(),
-                        4,
-                        u.as_ptr(),
-                        4
-                    );
+                    check!(T; $diag, T::ONE, 1, [0.5, -0.5, 0.0, 0.0].as_ptr(), 4);
+                    check!(T; $channel, T::TWO, 1, p.as_ptr(), 4, q.as_ptr(), 4);
+                    check!(T; $ptm, T::from_f64(1.5), [1.0; 3].as_ptr(), 3, [0.0; 3].as_ptr(), 3);
+                    check!(T; $disc, T::HALF, 0.5, [0.0; 2].as_ptr(), 2);
+                    check!(T; $du, T::from_f64(0.75), 0.75, u.as_ptr(), 4, u.as_ptr(), 4);
                 }
                 #[test]
                 fn errors_preserve_output() {
                     let p: [T; 4] = [1.5, 0.0, 0.0, 0.0];
                     let q: [T; 4] = [0.0; 4];
                     let (u, v) = matrices();
-                    bad!(T, 257, $diag, 5, q.as_ptr(), 4);
-                    bad!(T, 513, $diag, 1, q.as_ptr(), 3);
-                    bad!(T, 513, $channel, 1, p.as_ptr(), 4, q.as_ptr(), 4);
-                    bad!(T, 1025, $channel, 1, q.as_ptr(), 4, q.as_ptr(), 3);
-                    bad!(T, 257, $dep, 17, 0.1, 0.3);
-                    bad!(T, 513, $dep, 2, T::NAN, 0.3);
-                    bad!(T, 257, $ph, q.as_ptr(), 0);
-                    bad!(T, 257, $ph, [0.0; 17].as_ptr(), 17);
-                    bad!(T, 257, $disc, 1.5, q.as_ptr(), 2);
-                    bad!(
-                        T,
-                        257,
-                        $unit,
-                        [RmDiamondComplex { re: 1.0, im: 0.0 }; 4].as_ptr(),
-                        4,
-                        v.as_ptr(),
-                        4
-                    );
-                    bad!(T, 257, $unit, u.as_ptr(), 257, v.as_ptr(), 4);
-                    bad!(T, 769, $unit, u.as_ptr(), 4, v.as_ptr(), 3);
-                    bad!(T, 259, $ph, core::ptr::null(), 2);
-                    bad!(T, 259, $ph, core::ptr::null(), 0);
+                    bad!(T; 257, $diag, 5, q.as_ptr(), 4);
+                    bad!(T; 513, $diag, 1, q.as_ptr(), 3);
+                    bad!(T; 513, $channel, 1, p.as_ptr(), 4, q.as_ptr(), 4);
+                    bad!(T; 1025, $channel, 1, q.as_ptr(), 4, q.as_ptr(), 3);
+                    bad!(T; 257, $dep, 17, 0.1, 0.3);
+                    bad!(T; 513, $dep, 2, T::NAN, 0.3);
+                    bad!(T; 257, $ph, q.as_ptr(), 0);
+                    bad!(T; 257, $ph, [0.0; 17].as_ptr(), 17);
+                    bad!(T; 257, $disc, 1.5, q.as_ptr(), 2);
+                    bad!(T; 257, $unit, [RmDiamondComplex { re: 1.0, im: 0.0 }; 4].as_ptr(), 4, v.as_ptr(), 4);
+                    bad!(T; 257, $unit, u.as_ptr(), 257, v.as_ptr(), 4);
+                    bad!(T; 769, $unit, u.as_ptr(), 4, v.as_ptr(), 3);
+                    bad!(T; 259, $ph, core::ptr::null(), 2);
+                    bad!(T; 259, $ph, core::ptr::null(), 0);
                     // SAFETY: null pointers must be rejected before any access.
                     assert_eq!(unsafe { $ph(q.as_ptr(), 2, core::ptr::null_mut()) }, 771);
-                    // SAFETY: the first null pointer must be rejected before any access.
                     assert_eq!(
+                        // SAFETY: the first null pointer is rejected before any access.
                         unsafe {
                             $unit(core::ptr::null(), 4, v.as_ptr(), 4, core::ptr::null_mut())
                         },
@@ -424,30 +323,8 @@ mod tests {
             }
         };
     }
-    cases!(
-        double,
-        f64,
-        rm_diamond_pauli_diagonal_diamond,
-        rm_diamond_pauli_channel_diamond,
-        rm_diamond_qubit_ptm_diamond,
-        rm_diamond_depolarizing_diamond,
-        rm_diamond_unitary_diamond_from_phases,
-        rm_diamond_unitary_diamond_qubit,
-        rm_diamond_unitary_discrimination_from_phases,
-        rm_diamond_unitary_discrimination_qubit
-    );
-    cases!(
-        single,
-        f32,
-        rm_diamond_pauli_diagonal_diamond_f32,
-        rm_diamond_pauli_channel_diamond_f32,
-        rm_diamond_qubit_ptm_diamond_f32,
-        rm_diamond_depolarizing_diamond_f32,
-        rm_diamond_unitary_diamond_from_phases_f32,
-        rm_diamond_unitary_diamond_qubit_f32,
-        rm_diamond_unitary_discrimination_from_phases_f32,
-        rm_diamond_unitary_discrimination_qubit_f32
-    );
+    cases!(double; f64, rm_diamond_pauli_diagonal_diamond, rm_diamond_pauli_channel_diamond, rm_diamond_qubit_ptm_diamond, rm_diamond_depolarizing_diamond, rm_diamond_unitary_diamond_from_phases, rm_diamond_unitary_diamond_qubit, rm_diamond_unitary_discrimination_from_phases, rm_diamond_unitary_discrimination_qubit);
+    cases!(single; f32, rm_diamond_pauli_diagonal_diamond_f32, rm_diamond_pauli_channel_diamond_f32, rm_diamond_qubit_ptm_diamond_f32, rm_diamond_depolarizing_diamond_f32, rm_diamond_unitary_diamond_from_phases_f32, rm_diamond_unitary_diamond_qubit_f32, rm_diamond_unitary_discrimination_from_phases_f32, rm_diamond_unitary_discrimination_qubit_f32);
     #[test]
     fn codes_names_version_layout() {
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &["d"]), 2);
@@ -484,14 +361,14 @@ mod tests {
             (769, c"invalid_input"),
             (99, c"unknown"),
         ] {
-            // SAFETY: the function returns a static nul-terminated string.
             assert_eq!(
+                // SAFETY: the function returns a static nul-terminated string.
                 unsafe { core::ffi::CStr::from_ptr(rm_diamond_error_kind_name(code)) },
                 name
             );
         }
-        // SAFETY: version returns a static nul-terminated string.
         assert_eq!(
+            // SAFETY: version returns a static nul-terminated string.
             unsafe { core::ffi::CStr::from_ptr(rm_diamond_version()) }.to_bytes(),
             ricemath_diamond::VERSION.as_bytes()
         );

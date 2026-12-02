@@ -3,3 +3,4 @@ Read the repository plan, provenance, and lint rules before implementation.
 Verify failure behavior first, then focused tests and the full project gate.
 - 2026-12-02T07:06:17Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-adff64ede22f4e80a9a8333030e6cf89.md.
 Tests written first; base failed with missing crate. Initial build found macro shadowing and const-slice limitations; correcting these before lint checks.
+All seven focused tests pass for f64/f32. Lint review found const MSRV and formatting issues; tightening test macros and fixing them without lint exceptions.
