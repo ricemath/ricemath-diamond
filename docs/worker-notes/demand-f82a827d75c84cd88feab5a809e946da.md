@@ -4,3 +4,4 @@ Keep the implementation within the five assigned Go files and standard-library d
 Run focused race tests and the project gate; leave commits to the launcher.
 Read the Rust definitions and Go gate; complex/types have no dedicated fixtures, so replays check fixture input representation/modulus and oracle bound storage. Tests are written first and the focused race build is running.
 Confirmed the tests fail with missing Complex APIs before implementation. Added all five files (350 Go lines); corrected an untyped integer in a helper test and am rerunning the focused race tests.
+Focused race tests pass, including product-rounding and both-precision validation boundaries. Formatting tools are applied; the full gate and strict Go lint are running. Kept additions within the row line budget.

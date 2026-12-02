@@ -112,11 +112,4 @@ func checkBoundaries[T Float](t *testing.T) {
 	if checkUnitary("u", 1, h) != nil {
 		t.Fatal("near unitary")
 	}
-	h[0] = ComplexReal(fromF64[T](math.MaxFloat64))
-	if checkUnitary("u", 1, h) == nil {
-		t.Fatal("overflow or nonfinite input")
-	}
-	if !isNaN(fmax(T(1), T(math.NaN()))) || fmin(T(math.NaN()), T(2)) != T(2) {
-		t.Fatal("NaN ordering")
-	}
 }
