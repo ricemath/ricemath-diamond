@@ -51,7 +51,7 @@ def rows(t: object) -> list[str]:
         o = 2 * s if f == D else G["F"].discrim(mp.mpf(a[0]), s) if f == S else 0
         b = t(t(n) * arc(p, t))
         sm = t(1) if b >= t(math.pi) else t(np.sin(t(b * t(0.5))))
-        mirror = float(t(t(2) * sm)) if f == D else M.discrim(M.Ty(t.__name__), a[0], sm) if f == S else 0
+        mirror = float(t(t(2) * sm)) if f == D else M.discrim(M.Ty("f32" if t == np.float32 else "f64"), a[0], sm) if f == S else 0
         if f == C:
             gap, pi = arc(p, t), t(math.pi)
             copies = max(1, int(mp.ceil(mp.pi / exact)))
