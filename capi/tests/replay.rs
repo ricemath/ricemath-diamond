@@ -33,6 +33,18 @@ fn filled_zero() -> RmDiamondErrorDetail {
         reason: [0; 128],
     }
 }
+/// The C outputs equal the core outputs bit for bit, and the guard bounds entry is untouched.
+fn same<T: Float>(
+    out: &[T],
+    zout: &[RmDiamondComplex<T>],
+    bout: &[RmDiamondBounds<T>; 2],
+    core: (&[T], &[Complex<T>], [T; 2]),
+    marker: T,
+) -> bool {
+    let z: Vec<_> = zout.iter().map(c::complex).collect();
+    bits(out, &z, [bout[0].lower, bout[0].upper]) == bits(core.0, core.1, core.2)
+        && bits::<T>(&[], &[], [bout[1].lower, bout[1].upper]) == bits::<T>(&[], &[], [marker; 2])
+}
 /// All zero on success; else the fault of the core error, with the field of the fixture `error` column.
 fn detail_ok(
     det: &RmDiamondErrorDetail,
@@ -173,7 +185,7 @@ fn inputs<'a, T>(
 macro_rules! replay {
     ($test:ident, $t:ty, $pick:ident, $file:literal, $dollar:tt) => {
         mod $test {
-        use super::{bits, cm, detail_ok, expected, filled, filled_zero, header_names, inputs, numbers, split, c, Complex, Float, RmDiamondBounds, RmDiamondComplex, RmDiamondErrorDetail, FUNCTIONS, null_mut};
+        use super::{cm, detail_ok, expected, same, filled, inputs, numbers, split, c, Complex, Float, RmDiamondBounds, RmDiamondComplex, RmDiamondErrorDetail, FUNCTIONS, null_mut};
         use core::cell::Cell;
         fn check(name: &str, i: &[usize], a: &[$t], positions: &[(&str, i32)], err: &str) -> Result<(bool, bool, i32, i32), String> {
                 let needed = if name.starts_with("diamond_") || matches!(name, "choi_from_kraus" | "choi_output_trace") { 2 } else if name.contains("from_phases") || name.contains("diamond_qubit") || name == "unitary_discrimination_qubit" || name == "qubit_ptm_diamond" { 0 } else { 1 };
@@ -254,20 +266,13 @@ macro_rules! replay {
                 let (result, code) = call!();
                 let want = result.as_ref().err().map_or(0, |err| expected(err, positions));
                 if result.is_err() { cr.fill(marker); cz.fill(Complex::new(marker, marker)); cb.fill(marker); }
-                macro_rules! same { () => {{
-                    let actual_z: Vec<_> = zout.iter().map(c::complex).collect();
-                    let actual = bits(&out, &actual_z, [bout[0].lower, bout[0].upper]);
-                    let guard = bits::<$t>(&[], &[], [bout[1].lower, bout[1].upper]);
-                    actual == bits(&cr, &cz, cb) && guard == bits::<$t>(&[], &[], [marker; 2])
-                }} }
-                let mut ok = code == want && same!();
+                let mut ok = code == want && same(&out, &zout, &bout, (&cr, &cz, cb), marker);
                 ok &= detail_ok(&det, &result, code, err, name);
                 if result.is_err() {
                     // Same call again with fresh outputs and a null detail.
-                    out.fill(marker); zout.fill(RmDiamondComplex { re: marker, im: marker }); bout.fill(RmDiamondBounds { lower: marker, upper: marker });
+                    (out.fill(marker), zout.fill(RmDiamondComplex { re: marker, im: marker }), bout.fill(RmDiamondBounds { lower: marker, upper: marker }));
                     dp.set(null_mut());
-                    let (_, again) = call!();
-                    ok &= again == code && same!();
+                    ok &= call!().1 == code && same(&out, &zout, &bout, (&cr, &cz, cb), marker);
                 }
                 Ok((result.is_err(), ok, code, want))
         }
