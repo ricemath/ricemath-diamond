@@ -8,52 +8,138 @@ use ricemath_diamond_capi::{self as c, RmDiamondBounds, RmDiamondComplex};
 type Entry = (&'static str, usize, usize, &'static [(&'static str, i32)]);
 const FUNCTIONS: &[Entry] = &[
     ("pauli_diagonal_diamond", 10, 4, &[("n", 0), ("c", 1)]),
-    ("pauli_channel_diamond", 10, 4, &[("n", 0), ("p", 1), ("q", 3)]),
+    (
+        "pauli_channel_diamond",
+        10,
+        4,
+        &[("n", 0), ("p", 1), ("q", 3)],
+    ),
     ("qubit_ptm_diamond", 10, 2, &[("a", 0), ("b", 2)]),
-    ("depolarizing_diamond", 12, 4, &[("d", 0), ("p", 1), ("q", 2)]),
+    (
+        "depolarizing_diamond",
+        12,
+        4,
+        &[("d", 0), ("p", 1), ("q", 2)],
+    ),
     ("unitary_diamond_from_phases", 26, 4, &[("phases", 0)]),
     ("unitary_diamond_qubit", 14, 3, &[("u", 0), ("v", 2)]),
-    ("unitary_discrimination_from_phases", 13, 3, &[("prior", 0), ("phases", 1)]),
-    ("unitary_discrimination_qubit", 7, 2, &[("prior", 0), ("u", 1), ("v", 3)]),
-    ("hermitian_eigenvalues", 16, 4, &[("d", 0), ("a", 1), ("values", 3)]),
-    ("hermitian_eigen", 16, 4, &[("d", 0), ("a", 1), ("values", 3), ("vectors", 5)]),
+    (
+        "unitary_discrimination_from_phases",
+        13,
+        3,
+        &[("prior", 0), ("phases", 1)],
+    ),
+    (
+        "unitary_discrimination_qubit",
+        7,
+        2,
+        &[("prior", 0), ("u", 1), ("v", 3)],
+    ),
+    (
+        "hermitian_eigenvalues",
+        16,
+        4,
+        &[("d", 0), ("a", 1), ("values", 3)],
+    ),
+    (
+        "hermitian_eigen",
+        16,
+        4,
+        &[("d", 0), ("a", 1), ("values", 3), ("vectors", 5)],
+    ),
     ("psd_sqrt", 10, 2, &[("d", 0), ("a", 1), ("out", 3)]),
     ("trace_norm", 13, 2, &[("d", 0), ("a", 1)]),
     ("operator_norm", 13, 2, &[("d", 0), ("a", 1)]),
-    ("helstrom_success", 15, 4, &[("d", 0), ("prior", 1), ("rho", 2), ("sigma", 4)]),
-    ("choi_from_kraus", 15, 6, &[("d_in", 0), ("d_out", 1), ("kraus", 2), ("out", 4)]),
+    (
+        "helstrom_success",
+        15,
+        4,
+        &[("d", 0), ("prior", 1), ("rho", 2), ("sigma", 4)],
+    ),
+    (
+        "choi_from_kraus",
+        15,
+        6,
+        &[("d_in", 0), ("d_out", 1), ("kraus", 2), ("out", 4)],
+    ),
     ("choi_of_unitary", 7, 2, &[("d", 0), ("u", 1), ("out", 3)]),
-    ("choi_output_trace", 13, 3, &[("d_in", 0), ("d_out", 1), ("j", 2), ("out", 4)]),
-    ("diamond_bounds", 19, 4, &[("d_in", 0), ("d_out", 1), ("j", 2)]),
-    ("diamond_distance_bounds", 16, 5, &[("d_in", 0), ("d_out", 1), ("j1", 2), ("j2", 4)]),
-    ("diamond_lower_at", 27, 5, &[("d_in", 0), ("d_out", 1), ("j", 2), ("sigma", 4)]),
-    ("diamond_lower_product", 14, 3, &[("d_in", 0), ("d_out", 1), ("j", 2), ("ket", 4)]),
+    (
+        "choi_output_trace",
+        13,
+        3,
+        &[("d_in", 0), ("d_out", 1), ("j", 2), ("out", 4)],
+    ),
+    (
+        "diamond_bounds",
+        19,
+        4,
+        &[("d_in", 0), ("d_out", 1), ("j", 2)],
+    ),
+    (
+        "diamond_distance_bounds",
+        16,
+        5,
+        &[("d_in", 0), ("d_out", 1), ("j1", 2), ("j2", 4)],
+    ),
+    (
+        "diamond_lower_at",
+        27,
+        5,
+        &[("d_in", 0), ("d_out", 1), ("j", 2), ("sigma", 4)],
+    ),
+    (
+        "diamond_lower_product",
+        14,
+        3,
+        &[("d_in", 0), ("d_out", 1), ("j", 2), ("ket", 4)],
+    ),
     ("pauli_twirl", 11, 4, &[("n", 0), ("j", 1), ("out", 3)]),
     ("average_gate_fidelity", 10, 3, &[("d", 0), ("j", 1)]),
-
 ];
 fn numbers<T: core::str::FromStr>(s: &str) -> Result<Vec<T>, String> {
-    if s == "-" { return Ok(Vec::new()); }
-    s.split(';').map(|v| v.parse().map_err(|_| format!("bad number {v:?}"))).collect()
+    if s == "-" {
+        return Ok(Vec::new());
+    }
+    s.split(';')
+        .map(|v| v.parse().map_err(|_| format!("bad number {v:?}")))
+        .collect()
 }
-fn split<T>(a: &[T], k: usize) -> (&[T], &[T]) { a.split_at(k.min(a.len())) }
+fn split<T>(a: &[T], k: usize) -> (&[T], &[T]) {
+    a.split_at(k.min(a.len()))
+}
 fn cm<T: Float>(a: &[T]) -> Vec<Complex<T>> {
-    a.chunks_exact(2).map(|v| Complex::new(v[0], v[1])).collect()
+    a.chunks_exact(2)
+        .map(|v| Complex::new(v[0], v[1]))
+        .collect()
 }
 fn bits<T: Float>(r: &[T], z: &[Complex<T>], b: [T; 2]) -> Vec<u64> {
-    r.iter().copied().chain(z.iter().flat_map(|v| [v.re, v.im])).chain(b)
-        .map(|v| v.to_f64().to_bits()).collect()
+    r.iter()
+        .copied()
+        .chain(z.iter().flat_map(|v| [v.re, v.im]))
+        .chain(b)
+        .map(|v| v.to_f64().to_bits())
+        .collect()
 }
 fn expected(error: &Error, positions: &[(&str, i32)]) -> i32 {
     match error {
-        Error::InvalidInput { name, .. } => positions.iter().find(|(n, _)| n == name)
+        Error::InvalidInput { name, .. } => positions
+            .iter()
+            .find(|(n, _)| n == name)
             .map_or(1, |(_, p)| 1 + 256 * (p + 1)),
         Error::NoValue { .. } => 2,
         _ => 5,
     }
 }
-macro_rules! f64_call { ($a:path, $b:path) => { $a }; }
-macro_rules! f32_call { ($a:path, $b:path) => { $b }; }
+macro_rules! f64_call {
+    ($a:path, $b:path) => {
+        $a
+    };
+}
+macro_rules! f32_call {
+    ($a:path, $b:path) => {
+        $b
+    };
+}
 macro_rules! replay {
     ($test:ident, $t:ty, $pick:ident, $file:literal, $dollar:tt) => {
         #[test]
