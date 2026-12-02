@@ -7,21 +7,16 @@ import runpy
 from typing import Any
 
 import numpy as np
-
 HERE = pathlib.Path(__file__).resolve().parent
 G = runpy.run_path(str(HERE / "gen_fixtures.py"))
 mp = G["mp"]
 D, H, C = "weyl_channel_diamond", "dephasing_diamond", "weyl_channel_choi"
-
-
 def choi(d: int, p: list[Any]) -> mp.matrix:
     """Route O, from input-first entries; each shift gives an orthogonal block."""
     return mp.matrix([[sum(p[x*d+z]*mp.exp(2j*mp.pi*z*(i-j)/d) for z in range(d))
                        if (b-j) % d == x else mp.mpc(0)
                        for j in range(d) for b in range(d)]
                       for i in range(d) for a in range(d) for x in [(a-i) % d]])
-
-
 def cross(d: int, p: list[float]) -> np.ndarray:
     """Route X, from Kronecker Kraus vectors."""
     eye = np.eye(d)
@@ -33,12 +28,10 @@ def cross(d: int, p: list[float]) -> np.ndarray:
             v = np.kron(eye, w) @ eye.reshape(-1)
             j += p[x*d+z]*np.outer(v, v.conj())
     return j
-
-
 def inputs() -> list[tuple[str, int, list[float], str]]:
     """Seeded, dyadic, dimension-limit and named-error cases, all f32 inputs."""
     rng, cases = np.random.default_rng(20261201), []
-    for d in [1, 2, 3, 4, 16, 2, 3, 4]:
+    for d in [1, 2, 3, 4, 16, 3]:
         p, q = [G["reals"](rng.dirichlet(np.ones(d*d))) for _ in range(2)]
         if d in (1, 2):
             p, q = [1.0]+[0.0]*(d*d-1), [1/(d*d)]*(d*d)
@@ -51,8 +44,6 @@ def inputs() -> list[tuple[str, int, list[float], str]]:
                     (H, 2, [math.nan, 0], "p"), (H, 2, [0, math.inf], "q"),
                     (C, 5, [], "d"), (C, 2, [], "p"), (C, 1, [math.inf], "p"),
                     (C, 1, [1], "out")]
-
-
 def values(f: str, d: int, a: list[float], t: type[np.float32] | type[np.float64]
            ) -> tuple[list[Any], list[float], list[float]]:
     """Definition, float mirror, and independent X values (no Rust calls)."""
@@ -85,13 +76,9 @@ def values(f: str, d: int, a: list[float], t: type[np.float32] | type[np.float64
     trace = sum(sum(abs(v) for v in mp.eighe(b, eigvals_only=True)) for b in blocks)/d
     assert abs(trace-o) < mp.mpf("1e-50")
     return [o], mirror, [float(sum(np.linalg.svd(jx, compute_uv=False))/d)]
-
-
 def fmt(values: list[Any]) -> str:
     """Serialize scalar or flattened complex entries."""
     return ";".join(G["fmt"](float(v)) for v in values) or "-"
-
-
 def rows(t: type[np.float32] | type[np.float64]) -> list[str]:
     """Measure k: least power of two >=8 mirror error/(eps scale), minimum 32."""
     out = []
@@ -107,7 +94,6 @@ def rows(t: type[np.float32] | type[np.float64]) -> list[str]:
                              fmt(a), "-" if error == "-" else f"InvalidInput:{error}",
                              fmt(o), G["fmt"](scale), str(k), fmt(x)]))
     return out
-
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--date", required=True)

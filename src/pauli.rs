@@ -144,7 +144,10 @@ pub fn pauli_diagonal_diamond<T: Float>(n: usize, c: &[T]) -> Result<T, Error> {
 /// - [`pauli_diagonal_diamond`]: accepts signed coefficients.
 /// - [`qubit_ptm_diamond`]: accepts transfer diagonals.
 pub fn pauli_channel_diamond<T: Float>(n: usize, p: &[T], q: &[T]) -> Result<T, Error> {
-    let m = pauli_count(n)?;
+    channel_distance(pauli_count(n)?, p, q)
+}
+
+fn channel_distance<T: Float>(m: usize, p: &[T], q: &[T]) -> Result<T, Error> {
     check_probabilities("p", p, m)?;
     check_probabilities("q", q, m)?;
     let mut s = T::ZERO;
@@ -230,7 +233,6 @@ pub fn depolarizing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> 
     Ok((g + g) * ((f - T::ONE) / f))
 }
 /// Exact diamond distance of Weyl maps with weights at index `x d + z`.
-///
 /// # Usage
 /// Supply `d^2` weights for `S^x C^z`; normalization is a caller precondition.
 ///
@@ -248,17 +250,10 @@ pub fn depolarizing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> 
 /// [`weyl_channel_choi`], [`pauli_channel_diamond`].
 pub fn weyl_channel_diamond<T: Float>(d: usize, p: &[T], q: &[T]) -> Result<T, Error> {
     check_dim("d", d)?;
-    check_probabilities("p", p, d * d)?;
-    check_probabilities("q", q, d * d)?;
-    let mut s = T::ZERO;
-    for k in 0..d * d {
-        s = s + (get_real(p, k) - get_real(q, k)).abs();
-    }
-    Ok(s)
+    channel_distance(d * d, p, q)
 }
 
 /// Exact diamond distance of `rho -> (1 - p) rho + p diag(rho)` maps.
-///
 /// # Usage
 /// Returns `2 |p - q| (d - 1) / d`, also for finite signed parameters.
 ///
@@ -283,7 +278,6 @@ pub fn dephasing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
 }
 
 /// Input-first Choi matrix of a Weyl map, `W = S^x C^z`, index `x d + z`.
-///
 /// # Usage
 /// `S|i> = |i+1 mod d>` and `C|i> = exp(2 pi i i/d)|i>`.
 /// Supply `d^2` weights and room for `d^4` complex entries; the output tail is untouched.
