@@ -35,13 +35,9 @@ func choiEntry[T Float](kraus []Complex[T], dIn, dOut, i, a, j, b int) Complex[T
 
 func writeChoi[T Float](dIn, dOut int, kraus, out []Complex[T]) {
 	big := dIn * dOut
-	for i := 0; i < dIn; i++ {
-		for a := 0; a < dOut; a++ {
-			for j := 0; j < dIn; j++ {
-				for b := 0; b < dOut; b++ {
-					set(out, (i*dOut+a)*big+j*dOut+b, choiEntry(kraus, dIn, dOut, i, a, j, b))
-				}
-			}
+	for row := 0; row < big; row++ {
+		for col := 0; col < big; col++ {
+			set(out, row*big+col, choiEntry(kraus, dIn, dOut, row/dOut, row%dOut, col/dOut, col%dOut))
 		}
 	}
 }
