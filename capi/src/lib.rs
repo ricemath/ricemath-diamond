@@ -46,9 +46,8 @@ pub fn complex_of<T: Float>(c: &Complex<T>) -> RmDiamondComplex<T> {
     RmDiamondComplex { re: c.re, im: c.im }
 }
 fn at(kind: i32, name: &str, inputs: &[&str]) -> i32 {
-    inputs
-        .iter()
-        .position(|s| *s == name)
+    let position = inputs.iter().position(|s| *s == name);
+    position
         .and_then(|i| i32::try_from(i + 1).ok())
         .map_or(kind, |i| kind + 256 * i)
 }
