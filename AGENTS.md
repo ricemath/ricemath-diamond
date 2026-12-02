@@ -108,3 +108,10 @@
 | `tools/lint/` | Lint standard v1: configuration, `check_lints.py`, the baselines |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+- Each fallible `capi` function takes `detail: *mut RmDiamondErrorDetail` as its last argument; null means no details.
+- `rm_diamond_error_kind`, `rm_diamond_error_kind_name` and `rm_diamond_version` cannot fail and have no `detail`.
+- `Fault` holds code, field and reason; `fault_of` builds it from a core error; `finish` writes the struct.
+- Order: null checks, conversions, core call, outputs on success, `detail` (written once, never read), return.
+- The code names the C argument; `field` names the core argument. The library stores no state between calls.
