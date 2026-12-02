@@ -249,20 +249,20 @@ def main() -> int:
         head = [
             (f"# generator: tools/oracle/gen_ptm.py {VERSION}; python {platform.python_version()};"
              f" mpmath {mp.__version__}; numpy {np.__version__}; date {date}"),
-            f"# file: {ty} values of pauli_transfer_matrix, process_fidelity, unitarity;"
-            f" {len(ROWS)} rows; eps = {eps}",
-            "# inputs: every argument is an f32 value (both files hold the same inputs); route O:"
-            " mpmath at 60 digits from the Choi matrix by index sums; route X: numpy float64 from"
-            " the Kraus form (dropped, '-', when farther than 1e-06 * scale from o)",
-            "# columns: as tests/fixtures/values.tsv; o of pauli_transfer_matrix: R row-major"
-            " (p outer, q inner), 4^n x 4^n values",
-            "# route O check: max |y_i - o_i| <= k * eps * scale; scale: max(1, max |o_i|, the"
-            " 2-norm of the float arguments)",
-            "# k: the smallest power of two >= 8 * (largest error of the float mirror, units of"
-            " eps * scale) per row, at least 32",
+            (f"# file: {ty} values of pauli_transfer_matrix, process_fidelity, unitarity;"
+             f" {len(ROWS)} rows; eps = {eps}"),
+            ("# inputs: every argument is an f32 value (both files hold the same inputs); route"
+             " O: mpmath at 60 digits from the Choi matrix by index sums; route X: numpy float64"
+             " from the Kraus form ('-' when farther than 1e-06 * scale from o)"),
+            ("# columns: as tests/fixtures/values.tsv; o of pauli_transfer_matrix: R row-major"
+             " (p outer, q inner), 4^n x 4^n values"),
+            ("# route O check: max |y_i - o_i| <= k * eps * scale; scale: max(1, max |o_i|, the"
+             " 2-norm of the float arguments)"),
+            ("# k: the smallest power of two >= 8 * (largest error of the float mirror, units of"
+             " eps * scale) per row, at least 32"),
             f"# bound: largest mirror error {worst[ty]:.2f} (units of eps * scale)",
         ]
-        text = head + ["\t".join(COLUMNS)] + [line(r, ty) for r in ROWS]
+        text = [*head, "\t".join(COLUMNS), *(line(r, ty) for r in ROWS)]
         (OUT / name).write_text("\n".join(text) + "\n", encoding="utf-8")
     print(f"wrote {len(ROWS)} rows per file; worst mirror error {worst}")
     return 0
