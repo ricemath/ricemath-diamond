@@ -9,8 +9,8 @@ import (
 )
 
 func TestDiamondBoundsTypes(t *testing.T) {
-	b := DiamondBounds[float64]{Lower: 1, Upper: 2}
-	var zero DiamondBounds[float32]
+	b := Bounds[float64]{Lower: 1, Upper: 2}
+	var zero Bounds[float32]
 	if MaxDim != 16 || !(b.Lower < b.Upper) || math.Float32bits(zero.Upper) != 0 {
 		t.Fatal("types")
 	}
@@ -37,7 +37,7 @@ func replayBounds[T Float](t *testing.T, name string) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		b := DiamondBounds[T]{Lower: T(values[0]), Upper: T(values[1])}
+		b := Bounds[T]{Lower: T(values[0]), Upper: T(values[1])}
 		if b.Lower > b.Upper || math.Float64bits(float64(b.Lower)) != math.Float64bits(float64(T(values[0]))) || math.Float64bits(float64(b.Upper)) != math.Float64bits(float64(T(values[1]))) {
 			t.Fatal("bound storage or ordering")
 		}
