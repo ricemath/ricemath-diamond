@@ -227,21 +227,18 @@ pub extern "C" fn rm_diamond_version() -> *const c_char {
 mod tests {
     use super::*;
     macro_rules! check {
-        ($t:ty; $f:ident, $expected:expr, $($arg:expr),*) => {{
+        ($t:ty; $f:ident, $expected:expr, $($arg:expr),*) => {
+            check!(@call $t; 0, $expected, $f, $($arg),*);
+        };
+        (@bad $t:ty; $code:expr, $f:ident, $($arg:expr),*) => {
+            check!(@call $t; $code, <$t>::from_f64(-99.0), $f, $($arg),*);
+        };
+        (@call $t:ty; $code:expr, $expected:expr, $f:ident, $($arg:expr),*) => {{
             let mut out: $t = -99.0;
-            // SAFETY: all input arrays live through the call and out is writable.
-            let code = unsafe { $f($($arg,)* &raw mut out) };
-            assert_eq!(code, 0);
-            assert_eq!(out.to_bits(), $expected.to_bits());
-        }};
-    }
-    macro_rules! bad {
-        ($t:ty; $code:expr, $f:ident, $($arg:expr),*) => {{
-            let mut out: $t = -99.0;
-            // SAFETY: non-null inputs name live arrays; rejected lengths are bounded before reads.
+            // SAFETY: input arrays live through the call; excessive complex lengths are rejected before reads.
             let code = unsafe { $f($($arg,)* &raw mut out) };
             assert_eq!(code, $code);
-            assert_eq!(out.to_bits(), <$t>::from_f64(-99.0).to_bits());
+            assert_eq!(out.to_bits(), $expected.to_bits());
         }};
     }
     macro_rules! cases {
@@ -299,20 +296,20 @@ mod tests {
                     let (u, v) = matrices();
                     let long: [T; 17] = [0.0; 17];
                     let invalid = [RmDiamondComplex { re: T::ONE, im: T::ZERO }; 4];
-                    bad!(T; 257, $diag, 5, (&raw const q).cast(), 4);
-                    bad!(T; 513, $diag, 1, (&raw const q).cast(), 3);
-                    bad!(T; 513, $channel, 1, (&raw const p).cast(), 4, (&raw const q).cast(), 4);
-                    bad!(T; 1025, $channel, 1, (&raw const q).cast(), 4, (&raw const q).cast(), 3);
-                    bad!(T; 257, $dep, 17, 0.1, 0.3);
-                    bad!(T; 513, $dep, 2, T::NAN, 0.3);
-                    bad!(T; 257, $ph, (&raw const q).cast(), 0);
-                    bad!(T; 257, $ph, (&raw const long).cast(), 17);
-                    bad!(T; 257, $disc, 1.5, (&raw const q).cast(), 2);
-                    bad!(T; 257, $unit, (&raw const invalid).cast(), 4, (&raw const v).cast(), 4);
-                    bad!(T; 257, $unit, (&raw const u).cast(), 257, (&raw const v).cast(), 4);
-                    bad!(T; 769, $unit, (&raw const u).cast(), 4, (&raw const v).cast(), 3);
-                    bad!(T; 259, $ph, core::ptr::null(), 2);
-                    bad!(T; 259, $ph, core::ptr::null(), 0);
+                    check!(@bad T; 257, $diag, 5, (&raw const q).cast(), 4);
+                    check!(@bad T; 513, $diag, 1, (&raw const q).cast(), 3);
+                    check!(@bad T; 513, $channel, 1, (&raw const p).cast(), 4, (&raw const q).cast(), 4);
+                    check!(@bad T; 1025, $channel, 1, (&raw const q).cast(), 4, (&raw const q).cast(), 3);
+                    check!(@bad T; 257, $dep, 17, 0.1, 0.3);
+                    check!(@bad T; 513, $dep, 2, T::NAN, 0.3);
+                    check!(@bad T; 257, $ph, (&raw const q).cast(), 0);
+                    check!(@bad T; 257, $ph, (&raw const long).cast(), 17);
+                    check!(@bad T; 257, $disc, 1.5, (&raw const q).cast(), 2);
+                    check!(@bad T; 257, $unit, (&raw const invalid).cast(), 4, (&raw const v).cast(), 4);
+                    check!(@bad T; 257, $unit, (&raw const u).cast(), 257, (&raw const v).cast(), 4);
+                    check!(@bad T; 769, $unit, (&raw const u).cast(), 4, (&raw const v).cast(), 3);
+                    check!(@bad T; 259, $ph, core::ptr::null(), 2);
+                    check!(@bad T; 259, $ph, core::ptr::null(), 0);
                     // SAFETY: null pointers must be rejected before any access.
                     assert_eq!(unsafe { $ph((&raw const q).cast(), 2, core::ptr::null_mut()) }, 771);
                     assert_eq!(
@@ -365,10 +362,7 @@ mod tests {
         assert_eq!(size_of::<RmDiamondComplex<f32>>(), 8);
         assert_eq!(core::mem::offset_of!(RmDiamondComplex<f32>, re), 0);
         assert_eq!(core::mem::offset_of!(RmDiamondComplex<f32>, im), 4);
-        let c = RmDiamondComplex {
-            re: 1.0_f64,
-            im: -2.0,
-        };
+        let c = complex_of(&Complex::new(1.0_f64, -2.0));
         assert_eq!(complex_of(&complex(&c)), c);
     }
 }
