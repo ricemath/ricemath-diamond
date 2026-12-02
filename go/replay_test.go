@@ -3,21 +3,24 @@ package diamond
 import (
 	"errors"
 	"fmt"
-	"github.com/ricemath/ricemath-diamond-rust/go/internal/fixture"
 	"math"
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/ricemath/ricemath-diamond-rust/go/internal/fixture"
 )
 
-// num parses nan, inf, -inf and shortest round-trip decimal text.
-func num(field string) float64 {
-	v, err := strconv.ParseFloat(field, 64)
+// must keeps malformed fixture fields fatal, matching the Rust parser.
+func must[T any](v T, err error) T {
 	if err != nil {
 		panic(err)
 	}
 	return v
 }
+
+// num parses nan, inf, -inf and round-trip decimal text.
+func num(field string) float64 { return must(strconv.ParseFloat(field, 64)) }
 
 // fields parses semicolon-separated values; a dash means no values.
 func fields[T any](field string, parse func(string) T) []T {
@@ -34,9 +37,9 @@ func fields[T any](field string, parse func(string) T) []T {
 func nums(field string) []float64 { return fields(field, num) }
 func ints(field string) []int {
 	return fields(field, func(p string) int {
-		v, err := strconv.Atoi(p)
-		if err != nil || v < 0 {
-			panic("bad integer: " + p)
+		v := must(strconv.Atoi(p))
+		if v < 0 {
+			panic("negative integer: " + p)
 		}
 		return v
 	})
@@ -59,6 +62,7 @@ func cm[T Float](a []T) []Complex[T] {
 	}
 	return out
 }
+
 func flat[T Float](z []Complex[T]) []T {
 	out := make([]T, 2*len(z))
 	for i, v := range z {
@@ -86,10 +90,7 @@ func maxDiff[T Float](a []T, b []float64) float64 {
 	}
 	m := 0.0
 	for i, v := range a {
-		d := math.Abs(float64(v) - b[i])
-		if d > m {
-			m = d
-		}
+		m = fmax(math.Abs(float64(v)-b[i]), m)
 	}
 	return m
 }
@@ -106,11 +107,7 @@ func replayTable[T Float](t *testing.T) *fixture.Table {
 	if is32[T]() {
 		file = "values_f32.tsv"
 	}
-	table, err := fixture.Read("../tests/fixtures/" + file)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return table
+	return must(fixture.Read("../tests/fixtures/" + file))
 }
 
 // errorMatches checks both the variant and input name, never the reason text.
@@ -161,14 +158,12 @@ func replayRows[T Float](table *fixture.Table, function string, f replayFunc[T])
 			if !errorMatches(want, err) {
 				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v", at, want, err))
 			}
-			continue
-		}
-		if err != nil {
+		} else if err != nil {
 			failures = append(failures, fmt.Sprintf("%s: expected value, got %v", at, err))
-			continue
-		}
-		for _, failure := range valueChecks(r, table, y, &report) {
-			failures = append(failures, at+": "+failure)
+		} else {
+			for _, failure := range valueChecks(r, table, y, &report) {
+				failures = append(failures, at+": "+failure)
+			}
 		}
 	}
 	if report.rows == 0 {
@@ -176,6 +171,7 @@ func replayRows[T Float](table *fixture.Table, function string, f replayFunc[T])
 	}
 	return report, failures
 }
+
 func failureMessage(failures []string) string {
 	return fmt.Sprintf("failed rows (%d):\n%s", len(failures), strings.Join(failures, "\n"))
 }

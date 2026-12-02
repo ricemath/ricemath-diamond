@@ -70,11 +70,7 @@ func ChoiOfUnitary[T Float](d int, u, out []Complex[T]) error {
 	if err := checkUnitary("u", d, u); err != nil {
 		return err
 	}
-	if err := checkRoom("out", len(out), big*big); err != nil {
-		return err
-	}
-	writeChoi(d, d, u, out)
-	return nil
+	return ChoiFromKraus(d, d, u, out)
 }
 
 // ChoiOutputTrace writes the dimensionless Tr_out J, with entry
