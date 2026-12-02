@@ -233,7 +233,7 @@ def line(row: dict, ty: str) -> str:
         return "\t".join([*head, *(["-"] * 4)])
     x = ";".join(G.fmt(v) for v in row["x"]) if row["x"] is not None else "-"
     return "\t".join([*head, ";".join(G.fmt(v) for v in row["o"]), G.fmt(row["scale"]),
-                             str(row["k_" + ty]), x]
+                             str(row["k_" + ty]), x])
 
 
 def main() -> int:
