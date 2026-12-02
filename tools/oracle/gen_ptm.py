@@ -14,6 +14,7 @@ import importlib.util
 import math
 import pathlib
 import platform
+import types
 
 import mpmath as mp
 import numpy as np
@@ -26,7 +27,7 @@ X_TOL = 1e-6
 COLUMNS = ["function", "variant", "case", "ints", "args", "error", "o", "scale", "k", "x"]
 
 
-def load(name: str):
+def load(name: str) -> types.ModuleType:
     """Load a module of tools/oracle/ by path (read only)."""
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
@@ -40,9 +41,10 @@ mp.mp.dps = 60
 ROWS: list[dict] = []
 
 
-def add(function: str, case: str, ints: list[int], args: list[float],
-        error: str = "-", kraus: list[np.ndarray] | None = None) -> None:
-    """Add a row (kraus: the Kraus operators for route X, or None)."""
+def add(key: str, ints: list[int], args: list[float], error: str = "-",
+        kraus: list[np.ndarray] | None = None) -> None:
+    """Add a row (key: "function case"; kraus: the Kraus operators for route X, or None)."""
+    function, case = key.split()
     ROWS.append({"function": function, "case": case, "ints": ints, "args": args,
                  "error": error, "kraus": kraus})
 
@@ -56,7 +58,7 @@ def depolarizing(n: int, p: float) -> list[np.ndarray]:
 
 
 def channels(n: int) -> list[tuple[str, list[np.ndarray]]]:
-    """The named channels of n qubits."""
+    """Return the named channels of n qubits."""
     d = 2**n
     out = [
         ("identity", [np.eye(d, dtype=complex)]),
@@ -78,34 +80,34 @@ def build_rows() -> None:
     for fn in ("pauli_transfer_matrix", "unitarity"):
         for n in (1, 2):
             for case, ks in channels(n):
-                add(fn, case, [n], G.hargs(G.choi(ks)), kraus=ks)
-        add(fn, "error", [0], [], "InvalidInput:n")
-        add(fn, "error", [3], [], "InvalidInput:n")
-        add(fn, "error", [1], G.nonherm(4), "InvalidInput:j")
-        add(fn, "error", [1], G.hargs(np.eye(2)), "InvalidInput:j")
-        add(fn, "error", [1], G.nan_at(G.hargs(G.choi([np.eye(2)])), 3), "InvalidInput:j")
+                add(f"{fn} {case}", [n], G.hargs(G.choi(ks)), kraus=ks)
+        add(f"{fn} error", [0], [], "InvalidInput:n")
+        add(f"{fn} error", [3], [], "InvalidInput:n")
+        add(f"{fn} error", [1], G.nonherm(4), "InvalidInput:j")
+        add(f"{fn} error", [1], G.hargs(np.eye(2)), "InvalidInput:j")
+        add(f"{fn} error", [1], G.nan_at(G.hargs(G.choi([np.eye(2)])), 3), "InvalidInput:j")
     fn = "process_fidelity"
     for d in (1, 2, 3, 4):
         ks = G.kraus_random(d, d, 2)
-        add(fn, "random", [d], G.hargs(G.choi(ks)), kraus=ks)
-    add(fn, "identity", [2], G.hargs(G.choi([np.eye(2)])), kraus=[np.eye(2, dtype=complex)])
+        add(f"{fn} random", [d], G.hargs(G.choi(ks)), kraus=ks)
+    add(f"{fn} identity", [2], G.hargs(G.choi([np.eye(2)])), kraus=[np.eye(2, dtype=complex)])
     ks = depolarizing(1, 0.5)
-    add(fn, "depolarizing", [2], G.hargs(G.choi(ks)), kraus=ks)
+    add(f"{fn} depolarizing", [2], G.hargs(G.choi(ks)), kraus=ks)
     ks = [G.unitary(3)]
-    add(fn, "unitary", [3], G.hargs(G.choi(ks)), kraus=ks)
+    add(f"{fn} unitary", [3], G.hargs(G.choi(ks)), kraus=ks)
     ks = [G.unitary(4)]
-    add(fn, "unitary", [4], G.hargs(G.choi(ks)), kraus=ks)
-    add(fn, "error", [0], [], "InvalidInput:d")
-    add(fn, "error", [5], [], "InvalidInput:d")
-    add(fn, "error", [2], G.hargs(np.eye(2)), "InvalidInput:j")
-    add(fn, "error", [2], G.nonherm(4), "InvalidInput:j")
+    add(f"{fn} unitary", [4], G.hargs(G.choi(ks)), kraus=ks)
+    add(f"{fn} error", [0], [], "InvalidInput:d")
+    add(f"{fn} error", [5], [], "InvalidInput:d")
+    add(f"{fn} error", [2], G.hargs(np.eye(2)), "InvalidInput:j")
+    add(f"{fn} error", [2], G.nonherm(4), "InvalidInput:j")
 
 
 # ---- route O -----------------------------------------------------------------------------------
 
 
-def sparse_pauli(n: int, word: str) -> list[tuple[int, int, mp.mpc]]:
-    """The nonzero entries (row, col, value) of a Pauli string in mpmath."""
+def sparse_pauli(word: str) -> list[tuple[int, int, mp.mpc]]:
+    """Return the nonzero entries (row, col, value) of a Pauli string in mpmath."""
     m = F.pauli_word(word)
     return [(r, c, m[r, c]) for r in range(m.rows) for c in range(m.cols) if m[r, c] != 0]
 
@@ -114,7 +116,7 @@ def ptm_o(n: int, args: list[float]) -> list[mp.mpf]:
     """R[p 4^n + q] = re sum_ijab P_q[i][j] P_p[b][a] J[(i d + a), (j d + b)] / d."""
     d = 2**n
     jm = F.mat(args, d * d)
-    sp = [sparse_pauli(n, w) for w in F.words(n)]
+    sp = [sparse_pauli(w) for w in F.words(n)]
     out = []
     for pp in sp:
         for pq in sp:
@@ -132,15 +134,15 @@ def fidelity_o(d: int, args: list[float]) -> mp.mpf:
     return mp.fsum(jm[i * d + i, k * d + k].real for i in range(d) for k in range(d)) / d**2
 
 
-def unitarity_of(r: list, n: int):
-    """sum over p, q >= 1 of R_pq^2 / (d^2 - 1) for any float type of the entries."""
+def unitarity_of(r: list, n: int) -> float:
+    """Sum over p, q >= 1 of R_pq^2 / (d^2 - 1) for any float type of the entries."""
     dim = 4**n
     total = sum(r[p * dim + q] ** 2 for p in range(1, dim) for q in range(1, dim))
     return total / (dim - 1)
 
 
 def route_o(row: dict) -> list[mp.mpf]:
-    """The oracle values of a row."""
+    """Return the oracle values of a row."""
     n_or_d = row["ints"][0]
     if row["function"] == "process_fidelity":
         return [fidelity_o(n_or_d, row["args"])]
@@ -161,7 +163,7 @@ def ptm_x(n: int, ks: list[np.ndarray]) -> np.ndarray:
 
 
 def route_x(row: dict) -> list[float] | None:
-    """The numpy values of a row, or None."""
+    """Return the numpy values of a row, or None."""
     ks = row["kraus"]
     if ks is None:
         return None
@@ -175,7 +177,7 @@ def route_x(row: dict) -> list[float] | None:
 
 
 def mirror(row: dict, dtype: type) -> list[float]:
-    """The stated method in the float type (complex64 or complex128), summed with einsum."""
+    """Return the stated method in complex64 or complex128, summed with einsum."""
     k0 = row["ints"][0]
     a = np.array(row["args"], dtype=np.float64)
     if row["function"] == "process_fidelity":
@@ -193,7 +195,7 @@ def mirror(row: dict, dtype: type) -> list[float]:
 
 
 def pow2_at_least(v: float) -> int:
-    """The smallest power of two that is >= v."""
+    """Return the smallest power of two that is >= v."""
     return 2 ** math.ceil(math.log2(max(v, 1.0)))
 
 
@@ -207,7 +209,7 @@ def finish_rows() -> dict[str, float]:
         of = [float(v) for v in o]
         norm = math.sqrt(sum(v * v for v in row["args"]))
         row["o"] = of
-        row["scale"] = max(1.0, max(abs(v) for v in of), norm)
+        row["scale"] = max(1.0, *(abs(v) for v in of), norm)
         x = route_x(row)
         if x is not None and max(abs(u - v) for u, v in zip(x, of, strict=True)) > (
                 X_TOL * row["scale"]):
@@ -228,10 +230,10 @@ def line(row: dict, ty: str) -> str:
     args = ";".join(G.fmt(v) for v in row["args"]) or "-"
     head = [row["function"], "-", row["case"], ints, args, row["error"]]
     if row["error"] != "-":
-        return "\t".join(head + ["-"] * 4)
+        return "\t".join([*head, *(["-"] * 4)])
     x = ";".join(G.fmt(v) for v in row["x"]) if row["x"] is not None else "-"
-    return "\t".join(head + [";".join(G.fmt(v) for v in row["o"]), G.fmt(row["scale"]),
-                             str(row["k_" + ty]), x])
+    return "\t".join([*head, ";".join(G.fmt(v) for v in row["o"]), G.fmt(row["scale"]),
+                             str(row["k_" + ty]), x]
 
 
 def main() -> int:
