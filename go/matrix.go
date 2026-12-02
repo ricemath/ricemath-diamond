@@ -40,8 +40,11 @@ func hermAt[T Float](a []Complex[T], d, i, j int) Complex[T] {
 }
 
 func prefixMut[X any](name string, a []X, n int) ([]X, error) {
-	if n < 0 || len(a) < n {
+	if n < 0 {
 		return nil, &InvalidInputError{Name: name, Reason: "is too short"}
+	}
+	if err := checkRoom(name, len(a), n); err != nil {
+		return nil, err
 	}
 	return a[:n], nil
 }
