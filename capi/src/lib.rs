@@ -108,7 +108,11 @@ pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
         Error::NoValue { reason } => ("", *reason),
         _ => ("", ""),
     };
-    Fault { code: error_code(e, inputs), field, reason }
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
 }
 fn text<const N: usize>(s: &str) -> [c_char; N] {
     let mut end = 0;
@@ -184,9 +188,11 @@ fn run(f: impl FnOnce() -> Result<(), Fail>, inputs: &[&str]) -> Result<(), Faul
     match result {
         Ok(()) => Ok(()),
         Err(Fail::Core(e)) => Err(fault_of(&e, inputs)),
-        Err(Fail::At(kind, name, reason)) => {
-            Err(Fault { code: at(kind, name, inputs), field: name, reason })
-        }
+        Err(Fail::At(kind, name, reason)) => Err(Fault {
+            code: at(kind, name, inputs),
+            field: name,
+            reason,
+        }),
     }
 }
 macro_rules! ty {
@@ -238,7 +244,11 @@ unsafe fn copy_complex<T: Float>(
     name: &'static str,
 ) -> Result<[Complex<T>; RM_DIAMOND_MAX_ENTRIES], Fail> {
     if len > RM_DIAMOND_MAX_ENTRIES {
-        return Err(Fail::At(RM_DIAMOND_INVALID_INPUT, name, "has more than 256 entries"));
+        return Err(Fail::At(
+            RM_DIAMOND_INVALID_INPUT,
+            name,
+            "has more than 256 entries",
+        ));
     }
     // SAFETY: caller guarantees len readable entries; length is bounded before access.
     let input = unsafe { core::slice::from_raw_parts(p, len) };
@@ -353,7 +363,17 @@ mod tests {
         }};
     }
     fn junk() -> RmDiamondErrorDetail {
-        RmDiamondErrorDetail { code: -1, set: 99, expected: 7, found: 7, index: 7, expected_value: 7.0, found_value: 7.0, field: [90; 32], reason: [90; 128] }
+        RmDiamondErrorDetail {
+            code: -1,
+            set: 99,
+            expected: 7,
+            found: 7,
+            index: 7,
+            expected_value: 7.0,
+            found_value: 7.0,
+            field: [90; 32],
+            reason: [90; 128],
+        }
     }
     fn str_of<const N: usize>(a: &[c_char; N]) -> &str {
         let bytes: Vec<u8> = a.iter().map(|c| c.to_ne_bytes()[0]).collect();
@@ -370,7 +390,7 @@ mod tests {
             // SAFETY: inputs live through the call; d and out are distinct valid storage.
             let code = unsafe { $f($($arg,)* &raw mut out, &raw mut d) };
             assert_eq!(code, $code);
-            assert_eq!(out.to_bits(), (-99.0 as $t).to_bits());
+            assert_eq!(out.to_bits(), <$t>::from_f64(-99.0).to_bits());
             assert_eq!((d.code, d.set, d.expected, d.found, d.index), ($code, 0, 0, 0, 0));
             assert_eq!(str_of(&d.field), $field);
             assert_eq!(str_of(&d.reason), $reason);
@@ -543,7 +563,12 @@ mod tests {
             ],
             [0, 4, 8, 16, 24, 32, 40, 48, 80]
         );
-        let nv = fault_of(&Error::NoValue { reason: "the Jacobi iteration did not converge" }, &[]);
+        let nv = fault_of(
+            &Error::NoValue {
+                reason: "the Jacobi iteration did not converge",
+            },
+            &[],
+        );
         let d = nv.detail();
         assert_eq!((d.code, d.set, str_of(&d.field)), (2, 0, ""));
         assert_eq!(str_of(&d.reason), "the Jacobi iteration did not converge");
@@ -580,10 +605,25 @@ mod tests {
                     let mut out = 0.0f64;
                     let code = if i % 2 == 0 {
                         // SAFETY: valid storage owned by this thread.
-                        unsafe { rm_diamond_pauli_diagonal_diamond(5, q.as_ptr(), 4, &raw mut out, &raw mut d) }
+                        unsafe {
+                            rm_diamond_pauli_diagonal_diamond(
+                                5,
+                                q.as_ptr(),
+                                4,
+                                &raw mut out,
+                                &raw mut d,
+                            )
+                        }
                     } else {
                         // SAFETY: valid storage owned by this thread.
-                        unsafe { rm_diamond_unitary_diamond_from_phases(core::ptr::null(), 0, &raw mut out, &raw mut d) }
+                        unsafe {
+                            rm_diamond_unitary_diamond_from_phases(
+                                core::ptr::null(),
+                                0,
+                                &raw mut out,
+                                &raw mut d,
+                            )
+                        }
                     };
                     (code, d.code, str_of(&d.field).to_owned())
                 })
@@ -591,7 +631,11 @@ mod tests {
             .collect();
         for (i, h) in hs.into_iter().enumerate() {
             let (code, dcode, field) = h.join().unwrap();
-            let want = if i % 2 == 0 { (257, "n") } else { (259, "phases") };
+            let want = if i % 2 == 0 {
+                (257, "n")
+            } else {
+                (259, "phases")
+            };
             assert_eq!((code, dcode, field.as_str()), (want.0, want.0, want.1));
         }
     }
