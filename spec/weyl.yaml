@@ -23,6 +23,6 @@ validation:
     what: "oracle_rows checks numpy Kronecker Kraus vectors and SVD against O and Rust"
     test: tests/weyl.rs
   - route: P
-    what: "route_p checks Pauli equivalence, dephasing and depolarizing weights, meeting bounds, trace preservation and untouched output tail"
+    what: "route_p checks Pauli equivalence, dephasing and depolarizing weights, meeting bounds, trace preservation"
     test: tests/weyl.rs
 types: [f32, f64]

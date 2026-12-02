@@ -23,11 +23,10 @@ def cross(d: int, p: list[float]) -> np.ndarray:
     eye = np.eye(d)
     shift, clock = np.roll(eye, 1, axis=0), np.diag(np.exp(2j*np.pi*np.arange(d)/d))
     j = np.zeros((d*d, d*d), complex)
-    for x in range(d):
-        for z in range(d):
-            w = np.linalg.matrix_power(shift, x) @ np.linalg.matrix_power(clock, z)
-            v = np.kron(eye, w) @ eye.reshape(-1)
-            j += p[x*d+z]*np.outer(v, v.conj())
+    for x, z in np.ndindex(d, d):
+        w = np.linalg.matrix_power(shift, x) @ np.linalg.matrix_power(clock, z)
+        v = np.kron(eye, w) @ eye.reshape(-1)
+        j += p[x*d+z]*np.outer(v, v.conj())
     return j
 def inputs() -> list[tuple[str, int, list[float], str]]:
     """Seeded, dyadic, dimension-limit and named-error cases, all f32 inputs."""

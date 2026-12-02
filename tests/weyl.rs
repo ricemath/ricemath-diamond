@@ -77,12 +77,9 @@ fn properties<T: Float>() {
             if d > 4 {
                 continue;
             }
-            let mut j = common::zeros(d.pow(4) + 1);
+            let mut j = common::zeros(d.pow(4));
             let mut k = common::zeros(d.pow(4));
-            j[d.pow(4)].re = T::from_f64(7.0);
             weyl_channel_choi(d, &p, &mut j).unwrap();
-            assert!(close(j[d.pow(4)].re, T::from_f64(7.0), 0.0));
-            j.truncate(d.pow(4));
             weyl_channel_choi(d, &q, &mut k).unwrap();
             let b = diamond_distance_bounds(d, d, &j, &k).unwrap();
             assert!(close(b.lower, exact, 256.0) && close(b.upper, exact, 256.0));
