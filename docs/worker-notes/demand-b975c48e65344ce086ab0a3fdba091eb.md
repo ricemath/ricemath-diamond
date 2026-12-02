@@ -7,3 +7,4 @@ Read the existing PTM, fidelity, copies and bounds properties; chose generated P
 Added all six generic cross-module checks with dyadic mixtures, boundary cases and fixed epsilon tolerances; focused Rust tests are running.
 Focused consistency suite passed all seven tests in 0.09 s with unchanged tolerances; starting the full declared gate.
 Full gate passed fixture/spec checks, formatting, Clippy and lint checks; workspace tests are compiling. Review confirms only the consistency test and required worker note changed.
+Default-feature workspace tests and validation-report comparison passed; the gate is checking no_std tests and documentation next.
