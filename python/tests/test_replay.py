@@ -7,6 +7,7 @@ import os
 import re
 import struct
 from dataclasses import dataclass
+from functools import cache
 from itertools import starmap
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -177,6 +178,37 @@ def flatten(result: object) -> list[float]:
     return [float(result)]
 
 
+@cache
+def parameter_names() -> tuple[list[list[str]], dict[str, list[str]]]:
+    """Read logical positions and documented C positions independently of the binding."""
+    root = Path(__file__).resolve().parents[2]
+    source = (root / "wasm" / "src" / "lib.rs").read_text(encoding="utf-8")
+    table = source.split("const PARAMS", 1)[1].split("= [", 1)[1].split("];", 1)[0]
+    logical = [names.split() for names in re.findall(r'"([^"]+)"', table)]
+    header = (root / "capi" / "include" / "ricemath_diamond.h").read_text(encoding="utf-8")
+    prototypes = re.findall(r"int32_t rm_diamond_(\w+)\(([^)]+)\);", header)
+    c_names = {
+        name: [argument.split()[-1].lstrip("*") for argument in args.split(",")]
+        for name, args in prototypes
+    }
+    assert len(logical) == len(FUNCTIONS), "logical parameter table has changed"
+    return logical, c_names
+
+
+def c_status(row: Row) -> int:
+    """Translate a logical error position to the header's C parameter position."""
+    kind = row.status & 255
+    if row.status < 256:
+        return kind
+    logical, c_names = parameter_names()
+    number = tuple(FUNCTIONS).index(row.name)
+    field = logical[number][(row.status >> 8) - 1]
+    assert field == row.detail, f"native position and detail disagree: {row!r}"
+    suffix = "_f32" if row.precision == "f32" else ""
+    names = c_names[row.name + suffix]
+    return kind + 256 * (names.index(field) + 1) if field in names else kind
+
+
 def compare_call(row: Row) -> list[str]:
     """Call one public function and return differences; safe to reuse from thread tests."""
     function_f64, function_f32, _, _ = FUNCTIONS[row.name]
@@ -188,11 +220,11 @@ def compare_call(row: Row) -> list[str]:
     except diamond.DiamondError as error:
         status, detail = error.status, error.name or "-"
     actual = (status, detail, bits)
-    expected = (row.status, row.detail, row.bits)
+    expected = (c_status(row), row.detail, row.bits)
     return (
         []
         if actual == expected
-        else [f"{row.precision} {row.name} {row.case}: got {actual!r}, native {expected!r}"]
+        else [f"{row.precision} {row.name} {row.case}: got {actual!r}, expected {expected!r}"]
     )
 
 
