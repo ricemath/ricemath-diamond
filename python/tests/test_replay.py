@@ -240,13 +240,12 @@ def test_missing_results_environment() -> None:
     """Given no transcript variable, loading fails with its required name."""
     with patch.dict(os.environ):
         os.environ.pop(ENV_NAME, None)
+        message = ""
         try:
             read_rows()
         except AssertionError as error:
-            assert ENV_NAME in str(error), f"missing variable name: {error}"
-        else:
-            message = f"loading without {ENV_NAME} must fail"
-            raise AssertionError(message)
+            message = str(error)
+        assert ENV_NAME in message, f"expected failure naming {ENV_NAME}, got {message!r}"
 
 
 def test_every_function_covered() -> None:
