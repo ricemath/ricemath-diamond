@@ -59,13 +59,12 @@ sub make {
     my $real   = $wide ? 'float' : 'double';
     my $format = $wide ? 'f*'    : 'd*';
     my @args   = map { [ split /:/x, $_ ] } split /\s+/x, $text;
-    my %types  = ( D => 'size_t', R => $real );
-    my @types;
-    for my $arg (@args) {
-        my $t = $arg->[1];
-        push @types,
-            exists $types{$t} ? $types{$t} : $t =~ /[crCV]/x ? ( 'opaque', 'size_t' ) : 'opaque';
-    }
+    my @types  = map {
+              $_->[1] eq 'D'       ? 'size_t'
+            : $_->[1] eq 'R'       ? $real
+            : $_->[1] =~ /[crCV]/x ? ( 'opaque', 'size_t' )
+            : 'opaque'
+    } @args;
     my $fn = $api->function( $symbol,
         [ @types, 'record(Math::RiceMath::Diamond::FFI::Detail)*' ] => 'sint32' );
     return sub {
@@ -84,7 +83,6 @@ sub make {
             }
             array_arg( $arg, $format, \@given, [ \@native, \@buffers, \@outputs ] );
         }
-        croak 'too many arguments' if @given;
         my $detail = Math::RiceMath::Diamond::FFI::Detail->new;
         Math::RiceMath::Diamond::Error::check( $fn->call( @native, $detail ), $detail );
         finish( $_, $format ) for @outputs;
@@ -131,8 +129,7 @@ Math::RiceMath::Diamond::FFI - internal Platypus loader and ABI records
 
 =head1 DESCRIPTION
 
-Uses C<RICEMATH_DIAMOND_LIB> when set, otherwise the repository's
-C<target/release/libricemath_diamond_capi.so> (C<.dylib> on macOS).
-Each call owns its buffers and error detail. Record layouts follow the C header.
+C<RICEMATH_DIAMOND_LIB> overrides the repository release library path.
+Each call owns its buffers and C error record.
 
 =cut
