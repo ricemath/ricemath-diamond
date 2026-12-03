@@ -549,7 +549,7 @@ mod tests {
             .filter(|l| l.starts_with("export!("))
             .filter_map(|l| l.split(", rm_diamond_").nth(1)?.split(',').next())
             .collect();
-        assert_eq!(exported.len(), 23);
+        assert_eq!(exported.len(), 28);
         for (c, name) in exported.iter().zip(FUNCTION_NAMES) {
             assert_eq!(*c, name.to_str().unwrap());
         }
