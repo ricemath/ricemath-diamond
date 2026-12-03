@@ -99,13 +99,9 @@ func eigenLower[T Float](d int, a []Complex[T], values []T, vectors, work []Comp
 		}
 	}
 	if vectors != nil {
+		clear(vectors[:d*d])
 		for i := 0; i < d; i++ {
-			for j := 0; j < d; j++ {
-				vectors[i*d+j] = ComplexZero[T]()
-				if i == j {
-					vectors[i*d+j] = ComplexOne[T]()
-				}
-			}
+			vectors[i*d+i] = ComplexOne[T]()
 		}
 	}
 	if m <= 0 {
