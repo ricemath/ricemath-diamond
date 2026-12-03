@@ -124,7 +124,7 @@ func TestPsdSqrtSquaresBackAndCutoff(t *testing.T) {
 			}
 		}
 		s32 := zeros[float32](4)
-		a32 := cm(args[float32]("-"))
+		a32 := make([]Complex[float32], 0, len(a))
 		for _, z := range a {
 			a32 = append(a32, NewComplex(float32(z.Re), float32(z.Im)))
 		}
