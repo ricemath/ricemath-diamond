@@ -1,9 +1,10 @@
 package diamond
 
 import (
-	"github.com/ricemath/ricemath-diamond-rust/go/internal/fixture"
 	"math"
 	"testing"
+
+	"github.com/ricemath/ricemath-diamond-rust/go/internal/fixture"
 )
 
 func scalarResult[T Float](v T, err error) ([]T, error) { return []T{v}, err }
@@ -50,17 +51,16 @@ func TestTraceNormOperatorNormHelstromSuccessSchattenNormStateFidelityReplay(t *
 func TestTraceNormErrorsFollowArgumentOrder(t *testing.T) {
 	bad, good := []Complex[float64]{{Re: math.NaN()}}, []Complex[float64]{{Re: 1}}
 	for _, c := range []struct {
-		name  string
-		value float64
-		err   error
+		name string
+		err  error
 	}{
-		{"d", 0, resultError(TraceNorm(0, bad))},
-		{"a", 0, resultError(TraceNorm(1, bad))},
-		{"d", 0, resultError(HelstromSuccess(0, math.NaN(), bad, bad))},
-		{"prior", 0, resultError(HelstromSuccess(1, math.NaN(), bad, bad))},
-		{"rho", 0, resultError(HelstromSuccess(1, 0.5, bad, bad))},
-		{"sigma", 0, resultError(HelstromSuccess(1, 0.5, good, bad))},
-		{"a", 0, resultError(SchattenNorm(1, bad, math.NaN()))},
+		{"d", resultError(TraceNorm(0, bad))},
+		{"a", resultError(TraceNorm(1, bad))},
+		{"d", resultError(HelstromSuccess(0, math.NaN(), bad, bad))},
+		{"prior", resultError(HelstromSuccess(1, math.NaN(), bad, bad))},
+		{"rho", resultError(HelstromSuccess(1, 0.5, bad, bad))},
+		{"sigma", resultError(HelstromSuccess(1, 0.5, good, bad))},
+		{"a", resultError(SchattenNorm(1, bad, math.NaN()))},
 	} {
 		if !errorMatches("InvalidInput:"+c.name, c.err) {
 			t.Fatal(c.name, c.err)
