@@ -29,7 +29,7 @@ def test_example_matches_python_and_c_documents() -> None:
     c_document = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
     assert expected == expected_output(c_document, "capi/examples/example.c")
     completed = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
         capture_output=True,
         text=True,
