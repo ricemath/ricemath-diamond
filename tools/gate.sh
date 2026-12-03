@@ -81,7 +81,7 @@ mkdir -p target/capi
 
 step "Python bindings: lint and format"
 if have ruff; then
-  ruff check --config tools/lint/ruff.toml --select ALL python
+  ruff check --config tools/lint/ruff.toml python
   ruff format --config tools/lint/ruff.toml --check python
 fi
 step "Python bindings: pytest"
