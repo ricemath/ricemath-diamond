@@ -6,3 +6,5 @@ Confirmed missing export test fails against baseline. Added Python APIs, missing
 Added table-driven input cases; direct Rust bit capture needs the shared target rlib path. Strict lint requires executable test module, avoiding a new package file.
 Captured Rust core f64/f32 outputs and added 68 bit comparisons plus 12 error cases. Running focused pytest and strict Ruff checks.
 Focused suite passes 80 tests in 0.22 seconds; finishing strict lint cleanup before full gate.
+Fixed a test-only struct format typo introduced during lint cleanup. Strict Ruff and focused tests rerun; full gate is running.
+Fixed generator line length and added u32 overflow rejection with four edge tests. Focused suite now has 84 cases.

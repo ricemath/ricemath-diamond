@@ -107,7 +107,11 @@ def _convert(
         if kind == "size" and item.endswith("_len"):
             c_args.append(lengths[item[:-4]])
         elif kind in {"size", "u32"}:
-            c_args.append(int(bound[item]))
+            value = int(bound[item])
+            if kind == "u32" and not 0 <= value < 1 << 32:
+                message = f"{item} must fit uint32_t"
+                raise OverflowError(message)
+            c_args.append(value)
         elif kind == "real":
             c_args.append(float(bound[item]))
         elif item not in bound:
