@@ -25,12 +25,8 @@ func docsExampleFailures(doc, source string) []string {
 	var failures []string
 	var output strings.Builder
 	for _, example := range examples {
-		code := strings.TrimSuffix(example[2], "\n")
-		lines := strings.Split(code, "\n")
-		for i, line := range lines {
-			lines[i] = strings.TrimPrefix(line, "\t")
-		}
-		if !strings.Contains(doc, "```go\n"+strings.Join(lines, "\n")+"\n```") {
+		code := strings.TrimPrefix(strings.ReplaceAll(example[2], "\n\t", "\n"), "\t")
+		if !strings.Contains(doc, "```go\n"+code+"```") {
 			failures = append(failures, "docs/go.md: missing code block for "+example[1])
 		}
 		for _, line := range strings.Split(strings.TrimSuffix(example[3], "\n"), "\n") {

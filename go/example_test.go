@@ -31,9 +31,7 @@ func ExampleChoiFromKraus() {
 }
 
 func ExampleHermitianEigenvalues() {
-	a := []diamond.Complex[float64]{
-		{Re: -0.3651694357395172, Im: 0.0},
-	}
+	a := []diamond.Complex[float64]{{Re: -0.3651694357395172}}
 	values := make([]float64, 1)
 	if err := diamond.HermitianEigenvalues(1, a, values); err != nil {
 		panic(err)
@@ -44,9 +42,7 @@ func ExampleHermitianEigenvalues() {
 }
 
 func ExampleTraceNorm() {
-	a := []diamond.Complex[float64]{
-		{Re: 1.3431483507156372, Im: 0.0},
-	}
+	a := []diamond.Complex[float64]{{Re: 1.3431483507156372}}
 	value, err := diamond.TraceNorm(1, a)
 	if err != nil {
 		panic(err)
