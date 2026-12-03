@@ -47,6 +47,55 @@ my @functions = (
     [ 'qubit_ptm_discrimination',                  'R r+ r' ],
 );
 
+# Parameter names of each C function, in C order (the status of the C library counts them).
+my @c_params = (
+    'n c c_len out',                              'n p p_len q q_len out',
+    'a a_len b b_len out',                        'd p q out',
+    'phases phases_len out',                      'u u_len v v_len out',
+    'prior phases phases_len out',                'prior u u_len v v_len out',
+    'd a a_len values values_len',                'd a a_len values values_len vectors vectors_len',
+    'd a a_len out out_len',                      'd a a_len out',
+    'd a a_len out',                              'd prior rho rho_len sigma sigma_len out',
+    'd_in d_out kraus kraus_len out out_len',     'd u u_len out out_len',
+    'd_in d_out j j_len out out_len',             'd_in d_out j j_len out',
+    'd_in d_out j1 j1_len j2 j2_len out',         'd_in d_out j j_len sigma sigma_len out',
+    'd_in d_out j j_len ket ket_len out',         'n j j_len out out_len',
+    'd j j_len out',                              'd a a_len p out',
+    'd rho rho_len sigma sigma_len out',          'd p p_len q q_len out',
+    'd p q out',                                  'd p p_len out out_len',
+    'n j j_len out out_len',                      'd j j_len out',
+    'n j j_len out',                              'phases phases_len copies out',
+    'prior phases phases_len copies out',         'phases phases_len out',
+    'prior n p p_len q q_len out',                'prior d p q out',
+    'prior a a_len b b_len out',
+);
+
+# Parameter names of the transport order (PARAMS of wasm/src/lib.rs), which the native status counts.
+my @t_params = (
+    'n c',                'n p q',          'a b',                'd p q',
+    'phases',             'u v',            'prior phases',        'prior u v',
+    'd a',                'd a',            'd a',                 'd a',
+    'd a',                'd prior rho sigma', 'd_in d_out kraus', 'd u',
+    'd_in d_out j',       'd_in d_out j',   'd_in d_out j1 j2',    'd_in d_out j sigma',
+    'd_in d_out j ket',   'n j',            'd j',                 'd p a',
+    'd rho sigma',        'd p q',          'd p q',               'd p',
+    'n j',                'd j',            'n j',                 'copies phases',
+    'prior copies phases', 'phases',        'prior n p q',         'prior d p q',
+    'prior a b',
+);
+
+# Status of the C library as the native producer writes it: the kind, plus 256 times the
+# 1-based position of the named argument in the transport order, when it has one there.
+sub logical_status {
+    my ( $id, $status ) = @_;
+    my $at = $status >> 8;
+    return $status if !$at;
+    my @c    = split /\s+/x, $c_params[$id];
+    my @t    = split /\s+/x, $t_params[$id];
+    my ($ix) = grep { $t[$_] eq $c[ $at - 1 ] } 0 .. $#t;
+    return ( $status & 255 ) + ( defined $ix ? 256 * ( $ix + 1 ) : 0 );
+}
+
 sub from_bits {
     my ($hex) = @_;
     croak "invalid transport bits: $hex" if $hex !~ /\A[0-9a-f]{16}\z/x;
@@ -128,7 +177,7 @@ sub replay_row {
     if ( !$ok ) {
         my $error = $@;
         croak $error if !blessed($error) || !$error->isa('Math::RiceMath::Diamond::Error');
-        $got_status = $error->status;
+        $got_status = logical_status( $id, $error->status );
         $got_field  = length $error->field ? $error->field : '-';
     }
     my @why;
