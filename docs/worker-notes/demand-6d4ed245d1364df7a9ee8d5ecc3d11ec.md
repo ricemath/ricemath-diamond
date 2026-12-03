@@ -8,3 +8,4 @@ Captured Rust core f64/f32 outputs and added 68 bit comparisons plus 12 error ca
 Focused suite passes 80 tests in 0.22 seconds; finishing strict lint cleanup before full gate.
 Fixed a test-only struct format typo introduced during lint cleanup. Strict Ruff and focused tests rerun; full gate is running.
 Fixed generator line length and added u32 overflow rejection with four edge tests. Focused suite now has 84 cases.
+Gate reached C lint; split added smoke checks into separate functions to meet existing 80-line function limit.
