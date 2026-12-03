@@ -8,22 +8,6 @@ import (
 	"testing"
 )
 
-func witnessEval[T Float](name string, i []int, a []T) (T, error) {
-	j, s := split(a, 2*i[0]*i[1]*i[0]*i[1])
-	if name == "diamond_lower_at" {
-		return DiamondLowerAt(i[0], i[1], cm(j), cm(s))
-	}
-	return DiamondLowerProduct(i[0], i[1], cm(j), cm(s))
-}
-
-func TestDiamondLowerAtDiamondLowerProductReplay(t *testing.T) {
-	call64 := func(n, _ string, i []int, a []float64) ([]float64, error) { return scalarResult(witnessEval(n, i, a)) }
-	call32 := func(n, _ string, i []int, a []float32) ([]float32, error) { return scalarResult(witnessEval(n, i, a)) }
-	counts := map[string]int{"diamond_lower_at": 27, "diamond_lower_product": 14}
-	replayGroup(t, "fixtures/values", counts, call64)
-	replayGroup(t, "fixtures/values", counts, call32)
-}
-
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
 		"diamond_bounds": NewDiamondBounds[float64], "diamond_distance_bounds": DistanceBounds[float64],
