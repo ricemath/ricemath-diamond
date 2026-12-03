@@ -105,6 +105,25 @@ int32_t rm_diamond_dephasing_diamond(size_t d, double p, double q, double *out, 
 int32_t rm_diamond_dephasing_diamond_f32(size_t d, float p, float q, float *out, rm_diamond_error_detail *detail);
 int32_t rm_diamond_weyl_channel_choi(size_t d, const double *p, size_t p_len, rm_diamond_complex *out, size_t out_len, rm_diamond_error_detail *detail);
 int32_t rm_diamond_weyl_channel_choi_f32(size_t d, const float *p, size_t p_len, rm_diamond_complex_f32 *out, size_t out_len, rm_diamond_error_detail *detail);
+/* C group: Python part 2 additions */
+int32_t rm_diamond_pauli_transfer_matrix(size_t n, const rm_diamond_complex *j, size_t j_len, double *out, size_t out_len, rm_diamond_error_detail *detail);
+int32_t rm_diamond_pauli_transfer_matrix_f32(size_t n, const rm_diamond_complex_f32 *j, size_t j_len, float *out, size_t out_len, rm_diamond_error_detail *detail);
+int32_t rm_diamond_process_fidelity(size_t d, const rm_diamond_complex *j, size_t j_len, double *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_process_fidelity_f32(size_t d, const rm_diamond_complex_f32 *j, size_t j_len, float *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_unitarity(size_t n, const rm_diamond_complex *j, size_t j_len, double *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_unitarity_f32(size_t n, const rm_diamond_complex_f32 *j, size_t j_len, float *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_unitary_diamond_copies_from_phases(const double *phases, size_t phases_len, uint32_t copies, double *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_unitary_diamond_copies_from_phases_f32(const float *phases, size_t phases_len, uint32_t copies, float *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_unitary_discrimination_copies_from_phases(double prior, const double *phases, size_t phases_len, uint32_t copies, double *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_unitary_discrimination_copies_from_phases_f32(float prior, const float *phases, size_t phases_len, uint32_t copies, float *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_copies_for_perfect_discrimination(const double *phases, size_t phases_len, uint32_t *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_copies_for_perfect_discrimination_f32(const float *phases, size_t phases_len, uint32_t *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_pauli_channel_discrimination(double prior, size_t n, const double *p, size_t p_len, const double *q, size_t q_len, double *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_pauli_channel_discrimination_f32(float prior, size_t n, const float *p, size_t p_len, const float *q, size_t q_len, float *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_depolarizing_discrimination(double prior, size_t d, double p, double q, double *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_depolarizing_discrimination_f32(float prior, size_t d, float p, float q, float *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_qubit_ptm_discrimination(double prior, const double *a, size_t a_len, const double *b, size_t b_len, double *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_qubit_ptm_discrimination_f32(float prior, const float *a, size_t a_len, const float *b, size_t b_len, float *out, rm_diamond_error_detail *detail);
 int32_t rm_diamond_error_kind(int32_t code);
 const char *rm_diamond_error_kind_name(int32_t code);
 const char *rm_diamond_version(void);

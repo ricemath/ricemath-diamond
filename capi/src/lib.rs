@@ -213,13 +213,17 @@ fn run(f: impl FnOnce() -> Result<(), Fail>, inputs: &[&str]) -> Result<(), Faul
     }
 }
 macro_rules! ty {
-    (size, $t:ty) => { usize }; (real, $t:ty) => { $t };
+    (size, $t:ty) => { usize }; (u32, $t:ty) => { u32 };
+    (out_u32, $t:ty) => { *mut u32 }; (real, $t:ty) => { $t };
     (in_real, $t:ty) => { *const $t }; (out_real, $t:ty) => { *mut $t };
     (in_complex, $t:ty) => { *const RmDiamondComplex<$t> };
     (out_complex, $t:ty) => { *mut RmDiamondComplex<$t> };
     (out_bounds, $t:ty) => { *mut RmDiamondBounds<$t> };
 }
 macro_rules! is_null {
+    (u32, $a:ident) => {
+        false
+    };
     (size, $a:ident) => {
         false
     };
@@ -593,6 +597,54 @@ export!("Fidelity of two states.", rm_diamond_state_fidelity, rm_diamond_state_f
 export!("Weyl channel diamond distance.", rm_diamond_weyl_channel_diamond, rm_diamond_weyl_channel_diamond_f32, weyl, (d: size, p: in_real, p_len: size, q: in_real, q_len: size, out: out_real));
 export!("Dephasing diamond distance.", rm_diamond_dephasing_diamond, rm_diamond_dephasing_diamond_f32, dephasing, (d: size, p: real, q: real, out: out_real));
 export!("Choi matrix of a Weyl channel.", rm_diamond_weyl_channel_choi, rm_diamond_weyl_channel_choi_f32, weyl_choi, (d: size, p: in_real, p_len: size, out: out_complex, out_len: size));
+// C group: Python part 2 additions
+unsafe fn pauli_transfer_matrix<T: Float>(
+    n: usize,
+    j: *const RmDiamondComplex<T>,
+    j_len: usize,
+    out: *mut T,
+    out_len: usize,
+) -> Result<(), Fail> {
+    inputs!(j, j_len);
+    let mut work = [T::ZERO; RM_DIAMOND_MAX_ENTRIES];
+    ricemath_diamond::twirl::pauli_transfer_matrix(n, j, room(&mut work, out_len))?;
+    // SAFETY: core validation established capacity for 16^n entries; work is distinct storage.
+    unsafe { core::ptr::copy_nonoverlapping(work.as_ptr(), out, 1 << (4 * n)) };
+    Ok(())
+}
+macro_rules! twirl_scalar {
+    ($name:ident, $dimension:ident) => {
+        unsafe fn $name<T: Float>(
+            $dimension: usize,
+            j: *const RmDiamondComplex<T>,
+            j_len: usize,
+            out: *mut T,
+        ) -> Result<(), Fail> {
+            inputs!(j, j_len);
+            let value = ricemath_diamond::twirl::$name($dimension, j)?;
+            // SAFETY: caller guarantees aligned output writable for one value.
+            unsafe { out.write(value) };
+            Ok(())
+        }
+    };
+}
+twirl_scalar!(process_fidelity, d);
+twirl_scalar!(unitarity, n);
+adapter!(unitary_diamond_copies_from_phases, (phases: in_real, phases_len: size, copies: u32, out: out_real), out, ricemath_diamond::discrim::unitary_diamond_copies_from_phases(reals!(phases, phases_len), copies));
+adapter!(unitary_discrimination_copies_from_phases, (prior: real, phases: in_real, phases_len: size, copies: u32, out: out_real), out, ricemath_diamond::discrim::unitary_discrimination_copies_from_phases(prior, reals!(phases, phases_len), copies));
+adapter!(copies_for_perfect_discrimination, (phases: in_real, phases_len: size, out: out_u32), out, ricemath_diamond::discrim::copies_for_perfect_discrimination(reals!(phases, phases_len)));
+adapter!(pauli_channel_discrimination, (prior: real, n: size, p: in_real, p_len: size, q: in_real, q_len: size, out: out_real), out, ricemath_diamond::discrim::pauli_channel_discrimination(prior, n, reals!(p, p_len), reals!(q, q_len)));
+adapter!(depolarizing_discrimination, (prior: real, d: size, p: real, q: real, out: out_real), out, ricemath_diamond::discrim::depolarizing_discrimination(prior, d, p, q));
+adapter!(qubit_ptm_discrimination, (prior: real, a: in_real, a_len: size, b: in_real, b_len: size, out: out_real), out, ricemath_diamond::discrim::qubit_ptm_discrimination(prior, reals!(a, a_len), reals!(b, b_len)));
+export!("Pauli transfer matrix.", rm_diamond_pauli_transfer_matrix, rm_diamond_pauli_transfer_matrix_f32, pauli_transfer_matrix, (n: size, j: in_complex, j_len: size, out: out_real, out_len: size));
+export!("Process fidelity.", rm_diamond_process_fidelity, rm_diamond_process_fidelity_f32, process_fidelity, (d: size, j: in_complex, j_len: size, out: out_real));
+export!("Unitarity.", rm_diamond_unitarity, rm_diamond_unitarity_f32, unitarity, (n: size, j: in_complex, j_len: size, out: out_real));
+export!("Unitary diamond copies from phases.", rm_diamond_unitary_diamond_copies_from_phases, rm_diamond_unitary_diamond_copies_from_phases_f32, unitary_diamond_copies_from_phases, (phases: in_real, phases_len: size, copies: u32, out: out_real));
+export!("Unitary discrimination copies from phases.", rm_diamond_unitary_discrimination_copies_from_phases, rm_diamond_unitary_discrimination_copies_from_phases_f32, unitary_discrimination_copies_from_phases, (prior: real, phases: in_real, phases_len: size, copies: u32, out: out_real));
+export!("Copies for perfect discrimination.", rm_diamond_copies_for_perfect_discrimination, rm_diamond_copies_for_perfect_discrimination_f32, copies_for_perfect_discrimination, (phases: in_real, phases_len: size, out: out_u32));
+export!("Pauli channel discrimination.", rm_diamond_pauli_channel_discrimination, rm_diamond_pauli_channel_discrimination_f32, pauli_channel_discrimination, (prior: real, n: size, p: in_real, p_len: size, q: in_real, q_len: size, out: out_real));
+export!("Depolarizing discrimination.", rm_diamond_depolarizing_discrimination, rm_diamond_depolarizing_discrimination_f32, depolarizing_discrimination, (prior: real, d: size, p: real, q: real, out: out_real));
+export!("Qubit ptm discrimination.", rm_diamond_qubit_ptm_discrimination, rm_diamond_qubit_ptm_discrimination_f32, qubit_ptm_discrimination, (prior: real, a: in_real, a_len: size, b: in_real, b_len: size, out: out_real));
 /// Returns the kind from an encoded error.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_diamond_error_kind(code: i32) -> i32 {

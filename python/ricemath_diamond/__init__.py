@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Pure-Python ctypes bindings over the ricemath-diamond C library (part 1)."""
+"""Pure-Python ctypes bindings over the ricemath-diamond C library."""
 
 from __future__ import annotations
 
@@ -31,4 +31,4 @@ __all__ = [
     "__version__",
     "check",
 ]
-__all__.extend(FUNCTIONS)
+__all__ += list(FUNCTIONS)
