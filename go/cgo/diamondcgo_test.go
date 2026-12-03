@@ -1,0 +1,197 @@
+//go:build cgo
+
+package diamondcgo
+
+import (
+ "errors"
+ "fmt"
+ "math"
+ "reflect"
+ "strconv"
+ "strings"
+ "sync"
+ "testing"
+
+ diamond "github.com/ricemath/ricemath-diamond-rust/go"
+ "github.com/ricemath/ricemath-diamond-rust/go/internal/fixture"
+)
+
+type functions struct { go64, c64, go32, c32 any }
+var covered = map[string]functions{
+"pauli_diagonal_diamond": {diamond.PauliDiagonalDiamond[float64], PauliDiagonalDiamond, diamond.PauliDiagonalDiamond[float32], PauliDiagonalDiamondF32},
+"pauli_channel_diamond": {diamond.PauliChannelDiamond[float64], PauliChannelDiamond, diamond.PauliChannelDiamond[float32], PauliChannelDiamondF32},
+"qubit_ptm_diamond": {diamond.QubitPtmDiamond[float64], QubitPtmDiamond, diamond.QubitPtmDiamond[float32], QubitPtmDiamondF32},
+"depolarizing_diamond": {diamond.DepolarizingDiamond[float64], DepolarizingDiamond, diamond.DepolarizingDiamond[float32], DepolarizingDiamondF32},
+"unitary_diamond_from_phases": {diamond.UnitaryDiamondFromPhases[float64], UnitaryDiamondFromPhases, diamond.UnitaryDiamondFromPhases[float32], UnitaryDiamondFromPhasesF32},
+"unitary_diamond_qubit": {diamond.UnitaryDiamondQubit[float64], UnitaryDiamondQubit, diamond.UnitaryDiamondQubit[float32], UnitaryDiamondQubitF32},
+"unitary_discrimination_from_phases": {diamond.UnitaryDiscriminationFromPhases[float64], UnitaryDiscriminationFromPhases, diamond.UnitaryDiscriminationFromPhases[float32], UnitaryDiscriminationFromPhasesF32},
+"unitary_discrimination_qubit": {diamond.UnitaryDiscriminationQubit[float64], UnitaryDiscriminationQubit, diamond.UnitaryDiscriminationQubit[float32], UnitaryDiscriminationQubitF32},
+"hermitian_eigenvalues": {diamond.HermitianEigenvalues[float64], HermitianEigenvalues, diamond.HermitianEigenvalues[float32], HermitianEigenvaluesF32},
+"hermitian_eigen": {diamond.HermitianEigen[float64], HermitianEigen, diamond.HermitianEigen[float32], HermitianEigenF32},
+"psd_sqrt": {diamond.PsdSqrt[float64], PsdSqrt, diamond.PsdSqrt[float32], PsdSqrtF32},
+"trace_norm": {diamond.TraceNorm[float64], TraceNorm, diamond.TraceNorm[float32], TraceNormF32},
+"operator_norm": {diamond.OperatorNorm[float64], OperatorNorm, diamond.OperatorNorm[float32], OperatorNormF32},
+"helstrom_success": {diamond.HelstromSuccess[float64], HelstromSuccess, diamond.HelstromSuccess[float32], HelstromSuccessF32},
+"choi_from_kraus": {diamond.ChoiFromKraus[float64], ChoiFromKraus, diamond.ChoiFromKraus[float32], ChoiFromKrausF32},
+"choi_of_unitary": {diamond.ChoiOfUnitary[float64], ChoiOfUnitary, diamond.ChoiOfUnitary[float32], ChoiOfUnitaryF32},
+"choi_output_trace": {diamond.ChoiOutputTrace[float64], ChoiOutputTrace, diamond.ChoiOutputTrace[float32], ChoiOutputTraceF32},
+"diamond_bounds": {diamond.NewDiamondBounds[float64], NewDiamondBounds, diamond.NewDiamondBounds[float32], NewDiamondBoundsF32},
+"diamond_distance_bounds": {diamond.DistanceBounds[float64], DistanceBounds, diamond.DistanceBounds[float32], DistanceBoundsF32},
+"diamond_lower_at": {diamond.LowerAt[float64], LowerAt, diamond.LowerAt[float32], LowerAtF32},
+"diamond_lower_product": {diamond.LowerProduct[float64], LowerProduct, diamond.LowerProduct[float32], LowerProductF32},
+"pauli_twirl": {diamond.PauliTwirl[float64], PauliTwirl, diamond.PauliTwirl[float32], PauliTwirlF32},
+"average_gate_fidelity": {diamond.AverageGateFidelity[float64], AverageGateFidelity, diamond.AverageGateFidelity[float32], AverageGateFidelityF32},
+}
+
+func numbers(s string) []float64 {
+ v, err := fixture.Floats(s, ";")
+ if err != nil { panic(err) }
+ return v
+}
+func integer(s string) int { v, err := strconv.Atoi(s); if err != nil { panic(err) }; return v }
+func complexes(a []float64) []diamond.Complex[float64] {
+ z := make([]diamond.Complex[float64], len(a)/2)
+ for i := range z { z[i] = diamond.NewComplex(a[2*i], a[2*i+1]) }; return z
+}
+func cut(a []float64, n int) ([]float64, []float64) { n = min(n,len(a)); return a[:n], a[n:] }
+func flatten(v reflect.Value) []float64 {
+ switch v.Kind() {
+ case reflect.Float32, reflect.Float64: return []float64{v.Float()}
+ case reflect.Struct: return append(flatten(v.Field(0)), flatten(v.Field(1))...)
+ case reflect.Slice:
+  var out []float64
+  for i:=0; i<v.Len(); i++ { out=append(out,flatten(v.Index(i))...) }; return out
+ default: panic("unexpected result")
+ }
+}
+func convert(v reflect.Value, t reflect.Type) reflect.Value {
+ if v.Type().ConvertibleTo(t) { return v.Convert(t) }
+ out:=reflect.New(t).Elem()
+ switch t.Kind() {
+ case reflect.Slice:
+  out=reflect.MakeSlice(t,v.Len(),v.Len())
+  for i:=0;i<v.Len();i++ { out.Index(i).Set(convert(v.Index(i),t.Elem())) }
+ case reflect.Struct:
+  for i:=0;i<v.NumField();i++ { out.Field(i).Set(convert(v.Field(i),t.Field(i).Type)) }
+ default: panic("unexpected input")
+ }; return out
+}
+// call adapts fixture argument shapes to either precision and either implementation.
+func call(name string, f any, ints string, a []float64) ([]float64,error) {
+ var d,e int
+ if ints!="-" { p:=strings.Split(ints,";"); d=integer(p[0]); if len(p)>1 { e=integer(p[1]) } }
+ z:=complexes(a)
+ matrix:=make([]diamond.Complex[float64],256)
+ values:=make([]float64,256)
+ var in []any
+ output,n := -1,0
+ switch name {
+ case "pauli_diagonal_diamond": in=[]any{d,a}
+ case "pauli_channel_diamond": x,y:=cut(a,1<<(2*d)); in=[]any{d,x,y}
+ case "qubit_ptm_diamond": x,y:=cut(a,3); in=[]any{x,y}
+ case "depolarizing_diamond": in=[]any{d,a[0],a[1]}
+ case "unitary_diamond_from_phases": in=[]any{a}
+ case "unitary_discrimination_from_phases": in=[]any{a[0],a[1:]}
+ case "unitary_diamond_qubit": x,y:=cut(a,8); in=[]any{complexes(x),complexes(y)}
+ case "unitary_discrimination_qubit": x,y:=cut(a[1:],8); in=[]any{a[0],complexes(x),complexes(y)}
+ case "trace_norm","operator_norm","average_gate_fidelity": in=[]any{d,z}
+ case "helstrom_success": x,y:=cut(a[1:],2*d*d); in=[]any{d,a[0],complexes(x),complexes(y)}
+ case "hermitian_eigenvalues": in=[]any{d,z,values}; output,n=2,min(d,16)
+ case "hermitian_eigen": in=[]any{d,z,values,matrix}; output,n=2,min(d,16)
+ case "psd_sqrt": in=[]any{d,z,matrix}; output,n=2,min(d,16)*min(d,16)
+ case "choi_from_kraus": in=[]any{d,e,z,matrix}; output,n=3,min(d*e,16)*min(d*e,16)
+ case "choi_of_unitary": in=[]any{d,z,matrix}; output,n=2,min(d*d,16)*min(d*d,16)
+ case "choi_output_trace": in=[]any{d,e,z,matrix}; output,n=3,min(d,16)*min(d,16)
+ case "diamond_bounds": in=[]any{d,e,z}
+ case "diamond_distance_bounds": x,y:=cut(a,2*d*d*e*e); in=[]any{d,e,complexes(x),complexes(y)}
+ case "diamond_lower_at","diamond_lower_product": x,y:=cut(a,2*d*d*e*e); in=[]any{d,e,complexes(x),complexes(y)}
+ case "pauli_twirl": in=[]any{d,z,values}; output,n=2,1<<(2*d)
+ default: panic(name)
+ }
+ fn:=reflect.ValueOf(f); args:=make([]reflect.Value,len(in))
+ for i,v:=range in { args[i]=convert(reflect.ValueOf(v),fn.Type().In(i)) }
+ out:=fn.Call(args); last:=out[len(out)-1]
+ if !last.IsNil() { return nil,last.Interface().(error) }
+ if output>=0 { return flatten(args[output].Slice(0,n)),nil }
+ return flatten(out[0]),nil
+}
+func errorKind(err error) string {
+ if err==nil { return "-" }
+ var input *diamond.InvalidInputError
+ var noValue *diamond.NoValueError
+ if errors.As(err,&input) { if input.Reason=="" { return "missing reason" }; return "InvalidInput:"+input.Name }
+ if errors.As(err,&noValue) { return "NoValue" }
+ return err.Error()
+}
+
+// Given all ABI fixture rows, both implementations must meet the oracle and pairwise bounds.
+func TestAgreement(t *testing.T) {
+ for _, precision:=range []int{64,32} {
+  t.Run(fmt.Sprint(precision),func(t *testing.T) {
+   file,eps:="values.tsv",0x1p-52
+   if precision==32 { file,eps="values_f32.tsv",0x1p-23 }
+   table,err:=fixture.Read("../../tests/fixtures/"+file); if err!=nil { t.Fatal(err) }
+   counts:=map[string]int{}; equal,good:=0,0
+   for _,row:=range table.Rows {
+    name:=row[table.Col("function")]; fs,ok:=covered[name]; if !ok { continue }; counts[name]++
+    t.Run(name+"/"+strings.Join(row[1:4],"/"),func(t *testing.T) {
+     g,c:=fs.go64,fs.c64; if precision==32 { g,c=fs.go32,fs.c32 }
+     a,i:=numbers(row[table.Col("args")]),row[table.Col("ints")]
+     x,ge:=call(name,g,i,a); y,ce:=call(name,c,i,a)
+     want:=row[table.Col("error")]
+     if errorKind(ge)!=want || errorKind(ce)!=want { t.Fatalf("want %s; Go %v; cgo %v",want,ge,ce) }
+     if want!="-" { return }
+     oracle:=numbers(row[table.Col("o")]); bound:=numbers(row[table.Col("k")])[0]*eps*numbers(row[table.Col("scale")])[0]
+     if len(x)!=len(oracle)||len(y)!=len(oracle) { t.Fatal("result length") }
+     bits:=true
+     for j,o:=range oracle {
+      if !(math.Abs(x[j]-o)<=bound && math.Abs(y[j]-o)<=bound && math.Abs(x[j]-y[j])<=2*bound) { t.Errorf("entry %d Go %g cgo %g oracle %g bound %g",j,x[j],y[j],o,bound) }
+      bits=bits && math.Float64bits(x[j])==math.Float64bits(y[j])
+     }
+     good++; if bits { equal++ }
+    })
+   }
+   for name:=range covered { if counts[name]==0 { t.Error("no rows",name) } }
+   t.Logf("equal bits: %d/%d value rows; %d functions",equal,good,len(counts))
+  })
+ }
+}
+
+// Given eight simultaneous callers, each must retain its own result and error details.
+func TestConcurrentCalls(t *testing.T) {
+ var wg sync.WaitGroup
+ for g:=0;g<8;g++ { wg.Add(1); go func(g int) {
+  defer wg.Done()
+  for k:=0;k<20;k++ {
+   if g%2==0 {
+    y,err:=DepolarizingDiamond(g+1,0,0)
+    if err!=nil || math.Float64bits(y)!=0 { t.Errorf("caller %d: %g %v",g,y,err) }
+   } else {
+    var ge,ce error
+    switch g {
+    case 1: _,ge=diamond.DepolarizingDiamond[float64](-1,0,0); _,ce=DepolarizingDiamond(-1,0,0)
+    case 3: _,ge=diamond.UnitaryDiscriminationFromPhases[float64](-1,nil); _,ce=UnitaryDiscriminationFromPhases(-1,nil)
+    case 5: _,ge=diamond.TraceNorm[float64](1,nil); _,ce=TraceNorm(1,nil)
+    case 7: ge=diamond.PsdSqrt[float64](1,[]diamond.Complex[float64]{{Re:1}},nil); ce=PsdSqrt(1,[]diamond.Complex[float64]{{Re:1}},nil)
+    }
+    if errorKind(ce)!=errorKind(ge) || errorKind(ce)=="-" { t.Errorf("caller %d: Go %v cgo %v",g,ge,ce) }
+   }
+  }
+ }(g) }; wg.Wait()
+}
+func firstGood(b *testing.B,name string) ([]float64,string) {
+ b.Helper(); table,err:=fixture.Read("../../tests/fixtures/values.tsv"); if err!=nil { b.Fatal(err) }
+ for _,r:=range table.Rows { if r[table.Col("function")]==name && r[table.Col("error")]=="-" { return numbers(r[table.Col("args")]),r[table.Col("ints")] } }; b.Fatal("missing fixture"); return nil,""
+}
+func benchPhases(b *testing.B,f func(float64,[]float64)(float64,error)) {
+ a,_:=firstGood(b,"unitary_discrimination_from_phases"); b.ResetTimer()
+ for i:=0;i<b.N;i++ { if _,err:=f(a[0],a[1:]);err!=nil { b.Fatal(err) } }
+}
+func benchChoi(b *testing.B,f func(int,int,[]diamond.Complex[float64],[]diamond.Complex[float64])error) {
+ a,ints:=firstGood(b,"choi_from_kraus"); p:=strings.Split(ints,";"); d,e:=integer(p[0]),integer(p[1]); z:=complexes(a); out:=make([]diamond.Complex[float64],d*d*e*e); b.ResetTimer()
+ for i:=0;i<b.N;i++ { if err:=f(d,e,z,out);err!=nil { b.Fatal(err) } }
+}
+func BenchmarkUnitaryDiscriminationFromPhasesGo(b *testing.B) { benchPhases(b,diamond.UnitaryDiscriminationFromPhases[float64]) }
+func BenchmarkUnitaryDiscriminationFromPhasesCgo(b *testing.B) { benchPhases(b,UnitaryDiscriminationFromPhases) }
+func BenchmarkChoiFromKrausGo(b *testing.B) { benchChoi(b,diamond.ChoiFromKraus[float64]) }
+func BenchmarkChoiFromKrausCgo(b *testing.B) { benchChoi(b,ChoiFromKraus) }
