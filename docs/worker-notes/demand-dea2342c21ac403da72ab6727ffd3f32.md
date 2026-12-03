@@ -5,3 +5,4 @@ The retained failure comes from the Python gate step: it neither generates the t
 All 1,092 transcript rows replay exactly; the Python suite passed in 0.78 s. Unsetting the variable reproduces both retained failures with the required diagnostic. Added a regression for that diagnostic and adjusted its exception assertion for ruff.
 Focused validation now passes: 87 Python tests in 0.75 s; ruff check and format pass. The full gate is running and has passed fixture, spec, Rust formatting, clippy, and lint-standard checks.
 The full gate has reached workspace Rust tests after passing C, JavaScript, Python, and shell lint steps. No replay or native changes are needed beyond supplying the required transcript.
+Workspace Rust tests and validation-report comparison pass. The full gate is now compiling and testing no_std mode; the Python fix remains limited to transcript setup and the missing-variable regression.
