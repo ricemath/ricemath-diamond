@@ -8,6 +8,7 @@ func pauliCount(n int) (int, error) {
 	}
 	return 1 << (2 * n), nil
 }
+
 func checkReals[T Float](name string, a []T, length int) error {
 	if len(a) != length {
 		return &InvalidInputError{Name: name, Reason: "has the wrong length"}
@@ -19,6 +20,7 @@ func checkReals[T Float](name string, a []T, length int) error {
 	}
 	return nil
 }
+
 func checkProbabilities[T Float](name string, a []T, length int) error {
 	if err := checkReals(name, a, length); err != nil {
 		return err
@@ -58,6 +60,7 @@ func PauliChannelDiamond[T Float](n int, p, q []T) (T, error) {
 	}
 	return channelDistance(m, p, q)
 }
+
 func channelDistance[T Float](m int, p, q []T) (T, error) {
 	if err := checkProbabilities("p", p, m); err != nil {
 		return 0, err
@@ -120,6 +123,7 @@ func DephasingDiamond[T Float](d int, p, q T) (T, error) {
 	f := T(d)
 	return (g + g) * ((f - 1) / f), nil
 }
+
 func checkScalarDistance[T Float](d int, p, q T) error {
 	if err := checkDim("d", d); err != nil {
 		return err

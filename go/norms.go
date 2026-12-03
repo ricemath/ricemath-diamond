@@ -155,6 +155,7 @@ func StateFidelity[T Float](d int, rho, sigma []Complex[T]) (T, error) {
 	}
 	return sum * sum, nil
 }
+
 func topModulus[T Float](values []T) T {
 	top := T(0)
 	for _, v := range values {
@@ -162,6 +163,7 @@ func topModulus[T Float](values []T) T {
 	}
 	return top
 }
+
 func checkTrace[T Float](name string, d int, a []Complex[T]) error {
 	tr := T(0)
 	for i := 0; i < d; i++ {
@@ -172,6 +174,7 @@ func checkTrace[T Float](name string, d int, a []Complex[T]) error {
 	}
 	return nil
 }
+
 func traceLower[T Float](d int, a []Complex[T]) (T, error) {
 	var values [MaxDim]T
 	var work [MaxDim * MaxDim]Complex[T]
