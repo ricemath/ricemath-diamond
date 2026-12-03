@@ -35,10 +35,8 @@ func HelstromSuccess[T Float](d int, prior T, rho, sigma []Complex[T]) (T, error
 		return 0, err
 	}
 	var m [MaxDim * MaxDim]Complex[T]
-	for i := 0; i < d; i++ {
-		for j := 0; j < d; j++ {
-			m[i*d+j] = hermAt(rho, d, i, j).Scale(prior).Sub(hermAt(sigma, d, i, j).Scale(1 - prior))
-		}
+	for k := 0; k < d*d; k++ {
+		m[k] = hermAt(rho, d, k/d, k%d).Scale(prior).Sub(hermAt(sigma, d, k/d, k%d).Scale(1 - prior))
 	}
 	v, err := traceLower(d, m[:d*d])
 	if err != nil {
@@ -130,17 +128,16 @@ func traceLower[T Float](d int, a []Complex[T]) (T, error) {
 }
 
 func fidelityMultiply[T Float](d int, a, b, out []Complex[T], hermitian bool) {
-	for i := 0; i < d; i++ {
-		for j := 0; j < d; j++ {
-			s := ComplexZero[T]()
-			for k := 0; k < d; k++ {
-				v := a[i*d+k]
-				if hermitian {
-					v = hermAt(a, d, i, k)
-				}
-				s = s.Add(v.Mul(b[k*d+j]))
+	for n := 0; n < d*d; n++ {
+		i, j := n/d, n%d
+		s := ComplexZero[T]()
+		for k := 0; k < d; k++ {
+			v := a[i*d+k]
+			if hermitian {
+				v = hermAt(a, d, i, k)
 			}
-			out[i*d+j] = s
+			s = s.Add(v.Mul(b[k*d+j]))
 		}
+		out[n] = s
 	}
 }
