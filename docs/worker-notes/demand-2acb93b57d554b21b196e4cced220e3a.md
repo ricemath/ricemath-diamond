@@ -10,3 +10,4 @@ The first gate stopped at staticcheck because its home-directory cache is read-o
 The rerun passed the Rust and C checks again and reached staticcheck with the writable checker cache. Source changes remain limited to the Perl test and Makefile.PL formatting.
 Writable caches resolved the environment failure: Go static analysis reports zero issues, and race tests plus single-run benchmarks passed. The gate is now checking cross builds before WebAssembly and Perl.
 Go cross builds are still running without reported errors. Reviewed the final Perl changes; manifest coverage, module loading, and version assertions are preserved with no lint exceptions.
+Complete: XDG_CACHE_HOME="$PWD/target/gate-cache" nice -n 10 tools/gate.sh exited 0 with final line GATE GREEN. Perl syntax, POD, perlcritic, perltidy and all four distribution assertions passed; no further change remains.
