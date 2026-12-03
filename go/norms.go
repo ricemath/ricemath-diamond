@@ -3,10 +3,8 @@ package diamond
 // TraceNorm returns sum |lambda| for Hermitian a, in the units of a.
 // InvalidInputError names d then a; NoValueError reports Jacobi nonconvergence.
 func TraceNorm[T Float](d int, a []Complex[T]) (T, error) {
-	if err := checkDim("d", d); err != nil {
-		return 0, err
-	}
-	if err := checkHermitian("a", d, a); err != nil {
+	var values [MaxDim]T
+	if err := checkEigen(d, a, values[:]); err != nil {
 		return 0, err
 	}
 	return traceLower(d, a)
@@ -15,15 +13,8 @@ func TraceNorm[T Float](d int, a []Complex[T]) (T, error) {
 // OperatorNorm returns max |lambda| for Hermitian a, in the units of a.
 // InvalidInputError names d then a; NoValueError reports Jacobi nonconvergence.
 func OperatorNorm[T Float](d int, a []Complex[T]) (T, error) {
-	if err := checkDim("d", d); err != nil {
-		return 0, err
-	}
-	if err := checkHermitian("a", d, a); err != nil {
-		return 0, err
-	}
 	var values [MaxDim]T
-	var work [MaxDim * MaxDim]Complex[T]
-	if err := eigenLower(d, a, values[:d], nil, work[:d*d]); err != nil {
+	if err := HermitianEigenvalues(d, a, values[:]); err != nil {
 		return 0, err
 	}
 	return fmax(abs(values[0]), abs(values[d-1])), nil
@@ -62,16 +53,13 @@ func HelstromSuccess[T Float](d int, prior T, rho, sigma []Complex[T]) (T, error
 // SchattenNorm returns (sum |lambda|^p)^(1/p), in the units of Hermitian a.
 // InvalidInputError names d, a, then p (finite and >=1); NoValueError reports nonconvergence.
 func SchattenNorm[T Float](d int, a []Complex[T], p T) (T, error) {
-	if err := checkDim("d", d); err != nil {
-		return 0, err
-	}
-	if err := checkHermitian("a", d, a); err != nil {
+	var values [MaxDim]T
+	if err := checkEigen(d, a, values[:]); err != nil {
 		return 0, err
 	}
 	if !isFinite(p) || p < 1 {
 		return 0, &InvalidInputError{Name: "p", Reason: "must be finite and at least 1"}
 	}
-	var values [MaxDim]T
 	var work [MaxDim * MaxDim]Complex[T]
 	if err := eigenLower(d, a, values[:d], nil, work[:d*d]); err != nil {
 		return 0, err
@@ -109,26 +97,18 @@ func StateFidelity[T Float](d int, rho, sigma []Complex[T]) (T, error) {
 	}
 	var values [MaxDim]T
 	var va, vb, vc [MaxDim * MaxDim]Complex[T]
-	if err := eigenLower(d, rho, values[:d], va[:d*d], vb[:d*d]); err != nil {
+	if err := PsdSqrt(d, rho, vb[:]); err != nil {
+		if input, ok := err.(*InvalidInputError); ok {
+			return 0, &InvalidInputError{Name: "rho", Reason: input.Reason}
+		}
 		return 0, err
 	}
-	c := cutoff(d, topModulus(values[:d]))
-	for k, v := range values[:d] {
-		if v < -c {
-			return 0, &InvalidInputError{Name: "rho", Reason: "has a negative eigenvalue"}
-		}
-		values[k] = 0
-		if v > c {
-			values[k] = sqrt(v)
-		}
-	}
-	spectralMatrix(d, va[:], values[:], vb[:])
 	fidelityMultiply(d, sigma, vb[:], va[:], true)
 	fidelityMultiply(d, vb[:], va[:], vc[:], false)
 	if err := eigenLower(d, vc[:d*d], values[:d], nil, vb[:d*d]); err != nil {
 		return 0, err
 	}
-	c = cutoff(d, topModulus(values[:d]))
+	c := cutoff(d, fmax(abs(values[0]), abs(values[d-1])))
 	sum := T(0)
 	for _, mu := range values[:d] {
 		if mu < -c {
@@ -137,14 +117,6 @@ func StateFidelity[T Float](d int, rho, sigma []Complex[T]) (T, error) {
 		sum += sqrt(fmax(mu, T(0)))
 	}
 	return sum * sum, nil
-}
-
-func topModulus[T Float](values []T) T {
-	top := T(0)
-	for _, v := range values {
-		top = fmax(top, abs(v))
-	}
-	return top
 }
 
 func checkTrace[T Float](name string, d int, a []Complex[T]) error {
