@@ -24,15 +24,12 @@ sub throw {
 sub check {
     my ( $status, $detail ) = @_;
     return if !$status;
-    my @names  = qw(ok invalid_input no_value null_pointer panic unknown_error);
-    my $kind   = $status & 255;
-    my %fields = (
-        status    => $status,
-        kind      => $kind,
-        kind_name => $names[$kind] // 'unknown',
-        field     => $detail->field,
-        reason    => $detail->reason,
-        position  => $status >= 256 ? int( $status / 256 ) - 1 : undef
+    my @names = qw(ok invalid_input no_value null_pointer panic unknown_error);
+    my $kind  = $status & 255;
+    my %fields;
+    @fields{qw(status kind kind_name field reason position)} = (
+        $status,        $kind,           $names[$kind] // 'unknown',
+        $detail->field, $detail->reason, $status >= 256 ? int( $status / 256 ) - 1 : undef
     );
     $fields{field}  =~ s/\x00.*//sx;
     $fields{reason} =~ s/\x00.*//sx;
@@ -55,8 +52,8 @@ Math::RiceMath::Diamond::Error - C status and caller-owned error details
 
 =head1 DESCRIPTION
 
-Errors stringify to a message and have accessors C<status>, C<kind>, C<kind_name>,
-C<field>, C<reason> and C<position> (undef when no C parameter matches).
+Accessors: C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, C<position>.
+Position is undef without a parameter. Errors stringify to a message.
 C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return
 undef unless their C presence bit is set. C<throw> accepts named fields.
 Subclasses are C<InvalidInput>, C<NoValue>, C<NullPointer>, C<Panic>,

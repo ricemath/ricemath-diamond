@@ -61,45 +61,26 @@ Dimensions are at most 16, with C<d_in * d_out E<lt>= 16> for Choi matrices.
 
 =head1 FUNCTIONS
 
-C<choi_from_kraus(d_in, d_out, kraus, out)> / C<choi_from_kraus_f32>.
-
-C<choi_of_unitary(d, u, out)> / C<choi_of_unitary_f32>.
-
-C<choi_output_trace(d_in, d_out, j, out)> / C<choi_output_trace_f32>.
-
-C<hermitian_eigenvalues(d, a, values)> / C<hermitian_eigenvalues_f32>.
-
-C<hermitian_eigen(d, a, values, vectors)> / C<hermitian_eigen_f32>.
-
-C<psd_sqrt(d, a, out)> / C<psd_sqrt_f32>.
-
-C<diamond_bounds(d_in, d_out, j)> / C<diamond_bounds_f32>.
-
-C<diamond_distance_bounds(d_in, d_out, j1, j2)> / C<diamond_distance_bounds_f32>.
-
-C<trace_norm(d, a)> / C<trace_norm_f32>.
-
-C<operator_norm(d, a)> / C<operator_norm_f32>.
-
-C<helstrom_success(d, prior, rho, sigma)> / C<helstrom_success_f32>.
-
-C<schatten_norm(d, a, p)> / C<schatten_norm_f32>.
-
-C<state_fidelity(d, rho, sigma)> / C<state_fidelity_f32>.
-
-C<pauli_diagonal_diamond(n, c)> / C<pauli_diagonal_diamond_f32>.
-
-C<pauli_channel_diamond(n, p, q)> / C<pauli_channel_diamond_f32>.
-
-C<qubit_ptm_diamond(a, b)> / C<qubit_ptm_diamond_f32>.
-
-C<depolarizing_diamond(d, p, q)> / C<depolarizing_diamond_f32>.
-
-C<weyl_channel_diamond(d, p, q)> / C<weyl_channel_diamond_f32>.
-
-C<dephasing_diamond(d, p, q)> / C<dephasing_diamond_f32>.
-
-C<weyl_channel_choi(d, p, out)> / C<weyl_channel_choi_f32>.
+    choi_from_kraus(d_in, d_out, kraus, out) / choi_from_kraus_f32
+    choi_of_unitary(d, u, out) / choi_of_unitary_f32
+    choi_output_trace(d_in, d_out, j, out) / choi_output_trace_f32
+    hermitian_eigenvalues(d, a, values) / hermitian_eigenvalues_f32
+    hermitian_eigen(d, a, values, vectors) / hermitian_eigen_f32
+    psd_sqrt(d, a, out) / psd_sqrt_f32
+    diamond_bounds(d_in, d_out, j) / diamond_bounds_f32
+    diamond_distance_bounds(d_in, d_out, j1, j2) / diamond_distance_bounds_f32
+    trace_norm(d, a) / trace_norm_f32
+    operator_norm(d, a) / operator_norm_f32
+    helstrom_success(d, prior, rho, sigma) / helstrom_success_f32
+    schatten_norm(d, a, p) / schatten_norm_f32
+    state_fidelity(d, rho, sigma) / state_fidelity_f32
+    pauli_diagonal_diamond(n, c) / pauli_diagonal_diamond_f32
+    pauli_channel_diamond(n, p, q) / pauli_channel_diamond_f32
+    qubit_ptm_diamond(a, b) / qubit_ptm_diamond_f32
+    depolarizing_diamond(d, p, q) / depolarizing_diamond_f32
+    weyl_channel_diamond(d, p, q) / weyl_channel_diamond_f32
+    dephasing_diamond(d, p, q) / dephasing_diamond_f32
+    weyl_channel_choi(d, p, out) / weyl_channel_choi_f32
 
 =head1 ERRORS
 
