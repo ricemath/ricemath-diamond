@@ -2,7 +2,9 @@
 use core::cell::RefCell;
 use core::cmp::Ordering;
 use core::ffi::CStr;
-use ricemath_diamond::{Complex, Error, Float, bounds, choi, discrim, eigen, norms, pauli, twirl, unitary, witness};
+use ricemath_diamond::{
+    Complex, Error, Float, bounds, choi, discrim, eigen, norms, pauli, twirl, unitary, witness,
+};
 use ricemath_diamond_capi::{RmDiamondErrorDetail, fault_of};
 /// Status of a call with a wrong argument count, an unknown function number or too many values.
 pub const RM_DIAMOND_WASM_BAD_CALL: i32 = 100;
@@ -50,7 +52,10 @@ fn bad<E>(_: E) -> Fault {
 }
 impl Rd<'_> {
     fn raw(&mut self) -> Result<f64, Fault> {
-        let (head, tail) = self.0.split_first().ok_or(Fault::BadCall("too few arguments"))?;
+        let (head, tail) = self
+            .0
+            .split_first()
+            .ok_or(Fault::BadCall("too few arguments"))?;
         self.0 = tail;
         Ok(*head)
     }
@@ -77,13 +82,26 @@ impl Rd<'_> {
     }
     /// `n` floats per entry, `per` entries: a length prefix when `first`, else the rest of the list.
     fn take(&mut self, first: bool, per: usize) -> Result<&[f64], Fault> {
-        let n = if first { self.size()?.checked_mul(per).ok_or(Fault::BadCall("too long"))? } else { self.0.len() };
-        let (head, tail) = self.0.split_at_checked(n).ok_or(Fault::BadCall("too few arguments"))?;
+        let n = if first {
+            self.size()?
+                .checked_mul(per)
+                .ok_or(Fault::BadCall("too long"))?
+        } else {
+            self.0.len()
+        };
+        let (head, tail) = self
+            .0
+            .split_at_checked(n)
+            .ok_or(Fault::BadCall("too few arguments"))?;
         self.0 = tail;
         Ok(head)
     }
     fn reals<T: Float>(&mut self, first: bool) -> Result<Vec<T>, Fault> {
-        Ok(self.take(first, 1)?.iter().map(|x| T::from_f64(*x)).collect())
+        Ok(self
+            .take(first, 1)?
+            .iter()
+            .map(|x| T::from_f64(*x))
+            .collect())
     }
     fn cplx<T: Float>(&mut self, first: bool) -> Result<Vec<Complex<T>>, Fault> {
         let s = self.take(first, 2)?;
@@ -97,7 +115,11 @@ impl Rd<'_> {
         Ok(s.chunks_exact(2).map(pair).collect())
     }
     fn end(&self) -> Result<(), Fault> {
-        if self.0.is_empty() { Ok(()) } else { Err(Fault::BadCall("too many arguments")) }
+        if self.0.is_empty() {
+            Ok(())
+        } else {
+            Err(Fault::BadCall("too many arguments"))
+        }
     }
 }
 fn sc<T: Float>(out: &mut Vec<f64>, v: Result<T, Error>) -> Result<(), Fault> {
@@ -110,7 +132,10 @@ fn rl<T: Float>(out: &mut Vec<f64>, v: &[T]) {
 fn cx<T: Float>(out: &mut Vec<f64>, v: &[Complex<T>]) {
     out.extend(v.iter().flat_map(|c| [c.re.to_f64(), c.im.to_f64()]));
 }
-fn bd<T: Float>(out: &mut Vec<f64>, v: Result<ricemath_diamond::DiamondBounds<T>, Error>) -> Result<(), Fault> {
+fn bd<T: Float>(
+    out: &mut Vec<f64>,
+    v: Result<ricemath_diamond::DiamondBounds<T>, Error>,
+) -> Result<(), Fault> {
     let b = v?;
     rl(out, &[b.lower, b.upper]);
     Ok(())
@@ -295,7 +320,10 @@ pub extern "C" fn rm_diamond_wasm_function_count() -> u32 {
 /// Address of the nul-terminated name of a function; 0 for an unknown number.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_diamond_wasm_function_name(function: u32) -> u32 {
-    usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |n| address(n.as_ptr()))
+    usize::try_from(function)
+        .ok()
+        .and_then(|i| FUNCTION_NAMES.get(i))
+        .map_or(0, |n| address(n.as_ptr()))
 }
 /// Address of the nul-terminated name of a status (the low byte of the code selects the kind).
 #[unsafe(no_mangle)]
@@ -341,7 +369,9 @@ mod tests {
         j
     }
     fn cc<T: Float>(v: &[f64]) -> Vec<Complex<T>> {
-        v.chunks(2).map(|c| Complex::new(T::from_f64(c[0]), T::from_f64(c[1]))).collect()
+        v.chunks(2)
+            .map(|c| Complex::new(T::from_f64(c[0]), T::from_f64(c[1])))
+            .collect()
     }
     fn rr<T: Float>(v: &[f64]) -> Vec<T> {
         v.iter().map(|x| T::from_f64(*x)).collect()
@@ -350,7 +380,9 @@ mod tests {
         v.iter().map(|x| x.to_f64()).collect()
     }
     fn fc<T: Float>(v: &[Complex<T>]) -> Vec<f64> {
-        v.iter().flat_map(|c| [c.re.to_f64(), c.im.to_f64()]).collect()
+        v.iter()
+            .flat_map(|c| [c.re.to_f64(), c.im.to_f64()])
+            .collect()
     }
     fn b2<T: Float>(b: ricemath_diamond::DiamondBounds<T>) -> Vec<f64> {
         fl(&[b.lower, b.upper])
@@ -418,9 +450,11 @@ mod tests {
     fn each_function_gives_the_core_bits_in_f64_and_f32() {
         for i in 0..37 {
             let mut out = Vec::new();
-            call::<f64>(i, &args(i), &mut out).unwrap_or_else(|e| panic!("f64 function {i}: {e:?}"));
+            call::<f64>(i, &args(i), &mut out)
+                .unwrap_or_else(|e| panic!("f64 function {i}: {e:?}"));
             assert_eq!(bits(&out), bits(&core::<f64>(i)), "f64 function {i}");
-            call::<f32>(i, &args(i), &mut out).unwrap_or_else(|e| panic!("f32 function {i}: {e:?}"));
+            call::<f32>(i, &args(i), &mut out)
+                .unwrap_or_else(|e| panic!("f32 function {i}: {e:?}"));
             assert_eq!(bits(&out), bits(&core::<f32>(i)), "f32 function {i}");
             let (status, result) = state_call(rm_diamond_wasm_call, i, &args(i));
             assert_eq!((status, bits(&result)), (0, bits(&core::<f64>(i))));
@@ -433,7 +467,11 @@ mod tests {
         for i in 0..37 {
             let (status, result) = state_call(rm_diamond_wasm_call, i, &[]);
             // functions 4 and 33 take only a phase list: an empty list is a core error there
-            let want = if i == 4 || i == 33 { 257 } else { RM_DIAMOND_WASM_BAD_CALL };
+            let want = if i == 4 || i == 33 {
+                257
+            } else {
+                RM_DIAMOND_WASM_BAD_CALL
+            };
             assert_eq!((status, result.len()), (want, 0), "function {i}");
             let mut a = args(i);
             a.push(1.0);
@@ -441,31 +479,65 @@ mod tests {
             assert_eq!(result.len() == 0, status != 0, "function {i}");
         }
         assert_eq!(state_call(rm_diamond_wasm_call, 37, &[]), (100, vec![]));
-        assert_eq!(state_call(rm_diamond_wasm_call_f32, 4_000_000_000, &[1.0]), (100, vec![]));
-        assert_eq!(state_call(rm_diamond_wasm_call, 3, &[2., 0.25, 0.5, 1.]), (100, vec![]));
-        assert_eq!(state_call(rm_diamond_wasm_call, 3, &[2.5, 0.25, 0.5]), (100, vec![]));
+        assert_eq!(
+            state_call(rm_diamond_wasm_call_f32, 4_000_000_000, &[1.0]),
+            (100, vec![])
+        );
+        assert_eq!(
+            state_call(rm_diamond_wasm_call, 3, &[2., 0.25, 0.5, 1.]),
+            (100, vec![])
+        );
+        assert_eq!(
+            state_call(rm_diamond_wasm_call, 3, &[2.5, 0.25, 0.5]),
+            (100, vec![])
+        );
         let mut out = vec![1.0];
         let long = vec![0.0; 16_777_217];
-        assert_eq!(call::<f64>(4, &long, &mut out), Err(Fault::BadCall("too many values")));
+        assert_eq!(
+            call::<f64>(4, &long, &mut out),
+            Err(Fault::BadCall("too many values"))
+        );
         assert!(out.is_empty());
     }
     fn field(d: &RmDiamondErrorDetail) -> String {
-        let bytes: Vec<u8> = d.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
+        let bytes: Vec<u8> = d
+            .field
+            .iter()
+            .take_while(|c| **c != 0)
+            .map(|c| c.to_ne_bytes()[0])
+            .collect();
         String::from_utf8(bytes).unwrap()
     }
     #[test]
     fn a_core_error_per_module_gives_its_c_code_and_the_detail_field() {
         let cases: [(u32, Vec<f64>, &str); 9] = [
-            (0, vec![0., 1.], "n"), (4, vec![], "phases"), (8, vec![0.], "d"), (11, vec![0.], "d"), (14, vec![0., 2.], "d_in"),
-            (17, vec![0., 2.], "d_in"), (21, vec![0.], "n"), (19, vec![0., 2., 0.], "d_in"), (34, vec![0.5, 0., 0.], "n"),
+            (0, vec![0., 1.], "n"),
+            (4, vec![], "phases"),
+            (8, vec![0.], "d"),
+            (11, vec![0.], "d"),
+            (14, vec![0., 2.], "d_in"),
+            (17, vec![0., 2.], "d_in"),
+            (21, vec![0.], "n"),
+            (19, vec![0., 2., 0.], "d_in"),
+            (34, vec![0.5, 0., 0.], "n"),
         ];
         for (i, a, name) in cases {
             let (status, result) = state_call(rm_diamond_wasm_call, i, &a);
-            let position = PARAMS[i as usize].split_whitespace().position(|p| p == name).unwrap();
-            assert_eq!((status, result.len()), (1 + 256 * i32::try_from(position + 1).unwrap(), 0), "function {i}");
+            let position = PARAMS[i as usize]
+                .split_whitespace()
+                .position(|p| p == name)
+                .unwrap();
+            assert_eq!(
+                (status, result.len()),
+                (1 + 256 * i32::try_from(position + 1).unwrap(), 0),
+                "function {i}"
+            );
             STATE.with(|s| {
                 let st = s.borrow();
-                assert_eq!((st.detail.code, field(&st.detail)), (status, name.to_string()));
+                assert_eq!(
+                    (st.detail.code, field(&st.detail)),
+                    (status, name.to_string())
+                );
             });
         }
     }
