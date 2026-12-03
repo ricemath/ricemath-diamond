@@ -44,7 +44,6 @@ def arguments(name: str, case: int) -> tuple:
     }[name]
 
 
-# Each pair is (f64, f32), captured directly from the Rust core.
 BITS = {
     "pauli_twirl": (
         "3ff0000000000000 0000000000000000 0000000000000000 0000000000000000/3f800000 "
@@ -111,11 +110,7 @@ def test_core_bits(name: str, case: int, suffix: str) -> None:
 @pytest.mark.parametrize(
     ("name", "args", "expected"),
     [
-        (
-            "pauli_twirl",
-            (0, [], [99.0]),
-            (257, "n", "must be in 1 ..= 2", 0),
-        ),
+        ("pauli_twirl", (0, [], [99.0]), (257, "n", "must be in 1 ..= 2", 0)),
         (
             "unitary_diamond_from_phases",
             ([],),
@@ -126,11 +121,7 @@ def test_core_bits(name: str, case: int, suffix: str) -> None:
             (2.0, []),
             (257, "prior", "must be finite and in [0, 1]", 0),
         ),
-        (
-            "diamond_lower_at",
-            (0, 2, [], []),
-            (257, "d_in", "must be in 1 ..= MAX_DIM", 0),
-        ),
+        ("diamond_lower_at", (0, 2, [], []), (257, "d_in", "must be in 1 ..= MAX_DIM", 0)),
         (
             "unitary_diamond_copies_from_phases",
             ([0.0, 1.0], 0),
@@ -145,15 +136,12 @@ def test_core_bits(name: str, case: int, suffix: str) -> None:
 )
 def test_errors(name: str, args: tuple, expected: tuple, suffix: str) -> None:
     """Given invalid input, preserve the C status and per-call error detail."""
-    status, field, reason, position = expected
-    kind = (
-        diamond.NoValueError if status == diamond.ErrorKind.NO_VALUE else diamond.InvalidInputError
-    )
+    kind = {2: diamond.NoValueError}.get(expected[0], diamond.InvalidInputError)
     with pytest.raises(kind) as caught:
         getattr(diamond, name + suffix)(*args)
     error = caught.value
     actual = (error.status, error.name, error.reason, error.position)
-    if actual != (status, field, reason, position):
+    if actual != expected:
         pytest.fail(f"incorrect C detail: {actual!r}")
     if name == "pauli_twirl" and args[-1] != [99.0]:
         pytest.fail("failure changed the output buffer")
