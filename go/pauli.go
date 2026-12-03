@@ -8,7 +8,6 @@ func pauliCount(n int) (int, error) {
 	}
 	return 1 << (2 * n), nil
 }
-
 func checkReals[T Float](name string, a []T, length int) error {
 	if len(a) != length {
 		return &InvalidInputError{Name: name, Reason: "has the wrong length"}
@@ -20,7 +19,6 @@ func checkReals[T Float](name string, a []T, length int) error {
 	}
 	return nil
 }
-
 func checkProbabilities[T Float](name string, a []T, length int) error {
 	if err := checkReals(name, a, length); err != nil {
 		return err
@@ -52,7 +50,6 @@ func PauliDiagonalDiamond[T Float](n int, c []T) (T, error) {
 
 // PauliChannelDiamond returns sum |p-q|, a dimensionless diamond distance.
 // InvalidInputError names n (1..4), p, then q (4^n finite entries in [0,1]).
-// Probability sums are not checked.
 func PauliChannelDiamond[T Float](n int, p, q []T) (T, error) {
 	m, err := pauliCount(n)
 	if err != nil {
@@ -60,7 +57,6 @@ func PauliChannelDiamond[T Float](n int, p, q []T) (T, error) {
 	}
 	return channelDistance(m, p, q)
 }
-
 func channelDistance[T Float](m int, p, q []T) (T, error) {
 	if err := checkProbabilities("p", p, m); err != nil {
 		return 0, err
@@ -122,7 +118,6 @@ func DephasingDiamond[T Float](d int, p, q T) (T, error) {
 	f := T(d)
 	return (g + g) * ((f - 1) / f), nil
 }
-
 func checkScalarDistance[T Float](d int, p, q T) error {
 	if err := checkDim("d", d); err != nil {
 		return err
@@ -134,9 +129,8 @@ func checkScalarDistance[T Float](d int, p, q T) error {
 }
 
 // WeylChannelChoi writes J=sum p[x*d+z]|X^x Z^z>><<X^x Z^z|, dimensionless, input first.
-// Entries after d^4 are unchanged.
 // InvalidInputError names d (1..4), p (d^2 finite entries in [0,1]), then out (room for d^4).
-// Probability sums are not checked; output is untouched on validation errors.
+// Sums are unchecked; validation errors and entries after d^4 leave out unchanged.
 func WeylChannelChoi[T Float](d int, p []T, out []Complex[T]) error {
 	if d < 1 || d > 4 {
 		return &InvalidInputError{Name: "d", Reason: "must be in 1..=4"}

@@ -21,9 +21,7 @@ func OperatorNorm[T Float](d int, a []Complex[T]) (T, error) {
 }
 
 // HelstromSuccess returns min(1,(1+||prior*rho-(1-prior)*sigma||_1)/2), a probability.
-// States need only be Hermitian; positivity and trace are not checked.
-// InvalidInputError names d, prior (finite in [0,1]), rho, then sigma.
-// NoValueError reports Jacobi nonconvergence.
+// InvalidInputError: d, prior in [0,1], Hermitian rho, sigma; NoValueError: nonconvergence.
 func HelstromSuccess[T Float](d int, prior T, rho, sigma []Complex[T]) (T, error) {
 	if err := checkDim("d", d); err != nil {
 		return 0, err
@@ -76,9 +74,8 @@ func SchattenNorm[T Float](d int, a []Complex[T], p T) (T, error) {
 }
 
 // StateFidelity returns (Tr sqrt(sqrt(rho)*sigma*sqrt(rho)))^2, dimensionless and unclamped.
-// InvalidInputError names d, rho, sigma for Hermiticity, then rho, sigma for unit trace,
-// then rho or sigma for eigenvalues below -8*d*eps*max|lambda|.
-// Small rho eigenvalues count as zero; NoValueError reports Jacobi nonconvergence.
+// InvalidInputError: d, Hermiticity of rho/sigma, their unit traces, then PSD cutoff.
+// Eigenvalues below -8*d*eps*max|lambda| fail; NoValueError: nonconvergence.
 func StateFidelity[T Float](d int, rho, sigma []Complex[T]) (T, error) {
 	if err := checkDim("d", d); err != nil {
 		return 0, err
@@ -118,7 +115,6 @@ func StateFidelity[T Float](d int, rho, sigma []Complex[T]) (T, error) {
 	}
 	return sum * sum, nil
 }
-
 func checkTrace[T Float](name string, d int, a []Complex[T]) error {
 	tr := T(0)
 	for i := 0; i < d; i++ {
@@ -129,7 +125,6 @@ func checkTrace[T Float](name string, d int, a []Complex[T]) error {
 	}
 	return nil
 }
-
 func traceLower[T Float](d int, a []Complex[T]) (T, error) {
 	var values [MaxDim]T
 	var work [MaxDim * MaxDim]Complex[T]
@@ -142,7 +137,6 @@ func traceLower[T Float](d int, a []Complex[T]) (T, error) {
 	}
 	return s, nil
 }
-
 func fidelityMultiply[T Float](d int, a, b, out []Complex[T], hermitian bool) {
 	for i := 0; i < d; i++ {
 		for j := 0; j < d; j++ {
