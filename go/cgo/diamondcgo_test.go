@@ -141,16 +141,7 @@ func scalarInputs(name string, d int, a []float64) []any {
 	return in
 }
 
-// call adapts fixture argument shapes to either precision and either implementation.
-func call(name string, f any, ints string, a []float64) ([]float64, error) {
-	var d, e int
-	if ints != "-" {
-		p := strings.Split(ints, ";")
-		d = integer(p[0])
-		if len(p) > 1 {
-			e = integer(p[1])
-		}
-	}
+func inputs(name string, d, e int, a []float64) ([]any, int, int) {
 	z := complexes(a)
 	matrix := make([]diamond.Complex[float64], 256)
 	values := make([]float64, 256)
@@ -189,6 +180,20 @@ func call(name string, f any, ints string, a []float64) ([]float64, error) {
 	default:
 		in = scalarInputs(name, d, a)
 	}
+	return in, output, n
+}
+
+// call adapts fixture argument shapes to either precision and either implementation.
+func call(name string, f any, ints string, a []float64) ([]float64, error) {
+	var d, e int
+	if ints != "-" {
+		p := strings.Split(ints, ";")
+		d = integer(p[0])
+		if len(p) > 1 {
+			e = integer(p[1])
+		}
+	}
+	in, output, n := inputs(name, d, e, a)
 	fn := reflect.ValueOf(f)
 	args := make([]reflect.Value, len(in))
 	for i, v := range in {
