@@ -110,7 +110,7 @@ for my $line (@lines) {
 for my $id ( sort { $a <=> $b } keys %names ) {
     for my $type (qw(f64 f32)) {
         if ( $names{$id} eq 'qubit_ptm_discrimination' ) {
-            ok( ( $seen{"$type:$id"} // 0 ) >= 1, "$names{$id} $type at least one input" );
+            ok( $seen{"$type:$id"} >= 1, "$names{$id} $type at least one input" );
         }
         else {
             is( $seen{"$type:$id"}, 2, "$names{$id} $type two inputs" );
