@@ -1,0 +1,181 @@
+package Replay;
+use strict;
+use warnings;
+use Carp         qw(croak);
+use Scalar::Util qw(blessed);
+use Math::RiceMath::Diamond;
+
+# Numbered transport order from wasm/src/lib.rs. D marks integer positions;
+# R marks a real scalar; r/c are real/complex lists; + reads a length prefix.
+my @functions = (
+    [ 'pauli_diagonal_diamond',                    'D r' ],
+    [ 'pauli_channel_diamond',                     'D r+ r' ],
+    [ 'qubit_ptm_diamond',                         'r+ r' ],
+    [ 'depolarizing_diamond',                      'D R R' ],
+    [ 'unitary_diamond_from_phases',               'r' ],
+    [ 'unitary_diamond_qubit',                     'c+ c' ],
+    [ 'unitary_discrimination_from_phases',        'R r' ],
+    [ 'unitary_discrimination_qubit',              'R c+ c' ],
+    [ 'hermitian_eigenvalues',                     'D c', 'v' ],
+    [ 'hermitian_eigen',                           'D c', 'vc' ],
+    [ 'psd_sqrt',                                  'D c', 'c' ],
+    [ 'trace_norm',                                'D c' ],
+    [ 'operator_norm',                             'D c' ],
+    [ 'helstrom_success',                          'D R c+ c' ],
+    [ 'choi_from_kraus',                           'D D c', 'p' ],
+    [ 'choi_of_unitary',                           'D c',   'u' ],
+    [ 'choi_output_trace',                         'D D c', 'c' ],
+    [ 'diamond_bounds',                            'D D c' ],
+    [ 'diamond_distance_bounds',                   'D D c+ c' ],
+    [ 'diamond_lower_at',                          'D D c+ c' ],
+    [ 'diamond_lower_product',                     'D D c+ c' ],
+    [ 'pauli_twirl',                               'D c', 't' ],
+    [ 'average_gate_fidelity',                     'D c' ],
+    [ 'schatten_norm',                             'D R c' ],
+    [ 'state_fidelity',                            'D c+ c' ],
+    [ 'weyl_channel_diamond',                      'D r+ r' ],
+    [ 'dephasing_diamond',                         'D R R' ],
+    [ 'weyl_channel_choi',                         'D r', 'u' ],
+    [ 'pauli_transfer_matrix',                     'D c', 'm' ],
+    [ 'process_fidelity',                          'D c' ],
+    [ 'unitarity',                                 'D c' ],
+    [ 'unitary_diamond_copies_from_phases',        'D r' ],
+    [ 'unitary_discrimination_copies_from_phases', 'R D r' ],
+    [ 'copies_for_perfect_discrimination',         'r' ],
+    [ 'pauli_channel_discrimination',              'R D r+ r' ],
+    [ 'depolarizing_discrimination',               'R D R R' ],
+    [ 'qubit_ptm_discrimination',                  'R r+ r' ],
+);
+
+sub from_bits {
+    my ($hex) = @_;
+    croak "invalid transport bits: $hex" if $hex !~ /\A[0-9a-f]{16}\z/x;
+    return unpack 'd<', pack 'Q<', unpack 'Q>', pack 'H*', $hex;
+}
+
+sub to_bits {
+    my ( $value, $type ) = @_;
+
+    # Rust widens f32 results to f64 for transport. Integer results remain exact.
+    $value = unpack 'f<', pack 'L<', unpack 'L<', pack 'f<', $value if $type eq 'f32';
+    return sprintf '%016x', unpack 'Q<', pack 'd<', $value;
+}
+
+sub arguments {
+    my ( $id, @values ) = @_;
+    my ( $name, $layout, $output ) = @{ $functions[$id] };
+    my @args;
+    for my $kind ( split /\s+/x, $layout ) {
+        if ( $kind eq 'D' || $kind eq 'R' ) {
+            push @args, shift @values;
+            next;
+        }
+        my $complex = $kind =~ /c/x;
+        my $count   = $kind =~ /\+/x ? ( shift @values ) * ( $complex ? 2 : 1 ) : @values;
+        my @items   = splice @values, 0, $count;
+        push @args, $complex ? [ map { [ splice @items, 0, 2 ] } 1 .. @items / 2 ] : [@items];
+    }
+    croak "unused arguments for $name" if @values;
+
+    # These public signatures put the list before the trailing scalar.
+    @args[ 1, 2 ] = @args[ 2, 1 ] if $id == 23 || $id == 32;
+    @args[ 0, 1 ] = @args[ 1, 0 ] if $id == 31;
+    if ( defined $output ) {
+        my $d = $args[0] > 16  ? 16       : $args[0];
+        my $o = $output eq 'p' ? $args[1] : 0;
+        $o = 16 if $o > 16;
+        my $n     = $d > 2 ? 2 : $d;
+        my %sizes = (
+            c  => $d**2,
+            vc => $d**2,
+            p  => ( $d * $o )**2,
+            u  => $d**4,
+            t  => 4**$n,
+            m  => 16**$n
+        );
+        push @args, [ (0) x $d ] if $output =~ /v/x;
+        if ( $output ne 'v' ) {
+            my $size = $sizes{$output};
+            push @args, $output =~ /[tm]/x
+                ? [ (0) x $size ]
+                : [ map { [ 0, 0 ] } 1 .. $size ];
+        }
+    }
+    return \@args;
+}
+
+sub flatten {
+    my ($value) = @_;
+    return map { flatten($_) } @{$value} if ref $value eq 'ARRAY';
+    return @{$value}{qw(lower upper)}    if ref $value eq 'HASH';
+    return ($value);
+}
+
+sub replay_row {
+    my ($row) = @_;
+    my ( $type, $id, $case, $input, $expected, $status, $field ) = @{$row};
+    croak "unknown precision: $type" if $type ne 'f64' && $type ne 'f32';
+    croak "unknown function: $id"    if $id !~ /\A\d+\z/x || $id >= @functions;
+    my $name   = $functions[$id][0] . ( $type eq 'f32' ? '_f32' : q{} );
+    my @values = $input eq '-' ? () : map { from_bits($_) } split /,/x, $input;
+    my $args   = arguments( $id, @values );
+    my ( $got_status, $got_field, $bits ) = ( 0, '-', '-' );
+    my $ok = eval {
+        my $result = Math::RiceMath::Diamond->can($name)->( @{$args} );
+        $bits = join q{,}, map { to_bits( $_, $id == 33 ? 'f64' : $type ) } flatten($result);
+        1;
+    };
+    if ( !$ok ) {
+        my $error = $@;
+        die $error if !blessed($error) || !$error->isa('Math::RiceMath::Diamond::Error');
+        $got_status = $error->status;
+        $got_field  = length $error->field ? $error->field : '-';
+    }
+    my @why;
+    push @why, "status $got_status, native $status" if $got_status != $status;
+    push @why, "field $got_field, native $field"    if $got_field ne $field;
+    push @why, "bits $bits, native $expected"       if $bits ne $expected;
+    return ( "$type:$id", "$name $case", join '; ', @why );
+}
+
+sub run {
+    my ($path) = @_;
+    open my $fh, '<', $path or croak "native results $path: $!";
+    my $report = { rows => 0, equal => 0, failed => 0, differences => [], missing => [] };
+    my %seen;
+    while ( my $line = <$fh> ) {
+        chomp $line;
+        if ( $line =~ /\AEND (\d+)\z/x ) {
+            croak 'duplicate END' if defined $report->{end};
+            $report->{end} = 0 + $1;
+            next;
+        }
+        croak 'data after END' if defined $report->{end};
+        my ( $tag, @row ) = split /\t/x, $line, -1;
+        croak 'invalid R line' if $tag ne 'R' || @row != 7;
+        $report->{rows}++;
+        my ( $key, $label, $why ) = replay_row( \@row );
+        $seen{$key}++;
+        if ( length $why ) {
+            $report->{failed}++;
+            push @{ $report->{differences} }, "row $report->{rows} $label: $why"
+                if @{ $report->{differences} } < 10;
+        }
+        else { $report->{equal}++; }
+    }
+    close $fh or croak "close native results: $!";
+    croak 'native results have no END' if !defined $report->{end};
+    for my $type (qw(f64 f32)) {
+        for my $id ( 0 .. $#functions ) {
+            push @{ $report->{missing} }, "$type $functions[$id][0]" if !$seen{"$type:$id"};
+        }
+    }
+    return $report;
+}
+1;
+__END__
+=head1 NAME
+
+Replay - replay native fixture results through the public Perl functions
+
+=cut
