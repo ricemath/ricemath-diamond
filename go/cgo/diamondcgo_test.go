@@ -168,10 +168,7 @@ func inputs(name string, d, e int, a []float64) ([]any, int, int) {
 		output, n = 3, min(d, 16)*min(d, 16)
 	case "diamond_bounds":
 		in = []any{d, e, z}
-	case "diamond_distance_bounds":
-		x, y := cut(a, 2*d*d*e*e)
-		in = []any{d, e, complexes(x), complexes(y)}
-	case "diamond_lower_at", "diamond_lower_product":
+	case "diamond_distance_bounds", "diamond_lower_at", "diamond_lower_product":
 		x, y := cut(a, 2*d*d*e*e)
 		in = []any{d, e, complexes(x), complexes(y)}
 	case "pauli_twirl":
