@@ -103,12 +103,9 @@ func TestTraceNormErrorsFollowArgumentOrder(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	for _, tc := range []struct {
-		r, s []Complex[float64]
-		name string
-	}{{bad, bad, "rho"}, {good, bad, "sigma"}} {
-		_, err := HelstromSuccess(1, 0.5, tc.r, tc.s)
-		if !errorMatches("InvalidInput:"+tc.name, err) {
+	for i, r := range [][]Complex[float64]{bad, good} {
+		_, err := HelstromSuccess(1, 0.5, r, bad)
+		if !errorMatches("InvalidInput:"+[]string{"rho", "sigma"}[i], err) {
 			t.Fatal(err)
 		}
 	}

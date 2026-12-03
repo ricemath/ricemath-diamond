@@ -9,11 +9,7 @@ func pauliFunctions[T Float]() map[string]replayFunc[T] {
 	return map[string]replayFunc[T]{
 		"pauli_diagonal_diamond": func(_ string, i []int, a []T) ([]T, error) { return scalarResult(PauliDiagonalDiamond(i[0], a)) },
 		"pauli_channel_diamond": func(_ string, i []int, a []T) ([]T, error) {
-			m := 1
-			for k := 0; k < i[0]; k++ {
-				m *= 4
-			}
-			p, q := split(a, m)
+			p, q := split(a, 1<<(2*min(i[0], 4)))
 			return scalarResult(PauliChannelDiamond(i[0], p, q))
 		},
 		"qubit_ptm_diamond": func(_ string, _ []int, a []T) ([]T, error) {
