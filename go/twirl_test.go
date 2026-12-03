@@ -1,7 +1,6 @@
 package diamond
 
 import (
-	"errors"
 	"math"
 	"testing"
 
@@ -11,38 +10,35 @@ import (
 func twirlReplay[T Float](function string) replayFunc[T] {
 	return func(_ string, i []int, a []T) ([]T, error) {
 		n, j := get(i, 0), cm(a)
+		var v T
+		var err error
 		switch function {
-		case "pauli_twirl":
-			out := make([]T, 16)
-			err := PauliTwirl(n, j, out)
-			if err != nil {
-				return nil, err
-			}
-			return out[:1<<(2*n)], nil
-		case "pauli_transfer_matrix":
+		case "pauli_twirl", "pauli_transfer_matrix":
 			out := make([]T, 256)
-			err := PauliTransferMatrix(n, j, out)
+			length := 1 << (2 * n)
+			if function == "pauli_twirl" {
+				err = PauliTwirl(n, j, out)
+			} else {
+				err = PauliTransferMatrix(n, j, out)
+				length *= length
+			}
 			if err != nil {
 				return nil, err
 			}
-			return out[:1<<(4*n)], nil
+			return out[:length], nil
 		case "average_gate_fidelity":
-			v, err := AverageGateFidelity(n, j)
-			return []T{v}, err
+			v, err = AverageGateFidelity(n, j)
 		case "process_fidelity":
-			v, err := ProcessFidelity(n, j)
-			return []T{v}, err
+			v, err = ProcessFidelity(n, j)
 		case "unitarity":
-			v, err := Unitarity(n, j)
-			return []T{v}, err
+			v, err = Unitarity(n, j)
 		case "unitary_diamond_from_phases":
-			v, err := UnitaryDiamondFromPhases(a)
-			return []T{v}, err
+			v, err = UnitaryDiamondFromPhases(a)
 		default:
-			u, v := split(a, 8)
-			d, err := UnitaryDiamondQubit(cm(u), cm(v))
-			return []T{d}, err
+			u, w := split(a, 8)
+			v, err = UnitaryDiamondQubit(cm(u), cm(w))
 		}
+		return []T{v}, err
 	}
 }
 
@@ -93,8 +89,7 @@ func assertTwirlClose[T Float](t *testing.T, got, want T, k float64) {
 
 func assertTwirlError(t *testing.T, err error, name string) {
 	t.Helper()
-	var input *InvalidInputError
-	if !errors.As(err, &input) || input.Name != name {
+	if !errorMatches("InvalidInput:"+name, err) {
 		t.Fatalf("want InvalidInput:%s, got %v", name, err)
 	}
 }
