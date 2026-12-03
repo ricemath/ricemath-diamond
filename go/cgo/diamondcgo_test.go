@@ -69,12 +69,12 @@ func complexes(a []float64) []diamond.Complex[float64] {
 }
 func cut(a []float64, n int) ([]float64, []float64) { n = min(n, len(a)); return a[:n], a[n:] }
 func flatten(v reflect.Value) []float64 {
-	switch v.Kind() {
-	case reflect.Float32, reflect.Float64:
+	switch {
+	case v.Kind() == reflect.Float32 || v.Kind() == reflect.Float64:
 		return []float64{v.Float()}
-	case reflect.Struct:
+	case v.Kind() == reflect.Struct:
 		return append(flatten(v.Field(0)), flatten(v.Field(1))...)
-	case reflect.Slice:
+	case v.Kind() == reflect.Slice:
 		var out []float64
 		for i := 0; i < v.Len(); i++ {
 			out = append(out, flatten(v.Index(i))...)
@@ -90,13 +90,13 @@ func convert(v reflect.Value, t reflect.Type) reflect.Value {
 		return v.Convert(t)
 	}
 	out := reflect.New(t).Elem()
-	switch t.Kind() {
-	case reflect.Slice:
+	switch {
+	case t.Kind() == reflect.Slice:
 		out = reflect.MakeSlice(t, v.Len(), v.Len())
 		for i := 0; i < v.Len(); i++ {
 			out.Index(i).Set(convert(v.Index(i), t.Elem()))
 		}
-	case reflect.Struct:
+	case t.Kind() == reflect.Struct:
 		for i := 0; i < v.NumField(); i++ {
 			out.Field(i).Set(convert(v.Field(i), t.Field(i).Type))
 		}
@@ -106,21 +106,9 @@ func convert(v reflect.Value, t reflect.Type) reflect.Value {
 	return out
 }
 
-// call adapts fixture argument shapes to either precision and either implementation.
-func call(name string, f any, ints string, a []float64) ([]float64, error) {
-	var d, e int
-	if ints != "-" {
-		p := strings.Split(ints, ";")
-		d = integer(p[0])
-		if len(p) > 1 {
-			e = integer(p[1])
-		}
-	}
+func scalarInputs(name string, d int, a []float64) []any {
 	z := complexes(a)
-	matrix := make([]diamond.Complex[float64], 256)
-	values := make([]float64, 256)
 	var in []any
-	output, n := -1, 0
 	switch name {
 	case "pauli_diagonal_diamond":
 		in = []any{d, a}
@@ -147,6 +135,28 @@ func call(name string, f any, ints string, a []float64) ([]float64, error) {
 	case "helstrom_success":
 		x, y := cut(a[1:], 2*d*d)
 		in = []any{d, a[0], complexes(x), complexes(y)}
+	default:
+		panic(name)
+	}
+	return in
+}
+
+// call adapts fixture argument shapes to either precision and either implementation.
+func call(name string, f any, ints string, a []float64) ([]float64, error) {
+	var d, e int
+	if ints != "-" {
+		p := strings.Split(ints, ";")
+		d = integer(p[0])
+		if len(p) > 1 {
+			e = integer(p[1])
+		}
+	}
+	z := complexes(a)
+	matrix := make([]diamond.Complex[float64], 256)
+	values := make([]float64, 256)
+	var in []any
+	output, n := -1, 0
+	switch name {
 	case "hermitian_eigenvalues":
 		in = []any{d, z, values}
 		output, n = 2, min(d, 16)
@@ -177,7 +187,7 @@ func call(name string, f any, ints string, a []float64) ([]float64, error) {
 		in = []any{d, z, values}
 		output, n = 2, 1<<(2*d)
 	default:
-		panic(name)
+		in = scalarInputs(name, d, a)
 	}
 	fn := reflect.ValueOf(f)
 	args := make([]reflect.Value, len(in))
