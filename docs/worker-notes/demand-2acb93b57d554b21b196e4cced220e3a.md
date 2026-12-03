@@ -2,3 +2,4 @@ Continue the existing Perl distribution implementation and resolve the retained 
 Inspect project guidance and the affected Perl files before editing.
 Keep changes within the row scope, with this required progress record.
 Run focused Perl checks, then the declared tools/gate.sh gate.
+Reproduced perlcritic failures while the four distribution assertions passed; updated the test with an explicit package, Carp errors, extended regexes, a simple manifest loop, and a final true value.
