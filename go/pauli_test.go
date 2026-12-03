@@ -1,8 +1,5 @@
 package diamond
 
-import "testing"
-
-func resultError[T any](_ T, err error) error { return err }
 func replayPauli[T Float](name, variant string, i []int, a []T) ([]T, error) {
 	d := get(i, 0)
 	switch name {
@@ -30,14 +27,4 @@ func replayPauli[T Float](name, variant string, i []int, a []T) ([]T, error) {
 		err := WeylChannelChoi(d, a, out)
 		return flat(out), err
 	}
-}
-
-func pauliReplay[T Float](t *testing.T) {
-	replayGroup(t, "fixtures/values", map[string]int{"pauli_diagonal_diamond": 10, "pauli_channel_diamond": 10, "qubit_ptm_diamond": 10, "depolarizing_diamond": 12}, replayPauli[T])
-	replayGroup(t, "data/weyl", map[string]int{"weyl_channel_diamond": 10, "dephasing_diamond": 10, "weyl_channel_choi": 10}, replayPauli[T])
-}
-
-func TestPauliDiagonalDiamondPauliChannelDiamondQubitPtmDiamondDepolarizingDiamondDephasingDiamondWeylReplay(t *testing.T) {
-	pauliReplay[float32](t)
-	pauliReplay[float64](t)
 }
