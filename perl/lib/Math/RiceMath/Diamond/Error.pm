@@ -53,9 +53,8 @@ Math::RiceMath::Diamond::Error - C status and caller-owned error details
 =head1 DESCRIPTION
 
 Accessors: C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, C<position>.
-Errors stringify to a message; C<throw> accepts named fields. Position is undef
-without a parameter. C<expected>, C<found>, C<index>, C<expected_value> and
-C<found_value> are undef unless set. Subclasses: C<InvalidInput>, C<NoValue>,
+Errors stringify; C<throw> accepts fields. Position and unset numeric fields are undef.
+Subclasses: C<InvalidInput>, C<NoValue>,
 C<NullPointer>, C<Panic>, C<UnknownError> and C<LibraryNotFound>.
 
 =cut

@@ -11,20 +11,16 @@ record_layout_1(
 );
 
 package Math::RiceMath::Diamond::FFI::Bounds;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the internal loader.
-use FFI::Platypus::Record;
-record_layout_1(qw(double lower double upper));
+FFI::Platypus::Record::record_layout_1(qw(double lower double upper));
 
 package Math::RiceMath::Diamond::FFI::Bounds32;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the internal loader.
-use FFI::Platypus::Record;
-record_layout_1(qw(float lower float upper));
+FFI::Platypus::Record::record_layout_1(qw(float lower float upper));
 
 package Math::RiceMath::Diamond::FFI::Complex;     ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the internal loader.
-use FFI::Platypus::Record;
-record_layout_1(qw(double re double im));
+FFI::Platypus::Record::record_layout_1(qw(double re double im));
 
 package Math::RiceMath::Diamond::FFI::Complex32;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the internal loader.
-use FFI::Platypus::Record;
-record_layout_1(qw(float re float im));
+FFI::Platypus::Record::record_layout_1(qw(float re float im));
 
 package Math::RiceMath::Diamond::FFI;               ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the internal loader.
 use FFI::Platypus 2.00;
@@ -131,7 +127,6 @@ Math::RiceMath::Diamond::FFI - internal Platypus loader and ABI records
 
 =head1 DESCRIPTION
 
-C<RICEMATH_DIAMOND_LIB> overrides the repository release library path.
 Each call owns its buffers and C error record.
 
 =cut
