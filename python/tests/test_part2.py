@@ -161,5 +161,13 @@ def test_errors(name: str, args: tuple, expected: tuple, suffix: str) -> None:
         pytest.fail("success after an error must not reuse error details")
 
 
+@pytest.mark.parametrize("copies", [-1, 1 << 32])
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_copy_range(copies: int, suffix: str) -> None:
+    """Given an out-of-range count, reject it before ctypes can wrap it."""
+    with pytest.raises(OverflowError, match="copies must fit uint32_t"):
+        getattr(diamond, "unitary_diamond_copies_from_phases" + suffix)([0.0, 0.5], copies)
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__]))
