@@ -84,12 +84,19 @@ def decode_line(line: str) -> Row:
     assert precision in {"f64", "f32"}, f"unknown precision {precision!r}"
     index = int(number)
     assert 0 <= index < len(_LAYOUTS), f"unknown function number {index}"
-    values = () if args == "-" else tuple(
-        struct.unpack(">d", bytes.fromhex(bits))[0] for bits in args.split(",")
+    values = (
+        ()
+        if args == "-"
+        else tuple(struct.unpack(">d", bytes.fromhex(bits))[0] for bits in args.split(","))
     )
     return Row(
-        precision, _LAYOUTS[index][0], case, values,
-        () if results == "-" else tuple(results.split(",")), int(status), detail,
+        precision,
+        _LAYOUTS[index][0],
+        case,
+        values,
+        () if results == "-" else tuple(results.split(",")),
+        int(status),
+        detail,
     )
 
 
@@ -98,7 +105,8 @@ def read_rows() -> tuple[list[Row], int]:
     path = os.environ.get(ENV_NAME)
     assert path, f"{ENV_NAME} must name the native fixture_results.tsv"
     lines = Path(path).read_text(encoding="utf-8").splitlines()
-    assert lines and lines[-1].startswith("END "), "missing final END count"
+    assert lines, "empty transcript"
+    assert lines[-1].startswith("END "), "missing final END count"
     assert all(line.startswith("R\t") for line in lines[:-1]), "unexpected transcript record"
     return [decode_line(line) for line in lines[:-1]], int(lines[-1][4:])
 
@@ -108,19 +116,19 @@ def call_arguments(row: Row) -> list[Argument]:
     _, _, layout, integers = FUNCTIONS[row.name]
     args: list[Argument] = []
     offset = 0
-    for position, token in enumerate(layout):
-        if token in "if":
+    for position, kind in enumerate(layout):
+        if kind in "if":
             value = row.arguments[offset]
             args.append(int(value) if position in integers else value)
             offset += 1
             continue
-        width = 2 if token.lower() == "c" else 1
-        if token.isupper():
+        width = 2 if kind.lower() == "c" else 1
+        if kind.isupper():
             count = int(row.arguments[offset]) * width
             offset += 1
         else:
             count = len(row.arguments) - offset
-        values = row.arguments[offset:offset + count]
+        values = row.arguments[offset : offset + count]
         offset += count
         if width == 2:
             assert len(values) % 2 == 0, "odd complex list length"
@@ -139,7 +147,7 @@ def call_arguments(row: Row) -> list[Argument]:
 
 def add_outputs(name: str, args: list[Argument]) -> None:
     """Allocate exactly the output lengths used by the native transcript producer."""
-    dimension = min(int(args[0]), diamond.MAX_DIM) if isinstance(args[0], int) else 0
+    dimension = min(int(args[0]), 16) if isinstance(args[0], int) else 0
     sizes = {
         "hermitian_eigenvalues": (dimension,),
         "hermitian_eigen": (dimension, dimension**2),
@@ -152,9 +160,8 @@ def add_outputs(name: str, args: list[Argument]) -> None:
     }
     if name == "choi_from_kraus":
         assert isinstance(args[1], int)
-        args.append([0.0] * (dimension * min(args[1], diamond.MAX_DIM)) ** 2)
-    for size in sizes.get(name, ()):
-        args.append([0.0] * size)
+        args.append([0.0] * (dimension * min(args[1], 16)) ** 2)
+    args.extend([0.0] * size for size in sizes.get(name, ()))
 
 
 def flatten(result: object) -> list[float]:
@@ -180,9 +187,11 @@ def compare_call(row: Row) -> list[str]:
         status, detail = error.status, error.name or "-"
     actual = (status, detail, bits)
     expected = (row.status, row.detail, row.bits)
-    return [] if actual == expected else [
-        f"{row.precision} {row.name} {row.case}: got {actual!r}, native {expected!r}"
-    ]
+    return (
+        []
+        if actual == expected
+        else [f"{row.precision} {row.name} {row.case}: got {actual!r}, native {expected!r}"]
+    )
 
 
 def test_fixture_rows_replay() -> None:
