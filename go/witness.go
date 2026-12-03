@@ -31,26 +31,24 @@ func DiamondLowerAt[T Float](dIn, dOut int, j, sigma []Complex[T]) (T, error) {
 		return 0, err
 	}
 	var temp, output [MaxDim * MaxDim]Complex[T]
-	for i := 0; i < dIn; i++ {
-		for a := 0; a < dOut; a++ {
-			for y := 0; y < d; y++ {
-				s := ComplexZero[T]()
-				for k := 0; k < dIn; k++ {
-					s = s.Add(root[i*dIn+k].Mul(hermAt(j, d, k*dOut+a, y)))
-				}
-				temp[(i*dOut+a)*d+y] = s
+	for row := 0; row < d; row++ {
+		i, a := row/dOut, row%dOut
+		for y := 0; y < d; y++ {
+			sum := ComplexZero[T]()
+			for k := 0; k < dIn; k++ {
+				sum = sum.Add(root[i*dIn+k].Mul(hermAt(j, d, k*dOut+a, y)))
 			}
+			temp[row*d+y] = sum
 		}
 	}
 	for x := 0; x < d; x++ {
-		for k := 0; k < dIn; k++ {
-			for b := 0; b < dOut; b++ {
-				s := ComplexZero[T]()
-				for l := 0; l < dIn; l++ {
-					s = s.Add(temp[x*d+l*dOut+b].Mul(root[l*dIn+k]))
-				}
-				output[x*d+k*dOut+b] = s
+		for col := 0; col < d; col++ {
+			k, b := col/dOut, col%dOut
+			sum := ComplexZero[T]()
+			for l := 0; l < dIn; l++ {
+				sum = sum.Add(temp[x*d+l*dOut+b].Mul(root[l*dIn+k]))
 			}
+			output[x*d+col] = sum
 		}
 	}
 	return traceLower(d, output[:])
@@ -96,8 +94,5 @@ func checkWitnessChoi[T Float](dIn, dOut int, j []Complex[T]) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err := checkHermitian("j", d, j); err != nil {
-		return 0, err
-	}
-	return d, nil
+	return d, checkHermitian("j", d, j)
 }

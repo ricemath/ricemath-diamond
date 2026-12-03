@@ -36,10 +36,12 @@ func discrimReplay[T Float](t *testing.T) {
 	replayGroup(t, "data/copies", map[string]int{"unitary_diamond_copies_from_phases": 23, "unitary_discrimination_copies_from_phases": 6, "copies_for_perfect_discrimination": 5}, call)
 	replayGroup(t, "data/pdiscrim", map[string]int{"pauli_channel_discrimination": 7, "depolarizing_discrimination": 3, "qubit_ptm_discrimination": 2}, call)
 }
+
 func TestUnitaryDiscriminationCopiesFromPhasesPauliChannelDiscriminationReplay(t *testing.T) {
 	discrimReplay[float64](t)
 	discrimReplay[float32](t)
 }
+
 func copiesCount(n int) uint32 {
 	if n < 0 || uint64(n) > math.MaxUint32 {
 		panic("copy count outside uint32")

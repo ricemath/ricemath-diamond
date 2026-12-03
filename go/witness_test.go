@@ -36,24 +36,20 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"unitary_discrimination_from_phases": UnitaryDiscriminationFromPhases[float64], "unitary_discrimination_qubit": UnitaryDiscriminationQubit[float64], "unitary_diamond_copies_from_phases": UnitaryDiamondCopiesFromPhases[float64], "unitary_discrimination_copies_from_phases": UnitaryDiscriminationCopiesFromPhases[float64], "copies_for_perfect_discrimination": CopiesForPerfectDiscrimination[float64],
 		"pauli_channel_discrimination": PauliChannelDiscrimination[float64], "depolarizing_discrimination": DepolarizingDiscrimination[float64], "qubit_ptm_discrimination": QubitPtmDiscrimination[float64], "diamond_lower_at": DiamondLowerAt[float64], "diamond_lower_product": DiamondLowerProduct[float64],
 	}
-	names := map[string]bool{}
+	count := 0
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"bounds", "choi", "discrim", "eigen", "norms", "pauli", "twirl", "unitary", "witness"} {
 		data := must(os.ReadFile(filepath.Clean("../src/" + module + ".rs")))
 		source := strings.SplitN(string(data), "#[cfg(test)]", 2)[0]
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
-			names[m[1]] = true
+			count++
 			if ports[m[1]] == nil {
 				t.Error("missing Go port", m[1])
 			}
+			delete(ports, m[1])
 		}
 	}
-	for name := range ports {
-		if !names[name] {
-			t.Error("extra Go port", name)
-		}
-	}
-	if len(names) != 37 || len(ports) != 37 {
-		t.Fatal(len(names), len(ports))
+	if count != 37 || len(ports) != 0 {
+		t.Fatal(count, ports)
 	}
 }
