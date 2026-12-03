@@ -45,9 +45,11 @@ func replayEigenAndBounds[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestHermitianEigenPsdSqrtNewDiamondBoundsDistanceBoundsReplayF64(t *testing.T) {
 	replayEigenAndBounds[float64](t)
 }
+
 func TestHermitianEigenPsdSqrtNewDiamondBoundsDistanceBoundsReplayF32(t *testing.T) {
 	replayEigenAndBounds[float32](t)
 }
