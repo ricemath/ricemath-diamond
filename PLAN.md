@@ -156,6 +156,7 @@ the fixture bound, and the method used. The owner then decides on a new generato
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 | C-LIBRARY-1 to -7 | C library `capi/`: 23 functions in f64 and f32 with stateless error codes and error details, generated header, no_std build, fixture replay, thread test, C smoke test, docs/c-api.md | RELEASE-0-1-DRY-RUN | done |
 | DIAMOND-WASM-1 to -4 | WebAssembly module `wasm/` (37 functions, f64 and f32), JavaScript wrapper `wasm/js/`, gate steps for types, fixture replay and the Node example, docs/wasm.md | C-LIBRARY-1 to -7 | done |
+| PYTHON-1 to -4 | Python package `python/ricemath_diamond/` (37 functions, f64 and f32), ctypes loader and errors, equal-bit fixture replay and thread tests, checked example, docs/python.md (not published; no wheel) | C-LIBRARY-1 to -7, DIAMOND-WASM-1 to -4 | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 seven rows without a dependency run in parallel without conflicts. They call only the seed functions and

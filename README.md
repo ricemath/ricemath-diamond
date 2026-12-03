@@ -140,6 +140,11 @@ A pure Go port of every function is in `go/` (package `diamond`, standard librar
 The workspace member `wasm/` builds a WebAssembly module of the functions, and `wasm/js/` is an ES module that calls it from Node or a browser.
 Both give the results of the Rust crate. They are not published; see [docs/wasm.md](docs/wasm.md).
 
+## Python
+
+The package `python/ricemath_diamond/` calls the C library through standard-library `ctypes`.
+It is not published and has no wheel; see [docs/python.md](docs/python.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record these citations with `read: none` and
