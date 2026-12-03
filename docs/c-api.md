@@ -147,3 +147,20 @@ eigenvalues: 1 3
 f32 phases: 0.765367
 error: 257 kind=1 invalid_input position=0 field=d
 ```
+
+## Additional transfer and discrimination functions
+
+The following exports also have `_f32` twins; names omit the `rm_diamond_` prefix.
+
+- `pauli_transfer_matrix`: `n:size j:in_complex j_len:size out:out_real out_len:size`.
+- `process_fidelity`: `d:size j:in_complex j_len:size out:out_real`.
+- `unitarity`: `n:size j:in_complex j_len:size out:out_real`.
+- `unitary_diamond_copies_from_phases`: `phases:in_real phases_len:size copies:u32 out:out_real`.
+- `unitary_discrimination_copies_from_phases`: `prior:real phases:in_real phases_len:size copies:u32 out:out_real`.
+- `copies_for_perfect_discrimination`: `phases:in_real phases_len:size out:out_u32`.
+- `pauli_channel_discrimination`: `prior:real n:size p:in_real p_len:size q:in_real q_len:size out:out_real`.
+- `depolarizing_discrimination`: `prior:real d:size p:real q:real out:out_real`.
+- `qubit_ptm_discrimination`: `prior:real a:in_real a_len:size b:in_real b_len:size out:out_real`.
+
+Here `u32` is `uint32_t`, and `out_u32` is a pointer to one `uint32_t`.
+Every function ends with the optional error detail pointer described above.
