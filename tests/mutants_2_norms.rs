@@ -1,7 +1,7 @@
 //! Tests that kill the mutants of `src/norms.rs` not caught before.
 
-use ricemath_diamond::norms::helstrom_success;
 use ricemath_diamond::Complex;
+use ricemath_diamond::norms::helstrom_success;
 
 /// With d = 3 the matrix needs 9 slots; `d + d` gives only 6, so an entry at (2, 0) is lost.
 #[test]
