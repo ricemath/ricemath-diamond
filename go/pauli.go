@@ -128,12 +128,10 @@ func checkScalarDistance[T Float](d int, p, q T) error {
 	if err := checkDim("d", d); err != nil {
 		return err
 	}
-	for i, v := range []T{p, q} {
-		if !isFinite(v) {
-			return &InvalidInputError{Name: []string{"p", "q"}[i], Reason: "each entry must be finite"}
-		}
+	if err := checkReals("p", []T{p}, 1); err != nil {
+		return err
 	}
-	return nil
+	return checkReals("q", []T{q}, 1)
 }
 
 // WeylChannelChoi writes J=sum p[x*d+z]|X^x Z^z>><<X^x Z^z|, dimensionless,
