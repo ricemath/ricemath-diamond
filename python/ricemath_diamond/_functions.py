@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 LIB = load()
 
-# Public functions of part 1, as in the Rust modules choi, eigen, bounds, norms and pauli.
+# Public functions from the Rust modules, using the shared C prototype table.
 PUBLIC = (
     "choi_from_kraus",
     "choi_of_unitary",
@@ -38,6 +38,23 @@ PUBLIC = (
     "weyl_channel_diamond",
     "dephasing_diamond",
     "weyl_channel_choi",
+    "pauli_twirl",
+    "average_gate_fidelity",
+    "pauli_transfer_matrix",
+    "process_fidelity",
+    "unitarity",
+    "unitary_diamond_from_phases",
+    "unitary_diamond_qubit",
+    "unitary_discrimination_from_phases",
+    "unitary_discrimination_qubit",
+    "unitary_diamond_copies_from_phases",
+    "unitary_discrimination_copies_from_phases",
+    "copies_for_perfect_discrimination",
+    "pauli_channel_discrimination",
+    "depolarizing_discrimination",
+    "qubit_ptm_discrimination",
+    "diamond_lower_at",
+    "diamond_lower_product",
 )
 _OUT_ARRAYS = ("out_real", "out_complex")
 
@@ -80,7 +97,7 @@ def _convert(
     args: list[tuple[str, str]],
     bound: dict[str, Any],
     suffix: str,
-    single: object,
+    single: ctypes.Structure | ctypes.c_double | ctypes.c_float | ctypes.c_uint32,
 ) -> tuple[list[Any], list[tuple[list[Any], ctypes.Array[Any], str]]]:
     """Build the C arguments; return them with the output arrays to copy back."""
     c_args: list[Any] = []
@@ -89,8 +106,12 @@ def _convert(
     for item, kind in args:
         if kind == "size" and item.endswith("_len"):
             c_args.append(lengths[item[:-4]])
-        elif kind == "size":
-            c_args.append(int(bound[item]))
+        elif kind in {"size", "u32"}:
+            value = int(bound[item])
+            if kind == "u32" and not 0 <= value < 1 << 32:
+                message = f"{item} must fit uint32_t"
+                raise OverflowError(message)
+            c_args.append(value)
         elif kind == "real":
             c_args.append(float(bound[item]))
         elif item not in bound:
@@ -106,7 +127,7 @@ def _convert(
 
 def _finish(
     outputs: list[tuple[list[Any], ctypes.Array[Any], str]],
-    single: ctypes.Structure | ctypes.c_double | ctypes.c_float,
+    single: ctypes.Structure | ctypes.c_double | ctypes.c_float | ctypes.c_uint32,
     result_kind: str | None,
 ) -> object:
     """Copy the output arrays back and return the result of the call."""
@@ -114,9 +135,9 @@ def _finish(
         for index in range(len(items)):
             value = c_array[index]
             items[index] = value if kind == "out_real" else complex(value.re, value.im)
-    if result_kind == "out_bounds":
-        return DiamondBounds(single.lower, single.upper)
     if result_kind is not None:
+        if isinstance(single, ctypes.Structure):
+            return DiamondBounds(single.lower, single.upper)
         return single.value
     copies = [items for items, _, _ in outputs]
     return copies[0] if len(copies) == 1 else tuple(copies)
@@ -133,8 +154,14 @@ def _make(name: str, text: str, suffix: str) -> Callable[..., object]:
     )
 
     def call(*given: object, **named: object) -> object:
-        bound = dict(signature.bind(*given, **named).arguments)
-        single = bounds_type() if result_kind == "out_bounds" else TYPES[suffix][0]()
+        bound = signature.bind(*given, **named).arguments.copy()
+        if result_kind == "out_bounds":
+            result_type = bounds_type
+        elif result_kind == "out_u32":
+            result_type = ctypes.c_uint32
+        else:
+            result_type = TYPES[suffix][0]
+        single = result_type()
         c_args, outputs = _convert(args, bound, suffix, single)
         detail = Detail()
         check(function(*c_args, ctypes.byref(detail)), detail)
