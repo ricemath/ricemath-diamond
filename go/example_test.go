@@ -3,6 +3,8 @@ package diamond_test
 import (
 	"errors"
 	"fmt"
+
+	diamond "github.com/ricemath/ricemath-diamond-rust/go"
 )
 
 // Each example uses the first matching row of tests/fixtures/values.tsv.
