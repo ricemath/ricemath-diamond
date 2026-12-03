@@ -6,3 +6,5 @@ All 1,092 transcript rows replay exactly; the Python suite passed in 0.78 s. Uns
 Focused validation now passes: 87 Python tests in 0.75 s; ruff check and format pass. The full gate is running and has passed fixture, spec, Rust formatting, clippy, and lint-standard checks.
 The full gate has reached workspace Rust tests after passing C, JavaScript, Python, and shell lint steps. No replay or native changes are needed beyond supplying the required transcript.
 Workspace Rust tests and validation-report comparison pass. The full gate is now compiling and testing no_std mode; the Python fix remains limited to transcript setup and the missing-variable regression.
+The repaired Python gate step passes all 87 tests in 0.59 s, replaying 1,092 rows. Rust no_std tests, microcontroller builds, generated C header, export names, C smoke tests, and documented C examples also pass; Go checks are next.
+The first gate run stopped at Go staticcheck because its default cache is read-only in this sandbox. This is an environment failure; rerunning the unchanged gate with XDG_CACHE_HOME under /tmp.
