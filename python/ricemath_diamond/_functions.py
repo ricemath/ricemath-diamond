@@ -152,7 +152,8 @@ def _make(name: str, text: str, suffix: str) -> Callable[..., object]:
     def call(*given: object, **named: object) -> object:
         bound = dict(signature.bind(*given, **named).arguments)
         result_type = {"out_bounds": bounds_type, "out_u32": ctypes.c_uint32}.get(
-            result_kind, TYPES[suffix][0],
+            result_kind,
+            TYPES[suffix][0],
         )
         single = result_type()
         c_args, outputs = _convert(args, bound, suffix, single)
