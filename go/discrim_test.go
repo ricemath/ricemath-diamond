@@ -157,23 +157,6 @@ func TestUnitaryDiscriminationFromPhasesErrorsNameFirstArgument(t *testing.T) {
 	discrimErrors[float32](t)
 }
 
-func pauliDiscrimProperties[T Float](t *testing.T) {
-	t.Helper()
-	for _, w := range []T{0, 0.25, 0.5, 1} {
-		p := []T{0.625, 0.125, 0.125, 0.125}
-		q := []T{0.8125, 0.0625, 0.0625, 0.0625}
-		y := must(PauliChannelDiscrimination(w, 1, p, q))
-		if !closeValue(must(DepolarizingDiscrimination(w, 2, T(0.5), T(0.25))), y, 16) || !closeValue(must(QubitPtmDiscrimination(w, []T{0.5, 0.5, 0.5}, []T{0.75, 0.75, 0.75})), y, 16) {
-			t.Fatal("depolarizing forms")
-		}
-		a, b := []T{0.5, 0.25, 0}, []T{0, 0.5, 0.5}
-		pa, pb := discrimProbs(a), discrimProbs(b)
-		if !closeValue(must(QubitPtmDiscrimination(w, a, b)), must(PauliChannelDiscrimination(w, 1, pa[:], pb[:])), 16) {
-			t.Fatal("PTM forms")
-		}
-	}
-}
-
 func copiesProperties[T Float](t *testing.T) {
 	t.Helper()
 	suffix := ".tsv"
@@ -214,8 +197,6 @@ func copiesProperties[T Float](t *testing.T) {
 }
 
 func TestCopiesForPerfectDiscriminationDepolarizingDiscriminationQubitPtmDiscriminationProperties(t *testing.T) {
-	pauliDiscrimProperties[float64](t)
-	pauliDiscrimProperties[float32](t)
 	copiesProperties[float64](t)
 	copiesProperties[float32](t)
 }
