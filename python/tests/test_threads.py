@@ -11,7 +11,8 @@ from test_replay import FUNCTIONS, Row, call_arguments, flatten, read_rows
 
 def outcome(row: Row) -> tuple[object, ...]:
     """Capture result bits or the complete public error independently for each call."""
-    function = FUNCTIONS[row.name][row.precision == "f32"]
+    function_f64, function_f32, _, _ = FUNCTIONS[row.name]
+    function = function_f32 if row.precision == "f32" else function_f64
     try:
         result = function(*call_arguments(row))
     except diamond.DiamondError as error:

@@ -53,4 +53,5 @@ def test_guide_sections_and_api_cover_all_exports() -> None:
         if line.startswith("| `")
         for name in re.findall(r"`([^`]+)`", line.split("|")[1])
     }
-    assert names == set(diamond.__all__), f"API table mismatch: {names ^ set(diamond.__all__)}"
+    exports = set(vars(diamond)["__all__"])
+    assert names == exports, f"API table mismatch: {names ^ exports}"
