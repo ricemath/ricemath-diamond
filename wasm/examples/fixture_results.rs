@@ -14,18 +14,54 @@ use std::process::ExitCode;
 
 /// The fixture files: name, text, type of the file.
 const FILES: [(&str, &str, bool); 12] = [
-    ("values", include_str!("../../tests/fixtures/values.tsv"), false),
-    ("values_f32", include_str!("../../tests/fixtures/values_f32.tsv"), true),
+    (
+        "values",
+        include_str!("../../tests/fixtures/values.tsv"),
+        false,
+    ),
+    (
+        "values_f32",
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+        true,
+    ),
     ("copies", include_str!("../../tests/data/copies.tsv"), false),
-    ("copies_f32", include_str!("../../tests/data/copies_f32.tsv"), true),
-    ("fidelity", include_str!("../../tests/data/fidelity.tsv"), false),
-    ("fidelity_f32", include_str!("../../tests/data/fidelity_f32.tsv"), true),
-    ("pdiscrim", include_str!("../../tests/data/pdiscrim.tsv"), false),
-    ("pdiscrim_f32", include_str!("../../tests/data/pdiscrim_f32.tsv"), true),
+    (
+        "copies_f32",
+        include_str!("../../tests/data/copies_f32.tsv"),
+        true,
+    ),
+    (
+        "fidelity",
+        include_str!("../../tests/data/fidelity.tsv"),
+        false,
+    ),
+    (
+        "fidelity_f32",
+        include_str!("../../tests/data/fidelity_f32.tsv"),
+        true,
+    ),
+    (
+        "pdiscrim",
+        include_str!("../../tests/data/pdiscrim.tsv"),
+        false,
+    ),
+    (
+        "pdiscrim_f32",
+        include_str!("../../tests/data/pdiscrim_f32.tsv"),
+        true,
+    ),
     ("ptm", include_str!("../../tests/data/ptm.tsv"), false),
-    ("ptm_f32", include_str!("../../tests/data/ptm_f32.tsv"), true),
+    (
+        "ptm_f32",
+        include_str!("../../tests/data/ptm_f32.tsv"),
+        true,
+    ),
     ("weyl", include_str!("../../tests/data/weyl.tsv"), false),
-    ("weyl_f32", include_str!("../../tests/data/weyl_f32.tsv"), true),
+    (
+        "weyl_f32",
+        include_str!("../../tests/data/weyl_f32.tsv"),
+        true,
+    ),
 ];
 /// Excluded rows: the rows of `weyl_channel_choi` with variant `short` in `weyl` and `weyl_f32`
 /// (a zero-length output buffer is not expressible in the numbered call).
@@ -106,9 +142,10 @@ fn build(f: &str, i: &[usize], a: &[f64]) -> Vec<f64> {
         }
         "state_fidelity" => cat(&[&[i0, n(cut(square.saturating_mul(2)) / 2)], a]),
         "weyl_channel_diamond" => cat(&[&[i0, n(cut(square))], a]),
-        "unitary_discrimination_copies_from_phases" => cat(&[&[w, i0], rest]),
+        "unitary_discrimination_copies_from_phases" | "depolarizing_discrimination" => {
+            cat(&[&[w, i0], rest])
+        }
         "pauli_channel_discrimination" => cat(&[&[w, i0, n(rest.len() / 2)], rest]),
-        "depolarizing_discrimination" => cat(&[&[w, i0], rest]),
         "qubit_ptm_discrimination" => cat(&[&[w, n(cut_rest(3))], rest]),
         // unitary_diamond_from_phases, unitary_discrimination_from_phases, copies_for_perfect_discrimination
         _ => a.to_vec(),
