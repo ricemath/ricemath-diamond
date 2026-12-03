@@ -9,3 +9,4 @@ Focused suite passes 80 tests in 0.22 seconds; finishing strict lint cleanup bef
 Fixed a test-only struct format typo introduced during lint cleanup. Strict Ruff and focused tests rerun; full gate is running.
 Fixed generator line length and added u32 overflow rejection with four edge tests. Focused suite now has 84 cases.
 Gate reached C lint; split added smoke checks into separate functions to meet existing 80-line function limit.
+C lint now passes; full gate is compiling workspace tests. Python lint, format and all 84 focused cases pass.
