@@ -31,4 +31,4 @@ __all__ = [
     "__version__",
     "check",
 ]
-__all__.extend(FUNCTIONS)
+__all__ += list(FUNCTIONS)
