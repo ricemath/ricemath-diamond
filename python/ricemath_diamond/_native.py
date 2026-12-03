@@ -49,6 +49,13 @@ TYPES = {
     "_f32": (ctypes.c_float, *_pair(ctypes.c_float)),
 }
 
+_EIGEN = (
+    "d:size a:in_complex a_len:size values:out_real values_len:size"
+    " vectors:out_complex vectors_len:size"
+)
+_HELSTROM = (
+    "d:size prior:real rho:in_complex rho_len:size sigma:in_complex sigma_len:size out:out_real"
+)
 # Every C function in the export order of capi/src/lib.rs: "name:kind" arguments in C order,
 # outputs last; `detail` is added by `bind`. The `_f32` twin has the same arguments.
 PROTOTYPES = (
@@ -79,7 +86,7 @@ PROTOTYPES = (
     ("operator_norm", "d:size a:in_complex a_len:size out:out_real"),
     (
         "helstrom_success",
-        "d:size prior:real rho:in_complex rho_len:size sigma:in_complex sigma_len:size out:out_real",
+        _HELSTROM,
     ),
     (
         "choi_from_kraus",
