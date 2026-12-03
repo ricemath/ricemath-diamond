@@ -9,3 +9,4 @@ The gate passed workspace and no_std tests, documentation checks, microcontrolle
 The first gate stopped at staticcheck because its home-directory cache is read-only in the sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME under target/ so checkers can write their caches.
 The rerun passed the Rust and C checks again and reached staticcheck with the writable checker cache. Source changes remain limited to the Perl test and Makefile.PL formatting.
 Writable caches resolved the environment failure: Go static analysis reports zero issues, and race tests plus single-run benchmarks passed. The gate is now checking cross builds before WebAssembly and Perl.
+Go cross builds are still running without reported errors. Reviewed the final Perl changes; manifest coverage, module loading, and version assertions are preserved with no lint exceptions.
