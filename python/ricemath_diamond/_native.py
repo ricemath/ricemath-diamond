@@ -41,7 +41,10 @@ def _pair(real: type) -> tuple[type, type]:
     return complex_type, bounds_type
 
 
-TYPES = {"": (ctypes.c_double, *_pair(ctypes.c_double)), "_f32": (ctypes.c_float, *_pair(ctypes.c_float))}
+TYPES = {
+    "": (ctypes.c_double, *_pair(ctypes.c_double)),
+    "_f32": (ctypes.c_float, *_pair(ctypes.c_float)),
+}
 
 # Every C function in the export order of capi/src/lib.rs: "name:kind" arguments in C order,
 # outputs last; `detail` is added by `bind`. The `_f32` twin has the same arguments.
@@ -101,7 +104,10 @@ PROTOTYPES = (
     ("pauli_twirl", "n:size j:in_complex j_len:size out:out_real out_len:size"),
     ("average_gate_fidelity", "d:size j:in_complex j_len:size out:out_real"),
     ("schatten_norm", "d:size a:in_complex a_len:size p:real out:out_real"),
-    ("state_fidelity", "d:size rho:in_complex rho_len:size sigma:in_complex sigma_len:size out:out_real"),
+    (
+        "state_fidelity",
+        "d:size rho:in_complex rho_len:size sigma:in_complex sigma_len:size out:out_real",
+    ),
     ("weyl_channel_diamond", "d:size p:in_real p_len:size q:in_real q_len:size out:out_real"),
     ("dephasing_diamond", "d:size p:real q:real out:out_real"),
     ("weyl_channel_choi", "d:size p:in_real p_len:size out:out_complex out_len:size"),
