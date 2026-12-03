@@ -301,8 +301,9 @@ func TestConcurrentCalls(t *testing.T) {
 			defer wg.Done()
 			for k := 0; k < 20; k++ {
 				if g%2 == 0 {
-					y, err := DepolarizingDiamond(g+1, 0, 0)
-					if err != nil || math.Float64bits(y) != 0 {
+					y, err := DepolarizingDiamond(g+1, 0, float64(g)/8)
+					want, ge := diamond.DepolarizingDiamond(g+1, 0.0, float64(g)/8)
+					if err != nil || ge != nil || !(math.Abs(y-want) <= 0x1p-48) {
 						t.Errorf("caller %d: %g %v", g, y, err)
 					}
 				} else {
