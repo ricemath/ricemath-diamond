@@ -81,7 +81,9 @@ func TestUnitaryDiamondFromPhasesArcs(t *testing.T) {
 		phases []float64
 		want   float64
 	}{
-		{[]float64{1}, 0}, {[]float64{0.5, 0.5}, 0}, {[]float64{0, 2.1, 4.2}, 1},
+		{[]float64{1}, 0},
+		{[]float64{0.5, 0.5}, 0},
+		{[]float64{0, 2.1, 4.2}, 1},
 		{[]float64{0.1, -0.1}, math.Sin(0.1)},
 	} {
 		assertTwirlClose(t, halfArcSine(c.phases), c.want, 4)
