@@ -86,7 +86,9 @@ if have ruff; then
 fi
 step "Python bindings: pytest"
 if python3 -c 'import pytest' >/dev/null 2>&1; then
-  PYTHONPATH=python python3 -m pytest -q python/tests
+  mkdir -p target/python
+  cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/python/fixture_results.tsv
+  PYTHONPATH=python RICEMATH_DIAMOND_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
 else
   echo "SKIPPED: pytest is not installed; Python bindings"
 fi
