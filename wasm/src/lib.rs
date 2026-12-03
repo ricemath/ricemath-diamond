@@ -409,7 +409,7 @@ mod tests {
     fn bits(v: &[f64]) -> Vec<u64> {
         v.iter().map(|x| x.to_bits()).collect()
     }
-    fn state_call(f: fn(u32) -> i32, i: u32, a: &[f64]) -> (i32, Vec<f64>) {
+    fn state_call(f: extern "C" fn(u32) -> i32, i: u32, a: &[f64]) -> (i32, Vec<f64>) {
         STATE.with(|s| s.borrow_mut().args = a.to_vec());
         let status = f(i);
         (status, STATE.with(|s| s.borrow().result.clone()))
@@ -432,7 +432,9 @@ mod tests {
     fn a_wrong_count_or_unknown_number_gives_100_and_an_empty_result() {
         for i in 0..37 {
             let (status, result) = state_call(rm_diamond_wasm_call, i, &[]);
-            assert_eq!((status, result.len()), (RM_DIAMOND_WASM_BAD_CALL, 0), "function {i}");
+            // functions 4 and 33 take only a phase list: an empty list is a core error there
+            let want = if i == 4 || i == 33 { 257 } else { RM_DIAMOND_WASM_BAD_CALL };
+            assert_eq!((status, result.len()), (want, 0), "function {i}");
             let mut a = args(i);
             a.push(1.0);
             let (status, result) = state_call(rm_diamond_wasm_call, i, &a);
