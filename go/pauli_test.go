@@ -166,34 +166,23 @@ func weylChoiProperties[T Float](t *testing.T, d int, p, q []T, exact T) {
 
 func resultError[T any](_ T, err error) error { return err }
 func TestPauliChannelDiamondErrorsNameFirstBadArgumentAndCheckRanges(t *testing.T) {
+	check := func(name string, err error) {
+		t.Helper()
+		if !errorMatches("InvalidInput:"+name, err) {
+			t.Fatal(err)
+		}
+	}
 	good := []float64{0, 0, 0, 0}
 	for _, bad := range []float64{math.NaN(), math.Inf(1), -0.1, 1.1} {
 		p := []float64{bad, bad, bad, bad}
-		for _, tc := range []struct {
-			name string
-			err  error
-		}{
-			{"p", resultError(PauliChannelDiamond(1, p, nil))}, {"q", resultError(PauliChannelDiamond(1, good, p))},
-		} {
-			if !errorMatches("InvalidInput:"+tc.name, tc.err) {
-				t.Fatal(tc)
-			}
-		}
+		check("p", resultError(PauliChannelDiamond(1, p, nil)))
+		check("q", resultError(PauliChannelDiamond(1, good, p)))
 	}
-	for _, tc := range []struct {
-		name string
-		err  error
-	}{
-		{"a", resultError(QubitPtmDiamond([]float64{math.NaN(), 0, 0}, nil))},
-		{"b", resultError(QubitPtmDiamond(good[:3], []float64{math.Inf(1), 0, 0}))},
-		{"d", resultError(DepolarizingDiamond(0, math.NaN(), math.NaN()))},
-		{"p", resultError(DepolarizingDiamond(2, math.NaN(), math.NaN()))},
-		{"q", resultError(DepolarizingDiamond(2, 0.0, math.NaN()))},
-	} {
-		if !errorMatches("InvalidInput:"+tc.name, tc.err) {
-			t.Fatal(tc)
-		}
-	}
+	check("a", resultError(QubitPtmDiamond([]float64{math.NaN(), 0, 0}, nil)))
+	check("b", resultError(QubitPtmDiamond(good[:3], []float64{math.Inf(1), 0, 0})))
+	check("d", resultError(DepolarizingDiamond(0, math.NaN(), math.NaN())))
+	check("p", resultError(DepolarizingDiamond(2, math.NaN(), math.NaN())))
+	check("q", resultError(DepolarizingDiamond(2, 0.0, math.NaN())))
 	if !closeValue(must(DepolarizingDiamond(1, -2.0, 3.0)), 0.0, 0) {
 		t.Fatal("dimension one")
 	}
