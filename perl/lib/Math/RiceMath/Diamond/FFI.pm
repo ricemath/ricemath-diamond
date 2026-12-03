@@ -11,6 +11,7 @@ my $ffi;
 sub records {
     require FFI::Platypus::Record;
     {
+
         package Math::RiceMath::Diamond::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the internal loader.
         FFI::Platypus::Record::record_layout_1(
             qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value),
@@ -19,10 +20,12 @@ sub records {
         );
     }
     {
+
         package Math::RiceMath::Diamond::FFI::Bounds;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the internal loader.
         FFI::Platypus::Record::record_layout_1(qw(double lower double upper));
     }
     {
+
         package Math::RiceMath::Diamond::FFI::Bounds32;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the internal loader.
         FFI::Platypus::Record::record_layout_1(qw(float lower float upper));
     }
