@@ -106,7 +106,7 @@ def _convert(
 
 def _finish(
     outputs: list[tuple[list[Any], ctypes.Array[Any], str]],
-    single: Any,
+    single: ctypes.Structure | ctypes.c_double | ctypes.c_float,
     result_kind: str | None,
 ) -> object:
     """Copy the output arrays back and return the result of the call."""
