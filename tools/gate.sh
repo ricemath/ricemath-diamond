@@ -206,4 +206,68 @@ else
   diff -u target/wasm/example.expected target/wasm/example.actual
 fi
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+step "Perl: perl -c and podchecker (perl/)"
+if ! command -v perl >/dev/null 2>&1; then
+  echo "SKIPPED: perl is not installed; Perl syntax check"
+else
+  have_t2=0
+  perl -MTest2::V0 -e1 >/dev/null 2>&1 && have_t2=1
+  for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort); do
+    case "$f" in
+      *.t) if [ "$have_t2" = 0 ]; then echo "SKIPPED: Test2::V0 is not installed; $f"; continue; fi ;;
+    esac
+    perl -Iperl/lib -c "$f"
+  done
+  if command -v podchecker >/dev/null 2>&1; then
+    for f in $(find perl -type f -name '*.pm' | sort); do
+      pod_rc=0
+      pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || pod_rc=$?
+      printf '%s\n' "$pod_out"
+      test "$pod_rc" -eq 0
+      if printf '%s\n' "$pod_out" | grep -E '^\*\*\* (ERROR|WARNING)' >/dev/null; then
+        echo "podchecker reported an error or warning in $f"
+        exit 1
+      fi
+    done
+  else
+    echo "SKIPPED: podchecker is not installed; POD check"
+  fi
+fi
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+if ! command -v perlcritic >/dev/null 2>&1; then
+  echo "SKIPPED: perlcritic is not installed; Perl critic"
+else
+  perlcritic --profile perl/.perlcriticrc $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+fi
+if grep -rnE '##[[:space:]]*no critic' perl --include='*.pm' --include='*.t' --include='*.pl' --include=Makefile.PL | grep -vE '##[[:space:]]*no critic[[:space:]]*\([A-Za-z:]+\)[[:space:]]+--[[:space:]]+[^[:space:]]'; then
+  echo "a no critic line needs a named policy and ' -- ' reason"
+  exit 1
+fi
+
+step "Perl: perltidy -st shows no change"
+if ! command -v perltidy >/dev/null 2>&1; then
+  echo "SKIPPED: perltidy is not installed; Perl tidy"
+else
+  for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort); do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+
+step "Perl: tests under prove"
+if ! command -v perl >/dev/null 2>&1; then
+  echo "SKIPPED: perl is not installed; Perl tests"
+elif ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: FFI::Platypus 2.00 is not installed; Perl tests"
+elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: Test2::V0 is not installed; Perl tests"
+else
+  cargo build --offline --locked $J --release -p ricemath-diamond-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_DIAMOND_LIB="$PWD/target/release/libricemath_diamond_capi.so" RICEMATH_DIAMOND_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
