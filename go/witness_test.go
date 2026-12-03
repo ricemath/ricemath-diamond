@@ -2,6 +2,7 @@ package diamond
 
 import (
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -45,7 +46,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"bounds", "choi", "discrim", "eigen", "norms", "pauli", "twirl", "unitary", "witness"} {
-		data := must(os.ReadFile("../src/" + module + ".rs"))
+		data := must(os.ReadFile(filepath.Clean("../src/" + module + ".rs")))
 		source := strings.SplitN(string(data), "#[cfg(test)]", 2)[0]
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
 			names[m[1]] = true
@@ -94,6 +95,10 @@ func witnessProperties[T Float](t *testing.T) {
 	if count != 33 {
 		t.Fatal(count)
 	}
+}
+
+func witnessPureStates[T Float](t *testing.T) {
+	t.Helper()
 	j := zeros[T](16)
 	for i := 0; i < 4; i++ {
 		for k := 0; k <= i; k++ {
@@ -129,6 +134,8 @@ func witnessProperties[T Float](t *testing.T) {
 func TestDiamondLowerAtDiamondLowerProductProperties(t *testing.T) {
 	witnessProperties[float64](t)
 	witnessProperties[float32](t)
+	witnessPureStates[float64](t)
+	witnessPureStates[float32](t)
 }
 
 func TestDiamondLowerAtUnitaryDiscriminationF32AgreesWithF64(t *testing.T) {

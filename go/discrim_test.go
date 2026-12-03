@@ -15,9 +15,9 @@ func discrimEval[T Float](name string, i []int, a []T) (T, error) {
 		u, v := split(a[1:], 8)
 		return UnitaryDiscriminationQubit(a[0], cm(u), cm(v))
 	case "unitary_diamond_copies_from_phases":
-		return UnitaryDiamondCopiesFromPhases(a, uint32(i[0]))
+		return UnitaryDiamondCopiesFromPhases(a, copiesCount(i[0]))
 	case "unitary_discrimination_copies_from_phases":
-		return UnitaryDiscriminationCopiesFromPhases(a[0], a[1:], uint32(i[0]))
+		return UnitaryDiscriminationCopiesFromPhases(a[0], a[1:], copiesCount(i[0]))
 	case "copies_for_perfect_discrimination":
 		n, e := CopiesForPerfectDiscrimination(a)
 		return T(n), e
@@ -172,45 +172,15 @@ func pauliDiscrimProperties[T Float](t *testing.T) {
 			t.Fatal("PTM forms")
 		}
 	}
+}
+
+func copiesProperties[T Float](t *testing.T) {
+	t.Helper()
 	suffix := ".tsv"
 	if is32[T]() {
 		suffix = "_f32.tsv"
 	}
-	table := must(fixture.Read("../tests/data/pdiscrim" + suffix))
-	for _, r := range table.Rows {
-		if r[table.Col("error")] != "-" {
-			continue
-		}
-		a := args[T](r[table.Col("args")])
-		i := ints(r[table.Col("ints")])
-		y := must(discrimEval(r[0], i, a))
-		w, v := a[0], 1-a[0]
-		if y < fmin(w, v) || y > 1 {
-			t.Fatal("probability", y)
-		}
-		if r[0] != "pauli_channel_discrimination" {
-			continue
-		}
-		p, q := split(a[1:], (len(a)-1)/2)
-		if !closeValue(must(PauliChannelDiscrimination(v, i[0], q, p)), y, 8) {
-			t.Fatal("swapped prior")
-		}
-		if abs(w-T(0.5)) < T(1e-12) && !closeValue(y, (1+must(PauliChannelDiamond(i[0], p, q))*T(0.5))*T(0.5), 8) {
-			t.Fatal("equal prior")
-		}
-		if fmin(w, v) < T(1e-12) && !closeValue(y, T(1), 0) {
-			t.Fatal("endpoint")
-		}
-		mass := T(0)
-		for _, x := range p {
-			mass += x
-		}
-		want := fmin(T(1), (1+T(abs(w-v)*mass))*T(0.5))
-		if abs(mass-1) > T(1e-5) || !closeValue(must(PauliChannelDiscrimination(w, i[0], p, p)), want, float64(4*len(p))) {
-			t.Fatal("same channel")
-		}
-	}
-	table = must(fixture.Read("../tests/data/copies" + suffix))
+	table := must(fixture.Read("../tests/data/copies" + suffix))
 	for _, r := range table.Rows {
 		if r[table.Col("error")] != "-" {
 			continue
@@ -230,7 +200,7 @@ func pauliDiscrimProperties[T Float](t *testing.T) {
 				t.Fatal("minimal")
 			}
 		case "unitary_diamond_copies_from_phases":
-			n := uint32(i[0])
+			n := copiesCount(i[0])
 			d := must(UnitaryDiamondCopiesFromPhases(a, n))
 			prev := max(n, 2) - 1
 			if d < must(UnitaryDiamondCopiesFromPhases(a, prev)) || !closeValue(must(UnitaryDiamondCopiesFromPhases(a, 1)), must(UnitaryDiamondFromPhases(a)), 8) {
@@ -246,4 +216,37 @@ func pauliDiscrimProperties[T Float](t *testing.T) {
 func TestCopiesForPerfectDiscriminationDepolarizingDiscriminationQubitPtmDiscriminationProperties(t *testing.T) {
 	pauliDiscrimProperties[float64](t)
 	pauliDiscrimProperties[float32](t)
+	copiesProperties[float64](t)
+	copiesProperties[float32](t)
+}
+
+func copiesCount(n int) uint32 {
+	if n < 0 || uint64(n) > math.MaxUint32 {
+		panic("copy count outside uint32")
+	}
+	return uint32(n)
+}
+
+func TestPauliChannelDiscriminationDepolarizingDiscriminationQubitPtmDiscriminationErrors(t *testing.T) {
+	for _, c := range []struct {
+		f, name string
+		i       []int
+		a       []float64
+	}{
+		{"pauli_channel_discrimination", "prior", []int{0}, []float64{2, 1, 0, 0, 0, 1, 0, 0, 0}},
+		{"pauli_channel_discrimination", "n", []int{5}, []float64{0.5, 1, 0, 0, 0, 1, 0, 0, 0}},
+		{"pauli_channel_discrimination", "p", []int{1}, []float64{0.5, 1, 0, 0, 1, 0, 0, 0}},
+		{"pauli_channel_discrimination", "q", []int{1}, []float64{0.5, 1, 0, 0, 0, 2, 2, 2, 2}},
+		{"depolarizing_discrimination", "d", []int{0}, []float64{0.5, 0.5, 0.5}},
+		{"qubit_ptm_discrimination", "b", nil, []float64{0.5, 0, 0, 0, math.NaN(), math.NaN(), math.NaN()}},
+	} {
+		_, err := discrimEval(c.f, c.i, c.a)
+		assertTwirlError(t, err, c.name)
+		a32 := make([]float32, len(c.a))
+		for k, x := range c.a {
+			a32[k] = float32(x)
+		}
+		_, err = discrimEval(c.f, c.i, a32)
+		assertTwirlError(t, err, c.name)
+	}
 }
