@@ -9,7 +9,7 @@ reuses the error codes and the detail record of the C library (`capi/`, see `c-a
 | Part | Content | State |
 | --- | --- | --- |
 | 1 | Module `wasm/`: numbered call exports for 37 functions, this document | written |
-| 2 | JavaScript wrapper | not written |
+| 2 | JavaScript wrapper `wasm/js/` | done |
 | 3 | Gate step: types check and fixture replay | not written |
 | 4 | Document and example | not written |
 
@@ -94,3 +94,48 @@ prefix.
 The names of the arguments in an error code are the core parameter names in this order, scalars first, then the
 slices. Numbers 0 to 22 are the 23 functions that have an export line in `capi/src/lib.rs`, in the order of those
 lines; numbers 23 to 36 are the other functions of the core that the chain names, in the order of the chain.
+
+## JavaScript wrapper
+
+`wasm/js/diamond.js` is an ES module for Node 22 and browsers (JSDoc types, no import, no network). The hand-written
+declarations are in `wasm/js/diamond.d.ts`; `wasm/js/package.json` names the package `@ricemath/diamond` (private).
+The wrapper computes nothing: every number comes from the module.
+
+Exports:
+
+| Export | Meaning |
+| --- | --- |
+| `STATUS` | Frozen object: `OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NULL_POINTER` 3, `PANIC` 4, `UNKNOWN_ERROR` 5, `BAD_CALL` 100. |
+| `DiamondError` | `extends Error`; fields `status` (the code), `code` (kind name), `input` (the `field` of the detail record), `reason`. |
+| `load(source)` | Async. `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. Returns exactly `version`, `exports`, `functionNames`, `f64`, `f32`. |
+
+A function number is found by its name in `functionNames`. `f64` and `f32` each have `call(name, args)` and one
+camelCase member per function (the same members in both). The views of the memory are made after each export call.
+An unknown name throws `DiamondError` with status 100 and makes no call. A non-zero status throws `DiamondError`.
+
+An argument is a number or a list of numbers; the lists are written flat, in order, as in the argument list above
+(counts and length prefixes are given by the caller). A result list is a `Float64Array`; a single value is a number;
+`diamondBounds` and `diamondDistanceBounds` give a frozen `{ lower, upper }`.
+
+Members (function name in the table above, in snake_case): `pauliDiagonalDiamond`, `pauliChannelDiamond`,
+`qubitPtmDiamond`, `depolarizingDiamond`, `unitaryDiamondFromPhases`, `unitaryDiamondQubit`,
+`unitaryDiscriminationFromPhases`, `unitaryDiscriminationQubit`, `hermitianEigenvalues`, `hermitianEigen`, `psdSqrt`,
+`traceNorm`, `operatorNorm`, `helstromSuccess`, `choiFromKraus`, `choiOfUnitary`, `choiOutputTrace`, `diamondBounds`,
+`diamondDistanceBounds`, `diamondLowerAt`, `diamondLowerProduct`, `pauliTwirl`, `averageGateFidelity`,
+`schattenNorm`, `stateFidelity`, `weylChannelDiamond`, `dephasingDiamond`, `weylChannelChoi`,
+`pauliTransferMatrix`, `processFidelity`, `unitarity`, `unitaryDiamondCopiesFromPhases`,
+`unitaryDiscriminationCopiesFromPhases`, `copiesForPerfectDiscrimination`, `pauliChannelDiscrimination`,
+`depolarizingDiscrimination`, `qubitPtmDiscrimination`.
+
+```js
+import { readFileSync } from 'node:fs';
+import { load, DiamondError } from './diamond.js';
+
+const m = await load(readFileSync('ricemath_diamond_wasm.wasm'));
+console.log(m.f64.depolarizingDiamond(2, 0.1, 0.2));
+try {
+  m.f64.traceNorm(2, [1, 0]); // wrong length
+} catch (e) {
+  if (e instanceof DiamondError) console.log(e.status, e.code, e.input, e.reason);
+}
+```
