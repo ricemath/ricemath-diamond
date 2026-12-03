@@ -12,7 +12,7 @@ R4 per file, the lint names in expect attributes plus the C and Go exception mar
    equal tools/lint/baseline.txt.
 R5 tools/lint/ruff-baseline.toml holds only the extend line and the per-file table; when ruff
    is on PATH, the (file, code) pairs that ruff finds equal the pairs of that table.
-R6 --self-test: a copy of the repository passes, and fails after each of three changes.
+R6 --self-test: a copy passes, and rejects weakened settings and invalid lint attributes.
 
 Prints one line `check_lints: <path>: <fault>` per fault and exits 1, else prints
 `lint standard v1: ok, <N> baseline exceptions`.
@@ -103,7 +103,11 @@ TSCONFIG_OPTIONS = {
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
 FORBID = "#![forbid(" + "unsafe_code)]"
-ATTR = re.compile(r"#!?\[\s*(?:cfg_attr\s*\([^\]]*?)?\b(allow|expect)\s*\(", re.DOTALL)
+# Match strings first so punctuation and lint names in reasons remain literal text.
+STRING = r'"(?:\\.|[^"\\])*"'
+ATTR = re.compile(r"#!?\[((?:" + STRING + r"|[^\]])*)\]", re.DOTALL)
+LINT = re.compile(STRING + r"|\b(allow|expect)\s*\(", re.DOTALL)
+PAREN = re.compile(STRING + r"|[()]", re.DOTALL)
 
 
 def files(root: pathlib.Path, suffixes: set[str]) -> list[pathlib.Path]:
@@ -174,14 +178,17 @@ def rule_2(root: pathlib.Path, faults: list[str]) -> None:
 def attributes(text: str) -> list[tuple[str, str]]:
     """Return (kind, attribute text) of each allow or expect lint attribute."""
     out = []
-    for m in ATTR.finditer(text):
-        depth, i = 0, m.end() - 1
-        while i < len(text):
-            depth += {"(": 1, ")": -1}.get(text[i], 0)
-            if depth == 0:
-                break
-            i += 1
-        out.append((m.group(1), text[m.end() : i]))
+    for attr in ATTR.finditer(text):
+        body = attr.group(1)
+        for match in LINT.finditer(body):
+            if match.group(1) is None:
+                continue
+            depth = 1
+            for token in PAREN.finditer(body, match.end()):
+                depth += {"(": 1, ")": -1}.get(token.group(), 0)
+                if depth == 0:
+                    out.append((match.group(1), body[match.end():token.start()]))
+                    break
     return out
 
 
@@ -290,8 +297,15 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 
 
 def self_test() -> list[str]:
-    """Return the faults of the self test (R6): one pass and three failing changes."""
+    """Check R6, including nested attributes and literal punctuation in reasons."""
     out = []
+    # Given nested attributes, count every lint and preserve punctuation in reasons.
+    sample = '#[cfg_attr(any(), expect(dead_code, unused, reason = "literal ) ]"), '
+    sample += 'expect(clippy::panic, reason = "allow(x)"))]'
+    if [(kind, lint_names(body)) for kind, body in attributes(sample)] != [
+        ("expect", 2), ("expect", 1),
+    ]:
+        out.append("self-test: nested lint names or literal punctuation are parsed incorrectly")
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "repo"
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(*SKIP))
@@ -304,11 +318,20 @@ def self_test() -> list[str]:
                                         'pedantic = { level = "warn"'), "pedantic set to warn"),
             (lib, lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\n'
              'const _Y: u8 = 0;\n', "an expect that is not in the baseline"),
+            (lib, lambda t: t + '\n#[cfg_attr(any(), doc = "x", allow(dead_code))]\n'
+             'const _Z: u8 = 0;\n', "an allow after another cfg_attr argument"),
+            (lib, lambda t: t + '\n#[cfg_attr(any(), doc = "x", expect(dead_code))]\n'
+             'const _Z: u8 = 0;\n', "an expect without a reason in cfg_attr"),
+            (lib, lambda t: t + '\n#[cfg_attr(any(), expect(dead_code, reason = "x"), '
+             'allow(unused))]\nconst _Z: u8 = 0;\n', "an allow after an expect"),
         ]
         for path, change, what in changes:
             before = path.read_text(encoding="utf-8")
             path.write_text(change(before), encoding="utf-8")
-            if not check(copy)[0]:
+            found = check(copy)[0]
+            if what == "an allow after an expect":
+                found = [fault for fault in found if "holds an allow lint attribute" in fault]
+            if not found:
                 out.append(f"self-test: {what} is not found")
             path.write_text(before, encoding="utf-8")
     return out
