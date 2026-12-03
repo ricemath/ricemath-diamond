@@ -14,12 +14,14 @@ func evaluateBounds[T Float](name string, i []int, a []T) (Bounds[T], error) {
 	j1, j2 := split(a, 2*n*n)
 	return DistanceBounds(i[0], i[1], cm(j1), cm(j2))
 }
+
 func boundsFunction[T Float](name string) replayFunc[T] {
 	return func(_ string, i []int, a []T) ([]T, error) {
 		b, err := evaluateBounds(name, i, a)
 		return []T{b.Lower, b.Upper}, err
 	}
 }
+
 func replayChannelBounds[T Float](t *testing.T) {
 	t.Helper()
 	for name, want := range map[string][2]int{"diamond_bounds": {19, 4}, "diamond_distance_bounds": {16, 5}} {
@@ -71,10 +73,12 @@ func orderedBounds[T Float](t *testing.T) {
 		t.Fatalf("counts %d %d", count, exact)
 	}
 }
+
 func TestNewBoundsDistanceBoundsOrderedExactAndF32(t *testing.T) {
 	orderedBounds[float64](t)
 	orderedBounds[float32](t)
 }
+
 func TestDistanceBoundsDifferenceAgreesByBits(t *testing.T) {
 	table := replayTable[float64]()
 	count := 0
@@ -107,6 +111,7 @@ func TestDistanceBoundsDifferenceAgreesByBits(t *testing.T) {
 		t.Fatal(count)
 	}
 }
+
 func TestNewBoundsDistanceBoundsDimensionAndArgumentOrder(t *testing.T) {
 	bad := []Complex[float64]{{Re: math.NaN()}}
 	good := []Complex[float64]{{Re: 1}}
@@ -115,8 +120,12 @@ func TestNewBoundsDistanceBoundsDimensionAndArgumentOrder(t *testing.T) {
 		j1, j2  []Complex[float64]
 		want    string
 	}{
-		{0, 0, bad, nil, "d_in"}, {17, 0, bad, nil, "d_in"}, {1, 0, bad, nil, "d_out"}, {4, 8, bad, nil, "d_out"},
-		{1, 1, bad, nil, "j1"}, {1, 1, good, bad, "j2"},
+		{0, 0, bad, nil, "d_in"},
+		{17, 0, bad, nil, "d_in"},
+		{1, 0, bad, nil, "d_out"},
+		{4, 8, bad, nil, "d_out"},
+		{1, 1, bad, nil, "j1"},
+		{1, 1, good, bad, "j2"},
 	} {
 		_, err := DistanceBounds(tc.in, tc.out, tc.j1, tc.j2)
 		requireInput(t, err, tc.want)

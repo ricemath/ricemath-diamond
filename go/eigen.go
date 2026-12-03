@@ -26,6 +26,7 @@ func HermitianEigen[T Float](d int, a []Complex[T], values []T, vectors []Comple
 	var work [MaxDim * MaxDim]Complex[T]
 	return eigenLower(d, a, values, vectors, work[:])
 }
+
 func checkEigen[T Float](d int, a []Complex[T], values []T) error {
 	if err := checkDim("d", d); err != nil {
 		return err
@@ -129,6 +130,7 @@ func eigenLower[T Float](d int, a []Complex[T], values []T, vectors, work []Comp
 	eigenSort(d, values, vectors)
 	return nil
 }
+
 func eigenIterate[T Float](d int, w, vectors []Complex[T]) error {
 	fro2 := T(0)
 	for _, z := range w {
@@ -157,6 +159,7 @@ func eigenIterate[T Float](d int, w, vectors []Complex[T]) error {
 		}
 	}
 }
+
 func eigenRotate[T Float](d int, w, vectors []Complex[T], p, q int) {
 	apq := w[p*d+q]
 	g := apq.Abs()
@@ -191,6 +194,7 @@ func eigenRotate[T Float](d int, w, vectors []Complex[T], p, q int) {
 		}
 	}
 }
+
 func eigenSort[T Float](d int, values []T, vectors []Complex[T]) {
 	for i := 1; i < d; i++ {
 		for j := i; j > 0 && values[j-1] > values[j]; j-- {
