@@ -173,5 +173,11 @@ block.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-PLACEHOLDER
+version 0.1.0
+depolarizingDiamond 0.15000000000000002
+dephasingDiamond 0.1
+unitaryDiamondFromPhases 0.958851077208406
+traceNorm 3
+operatorNorm 2
+error 513 invalid_input a has the wrong length
 ```
