@@ -16,8 +16,7 @@ func normFunctions[T Float]() map[string]replayFunc[T] {
 			return scalarResult(HelstromSuccess(i[0], a[0], cm(r), cm(s)))
 		},
 		"schatten_norm": func(_ string, i []int, a []T) ([]T, error) {
-			m, p := split(a, len(a)-1)
-			return scalarResult(SchattenNorm(i[0], cm(m), p[0]))
+			return scalarResult(SchattenNorm(i[0], cm(a), a[len(a)-1]))
 		},
 		"state_fidelity": func(_ string, i []int, a []T) ([]T, error) {
 			r, s := split(a, 2*i[0]*i[0])
@@ -88,10 +87,7 @@ func TestTraceNormErrorsFollowArgumentOrder(t *testing.T) {
 	bad := []Complex[float64]{{Re: math.NaN()}}
 	good := []Complex[float64]{{Re: 1}}
 	for _, d := range []int{-1, 0, MaxDim + 1} {
-		_, a := TraceNorm(d, bad)
-		_, b := OperatorNorm(d, bad)
-		_, c := HelstromSuccess(d, -0.5, bad, bad)
-		for _, err := range []error{a, b, c} {
+		for _, err := range []error{resultError(TraceNorm(d, bad)), resultError(OperatorNorm(d, bad)), resultError(HelstromSuccess(d, -0.5, bad, bad))} {
 			if !errorMatches("InvalidInput:d", err) {
 				t.Fatal(err)
 			}
