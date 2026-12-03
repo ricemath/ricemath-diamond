@@ -60,7 +60,6 @@ func HelstromSuccess[T Float](d int, prior T, rho, sigma []Complex[T]) (T, error
 }
 
 // SchattenNorm returns (sum |lambda|^p)^(1/p), in the units of Hermitian a.
-// Scaling by max |lambda| avoids intermediate overflow.
 // InvalidInputError names d, a, then p (finite and >=1); NoValueError reports nonconvergence.
 func SchattenNorm[T Float](d int, a []Complex[T], p T) (T, error) {
 	if err := checkDim("d", d); err != nil {
@@ -172,7 +171,6 @@ func traceLower[T Float](d int, a []Complex[T]) (T, error) {
 	return s, nil
 }
 
-// fidelityMultiply preserves the lower-triangle convention for the state input.
 func fidelityMultiply[T Float](d int, a, b, out []Complex[T], hermitian bool) {
 	for i := 0; i < d; i++ {
 		for j := 0; j < d; j++ {
