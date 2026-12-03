@@ -304,11 +304,20 @@ def self_test() -> list[str]:
                                         'pedantic = { level = "warn"'), "pedantic set to warn"),
             (lib, lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\n'
              'const _Y: u8 = 0;\n', "an expect that is not in the baseline"),
+            (lib, lambda t: t + '\n#[cfg_attr(any(), doc = "x", allow(dead_code))]\n'
+             'const _Z: u8 = 0;\n', "an allow after another cfg_attr argument"),
+            (lib, lambda t: t + '\n#[cfg_attr(any(), doc = "x", expect(dead_code))]\n'
+             'const _Z: u8 = 0;\n', "an expect without a reason in cfg_attr"),
+            (lib, lambda t: t + '\n#[cfg_attr(any(), expect(dead_code, reason = "x"), '
+             'allow(unused))]\nconst _Z: u8 = 0;\n', "an allow after an expect"),
         ]
         for path, change, what in changes:
             before = path.read_text(encoding="utf-8")
             path.write_text(change(before), encoding="utf-8")
-            if not check(copy)[0]:
+            found = check(copy)[0]
+            if what == "an allow after an expect":
+                found = [fault for fault in found if "holds an allow lint attribute" in fault]
+            if not found:
                 out.append(f"self-test: {what} is not found")
             path.write_text(before, encoding="utf-8")
     return out
