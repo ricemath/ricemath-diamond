@@ -3,9 +3,9 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use overload q{""} => sub { return $_[0]->{message}; }, fallback => 1;
-my @fields
-    = qw(status kind kind_name field reason position expected found index expected_value found_value);
-for my $field (@fields) {
+for my $field (
+    qw(status kind kind_name field reason position expected found index expected_value found_value))
+{
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install named accessors only.
     *{$field} = sub { return $_[0]->{$field}; };
 }
@@ -53,10 +53,9 @@ Math::RiceMath::Diamond::Error - C status and caller-owned error details
 =head1 DESCRIPTION
 
 Accessors: C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, C<position>.
-Position is undef without a parameter. Errors stringify to a message.
-C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return
-undef unless their C presence bit is set. C<throw> accepts named fields.
-Subclasses are C<InvalidInput>, C<NoValue>, C<NullPointer>, C<Panic>,
-C<UnknownError> and C<LibraryNotFound> under this package.
+Errors stringify to a message; C<throw> accepts named fields. Position is undef
+without a parameter. C<expected>, C<found>, C<index>, C<expected_value> and
+C<found_value> are undef unless set. Subclasses: C<InvalidInput>, C<NoValue>,
+C<NullPointer>, C<Panic>, C<UnknownError> and C<LibraryNotFound>.
 
 =cut
