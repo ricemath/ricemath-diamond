@@ -12,3 +12,4 @@ With XDG_CACHE_HOME=/tmp/diamond-python-replay-cache, the gate passes staticchec
 Go race tests and benchmark smoke runs pass. The gate is now cross-compiling the Go module for its required target matrix.
 Go cross builds pass. The remaining gate work is WebAssembly compilation/replay and Perl validation; no further source changes have been necessary.
 The gate reaches Perl tests; only the known qubit_ptm_discrimination two-input assertion fails (one success per precision). Applied the explicit owner-approved exception to that assertion, leaving all other coverage assertions and replay unchanged.
+The approved Perl coverage exception now uses a positive-count matcher only for qubit_ptm_discrimination; other functions still require exactly two rows. Perlcritic passes and all 403 Perl checks pass after using the gate-provided PERL5LIB; applying perltidy spacing and rerunning the full gate.

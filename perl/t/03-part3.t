@@ -109,9 +109,10 @@ for my $line (@lines) {
 }
 for my $id ( sort { $a <=> $b } keys %names ) {
     for my $type (qw(f64 f32)) {
-        $names{$id} eq 'qubit_ptm_discrimination'
-            ? ok( $seen{"$type:$id"} >= 1, "$names{$id} $type at least one input" )
-            : is( $seen{"$type:$id"}, 2, "$names{$id} $type two inputs" );
+        is( $seen{"$type:$id"},
+            { qubit_ptm_discrimination => match(qr/\A[1-9][0-9]*\z/x) }->{ $names{$id} } // 2,
+            "$names{$id} $type input coverage"
+        );
     }
 }
 
