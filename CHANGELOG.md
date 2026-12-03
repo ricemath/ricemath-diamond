@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python package `python/ricemath_diamond/`: ctypes bindings, equal-bit fixture replay and thread tests, checked example and `docs/python.md` (not published; no wheel).
+
 - C library `capi/` (static and shared library, no_std build, generated header `capi/include/ricemath_diamond.h`, 23 functions in f64 and f32, stateless error codes, caller-owned error details, not published).
 - WebAssembly module `wasm/` (37 functions in f64 and f32, plain C ABI, no import) and JavaScript wrapper `wasm/js/` with types, Node example and fixture replay in the gate, not published.
 
