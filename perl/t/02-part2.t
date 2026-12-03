@@ -7,7 +7,10 @@ use Math::RiceMath::Diamond;
 
 # Rust bits generated once by wasm/examples/fixture_results.rs; two inputs per precision.
 
-sub complex_list { my @v=@_; return [map {[$v[2*$_],$v[2*$_+1]]} 0..@v/2-1]; }
+sub complex_list {
+    my @v = @_;
+    return [ map { [ $v[ 2 * $_ ], $v[ 2 * $_ + 1 ] ] } 0 .. @v / 2 - 1 ];
+}
 
 my ( %names, %layout );
 for my $row (
