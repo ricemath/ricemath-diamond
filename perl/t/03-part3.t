@@ -37,9 +37,9 @@ sub arguments {
     my ( $id, @v ) = @_;
     my @out;
     my @args;
-    if ( $id == 4 || $id == 33 ) { @args = ( [@v] ); }
+    if    ( $id == 4 || $id == 33 ) { @args = ( [@v] ); }    ## no critic (ControlStructures::ProhibitCascadingIfElse) -- Decode the fixed native function numbers.
     elsif ( $id == 5 || $id == 7 ) {
-        my @head = $id == 7 ? splice( @v, 0, 1 ) : ();
+        my @head  = $id == 7 ? splice( @v, 0, 1 ) : ();
         my $count = shift @v;
         my $u     = complex_list( splice @v, 0, 2 * $count );
         @args = ( @head, $u, complex_list(@v) );
@@ -52,7 +52,10 @@ sub arguments {
         @args = ( @sizes, $j, complex_list(@v) );
     }
     elsif ( $id == 31 ) { my $copies = shift @v; @args = ( [@v], $copies ); }
-    elsif ( $id == 32 ) { my ( $prior, $copies ) = splice @v, 0, 2; @args = ( $prior, [@v], $copies ); }
+    elsif ( $id == 32 ) {
+        my ( $prior, $copies ) = splice @v, 0, 2;
+        @args = ( $prior, [@v], $copies );
+    }
     elsif ( $id == 34 ) {
         my ( $prior, $n, $count ) = splice @v, 0, 3;
         @args = ( $prior, $n, [ splice @v, 0, $count ], [@v] );
@@ -66,7 +69,7 @@ sub arguments {
         my $size = shift @v;
         @args = ( $size, complex_list(@v) );
         my $room = $id == 21 ? 4**$size : $id == 28 ? 16**$size : 0;
-        push @out, [ (0) x ( $room > 256 ? 1 : $room ) ] if $room;
+        push @out,  [ (0) x ( $room > 256 ? 1 : $room ) ] if $room;
         push @args, @out;
     }
     return ( \@args, \@out );
