@@ -121,6 +121,7 @@ function precision(x, call, names) {
     const ptr = fn('rm_diamond_wasm_result_ptr')();
     return new Float64Array(mem().buffer.slice(ptr, ptr + 8 * len));
   };
+  /** @type {{ call(name: string, args: unknown[]): Float64Array } & Record<string, Function>} */
   const api = {
     /** @param {string} name @param {unknown[]} args */
     call(name, args) {
