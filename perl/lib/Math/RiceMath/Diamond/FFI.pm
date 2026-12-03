@@ -1,35 +1,33 @@
 package Math::RiceMath::Diamond::FFI;
 
-package Math::RiceMath::Diamond::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the internal loader.
 use strict;
 use warnings;
-use FFI::Platypus::Record;
-record_layout_1(
-    qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value),
-    'string(32)'  => 'field',
-    'string(128)' => 'reason'
-);
-
-package Math::RiceMath::Diamond::FFI::Bounds;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the internal loader.
-FFI::Platypus::Record::record_layout_1(qw(double lower double upper));
-
-package Math::RiceMath::Diamond::FFI::Bounds32;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the internal loader.
-FFI::Platypus::Record::record_layout_1(qw(float lower float upper));
-
-package Math::RiceMath::Diamond::FFI::Complex;     ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the internal loader.
-FFI::Platypus::Record::record_layout_1(qw(double re double im));
-
-package Math::RiceMath::Diamond::FFI::Complex32;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the internal loader.
-FFI::Platypus::Record::record_layout_1(qw(float re float im));
-
-package Math::RiceMath::Diamond::FFI;               ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the internal loader.
-use FFI::Platypus 2.00;
-use FFI::Platypus::Buffer qw(scalar_to_buffer);
-use File::Basename        qw(dirname);
+use File::Basename qw(dirname);
 use File::Spec;
 use Carp qw(croak);
 use Math::RiceMath::Diamond::Error;
 my $ffi;
+
+sub records {
+    require FFI::Platypus::Record;
+    {
+        package Math::RiceMath::Diamond::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the internal loader.
+        FFI::Platypus::Record::record_layout_1(
+            qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value),
+            'string(32)'  => 'field',
+            'string(128)' => 'reason'
+        );
+    }
+    {
+        package Math::RiceMath::Diamond::FFI::Bounds;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the internal loader.
+        FFI::Platypus::Record::record_layout_1(qw(double lower double upper));
+    }
+    {
+        package Math::RiceMath::Diamond::FFI::Bounds32;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the internal loader.
+        FFI::Platypus::Record::record_layout_1(qw(float lower float upper));
+    }
+    return;
+}
 
 sub load {
     return $ffi if $ffi;
@@ -44,6 +42,10 @@ sub load {
             . ( $given // '(unset)' )
             . "; default $default" )
         if !-f $path;
+    require FFI::Platypus;
+    FFI::Platypus->VERSION('2.00');
+    require FFI::Platypus::Buffer;
+    records();
     $ffi = FFI::Platypus->new( api => 2 );
     $ffi->lib($path);
     return $ffi;
@@ -103,7 +105,7 @@ sub array_arg {
     }
     my @values = map { ref $_ eq 'ARRAY' ? @{$_} : $_ } @{$items};
     push @{$buffers}, pack( $format, @values ? @values : ( 0, 0 ) );
-    my ($ptr) = scalar_to_buffer( $buffers->[-1] );
+    my ($ptr) = FFI::Platypus::Buffer::scalar_to_buffer( $buffers->[-1] );
     push @{$native},  $ptr;
     push @{$native},  scalar @{$items}                   if $kind ne 'S';
     push @{$outputs}, [ $items, \$buffers->[-1], $kind ] if $kind =~ /[CVS]/x;
