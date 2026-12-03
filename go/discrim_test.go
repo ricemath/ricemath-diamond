@@ -151,6 +151,7 @@ func discrimErrors[T Float](t *testing.T) {
 	_, e = UnitaryDiscriminationQubit(T(1), id, bad)
 	assertTwirlError(t, e, "v")
 }
+
 func TestUnitaryDiscriminationFromPhasesErrorsNameFirstArgument(t *testing.T) {
 	discrimErrors[float64](t)
 	discrimErrors[float32](t)
@@ -241,6 +242,7 @@ func pauliDiscrimProperties[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestCopiesForPerfectDiscriminationDepolarizingDiscriminationQubitPtmDiscriminationProperties(t *testing.T) {
 	pauliDiscrimProperties[float64](t)
 	pauliDiscrimProperties[float32](t)

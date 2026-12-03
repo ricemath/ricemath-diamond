@@ -49,6 +49,7 @@ func DiamondLowerAt[T Float](dIn, dOut int, j, sigma []Complex[T]) (T, error) {
 	}
 	return traceLower(d, output[:])
 }
+
 func witnessRoot[T Float](d int, sigma, root []Complex[T]) error {
 	var values [MaxDim]T
 	var vectors, work [MaxDim * MaxDim]Complex[T]
@@ -107,6 +108,7 @@ func DiamondLowerProduct[T Float](dIn, dOut int, j, ket []Complex[T]) (T, error)
 	}
 	return traceLower(dOut, output[:])
 }
+
 func checkWitnessChoi[T Float](dIn, dOut int, j []Complex[T]) (int, error) {
 	d, err := checkMapDims(dIn, dOut)
 	if err != nil {

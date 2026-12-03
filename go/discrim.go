@@ -39,6 +39,7 @@ func checkPrior[T Float](w T) error {
 	}
 	return nil
 }
+
 func checkDiscrimPhases[T Float](p []T) error {
 	if len(p) == 0 || len(p) > MaxDim {
 		return &InvalidInputError{Name: "phases", Reason: "must hold 1 ..= MAX_DIM phases"}
@@ -50,6 +51,7 @@ func checkDiscrimPhases[T Float](p []T) error {
 	}
 	return nil
 }
+
 func discriminationSuccess[T Float](w, s T) T {
 	q := 1 - w
 	g := w - q
@@ -110,6 +112,7 @@ func CopiesForPerfectDiscrimination[T Float](phases []T) (uint32, error) {
 	}
 	return lo, nil
 }
+
 func copiesSine[T Float](phases []T, copies uint32) (T, error) {
 	if copies == 0 {
 		return 0, &InvalidInputError{Name: "copies", Reason: "must be positive"}
@@ -120,6 +123,7 @@ func copiesSine[T Float](phases []T, copies uint32) (T, error) {
 	}
 	return sin(b * T(0.5)), nil
 }
+
 func copiesArc[T Float](phases []T) T {
 	tau := T(2 * math.Pi)
 	n := len(phases)
@@ -149,6 +153,7 @@ func copiesArc[T Float](phases []T) T {
 	}
 	return (x[at] + tau) - x[at+1]
 }
+
 func checkUnitValues[T Float](name string, a []T, n int) error {
 	if len(a) != n {
 		return &InvalidInputError{Name: name, Reason: "has the wrong length"}
@@ -233,6 +238,7 @@ func QubitPtmDiscrimination[T Float](prior T, a, b []T) (T, error) {
 	}
 	return discriminationFinish(s), nil
 }
+
 func checkDiscrimFinite3[T Float](name string, a []T) error {
 	if len(a) != 3 {
 		return &InvalidInputError{Name: name, Reason: "must have three finite values"}
@@ -244,6 +250,7 @@ func checkDiscrimFinite3[T Float](name string, a []T) error {
 	}
 	return nil
 }
+
 func discrimProbs[T Float](a []T) [4]T {
 	x, y, z := a[0], a[1], a[2]
 	return [4]T{((1 + x) + y + z) * T(0.25), ((1 + x) - y - z) * T(0.25), ((1 - x) + y - z) * T(0.25), ((1 - x) - y + z) * T(0.25)}
