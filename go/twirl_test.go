@@ -119,8 +119,8 @@ func ptmProperties[T Float](t *testing.T) {
 		slack *= 536870912
 	}
 	counts := map[string]int{}
-	for _, r := range ptmTable[T]().Rows {
-		table := ptmTable[T]()
+	table := ptmTable[T]()
+	for _, r := range table.Rows {
 		if r[table.Col("function")] != "pauli_transfer_matrix" || r[table.Col("error")] != "-" {
 			continue
 		}
@@ -210,6 +210,9 @@ func twirlProperties[T Float](t *testing.T) {
 		mass /= T(d)
 		assertTwirlClose(t, sum, mass, 16)
 		assertTwirlClose(t, out[dim], T(23), 0)
+		if n == 1 {
+			assertTwirlClose(t, must(AverageGateFidelity(d, j)), (T(2*out[0])+1)/3, 8)
+		}
 		if mass <= 0 {
 			t.Fatalf("nonpositive trace: %v", mass)
 		}
@@ -224,9 +227,6 @@ func twirlProperties[T Float](t *testing.T) {
 			sum += v
 		}
 		assertTwirlClose(t, sum, T(1), 16)
-		if n == 1 {
-			assertTwirlClose(t, must(AverageGateFidelity(d, cm(a))), (T(2*out[0]*mass)+1)/3, 16)
-		}
 	})
 	if count != 7 {
 		t.Fatal(count)
@@ -335,4 +335,46 @@ func TestPauliTwirlAverageGateFidelityFloatAgreement(t *testing.T) {
 			t.Fatal(fn, count)
 		}
 	}
+}
+
+func twirlLowerTriangle[T Float](t *testing.T) {
+	t.Helper()
+	j := zeros[T](16)
+	for k := 0; k < 4; k++ {
+		j[k*4+k] = ComplexReal(T(1))
+	}
+	j[4] = NewComplex(T(0.25), T(0.125))
+	j[1] = j[4].Conj()
+	baseline := make([]T, 16)
+	if err := PauliTransferMatrix(1, j, baseline); err != nil {
+		t.Fatal(err)
+	}
+	probs := make([]T, 4)
+	if err := PauliTwirl(1, j, probs); err != nil {
+		t.Fatal(err)
+	}
+	fidelity := must(ProcessFidelity(2, j))
+	// Accepted upper-triangle and imaginary-diagonal noise must never enter arithmetic.
+	j[1].Re += epsilon[T]()
+	j[0].Im = epsilon[T]()
+	out := make([]T, 16)
+	if err := PauliTransferMatrix(1, j, out); err != nil {
+		t.Fatal(err)
+	}
+	for k, v := range out {
+		assertTwirlClose(t, v, baseline[k], 0)
+	}
+	p := make([]T, 4)
+	if err := PauliTwirl(1, j, p); err != nil {
+		t.Fatal(err)
+	}
+	for k, v := range p {
+		assertTwirlClose(t, v, probs[k], 0)
+	}
+	assertTwirlClose(t, must(ProcessFidelity(2, j)), fidelity, 0)
+}
+
+func TestPauliTwirlPauliTransferMatrixProcessFidelityLowerTriangle(t *testing.T) {
+	twirlLowerTriangle[float64](t)
+	twirlLowerTriangle[float32](t)
 }
