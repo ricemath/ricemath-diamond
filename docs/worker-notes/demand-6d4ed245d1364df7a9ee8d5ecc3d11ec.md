@@ -4,3 +4,4 @@ Add bit-exact and error tests, run focused checks, then the project gate.
 Initial test cannot collect until the C library is built; baseline release build started.
 Confirmed missing export test fails against baseline. Added Python APIs, missing C exports, generated header, C smoke checks and Python gate steps.
 Added table-driven input cases; direct Rust bit capture needs the shared target rlib path. Strict lint requires executable test module, avoiding a new package file.
+Captured Rust core f64/f32 outputs and added 68 bit comparisons plus 12 error cases. Running focused pytest and strict Ruff checks.
