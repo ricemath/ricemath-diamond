@@ -57,7 +57,7 @@ sub make {
             push @outputs,[$items,\$buffers[-1],$kind] if $kind =~ /[CVS]/x;
         }
         croak 'too many arguments' if @given;
-        my $detail=Math::RiceMath::Diamond::FFI::Detail->new;
+        warn join(q{,},@native),qq{ buffers },join(q{,},map {length $_} @buffers),qq{\n}; my $detail=Math::RiceMath::Diamond::FFI::Detail->new;
         Math::RiceMath::Diamond::Error::check($fn->call(@native,$detail),$detail);
         for my $out (@outputs) {
             my ($items,$buffer,$kind)=@{$out}; my @v=unpack $format,${$buffer};
