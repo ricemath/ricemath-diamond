@@ -124,24 +124,7 @@ func StateFidelity[T Float](d int, rho, sigma []Complex[T]) (T, error) {
 		}
 	}
 	spectralMatrix(d, va[:], values[:], vb[:])
-	for i := 0; i < d; i++ {
-		for j := 0; j < d; j++ {
-			s := ComplexZero[T]()
-			for k := 0; k < d; k++ {
-				s = s.Add(hermAt(sigma, d, i, k).Mul(vb[k*d+j]))
-			}
-			va[i*d+j] = s
-		}
-	}
-	for i := 0; i < d; i++ {
-		for j := 0; j < d; j++ {
-			s := ComplexZero[T]()
-			for k := 0; k < d; k++ {
-				s = s.Add(vb[i*d+k].Mul(va[k*d+j]))
-			}
-			vc[i*d+j] = s
-		}
-	}
+	fidelityProduct(d, sigma, vb[:], va[:], vc[:])
 	if err := eigenLower(d, vc[:d*d], values[:d], nil, vb[:d*d]); err != nil {
 		return 0, err
 	}
@@ -186,4 +169,25 @@ func traceLower[T Float](d int, a []Complex[T]) (T, error) {
 		s += abs(v)
 	}
 	return s, nil
+}
+
+func fidelityProduct[T Float](d int, sigma, vb, va, vc []Complex[T]) {
+	for i := 0; i < d; i++ {
+		for j := 0; j < d; j++ {
+			s := ComplexZero[T]()
+			for k := 0; k < d; k++ {
+				s = s.Add(hermAt(sigma, d, i, k).Mul(vb[k*d+j]))
+			}
+			va[i*d+j] = s
+		}
+	}
+	for i := 0; i < d; i++ {
+		for j := 0; j < d; j++ {
+			s := ComplexZero[T]()
+			for k := 0; k < d; k++ {
+				s = s.Add(vb[i*d+k].Mul(va[k*d+j]))
+			}
+			vc[i*d+j] = s
+		}
+	}
 }
