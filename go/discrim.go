@@ -1,6 +1,9 @@
 package diamond
 
-import "math"
+import (
+	"math"
+	"slices"
+)
 
 // UnitaryDiscriminationFromPhases returns probability min(1,(1+sqrt((w-q)^2+4*w*q*s^2))/2), q=1-w.
 // Here s=sin(a/2) for shortest arc a<pi, else 1; phases are radians.
@@ -31,11 +34,6 @@ func checkPrior[T Float](w T) error {
 	return nil
 }
 
-func checkDiscrimPhases[T Float](p []T) error {
-	_, err := UnitaryDiamondFromPhases(p)
-	return err
-}
-
 func discriminationSuccess[T Float](w, s T) T {
 	q := 1 - w
 	g := w - q
@@ -43,11 +41,10 @@ func discriminationSuccess[T Float](w, s T) T {
 	return fmin(T(1), T(1+sqrt(T(g*g)+T(t*4)))*T(0.5))
 }
 
-// UnitaryDiamondCopiesFromPhases returns dimensionless 2*sin(N*a/2) when
-// N*a<pi, else 2, for shortest phase arc a in radians and N=copies.
-// InvalidInputError checks phases (1..MaxDim finite values), then positive copies.
+// UnitaryDiamondCopiesFromPhases returns dimensionless 2*sin(N*a/2) for N*a<pi, else 2 (a in radians).
+// InvalidInputError checks 1..MaxDim finite phases, then positive copies.
 func UnitaryDiamondCopiesFromPhases[T Float](phases []T, copies uint32) (T, error) {
-	if err := checkDiscrimPhases(phases); err != nil {
+	if _, err := UnitaryDiamondFromPhases(phases); err != nil {
 		return 0, err
 	}
 	s, err := copiesSine(phases, copies)
@@ -61,22 +58,14 @@ func UnitaryDiscriminationCopiesFromPhases[T Float](prior T, phases []T, copies 
 	if err := checkPrior(prior); err != nil {
 		return 0, err
 	}
-	if err := checkDiscrimPhases(phases); err != nil {
-		return 0, err
-	}
-	s, err := copiesSine(phases, copies)
-	if err != nil {
-		return 0, err
-	}
-	return discriminationSuccess(prior, s), nil
+	d, err := UnitaryDiamondCopiesFromPhases(phases, copies)
+	return discriminationSuccess(prior, d*T(0.5)), err
 }
 
-// CopiesForPerfectDiscrimination returns the smallest positive count N with
-// T(N)*a>=pi for shortest phase arc a in radians. InvalidInputError names
-// phases for length outside 1..MaxDim or nonfinite values. NoValueError means
-// a zero arc or no perfect discrimination within uint32 copies.
+// CopiesForPerfectDiscrimination returns the smallest positive count N with T(N)*a>=pi (a in radians).
+// InvalidInputError checks 1..MaxDim finite phases; NoValueError means zero arc or a count exceeding uint32.
 func CopiesForPerfectDiscrimination[T Float](phases []T) (uint32, error) {
-	if err := checkDiscrimPhases(phases); err != nil {
+	if _, err := UnitaryDiamondFromPhases(phases); err != nil {
 		return 0, err
 	}
 	a := copiesArc(phases)
@@ -116,13 +105,9 @@ func copiesArc[T Float](phases []T) T {
 		if r >= tau || r < 0 {
 			r = 0
 		}
-		j := k
-		for j > 0 && x[j-1] > r {
-			x[j] = x[j-1]
-			j--
-		}
-		x[j] = r
+		x[k] = r
 	}
+	slices.Sort(x[:n])
 	first, last := x[0], x[n-1]
 	best, at := (first+tau)-last, n-1
 	for k := 0; k < n-1; k++ {
@@ -138,21 +123,18 @@ func copiesArc[T Float](phases []T) T {
 }
 
 func checkUnitValues[T Float](name string, a []T, n int) error {
-	if len(a) != n {
-		return &InvalidInputError{Name: name, Reason: "has the wrong length"}
-	}
-	for _, v := range a {
-		if !isFinite(v) || v < 0 || v > 1 {
-			return &InvalidInputError{Name: name, Reason: "each entry must be finite and in [0, 1]"}
+	if err := checkProbabilities(name, a, n); err != nil {
+		if len(a) != n {
+			return err
 		}
+		return &InvalidInputError{Name: name, Reason: "each entry must be finite and in [0, 1]"}
 	}
 	return nil
 }
 func discriminationFinish[T Float](s T) T { return fmin(T(1), (1+s)*T(0.5)) }
 
-// PauliChannelDiscrimination returns min(1,(1+sum |w*p-(1-w)*q|)/2),
-// a probability. InvalidInputError checks prior in [0,1], n in 1..4, then
-// p and q for 4^n finite entries in [0,1]. Probability sums are unchecked.
+// PauliChannelDiscrimination returns probability min(1,(1+sum |w*p-(1-w)*q|)/2).
+// InvalidInputError checks prior in [0,1], n in 1..4, then p and q (4^n finite entries in [0,1]); sums are unchecked.
 func PauliChannelDiscrimination[T Float](prior T, n int, p, q []T) (T, error) {
 	if err := checkPrior(prior); err != nil {
 		return 0, err
@@ -161,11 +143,10 @@ func PauliChannelDiscrimination[T Float](prior T, n int, p, q []T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err := checkUnitValues("p", p, m); err != nil {
-		return 0, err
-	}
-	if err := checkUnitValues("q", q, m); err != nil {
-		return 0, err
+	for k, values := range [][]T{p, q} {
+		if err := checkUnitValues([]string{"p", "q"}[k], values, m); err != nil {
+			return 0, err
+		}
 	}
 	v := 1 - prior
 	s := T(0)
@@ -175,10 +156,9 @@ func PauliChannelDiscrimination[T Float](prior T, n int, p, q []T) (T, error) {
 	return discriminationFinish(s), nil
 }
 
-// DepolarizingDiscrimination returns min(1,(1+|c0|+(d*d-1)*|c1|)/2), a
-// probability, where c0=w*(1-p+p/d²)-(1-w)*(1-q+q/d²) and
-// c1=(w*p-(1-w)*q)/d². InvalidInputError checks prior in [0,1], d in
-// 1..MaxDim, then finite p and q in [0,1], in that order.
+// DepolarizingDiscrimination returns probability min(1,(1+|c0|+(d*d-1)*|c1|)/2),
+// c0=w*(1-p+p/d²)-(1-w)*(1-q+q/d²), c1=(w*p-(1-w)*q)/d².
+// InvalidInputError checks prior in [0,1], d in 1..MaxDim, then finite p and q in [0,1].
 func DepolarizingDiscrimination[T Float](prior T, d int, p, q T) (T, error) {
 	if err := checkPrior(prior); err != nil {
 		return 0, err
@@ -186,11 +166,10 @@ func DepolarizingDiscrimination[T Float](prior T, d int, p, q T) (T, error) {
 	if err := checkDim("d", d); err != nil {
 		return 0, err
 	}
-	if err := checkUnitValues("p", []T{p}, 1); err != nil {
-		return 0, err
-	}
-	if err := checkUnitValues("q", []T{q}, 1); err != nil {
-		return 0, err
+	for k, value := range []T{p, q} {
+		if err := checkUnitValues([]string{"p", "q"}[k], []T{value}, 1); err != nil {
+			return 0, err
+		}
 	}
 	v := 1 - prior
 	f := T(d * d)
@@ -199,19 +178,17 @@ func DepolarizingDiscrimination[T Float](prior T, d int, p, q T) (T, error) {
 	return discriminationFinish(abs(c0) + T((f-1)*abs(c1))), nil
 }
 
-// QubitPtmDiscrimination returns min(1,(1+sum |w*p(a)-(1-w)*p(b)|)/2),
-// a probability, with p(x,y,z)=(1+x+y+z,1+x-y-z,1-x+y-z,1-x-y+z)/4.
-// InvalidInputError checks prior in [0,1], then a and b for three finite
-// dimensionless X,Y,Z diagonal values; positivity is unchecked.
+// QubitPtmDiscrimination returns probability min(1,(1+sum |w*p(a)-(1-w)*p(b)|)/2),
+// p(x,y,z)=(1+x+y+z,1+x-y-z,1-x+y-z,1-x-y+z)/4, dimensionless.
+// InvalidInputError checks prior in [0,1], then a and b (three finite values); positivity is unchecked.
 func QubitPtmDiscrimination[T Float](prior T, a, b []T) (T, error) {
 	if err := checkPrior(prior); err != nil {
 		return 0, err
 	}
-	if err := checkReals("a", a, 3); err != nil {
-		return 0, err
-	}
-	if err := checkReals("b", b, 3); err != nil {
-		return 0, err
+	for k, values := range [][]T{a, b} {
+		if err := checkReals([]string{"a", "b"}[k], values, 3); err != nil {
+			return 0, err
+		}
 	}
 	pa, pb := discrimProbs(a), discrimProbs(b)
 	v := 1 - prior
