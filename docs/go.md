@@ -28,13 +28,7 @@ require github.com/ricemath/ricemath-diamond-rust/go v0.0.0
 replace github.com/ricemath/ricemath-diamond-rust/go => ../ricemath-diamond-rust/go
 ```
 
-Import it with:
-
-```go
-import "github.com/ricemath/ricemath-diamond-rust/go"
-```
-
-The library's own module has no third-party requirements and no `go.sum`.
+Import `"github.com/ricemath/ricemath-diamond-rust/go"`. The library's own module has no third-party requirements and no `go.sum`.
 
 ## API
 
@@ -53,45 +47,27 @@ package.
 | `Error::InvalidInput { name, reason }` | `*InvalidInputError`, with `Name`, `Reason`; sentinel `ErrInvalidInput` |
 | `Error::NoValue { reason }` | `*NoValueError`, with `Reason`; sentinel `ErrNoValue` |
 
-| Rust function | Go function |
-|---|---|
-| `diamond_bounds` | `NewDiamondBounds` |
-| `diamond_distance_bounds` | `DistanceBounds` |
-| `choi_from_kraus` | `ChoiFromKraus` |
-| `choi_of_unitary` | `ChoiOfUnitary` |
-| `choi_output_trace` | `ChoiOutputTrace` |
-| `hermitian_eigenvalues` | `HermitianEigenvalues` |
-| `hermitian_eigen` | `HermitianEigen` |
-| `psd_sqrt` | `PsdSqrt` |
-| `trace_norm` | `TraceNorm` |
-| `operator_norm` | `OperatorNorm` |
-| `helstrom_success` | `HelstromSuccess` |
-| `schatten_norm` | `SchattenNorm` |
-| `state_fidelity` | `StateFidelity` |
-| `pauli_diagonal_diamond` | `PauliDiagonalDiamond` |
-| `pauli_channel_diamond` | `PauliChannelDiamond` |
-| `qubit_ptm_diamond` | `QubitPtmDiamond` |
-| `depolarizing_diamond` | `DepolarizingDiamond` |
-| `weyl_channel_diamond` | `WeylChannelDiamond` |
-| `dephasing_diamond` | `DephasingDiamond` |
-| `weyl_channel_choi` | `WeylChannelChoi` |
-| `pauli_twirl` | `PauliTwirl` |
-| `average_gate_fidelity` | `AverageGateFidelity` |
-| `pauli_transfer_matrix` | `PauliTransferMatrix` |
-| `process_fidelity` | `ProcessFidelity` |
-| `unitarity` | `Unitarity` |
-| `unitary_diamond_from_phases` | `UnitaryDiamondFromPhases` |
-| `unitary_diamond_qubit` | `UnitaryDiamondQubit` |
-| `unitary_discrimination_from_phases` | `UnitaryDiscriminationFromPhases` |
-| `unitary_discrimination_qubit` | `UnitaryDiscriminationQubit` |
-| `unitary_diamond_copies_from_phases` | `UnitaryDiamondCopiesFromPhases` |
-| `unitary_discrimination_copies_from_phases` | `UnitaryDiscriminationCopiesFromPhases` |
-| `copies_for_perfect_discrimination` | `CopiesForPerfectDiscrimination` |
-| `pauli_channel_discrimination` | `PauliChannelDiscrimination` |
-| `depolarizing_discrimination` | `DepolarizingDiscrimination` |
-| `qubit_ptm_discrimination` | `QubitPtmDiscrimination` |
-| `diamond_lower_at` | `LowerAt` |
-| `diamond_lower_product` | `LowerProduct` |
+| Rust function | Go function | Rust function | Go function |
+|---|---|---|---|
+| `diamond_bounds` | `NewDiamondBounds` | `weyl_channel_choi` | `WeylChannelChoi` |
+| `diamond_distance_bounds` | `DistanceBounds` | `pauli_twirl` | `PauliTwirl` |
+| `choi_from_kraus` | `ChoiFromKraus` | `average_gate_fidelity` | `AverageGateFidelity` |
+| `choi_of_unitary` | `ChoiOfUnitary` | `pauli_transfer_matrix` | `PauliTransferMatrix` |
+| `choi_output_trace` | `ChoiOutputTrace` | `process_fidelity` | `ProcessFidelity` |
+| `hermitian_eigenvalues` | `HermitianEigenvalues` | `unitarity` | `Unitarity` |
+| `hermitian_eigen` | `HermitianEigen` | `unitary_diamond_from_phases` | `UnitaryDiamondFromPhases` |
+| `psd_sqrt` | `PsdSqrt` | `unitary_diamond_qubit` | `UnitaryDiamondQubit` |
+| `trace_norm` | `TraceNorm` | `unitary_discrimination_from_phases` | `UnitaryDiscriminationFromPhases` |
+| `operator_norm` | `OperatorNorm` | `unitary_discrimination_qubit` | `UnitaryDiscriminationQubit` |
+| `helstrom_success` | `HelstromSuccess` | `unitary_diamond_copies_from_phases` | `UnitaryDiamondCopiesFromPhases` |
+| `schatten_norm` | `SchattenNorm` | `unitary_discrimination_copies_from_phases` | `UnitaryDiscriminationCopiesFromPhases` |
+| `state_fidelity` | `StateFidelity` | `copies_for_perfect_discrimination` | `CopiesForPerfectDiscrimination` |
+| `pauli_diagonal_diamond` | `PauliDiagonalDiamond` | `pauli_channel_discrimination` | `PauliChannelDiscrimination` |
+| `pauli_channel_diamond` | `PauliChannelDiamond` | `depolarizing_discrimination` | `DepolarizingDiscrimination` |
+| `qubit_ptm_diamond` | `QubitPtmDiamond` | `qubit_ptm_discrimination` | `QubitPtmDiscrimination` |
+| `depolarizing_diamond` | `DepolarizingDiamond` | `diamond_lower_at` | `LowerAt` |
+| `weyl_channel_diamond` | `WeylChannelDiamond` | `diamond_lower_product` | `LowerProduct` |
+| `dephasing_diamond` | `DephasingDiamond` |  |  |
 
 | Rust `Complex` constructor, method or operator | Go name |
 |---|---|
@@ -130,8 +106,6 @@ Error strings preserve the Rust `Display` texts:
 | `InvalidInput` | `invalid input {name}: {reason}` |
 | `NoValue` | `no value: {reason}` |
 
-The error example below shows both kind checking and field access.
-
 ## Results and bits
 
 The Go functions take the steps of the Rust code. Go's `math` transcendental functions use different algorithms from Rust's `libm`; Go also computes
@@ -169,11 +143,7 @@ done
 `golangci-lint` uses `go/.golangci.yml`; neither formatter may list a file. The gate checks that the module has no `require` and no `go.sum`. Without
 a C compiler, the gate runs plain tests with `CGO_ENABLED=0` in place of race tests. Cross builds include big-endian `linux/s390x`.
 
-To run the five executable examples and document checks alone:
-
-```sh
-cd go && go test -race -run 'Example|Docs' -v ./...
-```
+Run the five examples and document checks with `cd go && go test -race -run 'Example|Docs' -v ./...`.
 
 ## Example
 
@@ -182,8 +152,6 @@ fixture row for each function, and the first `hermitian_eigenvalues` error row (
 following two function bodies are copied from the marked regions of that file; use the import above and also import `fmt` and `errors` from the
 standard library. `TestDocsGoHoldsTheExample` checks the code and combined output below; `TestDocsGoNamesEveryFunction` checks the 37 function names
 against the port map.
-
-ExampleChoiFromKraus:
 
 ```go
 kraus := []diamond.Complex[float64]{
@@ -198,8 +166,6 @@ for i, z := range out {
 	fmt.Printf("J[%d]: %.10g %.10g\n", i, z.Re, z.Im)
 }
 ```
-
-Example_errors:
 
 ```go
 err := diamond.HermitianEigenvalues[float64](0, nil, nil)
