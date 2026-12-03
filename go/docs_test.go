@@ -17,7 +17,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func docsExampleFailures(doc, source string) []string {
-	pattern := regexp.MustCompile(`(?ms)^func (Example\w+)\(\) \{\n\t// docs:start\n(.*?)\t// docs:end\n\t// Output:\n((?:\t//[^\n]*\n)+)\}`)
+	pattern := regexp.MustCompile(`(?ms)^func (Example\w+)\(\) \{\n\t// docs:start\n(.*?)\t// docs:end\n\n\t// Output:\n((?:\t//[^\n]*\n)+)\}`)
 	examples := pattern.FindAllStringSubmatch(source, -1)
 	if len(examples) != 2 {
 		return []string{fmt.Sprintf("example_test.go: got %d marked examples, want 2", len(examples))}
@@ -70,5 +70,26 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 		if !strings.Contains(doc, "`"+function[1]+"`") {
 			t.Errorf("docs/go.md: missing %s", function[1])
 		}
+	}
+}
+
+func TestDocsGoDetectsOutputChanges(t *testing.T) {
+	doc := string(must(os.ReadFile("../docs/go.md")))
+	source := string(must(os.ReadFile("example_test.go")))
+	marker := "<!-- expected output of go/example_test.go -->\n```text\n"
+	prefix, output, found := strings.Cut(doc, marker)
+	if !found {
+		t.Fatal("missing output block")
+	}
+	line, _, found := strings.Cut(output, "\n")
+	if !found {
+		t.Fatal("missing first output line")
+	}
+	lineNumber := strings.Count(prefix+marker, "\n") + 1
+	changed := prefix + marker + strings.Replace(output, line, "changed output", 1)
+	failures := docsExampleFailures(changed, source)
+	location := fmt.Sprintf("docs/go.md:%d: output line 1:", lineNumber)
+	if len(failures) != 1 || !strings.Contains(failures[0], location) || !strings.Contains(failures[0], line) {
+		t.Fatalf("expected mismatch naming line %d and %q, got %v", lineNumber, line, failures)
 	}
 }

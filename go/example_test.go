@@ -22,6 +22,7 @@ func ExampleChoiFromKraus() {
 		fmt.Printf("J[%d]: %.10g %.10g\n", i, z.Re, z.Im)
 	}
 	// docs:end
+
 	// Output:
 	// J[0]: 0.03095184867 0
 	// J[1]: 0.1608845572 -0.06410921676
@@ -93,6 +94,7 @@ func Example_errors() {
 	}
 	fmt.Printf("error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// field: d; reason: must be in 1 ..= MAX_DIM
