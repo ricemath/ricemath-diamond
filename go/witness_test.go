@@ -14,6 +14,7 @@ func witnessEval[T Float](name string, i []int, a []T) (T, error) {
 	}
 	return DiamondLowerProduct(i[0], i[1], cm(j), cm(s))
 }
+
 func witnessReplay[T Float](t *testing.T) {
 	t.Helper()
 	for name, count := range map[string]int{"diamond_lower_at": 27, "diamond_lower_product": 14} {
@@ -23,6 +24,7 @@ func witnessReplay[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestDiamondLowerAtDiamondLowerProductReplay(t *testing.T) {
 	witnessReplay[float64](t)
 	witnessReplay[float32](t)
@@ -123,6 +125,7 @@ func witnessProperties[T Float](t *testing.T) {
 		assertTwirlError(t, err, "sigma")
 	}
 }
+
 func TestDiamondLowerAtDiamondLowerProductProperties(t *testing.T) {
 	witnessProperties[float64](t)
 	witnessProperties[float32](t)
