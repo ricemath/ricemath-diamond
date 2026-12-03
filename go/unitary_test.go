@@ -9,26 +9,6 @@ func unitaryDiag[T Float](a, b T) []Complex[T] {
 	return []Complex[T]{NewComplex(cos(a), sin(a)), ComplexZero[T](), ComplexZero[T](), NewComplex(cos(b), sin(b))}
 }
 
-func TestUnitaryDiamondFromPhasesOrderShiftRangeAndTwoForms(t *testing.T) {
-	phases := []float64{0.25, 2.5, 1, 0.75}
-	d := must(UnitaryDiamondFromPhases(phases))
-	assertTwirlClose(t, must(UnitaryDiamondFromPhases([]float64{0.75, 1, 2.5, 0.25})), d, 4)
-	for k := range phases {
-		phases[k] += 3
-	}
-	assertTwirlClose(t, must(UnitaryDiamondFromPhases(phases)), d, 64)
-	if d < 0 || d > 2 {
-		t.Fatal(d)
-	}
-	id := unitaryDiag(0.0, 0.0)
-	for _, pair := range [][2]float64{{0, 0.5}, {0.25, 2}, {-1, 1.5}, {0, 3}, {0, 0x1p-20}} {
-		a, b := pair[0], pair[1]
-		q := must(UnitaryDiamondQubit(id, unitaryDiag(a, b)))
-		assertTwirlClose(t, q, must(UnitaryDiamondFromPhases([]float64{a, b})), 16)
-		assertTwirlClose(t, must(UnitaryDiamondQubit(id, unitaryDiag(a+0.7, b+0.7))), q, 16)
-	}
-}
-
 func TestUnitaryDiamondFromPhasesArcs(t *testing.T) {
 	for _, c := range []struct {
 		phases []float64

@@ -2,8 +2,7 @@ package diamond
 
 import "math"
 
-// UnitaryDiamondFromPhases returns dimensionless 2 sin(a/2) for shortest enclosing arc a < pi, else 2.
-// Phases are eigenphases of U^dagger V in radians. The result lies in [0,2], without a factor of one half.
+// UnitaryDiamondFromPhases returns dimensionless 2 sin(a/2) for shortest enclosing arc a < pi, else 2. Phases are eigenphases of U^dagger V in radians. The result lies in [0,2], without a factor of one half.
 // InvalidInputError names phases for a length outside 1..MaxDim or any nonfinite entry, in that order.
 func UnitaryDiamondFromPhases[T Float](phases []T) (T, error) {
 	if len(phases) == 0 || len(phases) > MaxDim {
@@ -17,8 +16,7 @@ func UnitaryDiamondFromPhases[T Float](phases []T) (T, error) {
 	return 2 * halfArcSine(phases), nil
 }
 
-// UnitaryDiamondQubit returns dimensionless min(2,sqrt(|(w00-w11)^2+4 w01 w10|)), W = U^dagger V.
-// The row-major 2x2 gate matrices are dimensionless; the result is the diamond norm in [0,2].
+// UnitaryDiamondQubit returns dimensionless min(2,sqrt(|(w00-w11)^2+4 w01 w10|)), W = U^dagger V. The row-major 2x2 gate matrices are dimensionless; the result is the diamond norm in [0,2].
 // InvalidInputError checks u then v for four finite entries and unitarity within 2^-12 per entry.
 func UnitaryDiamondQubit[T Float](u, v []Complex[T]) (T, error) {
 	if err := checkUnitary("u", 2, u); err != nil {
