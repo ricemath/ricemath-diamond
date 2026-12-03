@@ -33,6 +33,7 @@ static void FN(smoke, S)(void) { \
     const Z oversized[257] = { {0,0} }; \
     Z j[16] = {{0,0}}; Z k[16] = {{0,0}}; Z work[4] = {{0,0}}; \
     T out = 0; T values[2] = {0,0}; T probabilities[4] = {0,0,0,0}; \
+    uint32_t copies = 0; T transfer[16] = {0}; \
     B bounds = {0,0}; \
     CHECK(sizeof(Z) == 2 * sizeof(T)); \
     CHECK(offsetof(Z, re) == 0); \
@@ -88,6 +89,16 @@ static void FN(smoke, S)(void) { \
     REAL(T, S, dephasing_diamond, 2, (T)0.5, (T)0.25); CHECK(out == (T)0.25); \
     CHECK(FN(weyl_channel_choi, S)(2, p, 4, k, 16, NULL) == 0); \
     for (size_t i = 0; i < 16; ++i) { CHECK(isfinite(k[i].re)); CHECK(isfinite(k[i].im)); } \
+    REAL(T, S, unitary_diamond_copies_from_phases, phases, 2, 2); \
+    REAL(T, S, unitary_discrimination_copies_from_phases, (T)0.5, phases, 2, 2); \
+    REAL(T, S, pauli_channel_discrimination, (T)0.5, 1, p, 4, q, 4); \
+    REAL(T, S, depolarizing_discrimination, (T)0.5, 2, (T)0.25, (T)0.5); \
+    REAL(T, S, qubit_ptm_discrimination, (T)0.5, a, 3, b, 3); \
+    REAL(T, S, process_fidelity, 2, j, 16); \
+    REAL(T, S, unitarity, 1, j, 16); \
+    CHECK(FN(copies_for_perfect_discrimination, S)(phases, 2, &copies, NULL) == 0); CHECK(copies > 0); \
+    CHECK(FN(pauli_transfer_matrix, S)(1, j, 16, transfer, 16, NULL) == 0); \
+    for (size_t i = 0; i < 16; ++i) { CHECK(isfinite(transfer[i])); } \
     out = (T)-12345.25; \
     CHECK(FN(depolarizing_diamond, S)(17, 0, 0, &out, NULL) == 257); \
     CHECK(out == (T)-12345.25); \

@@ -17,7 +17,7 @@ STRUCTS = {
     "RmDiamondErrorDetail": "rm_diamond_error_detail",
 }
 KINDS = {
-    "size": "size_t", "real": "{real}", "in_real": "const {real} *",
+    "size": "size_t", "u32": "uint32_t", "out_u32": "uint32_t *", "real": "{real}", "in_real": "const {real} *",
     "out_real": "{real} *", "in_complex": "const rm_diamond_complex{suffix} *",
     "out_complex": "rm_diamond_complex{suffix} *",
     "out_bounds": "rm_diamond_bounds{suffix} *",
