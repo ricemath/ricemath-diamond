@@ -72,12 +72,22 @@ fn build(f: &str, i: &[usize], a: &[f64]) -> Vec<f64> {
     let pair = u0.saturating_mul(u1);
     let pair2 = pair.saturating_mul(pair).saturating_mul(2);
     match f {
-        "pauli_diagonal_diamond" | "hermitian_eigenvalues" | "hermitian_eigen" | "psd_sqrt" | "trace_norm"
-        | "operator_norm" | "choi_of_unitary" | "pauli_twirl" | "average_gate_fidelity"
-        | "pauli_transfer_matrix" | "process_fidelity" | "unitarity" | "weyl_channel_choi"
-        | "depolarizing_diamond" | "dephasing_diamond" | "unitary_diamond_copies_from_phases" => {
-            cat(&[&[i0], a])
-        }
+        "pauli_diagonal_diamond"
+        | "hermitian_eigenvalues"
+        | "hermitian_eigen"
+        | "psd_sqrt"
+        | "trace_norm"
+        | "operator_norm"
+        | "choi_of_unitary"
+        | "pauli_twirl"
+        | "average_gate_fidelity"
+        | "pauli_transfer_matrix"
+        | "process_fidelity"
+        | "unitarity"
+        | "weyl_channel_choi"
+        | "depolarizing_diamond"
+        | "dephasing_diamond"
+        | "unitary_diamond_copies_from_phases" => cat(&[&[i0], a]),
         "pauli_channel_diamond" => {
             let m = 4_usize.saturating_pow(u32::try_from(u0).unwrap_or(u32::MAX));
             cat(&[&[i0, n(cut(m))], a])
@@ -106,8 +116,19 @@ fn build(f: &str, i: &[usize], a: &[f64]) -> Vec<f64> {
 }
 /// The argument names of each function, from the table `PARAMS` of the module.
 fn params() -> Vec<&'static str> {
-    let table = LIB.split("const PARAMS").nth(1).and_then(|t| t.split_once("= [")).map_or("", |t| t.1);
-    table.split("];").next().unwrap_or("").split('"').skip(1).step_by(2).collect()
+    let table = LIB
+        .split("const PARAMS")
+        .nth(1)
+        .and_then(|t| t.split_once("= ["))
+        .map_or("", |t| t.1);
+    table
+        .split("];")
+        .next()
+        .unwrap_or("")
+        .split('"')
+        .skip(1)
+        .step_by(2)
+        .collect()
 }
 fn hex(v: &[f64]) -> String {
     if v.is_empty() {
@@ -119,37 +140,75 @@ fn hex(v: &[f64]) -> String {
 /// The text of the detail field of an error.
 fn field_of(e: &Error, names: &[&str]) -> (i32, String) {
     let d = fault_of(e, names).detail();
-    let bytes: Vec<u8> = d.field.iter().take_while(|c| **c != 0).flat_map(|c| c.to_ne_bytes()).collect();
+    let bytes: Vec<u8> = d
+        .field
+        .iter()
+        .take_while(|c| **c != 0)
+        .flat_map(|c| c.to_ne_bytes())
+        .collect();
     let text = String::from_utf8_lossy(&bytes).into_owned();
-    (d.code, if text.is_empty() { "-".to_string() } else { text })
+    (
+        d.code,
+        if text.is_empty() {
+            "-".to_string()
+        } else {
+            text
+        },
+    )
 }
 /// One row: the `R` line, or the reason that the row fails.
-fn row(file: &str, wide: bool, cols: &[&str], line: &str, params: &[&str]) -> Result<Option<String>, String> {
+fn row(
+    file: &str,
+    wide: bool,
+    cols: &[&str],
+    line: &str,
+    params: &[&str],
+) -> Result<Option<String>, String> {
     let f: Vec<&str> = line.split('\t').collect();
     if f.len() != cols.len() {
         return Err("wrong number of fields".to_string());
     }
-    let get = |c: &str| cols.iter().position(|x| *x == c).and_then(|p| f.get(p).copied()).ok_or(format!("no column {c}"));
+    let get = |c: &str| {
+        cols.iter()
+            .position(|x| *x == c)
+            .and_then(|p| f.get(p).copied())
+            .ok_or(format!("no column {c}"))
+    };
     let (name, case, error) = (get("function")?, get("case")?, get("error")?);
     if get("variant")? == "short" && name == "weyl_channel_choi" && EXCLUDED.contains(&file) {
         return Ok(None);
     }
-    let number = FUNCTION_NAMES.iter().position(|c| c.to_str() == Ok(name)).ok_or(format!("unknown function {name}"))?;
+    let number = FUNCTION_NAMES
+        .iter()
+        .position(|c| c.to_str() == Ok(name))
+        .ok_or(format!("unknown function {name}"))?;
     let args = build(name, &ints(get("ints")?)?, &nums(get("args")?)?);
     let mut out = Vec::new();
     let number32 = u32::try_from(number).map_err(|e| e.to_string())?;
-    let res = if wide { call::<f32>(number32, &args, &mut out) } else { call::<f64>(number32, &args, &mut out) };
-    let names: Vec<&str> = params.get(number).map_or_else(Vec::new, |p| p.split_whitespace().collect());
+    let res = if wide {
+        call::<f32>(number32, &args, &mut out)
+    } else {
+        call::<f64>(number32, &args, &mut out)
+    };
+    let names: Vec<&str> = params
+        .get(number)
+        .map_or_else(Vec::new, |p| p.split_whitespace().collect());
     let (status, detail) = match (&res, error) {
         (Ok(()), "-") => (0, "-".to_string()),
         (Err(Fault::Core(e @ Error::NoValue { .. })), "NoValue") => field_of(e, &names),
-        (Err(Fault::Core(e @ Error::InvalidInput { name: got, .. })), _) if error.strip_prefix("InvalidInput:") == Some(got) => {
+        (Err(Fault::Core(e @ Error::InvalidInput { name: got, .. })), _)
+            if error.strip_prefix("InvalidInput:") == Some(got) =>
+        {
             field_of(e, &names)
         }
         _ => return Err(format!("expected {error}, got {res:?}")),
     };
     let kind = if wide { "f32" } else { "f64" };
-    Ok(Some(format!("R\t{kind}\t{number}\t{case}\t{}\t{}\t{status}\t{detail}\n", hex(&args), hex(&out))))
+    Ok(Some(format!(
+        "R\t{kind}\t{number}\t{case}\t{}\t{}\t{status}\t{detail}\n",
+        hex(&args),
+        hex(&out)
+    )))
 }
 fn main() -> ExitCode {
     let params = params();
