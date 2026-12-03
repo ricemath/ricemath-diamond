@@ -1,5 +1,7 @@
 package diamond
 
+import "errors"
+
 // TraceNorm returns sum |lambda| for Hermitian a, in the units of a. InvalidInputError names d then a; NoValueError reports Jacobi nonconvergence.
 func TraceNorm[T Float](d int, a []Complex[T]) (T, error) {
 	var values [MaxDim]T
@@ -80,16 +82,20 @@ func StateFidelity[T Float](d int, rho, sigma []Complex[T]) (T, error) {
 	if err := checkHermitian("sigma", d, sigma); err != nil {
 		return 0, err
 	}
-	if err := checkTrace("rho", d, rho); err != nil {
-		return 0, err
-	}
-	if err := checkTrace("sigma", d, sigma); err != nil {
-		return 0, err
+	for i, a := range [][]Complex[T]{rho, sigma} {
+		tr := T(0)
+		for k := 0; k < d; k++ {
+			tr += a[k*d+k].Re
+		}
+		if abs(tr-1) > T(physicalTol) {
+			return 0, &InvalidInputError{Name: []string{"rho", "sigma"}[i], Reason: "must have trace 1"}
+		}
 	}
 	var values [MaxDim]T
 	var va, vb, vc [MaxDim * MaxDim]Complex[T]
 	if err := PsdSqrt(d, rho, vb[:]); err != nil {
-		if input, ok := err.(*InvalidInputError); ok {
+		var input *InvalidInputError
+		if errors.As(err, &input) {
 			return 0, &InvalidInputError{Name: "rho", Reason: input.Reason}
 		}
 		return 0, err
@@ -108,17 +114,6 @@ func StateFidelity[T Float](d int, rho, sigma []Complex[T]) (T, error) {
 		sum += sqrt(fmax(mu, T(0)))
 	}
 	return sum * sum, nil
-}
-
-func checkTrace[T Float](name string, d int, a []Complex[T]) error {
-	tr := T(0)
-	for i := 0; i < d; i++ {
-		tr += a[i*d+i].Re
-	}
-	if abs(tr-1) > T(physicalTol) {
-		return &InvalidInputError{Name: name, Reason: "must have trace 1"}
-	}
-	return nil
 }
 
 func traceLower[T Float](d int, a []Complex[T]) (T, error) {

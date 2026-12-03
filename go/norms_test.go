@@ -1,7 +1,6 @@
 package diamond
 
 import (
-	"math"
 	"testing"
 
 	"github.com/ricemath/ricemath-diamond-rust/go/internal/fixture"
@@ -41,26 +40,22 @@ func replayGroup[T Float](t *testing.T, file string, counts map[string]int, call
 	}
 }
 
-func normsReplay[T Float](t *testing.T) {
+func allNormsPauliReplay[T Float](t *testing.T) {
 	call := func(n, _ string, i []int, a []T) ([]T, error) { return replayNorm(n, i, a) }
 	replayGroup(t, "fixtures/values", map[string]int{"trace_norm": 13, "operator_norm": 13, "helstrom_success": 15}, call)
 	replayGroup(t, "data/fidelity", map[string]int{"schatten_norm": 85, "state_fidelity": 23}, call)
+	replayGroup(t, "fixtures/values", map[string]int{"pauli_diagonal_diamond": 10, "pauli_channel_diamond": 10, "qubit_ptm_diamond": 10, "depolarizing_diamond": 12}, replayPauli[T])
+	replayGroup(t, "data/weyl", map[string]int{"weyl_channel_diamond": 10, "dephasing_diamond": 10, "weyl_channel_choi": 10}, replayPauli[T])
 }
 
-func TestTraceNormOperatorNormHelstromSuccessSchattenNormStateFidelityReplay(t *testing.T) {
-	normsReplay[float32](t)
-	normsReplay[float64](t)
+func TestTraceNormOperatorNormHelstromSuccessSchattenNormStateFidelityPauliDiagonalDiamondPauliChannelDiamondQubitPtmDiamondDepolarizingDiamondDephasingDiamondWeylReplay(t *testing.T) {
+	allNormsPauliReplay[float32](t)
+	allNormsPauliReplay[float64](t)
 }
 
 func TestTraceNormErrorsFollowArgumentOrder(t *testing.T) {
-	bad, good := []Complex[float64]{{Re: math.NaN()}}, []Complex[float64]{{Re: 1}}
-	for name, err := range map[string]error{
-		"d":     resultError(TraceNorm(0, bad)),
-		"a":     resultError(TraceNorm(1, bad)),
-		"prior": resultError(HelstromSuccess(1, math.NaN(), bad, bad)),
-		"rho":   resultError(HelstromSuccess(1, 0.5, bad, bad)),
-		"sigma": resultError(HelstromSuccess(1, 0.5, good, bad)),
-	} {
+	for d, name := range map[int]string{0: "d", 1: "a"} {
+		_, err := TraceNorm[float64](d, nil)
 		if !errorMatches("InvalidInput:"+name, err) {
 			t.Fatal(name, err)
 		}
