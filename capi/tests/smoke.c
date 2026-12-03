@@ -82,6 +82,12 @@ static void FN(smoke, S)(void) { \
     CHECK(FN(pauli_twirl, S)(1, j, 16, probabilities, 4, NULL) == 0); \
     for (size_t i = 0; i < 4; ++i) { CHECK(isfinite(probabilities[i])); } \
     REAL(T, S, average_gate_fidelity, 2, j, 16); \
+    REAL(T, S, schatten_norm, 2, h, 4, (T)2); \
+    REAL(T, S, state_fidelity, 2, state, 4, state, 4); CHECK(fabs((double)out - 1.0) <= (tolerance)); \
+    REAL(T, S, weyl_channel_diamond, 2, p, 4, q, 4); CHECK(out == (T)2); \
+    REAL(T, S, dephasing_diamond, 2, (T)0.5, (T)0.25); CHECK(out == (T)0.25); \
+    CHECK(FN(weyl_channel_choi, S)(2, p, 4, k, 16, NULL) == 0); \
+    for (size_t i = 0; i < 16; ++i) { CHECK(isfinite(k[i].re)); CHECK(isfinite(k[i].im)); } \
     out = (T)-12345.25; \
     CHECK(FN(depolarizing_diamond, S)(17, 0, 0, &out, NULL) == 257); \
     CHECK(out == (T)-12345.25); \

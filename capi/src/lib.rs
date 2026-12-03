@@ -544,6 +544,55 @@ export!("Diamond lower bound at a product input.", rm_diamond_diamond_lower_prod
 // C group: Pauli twirl and fidelity
 export!("Pauli twirl probabilities.", rm_diamond_pauli_twirl, rm_diamond_pauli_twirl_f32, twirl, (n: size, j: in_complex, j_len: size, out: out_real, out_len: size));
 export!("Average gate fidelity against identity.", rm_diamond_average_gate_fidelity, rm_diamond_average_gate_fidelity_f32, fidelity, (d: size, j: in_complex, j_len: size, out: out_real));
+unsafe fn schatten<T: Float>(
+    d: usize,
+    a: *const RmDiamondComplex<T>,
+    a_len: usize,
+    p: T,
+    out: *mut T,
+) -> Result<(), Fail> {
+    inputs!(a, a_len);
+    let value = ricemath_diamond::norms::schatten_norm(d, a, p)?;
+    // SAFETY: caller guarantees aligned output writable for one value.
+    unsafe { out.write(value) };
+    Ok(())
+}
+unsafe fn fidelity_of_states<T: Float>(
+    d: usize,
+    rho: *const RmDiamondComplex<T>,
+    rho_len: usize,
+    sigma: *const RmDiamondComplex<T>,
+    sigma_len: usize,
+    out: *mut T,
+) -> Result<(), Fail> {
+    inputs!(rho, rho_len);
+    inputs!(sigma, sigma_len);
+    let value = ricemath_diamond::norms::state_fidelity(d, rho, sigma)?;
+    // SAFETY: caller guarantees aligned output writable for one value.
+    unsafe { out.write(value) };
+    Ok(())
+}
+unsafe fn weyl_choi<T: Float>(
+    d: usize,
+    p: *const T,
+    p_len: usize,
+    out: *mut RmDiamondComplex<T>,
+    out_len: usize,
+) -> Result<(), Fail> {
+    let mut work = [Complex::zero(); RM_DIAMOND_MAX_ENTRIES];
+    ricemath_diamond::pauli::weyl_channel_choi(d, reals!(p, p_len), room(&mut work, out_len))?;
+    // SAFETY: successful core validation established capacity for d^4 entries (d at most 4).
+    unsafe { write_complex(out, &work, d * d * d * d) };
+    Ok(())
+}
+adapter!(weyl, (d: size, p: in_real, p_len: size, q: in_real, q_len: size, out: out_real), out, ricemath_diamond::pauli::weyl_channel_diamond(d, reals!(p, p_len), reals!(q, q_len)));
+adapter!(dephasing, (d: size, p: real, q: real, out: out_real), out, ricemath_diamond::pauli::dephasing_diamond(d, p, q));
+// C group: Python binding additions
+export!("Schatten norm of a Hermitian matrix.", rm_diamond_schatten_norm, rm_diamond_schatten_norm_f32, schatten, (d: size, a: in_complex, a_len: size, p: real, out: out_real));
+export!("Fidelity of two states.", rm_diamond_state_fidelity, rm_diamond_state_fidelity_f32, fidelity_of_states, (d: size, rho: in_complex, rho_len: size, sigma: in_complex, sigma_len: size, out: out_real));
+export!("Weyl channel diamond distance.", rm_diamond_weyl_channel_diamond, rm_diamond_weyl_channel_diamond_f32, weyl, (d: size, p: in_real, p_len: size, q: in_real, q_len: size, out: out_real));
+export!("Dephasing diamond distance.", rm_diamond_dephasing_diamond, rm_diamond_dephasing_diamond_f32, dephasing, (d: size, p: real, q: real, out: out_real));
+export!("Choi matrix of a Weyl channel.", rm_diamond_weyl_channel_choi, rm_diamond_weyl_channel_choi_f32, weyl_choi, (d: size, p: in_real, p_len: size, out: out_complex, out_len: size));
 /// Returns the kind from an encoded error.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_diamond_error_kind(code: i32) -> i32 {

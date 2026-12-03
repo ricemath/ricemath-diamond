@@ -67,6 +67,8 @@ eigenvectors or `psd_sqrt`; `(d_in*d_out)^2` complex entries for `choi_from_krau
 | Core module | Functions and results (each has f64 and f32 forms) |
 |---|---|
 | `pauli` | `pauli_diagonal_diamond`: norm; `pauli_channel_diamond`, `qubit_ptm_diamond`, `depolarizing_diamond`: distance. |
+| `pauli` (more) | `weyl_channel_diamond`, `dephasing_diamond`: distance; `weyl_channel_choi`: Choi matrix of a Weyl channel (`d^4` complex entries). |
+| `norms` (more) | `schatten_norm`: Schatten p-norm of a Hermitian matrix; `state_fidelity`: fidelity of two states. |
 | `unitary` | `unitary_diamond_from_phases`, `unitary_diamond_qubit`: distance. |
 | `discrim` | `unitary_discrimination_from_phases`, `unitary_discrimination_qubit`: success probability. |
 | `eigen` | `hermitian_eigenvalues`: ascending eigenvalues; `hermitian_eigen`: eigenvalues and column eigenvectors; `psd_sqrt`: matrix square root. |
@@ -76,7 +78,7 @@ eigenvectors or `psd_sqrt`; `(d_in*d_out)^2` complex entries for `choi_from_krau
 | `witness` | `diamond_lower_at`: lower bound at a reference state; `diamond_lower_product`: lower bound at a product input. |
 | `twirl` | `pauli_twirl`: Pauli probabilities; `average_gate_fidelity`: fidelity against identity. |
 
-These are the 23 free functions. `Complex` methods are left out: C callers can
+These are 28 free functions. `Complex` methods are left out: C callers can
 construct and manipulate the two-field structs directly without method wrappers.
 
 ## Errors and call rules
