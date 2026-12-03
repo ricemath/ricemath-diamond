@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ._native import Detail
 
+_FIRST_POSITION = 256
 _FLAGS = {1: "expected", 2: "found", 4: "index", 8: "expected_value", 16: "found_value"}
 
 
