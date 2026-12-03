@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-diamond",
 ]
+
+[[package]]
+name = "ricemath-diamond-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-diamond",
+ "ricemath-diamond-capi",
+]

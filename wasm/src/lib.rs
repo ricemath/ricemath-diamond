@@ -319,3 +319,168 @@ pub extern "C" fn rm_diamond_wasm_status_name(status: i32) -> u32 {
 pub extern "C" fn rm_diamond_wasm_version() -> u32 {
     address(concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr())
 }
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const I2: [f64; 8] = [1., 0., 0., 0., 0., 0., 1., 0.];
+    const RHO: [f64; 8] = [0.5, 0., 0., 0., 0., 0., 0.5, 0.];
+    const KET: [f64; 4] = [1., 0., 0., 0.];
+    const V: [f64; 8] = [1., 0., 0., 0., 0., 0., 0., 1.];
+    const P4: [f64; 4] = [0.75, 0.25, 0., 0.];
+    const Q4: [f64; 4] = [0.5, 0.5, 0., 0.];
+    const PH: [f64; 2] = [0.25, 0.5];
+    fn flat(parts: &[&[f64]]) -> Vec<f64> {
+        parts.iter().flat_map(|p| p.iter().copied()).collect()
+    }
+    /// Choi matrix of the identity qubit channel, 4 x 4, interleaved.
+    fn choi_id() -> Vec<f64> {
+        let mut j = vec![0.; 32];
+        for k in [0, 3, 12, 15] {
+            j[2 * k] = 1.;
+        }
+        j
+    }
+    fn cc<T: Float>(v: &[f64]) -> Vec<Complex<T>> {
+        v.chunks(2).map(|c| Complex::new(T::from_f64(c[0]), T::from_f64(c[1]))).collect()
+    }
+    fn rr<T: Float>(v: &[f64]) -> Vec<T> {
+        v.iter().map(|x| T::from_f64(*x)).collect()
+    }
+    fn fl<T: Float>(v: &[T]) -> Vec<f64> {
+        v.iter().map(|x| x.to_f64()).collect()
+    }
+    fn fc<T: Float>(v: &[Complex<T>]) -> Vec<f64> {
+        v.iter().flat_map(|c| [c.re.to_f64(), c.im.to_f64()]).collect()
+    }
+    fn b2<T: Float>(b: ricemath_diamond::DiamondBounds<T>) -> Vec<f64> {
+        fl(&[b.lower, b.upper])
+    }
+    fn s1<T: Float>(r: Result<T, Error>) -> Vec<f64> {
+        fl(&[r.unwrap()])
+    }
+    /// The argument list of function `i` for one valid call.
+    #[rustfmt::skip]
+    fn args(i: u32) -> Vec<f64> {
+        let (j, k) = (choi_id(), 2.);
+        match i {
+            0 => flat(&[&[1.], &[1., 0.5, 0.5, 0.5]]), 1 => flat(&[&[1., 4.], &P4, &Q4]), 2 => flat(&[&[3.], &[1., 0.5, 0.5], &[1., 0.25, 0.25]]),
+            3 => vec![2., 0.25, 0.5], 4 => PH.to_vec(), 5 => flat(&[&[4.], &I2, &V]), 6 => flat(&[&[0.5], &PH]), 7 => flat(&[&[0.5, 4.], &I2, &V]),
+            8 | 10 | 11 | 12 => flat(&[&[k], &I2]), 9 => flat(&[&[k], &I2]), 13 => flat(&[&[k, 0.5, 4.], &RHO, &I2]),
+            14 => flat(&[&[k, k], &I2]), 15 => flat(&[&[k], &I2]), 16 | 17 => flat(&[&[k, k], &j]), 18 => flat(&[&[k, k, 16.], &j, &j]),
+            19 => flat(&[&[k, k, 16.], &j, &RHO]), 20 => flat(&[&[k, k, 16.], &j, &KET]), 21 => flat(&[&[1.], &j]), 22 | 29 => flat(&[&[k], &j]),
+            23 => flat(&[&[k, 2.], &I2]), 24 => flat(&[&[k, 4.], &RHO, &RHO]), 25 => flat(&[&[k, 4.], &P4, &Q4]), 26 => vec![2., 0.25, 0.5],
+            27 => flat(&[&[k], &P4]), 28 | 30 => flat(&[&[1.], &j]), 31 => flat(&[&[3.], &PH]), 32 => flat(&[&[0.5, 3.], &PH]), 33 => PH.to_vec(),
+            34 => flat(&[&[0.5, 1., 4.], &P4, &Q4]), 35 => vec![0.5, 2., 0.25, 0.5], _ => flat(&[&[0.5, 3.], &[1., 0.5, 0.5], &[1., 0.25, 0.25]]),
+        }
+    }
+    /// The bits of the core function called directly with the inputs of `args`.
+    #[rustfmt::skip]
+    fn core<T: Float>(i: u32) -> Vec<f64> {
+        let (j, id, rho, v, ket) = (cc::<T>(&choi_id()), cc::<T>(&I2), cc::<T>(&RHO), cc::<T>(&V), cc::<T>(&KET));
+        let (p, q, ph, t) = (rr::<T>(&P4), rr::<T>(&Q4), rr::<T>(&PH), |x: f64| T::from_f64(x));
+        let (a, b) = (rr::<T>(&[1., 0.5, 0.5]), rr::<T>(&[1., 0.25, 0.25]));
+        let (mut w, mut x) = (vec![Complex::<T>::zero(); 256], vec![T::ZERO; 256]);
+        match i {
+            0 => s1(pauli::pauli_diagonal_diamond(1, &rr::<T>(&[1., 0.5, 0.5, 0.5]))), 1 => s1(pauli::pauli_channel_diamond(1, &p, &q)),
+            2 => s1(pauli::qubit_ptm_diamond(&a, &b)), 3 => s1(pauli::depolarizing_diamond(2, t(0.25), t(0.5))), 4 => s1(unitary::unitary_diamond_from_phases(&ph)),
+            5 => s1(unitary::unitary_diamond_qubit(&id, &v)), 6 => s1(discrim::unitary_discrimination_from_phases(t(0.5), &ph)),
+            7 => s1(discrim::unitary_discrimination_qubit(t(0.5), &id, &v)),
+            8 => { eigen::hermitian_eigenvalues(2, &id, &mut x[..2]).unwrap(); fl(&x[..2]) }
+            9 => { eigen::hermitian_eigen(2, &id, &mut x[..2], &mut w[..4]).unwrap(); [fl(&x[..2]), fc(&w[..4])].concat() }
+            10 => { eigen::psd_sqrt(2, &id, &mut w[..4]).unwrap(); fc(&w[..4]) }
+            11 => s1(norms::trace_norm(2, &id)), 12 => s1(norms::operator_norm(2, &id)), 13 => s1(norms::helstrom_success(2, t(0.5), &rho, &id)),
+            14 => { choi::choi_from_kraus(2, 2, &id, &mut w[..16]).unwrap(); fc(&w[..16]) }
+            15 => { choi::choi_of_unitary(2, &id, &mut w[..16]).unwrap(); fc(&w[..16]) }
+            16 => { choi::choi_output_trace(2, 2, &j, &mut w[..4]).unwrap(); fc(&w[..4]) }
+            17 => b2(bounds::diamond_bounds(2, 2, &j).unwrap()), 18 => b2(bounds::diamond_distance_bounds(2, 2, &j, &j).unwrap()),
+            19 => s1(witness::diamond_lower_at(2, 2, &j, &rho)), 20 => s1(witness::diamond_lower_product(2, 2, &j, &ket)),
+            21 => { twirl::pauli_twirl(1, &j, &mut x[..4]).unwrap(); fl(&x[..4]) }
+            22 => s1(twirl::average_gate_fidelity(2, &j)), 23 => s1(norms::schatten_norm(2, &id, t(2.))), 24 => s1(norms::state_fidelity(2, &rho, &rho)),
+            25 => s1(pauli::weyl_channel_diamond(2, &p, &q)), 26 => s1(pauli::dephasing_diamond(2, t(0.25), t(0.5))),
+            27 => { pauli::weyl_channel_choi(2, &p, &mut w[..16]).unwrap(); fc(&w[..16]) }
+            28 => { twirl::pauli_transfer_matrix(1, &j, &mut x[..16]).unwrap(); fl(&x[..16]) }
+            29 => s1(twirl::process_fidelity(2, &j)), 30 => s1(twirl::unitarity(1, &j)),
+            31 => s1(discrim::unitary_diamond_copies_from_phases(&ph, 3)), 32 => s1(discrim::unitary_discrimination_copies_from_phases(t(0.5), &ph, 3)),
+            33 => vec![f64::from(discrim::copies_for_perfect_discrimination(&ph).unwrap())],
+            34 => s1(discrim::pauli_channel_discrimination(t(0.5), 1, &p, &q)), 35 => s1(discrim::depolarizing_discrimination(t(0.5), 2, t(0.25), t(0.5))),
+            _ => s1(discrim::qubit_ptm_discrimination(t(0.5), &a, &b)),
+        }
+    }
+    fn bits(v: &[f64]) -> Vec<u64> {
+        v.iter().map(|x| x.to_bits()).collect()
+    }
+    fn state_call(f: fn(u32) -> i32, i: u32, a: &[f64]) -> (i32, Vec<f64>) {
+        STATE.with(|s| s.borrow_mut().args = a.to_vec());
+        let status = f(i);
+        (status, STATE.with(|s| s.borrow().result.clone()))
+    }
+    #[test]
+    fn each_function_gives_the_core_bits_in_f64_and_f32() {
+        for i in 0..37 {
+            let mut out = Vec::new();
+            call::<f64>(i, &args(i), &mut out).unwrap_or_else(|e| panic!("f64 function {i}: {e:?}"));
+            assert_eq!(bits(&out), bits(&core::<f64>(i)), "f64 function {i}");
+            call::<f32>(i, &args(i), &mut out).unwrap_or_else(|e| panic!("f32 function {i}: {e:?}"));
+            assert_eq!(bits(&out), bits(&core::<f32>(i)), "f32 function {i}");
+            let (status, result) = state_call(rm_diamond_wasm_call, i, &args(i));
+            assert_eq!((status, bits(&result)), (0, bits(&core::<f64>(i))));
+            let (status, result) = state_call(rm_diamond_wasm_call_f32, i, &args(i));
+            assert_eq!((status, bits(&result)), (0, bits(&core::<f32>(i))));
+        }
+    }
+    #[test]
+    fn a_wrong_count_or_unknown_number_gives_100_and_an_empty_result() {
+        for i in 0..37 {
+            let (status, result) = state_call(rm_diamond_wasm_call, i, &[]);
+            assert_eq!((status, result.len()), (RM_DIAMOND_WASM_BAD_CALL, 0), "function {i}");
+            let mut a = args(i);
+            a.push(1.0);
+            let (status, result) = state_call(rm_diamond_wasm_call, i, &a);
+            assert_eq!(result.len() == 0, status != 0, "function {i}");
+        }
+        assert_eq!(state_call(rm_diamond_wasm_call, 37, &[]), (100, vec![]));
+        assert_eq!(state_call(rm_diamond_wasm_call_f32, 4_000_000_000, &[1.0]), (100, vec![]));
+        assert_eq!(state_call(rm_diamond_wasm_call, 3, &[2., 0.25, 0.5, 1.]), (100, vec![]));
+        assert_eq!(state_call(rm_diamond_wasm_call, 3, &[2.5, 0.25, 0.5]), (100, vec![]));
+        let mut out = vec![1.0];
+        let long = vec![0.0; 16_777_217];
+        assert_eq!(call::<f64>(4, &long, &mut out), Err(Fault::BadCall("too many values")));
+        assert!(out.is_empty());
+    }
+    fn field(d: &RmDiamondErrorDetail) -> String {
+        let bytes: Vec<u8> = d.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
+        String::from_utf8(bytes).unwrap()
+    }
+    #[test]
+    fn a_core_error_per_module_gives_its_c_code_and_the_detail_field() {
+        let cases: [(u32, Vec<f64>, &str); 9] = [
+            (0, vec![0., 1.], "n"), (4, vec![], "phases"), (8, vec![0.], "d"), (11, vec![0.], "d"), (14, vec![0., 2.], "d_in"),
+            (17, vec![0., 2.], "d_in"), (21, vec![0.], "n"), (19, vec![0., 2., 0.], "d_in"), (34, vec![0.5, 0., 0.], "n"),
+        ];
+        for (i, a, name) in cases {
+            let (status, result) = state_call(rm_diamond_wasm_call, i, &a);
+            let position = PARAMS[i as usize].split_whitespace().position(|p| p == name).unwrap();
+            assert_eq!((status, result.len()), (1 + 256 * i32::try_from(position + 1).unwrap(), 0), "function {i}");
+            STATE.with(|s| {
+                let st = s.borrow();
+                assert_eq!((st.detail.code, field(&st.detail)), (status, name.to_string()));
+            });
+        }
+    }
+    #[test]
+    fn the_names_match_the_c_export_lines() {
+        let capi = include_str!("../../capi/src/lib.rs");
+        let exported: Vec<&str> = capi
+            .lines()
+            .filter(|l| l.starts_with("export!("))
+            .filter_map(|l| l.split(", rm_diamond_").nth(1)?.split(',').next())
+            .collect();
+        assert_eq!(exported.len(), 23);
+        for (c, name) in exported.iter().zip(FUNCTION_NAMES) {
+            assert_eq!(*c, name.to_str().unwrap());
+        }
+        assert_eq!(FUNCTION_NAMES.len(), 37);
+        assert_eq!(rm_diamond_wasm_function_count(), 37);
+        assert_eq!(PARAMS.len(), 37);
+    }
+}
