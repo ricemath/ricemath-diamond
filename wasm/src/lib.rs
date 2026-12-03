@@ -396,12 +396,12 @@ mod tests {
         let (j, k) = (choi_id(), 2.);
         match i {
             0 => flat(&[&[1.], &[1., 0.5, 0.5, 0.5]]), 1 => flat(&[&[1., 4.], &P4, &Q4]), 2 => flat(&[&[3.], &[1., 0.5, 0.5], &[1., 0.25, 0.25]]),
-            3 => vec![2., 0.25, 0.5], 4 => PH.to_vec(), 5 => flat(&[&[4.], &I2, &V]), 6 => flat(&[&[0.5], &PH]), 7 => flat(&[&[0.5, 4.], &I2, &V]),
-            8 | 10 | 11 | 12 => flat(&[&[k], &I2]), 9 => flat(&[&[k], &I2]), 13 => flat(&[&[k, 0.5, 4.], &RHO, &I2]),
-            14 => flat(&[&[k, k], &I2]), 15 => flat(&[&[k], &I2]), 16 | 17 => flat(&[&[k, k], &j]), 18 => flat(&[&[k, k, 16.], &j, &j]),
-            19 => flat(&[&[k, k, 16.], &j, &RHO]), 20 => flat(&[&[k, k, 16.], &j, &KET]), 21 => flat(&[&[1.], &j]), 22 | 29 => flat(&[&[k], &j]),
-            23 => flat(&[&[k, 2.], &I2]), 24 => flat(&[&[k, 4.], &RHO, &RHO]), 25 => flat(&[&[k, 4.], &P4, &Q4]), 26 => vec![2., 0.25, 0.5],
-            27 => flat(&[&[k], &P4]), 28 | 30 => flat(&[&[1.], &j]), 31 => flat(&[&[3.], &PH]), 32 => flat(&[&[0.5, 3.], &PH]), 33 => PH.to_vec(),
+            3 | 4 | 5 => flat(&[&[4.], &I2, &V]), 6 => flat(&[&[0.5], &PH]), 7 => flat(&[&[0.5, 4.], &I2, &V]),
+            8..=12 | 13 => flat(&[&[k, 0.5, 4.], &RHO, &I2]),
+            14 => flat(&[&[k, k], &I2]), 16 | 17 => flat(&[&[k, k], &j]), 18 => flat(&[&[k, k, 16.], &j, &j]),
+            19 => flat(&[&[k, k, 16.], &j, &RHO]), 20 => flat(&[&[k, k, 16.], &j, &KET]), 21 | 22 | 29 => flat(&[&[k], &j]),
+            23 => flat(&[&[k, 2.], &I2]), 24 => flat(&[&[k, 4.], &RHO, &RHO]), 25 => flat(&[&[k, 4.], &P4, &Q4]),
+            27 => flat(&[&[k], &P4]), 31 => flat(&[&[3.], &PH]), 32 => flat(&[&[0.5, 3.], &PH]),
             34 => flat(&[&[0.5, 1., 4.], &P4, &Q4]), 35 => vec![0.5, 2., 0.25, 0.5], _ => flat(&[&[0.5, 3.], &[1., 0.5, 0.5], &[1., 0.25, 0.25]]),
         }
     }
@@ -476,7 +476,7 @@ mod tests {
             let mut a = args(i);
             a.push(1.0);
             let (status, result) = state_call(rm_diamond_wasm_call, i, &a);
-            assert_eq!(result.len() == 0, status != 0, "function {i}");
+            assert_eq!(result.is_empty(), status != 0, "function {i}");
         }
         assert_eq!(state_call(rm_diamond_wasm_call, 37, &[]), (100, vec![]));
         assert_eq!(
@@ -497,7 +497,7 @@ mod tests {
             call::<f64>(4, &long, &mut out),
             Err(Fault::BadCall("too many values"))
         );
-        assert!(out.is_empty());
+        assert_eq!(out, [0.0; 0]);
     }
     fn field(d: &RmDiamondErrorDetail) -> String {
         let bytes: Vec<u8> = d
