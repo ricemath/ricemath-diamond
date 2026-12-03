@@ -94,6 +94,17 @@ int32_t rm_diamond_pauli_twirl(size_t n, const rm_diamond_complex *j, size_t j_l
 int32_t rm_diamond_pauli_twirl_f32(size_t n, const rm_diamond_complex_f32 *j, size_t j_len, float *out, size_t out_len, rm_diamond_error_detail *detail);
 int32_t rm_diamond_average_gate_fidelity(size_t d, const rm_diamond_complex *j, size_t j_len, double *out, rm_diamond_error_detail *detail);
 int32_t rm_diamond_average_gate_fidelity_f32(size_t d, const rm_diamond_complex_f32 *j, size_t j_len, float *out, rm_diamond_error_detail *detail);
+/* C group: Python binding additions */
+int32_t rm_diamond_schatten_norm(size_t d, const rm_diamond_complex *a, size_t a_len, double p, double *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_schatten_norm_f32(size_t d, const rm_diamond_complex_f32 *a, size_t a_len, float p, float *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_state_fidelity(size_t d, const rm_diamond_complex *rho, size_t rho_len, const rm_diamond_complex *sigma, size_t sigma_len, double *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_state_fidelity_f32(size_t d, const rm_diamond_complex_f32 *rho, size_t rho_len, const rm_diamond_complex_f32 *sigma, size_t sigma_len, float *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_weyl_channel_diamond(size_t d, const double *p, size_t p_len, const double *q, size_t q_len, double *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_weyl_channel_diamond_f32(size_t d, const float *p, size_t p_len, const float *q, size_t q_len, float *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_dephasing_diamond(size_t d, double p, double q, double *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_dephasing_diamond_f32(size_t d, float p, float q, float *out, rm_diamond_error_detail *detail);
+int32_t rm_diamond_weyl_channel_choi(size_t d, const double *p, size_t p_len, rm_diamond_complex *out, size_t out_len, rm_diamond_error_detail *detail);
+int32_t rm_diamond_weyl_channel_choi_f32(size_t d, const float *p, size_t p_len, rm_diamond_complex_f32 *out, size_t out_len, rm_diamond_error_detail *detail);
 int32_t rm_diamond_error_kind(int32_t code);
 const char *rm_diamond_error_kind_name(int32_t code);
 const char *rm_diamond_version(void);
