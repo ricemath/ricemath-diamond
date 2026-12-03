@@ -6,7 +6,7 @@ package diamond
 // InvalidInputError names d_in, d_out (also for product > MaxDim), or j,
 // checked in that order. NoValueError reports Jacobi nonconvergence.
 func NewBounds[T Float](dIn, dOut int, j []Complex[T]) (Bounds[T], error) {
-	d, err := choiDimensions(dIn, dOut)
+	d, err := checkMapDims(dIn, dOut)
 	if err != nil {
 		return Bounds[T]{}, err
 	}
@@ -28,7 +28,7 @@ func NewBounds[T Float](dIn, dOut int, j []Complex[T]) (Bounds[T], error) {
 // preservation are not checked. InvalidInputError names d_in, d_out (also
 // for product > MaxDim), j1, or j2 in order. NoValueError reports nonconvergence.
 func DistanceBounds[T Float](dIn, dOut int, j1, j2 []Complex[T]) (Bounds[T], error) {
-	d, err := choiDimensions(dIn, dOut)
+	d, err := checkMapDims(dIn, dOut)
 	if err != nil {
 		return Bounds[T]{}, err
 	}
@@ -46,6 +46,7 @@ func DistanceBounds[T Float](dIn, dOut int, j1, j2 []Complex[T]) (Bounds[T], err
 	}
 	return channelBounds(dIn, dOut, m[:])
 }
+
 func channelBounds[T Float](dIn, dOut int, m []Complex[T]) (Bounds[T], error) {
 	d := dIn * dOut
 	var values [MaxDim]T

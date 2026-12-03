@@ -25,6 +25,7 @@ func eigenFunctions[T Float]() map[string]replayFunc[T] {
 		"psd_sqrt": replayMatrix(PsdSqrt[T], func(i []int) int { return i[0] * i[0] }),
 	}
 }
+
 func replayEigen[T Float](t *testing.T) {
 	t.Helper()
 	counts := map[string][2]int{"hermitian_eigenvalues": {16, 4}, "hermitian_eigen": {16, 4}, "psd_sqrt": {10, 2}}
@@ -60,6 +61,7 @@ func eigenVectors[T Float](t *testing.T) {
 		t.Fatalf("checked %d rows", checked)
 	}
 }
+
 func checkEigenVectors[T Float](t *testing.T, d int, a []Complex[T], v []T, q []Complex[T]) {
 	t.Helper()
 	norm := 0.0
@@ -153,6 +155,7 @@ func TestPsdSqrtSquaresBackAndCutoff(t *testing.T) {
 		t.Fatal("cutoff scale")
 	}
 }
+
 func requireInput(t *testing.T, err error, name string) {
 	t.Helper()
 	var input *InvalidInputError
@@ -160,6 +163,7 @@ func requireInput(t *testing.T, err error, name string) {
 		t.Fatalf("want InvalidInput:%s, got %v", name, err)
 	}
 }
+
 func TestHermitianEigenInputChecksAndLargestDimension(t *testing.T) {
 	a := []Complex[float64]{{Re: 1}, {Re: 1}, {Re: 1}, {Re: 1}}
 	v, q := make([]float64, 3), zeros[float64](5)
@@ -201,6 +205,7 @@ func TestHermitianEigenInputChecksAndLargestDimension(t *testing.T) {
 		t.Fatal("tails")
 	}
 }
+
 func TestHermitianEigenTwoByTwoZeroDiagonalOneByOne(t *testing.T) {
 	for _, tc := range []struct {
 		d    int
