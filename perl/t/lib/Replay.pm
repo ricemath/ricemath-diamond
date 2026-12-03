@@ -127,7 +127,7 @@ sub replay_row {
     };
     if ( !$ok ) {
         my $error = $@;
-        die $error if !blessed($error) || !$error->isa('Math::RiceMath::Diamond::Error');
+        croak $error if !blessed($error) || !$error->isa('Math::RiceMath::Diamond::Error');
         $got_status = $error->status;
         $got_field  = length $error->field ? $error->field : '-';
     }
@@ -138,14 +138,21 @@ sub replay_row {
     return ( "$type:$id", "$name $case", join '; ', @why );
 }
 
-sub run {
+sub read_lines {
     my ($path) = @_;
     open my $fh, '<', $path or croak "native results $path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "close native results: $!";
+    return @lines;
+}
+
+sub run {
+    my ($path) = @_;
     my $report = { rows => 0, equal => 0, failed => 0, differences => [], missing => [] };
     my %seen;
-    while ( my $line = <$fh> ) {
+    for my $line ( read_lines($path) ) {
         chomp $line;
-        if ( $line =~ /\AEND (\d+)\z/x ) {
+        if ( $line =~ /\AEND\s(\d+)\z/x ) {
             croak 'duplicate END' if defined $report->{end};
             $report->{end} = 0 + $1;
             next;
@@ -163,7 +170,6 @@ sub run {
         }
         else { $report->{equal}++; }
     }
-    close $fh or croak "close native results: $!";
     croak 'native results have no END' if !defined $report->{end};
     for my $type (qw(f64 f32)) {
         for my $id ( 0 .. $#functions ) {

@@ -17,7 +17,7 @@ note("Replayed $report->{rows} rows; $report->{equal} equal; $report->{failed} d
 is( $report->{failed}, 0, 'every R line has equal status, result bits and detail field' );
 
 # Given the complete stream, its END count and function coverage must agree.
-is( $report->{rows}, $report->{end}, 'R count equals END' );
-is( $report->{missing}, [], 'every public function has a row in each precision' );
+is( $report->{rows},    $report->{end}, 'R count equals END' );
+is( $report->{missing}, [],             'every public function has a row in each precision' );
 done_testing;
 1;
