@@ -1,5 +1,7 @@
 package diamond
 
+import "errors"
+
 // DiamondLowerAt returns ||(sqrt(sigma) ⊗ I) J (sqrt(sigma) ⊗ I)||_1,
 // dimensionless for channel differences. InvalidInputError checks d_in, d_out
 // in 1..MaxDim and product <=MaxDim, Hermitian j, then Hermitian sigma with
@@ -21,7 +23,11 @@ func DiamondLowerAt[T Float](dIn, dOut int, j, sigma []Complex[T]) (T, error) {
 		return 0, &InvalidInputError{Name: "sigma", Reason: "must have trace 1"}
 	}
 	var root [MaxDim * MaxDim]Complex[T]
-	if err := witnessRoot(dIn, sigma, root[:]); err != nil {
+	if err := PsdSqrt(dIn, sigma, root[:]); err != nil {
+		var input *InvalidInputError
+		if errors.As(err, &input) {
+			return 0, &InvalidInputError{Name: "sigma", Reason: input.Reason}
+		}
 		return 0, err
 	}
 	var temp, output [MaxDim * MaxDim]Complex[T]
@@ -48,30 +54,6 @@ func DiamondLowerAt[T Float](dIn, dOut int, j, sigma []Complex[T]) (T, error) {
 		}
 	}
 	return traceLower(d, output[:])
-}
-
-func witnessRoot[T Float](d int, sigma, root []Complex[T]) error {
-	var values [MaxDim]T
-	var vectors, work [MaxDim * MaxDim]Complex[T]
-	if err := eigenLower(d, sigma, values[:d], vectors[:], work[:]); err != nil {
-		return err
-	}
-	top := T(0)
-	for _, v := range values[:d] {
-		top = fmax(top, abs(v))
-	}
-	c := cutoff(d, top)
-	for i, v := range values[:d] {
-		if v < -c {
-			return &InvalidInputError{Name: "sigma", Reason: "has a negative eigenvalue"}
-		}
-		values[i] = 0
-		if v > c {
-			values[i] = sqrt(v)
-		}
-	}
-	spectralMatrix(d, vectors[:], values[:], root)
-	return nil
 }
 
 // DiamondLowerProduct returns ||Phi(|ket><ket|)||_1 by contracting input-first

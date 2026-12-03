@@ -17,11 +17,11 @@ func witnessEval[T Float](name string, i []int, a []T) (T, error) {
 }
 
 func TestDiamondLowerAtDiamondLowerProductReplay(t *testing.T) {
- call64 := func(n, _ string, i []int, a []float64) ([]float64, error) { return scalarResult(witnessEval(n, i, a)) }
- call32 := func(n, _ string, i []int, a []float32) ([]float32, error) { return scalarResult(witnessEval(n, i, a)) }
- counts := map[string]int{"diamond_lower_at":27, "diamond_lower_product":14}
- replayGroup(t, "fixtures/values", counts, call64)
- replayGroup(t, "fixtures/values", counts, call32)
+	call64 := func(n, _ string, i []int, a []float64) ([]float64, error) { return scalarResult(witnessEval(n, i, a)) }
+	call32 := func(n, _ string, i []int, a []float32) ([]float32, error) { return scalarResult(witnessEval(n, i, a)) }
+	counts := map[string]int{"diamond_lower_at": 27, "diamond_lower_product": 14}
+	replayGroup(t, "fixtures/values", counts, call64)
+	replayGroup(t, "fixtures/values", counts, call32)
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
@@ -57,4 +57,3 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		t.Fatal(len(names), len(ports))
 	}
 }
-

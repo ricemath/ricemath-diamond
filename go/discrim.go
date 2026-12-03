@@ -2,35 +2,26 @@ package diamond
 
 import "math"
 
-// UnitaryDiscriminationFromPhases returns min(1,(1+sqrt((w-q)^2+4*w*q*s^2))/2),
-// a success probability, where q=1-w and s=sin(a/2) for the shortest phase arc
-// a<pi, otherwise s=1. Phases are in radians. InvalidInputError checks prior
-// in [0,1], then phases (1..MaxDim finite values), in signature order.
+// UnitaryDiscriminationFromPhases returns probability min(1,(1+sqrt((w-q)^2+4*w*q*s^2))/2), q=1-w.
+// Here s=sin(a/2) for shortest arc a<pi, else 1; phases are radians.
+// InvalidInputError checks prior in [0,1], then 1..MaxDim finite phases.
 func UnitaryDiscriminationFromPhases[T Float](prior T, phases []T) (T, error) {
 	if err := checkPrior(prior); err != nil {
 		return 0, err
 	}
-	if err := checkDiscrimPhases(phases); err != nil {
-		return 0, err
-	}
-	return discriminationSuccess(prior, halfArcSine(phases)), nil
+	d, err := UnitaryDiamondFromPhases(phases)
+	return discriminationSuccess(prior, d*T(0.5)), err
 }
 
-// UnitaryDiscriminationQubit returns min(1,(1+sqrt((w-q)^2+4*w*q*s^2))/2),
-// a probability, where q=1-w and s is half the eigenvalue gap of U†V.
-// InvalidInputError checks prior in [0,1], then row-major 2x2 unitaries u and v
-// for length, finite entries and unitarity within 2^-12, in that order.
+// UnitaryDiscriminationQubit returns probability min(1,(1+sqrt((w-q)^2+4*w*q*s^2))/2), q=1-w.
+// Here s is half the eigenvalue gap of U†V. InvalidInputError checks prior in [0,1],
+// then u and v for four finite entries and unitarity within 2^-12.
 func UnitaryDiscriminationQubit[T Float](prior T, u, v []Complex[T]) (T, error) {
 	if err := checkPrior(prior); err != nil {
 		return 0, err
 	}
-	if err := checkUnitary("u", 2, u); err != nil {
-		return 0, err
-	}
-	if err := checkUnitary("v", 2, v); err != nil {
-		return 0, err
-	}
-	return discriminationSuccess(prior, qubitHalfGap(u, v)), nil
+	d, err := UnitaryDiamondQubit(u, v)
+	return discriminationSuccess(prior, d*T(0.5)), err
 }
 
 func checkPrior[T Float](w T) error {
@@ -41,15 +32,8 @@ func checkPrior[T Float](w T) error {
 }
 
 func checkDiscrimPhases[T Float](p []T) error {
-	if len(p) == 0 || len(p) > MaxDim {
-		return &InvalidInputError{Name: "phases", Reason: "must hold 1 ..= MAX_DIM phases"}
-	}
-	for _, v := range p {
-		if !isFinite(v) {
-			return &InvalidInputError{Name: "phases", Reason: "each phase must be finite"}
-		}
-	}
-	return nil
+	_, err := UnitaryDiamondFromPhases(p)
+	return err
 }
 
 func discriminationSuccess[T Float](w, s T) T {
@@ -70,10 +54,9 @@ func UnitaryDiamondCopiesFromPhases[T Float](phases []T, copies uint32) (T, erro
 	return 2 * s, err
 }
 
-// UnitaryDiscriminationCopiesFromPhases returns the probability
-// min(1,(1+sqrt((w-q)^2+4*w*q*s^2))/2), q=1-w, s=sin(N*a/2) or 1
-// when N*a>=pi. InvalidInputError checks prior in [0,1], finite phases in
-// radians (1..MaxDim values), then positive copies, in that order.
+// UnitaryDiscriminationCopiesFromPhases returns probability min(1,(1+sqrt((w-q)^2+4*w*q*s^2))/2),
+// q=1-w, s=sin(N*a/2) or 1 when N*a>=pi. InvalidInputError checks prior in [0,1],
+// then 1..MaxDim finite phases in radians, then positive copies.
 func UnitaryDiscriminationCopiesFromPhases[T Float](prior T, phases []T, copies uint32) (T, error) {
 	if err := checkPrior(prior); err != nil {
 		return 0, err
@@ -224,10 +207,10 @@ func QubitPtmDiscrimination[T Float](prior T, a, b []T) (T, error) {
 	if err := checkPrior(prior); err != nil {
 		return 0, err
 	}
-	if err := checkDiscrimFinite3("a", a); err != nil {
+	if err := checkReals("a", a, 3); err != nil {
 		return 0, err
 	}
-	if err := checkDiscrimFinite3("b", b); err != nil {
+	if err := checkReals("b", b, 3); err != nil {
 		return 0, err
 	}
 	pa, pb := discrimProbs(a), discrimProbs(b)
@@ -237,18 +220,6 @@ func QubitPtmDiscrimination[T Float](prior T, a, b []T) (T, error) {
 		s += abs(T(prior*x) - T(v*pb[k]))
 	}
 	return discriminationFinish(s), nil
-}
-
-func checkDiscrimFinite3[T Float](name string, a []T) error {
-	if len(a) != 3 {
-		return &InvalidInputError{Name: name, Reason: "must have three finite values"}
-	}
-	for _, v := range a {
-		if !isFinite(v) {
-			return &InvalidInputError{Name: name, Reason: "must have three finite values"}
-		}
-	}
-	return nil
 }
 
 func discrimProbs[T Float](a []T) [4]T {
