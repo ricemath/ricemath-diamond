@@ -5,10 +5,10 @@ import (
 	"testing"
 )
 
-// Rust coverage map: diamond_bounds -> NewBounds; diamond_distance_bounds -> DistanceBounds.
+// Rust coverage map: diamond_bounds -> NewDiamondBounds; diamond_distance_bounds -> DistanceBounds.
 func evaluateBounds[T Float](name string, i []int, a []T) (Bounds[T], error) {
 	if name == "diamond_bounds" {
-		return NewBounds(i[0], i[1], cm(a))
+		return NewDiamondBounds(i[0], i[1], cm(a))
 	}
 	n := i[0] * i[1]
 	j1, j2 := split(a, 2*n*n)
@@ -31,8 +31,8 @@ func replayChannelBounds[T Float](t *testing.T) {
 		}
 	}
 }
-func TestNewBoundsDistanceBoundsReplayF64(t *testing.T) { replayChannelBounds[float64](t) }
-func TestNewBoundsDistanceBoundsReplayF32(t *testing.T) { replayChannelBounds[float32](t) }
+func TestNewDiamondBoundsDistanceBoundsReplayF64(t *testing.T) { replayChannelBounds[float64](t) }
+func TestNewDiamondBoundsDistanceBoundsReplayF32(t *testing.T) { replayChannelBounds[float32](t) }
 
 // Route P: ordered bounds, exact Pauli and scalar-input cases, and f32 agreement.
 func orderedBounds[T Float](t *testing.T) {
@@ -74,7 +74,7 @@ func orderedBounds[T Float](t *testing.T) {
 	}
 }
 
-func TestNewBoundsDistanceBoundsOrderedExactAndF32(t *testing.T) {
+func TestNewDiamondBoundsDistanceBoundsOrderedExactAndF32(t *testing.T) {
 	orderedBounds[float64](t)
 	orderedBounds[float32](t)
 }
@@ -98,7 +98,7 @@ func TestDistanceBoundsDifferenceAgreesByBits(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		y, err := NewBounds(i[0], i[1], diff)
+		y, err := NewDiamondBounds(i[0], i[1], diff)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -112,7 +112,7 @@ func TestDistanceBoundsDifferenceAgreesByBits(t *testing.T) {
 	}
 }
 
-func TestNewBoundsDistanceBoundsDimensionAndArgumentOrder(t *testing.T) {
+func TestNewDiamondBoundsDistanceBoundsDimensionAndArgumentOrder(t *testing.T) {
 	bad := []Complex[float64]{{Re: math.NaN()}}
 	good := []Complex[float64]{{Re: 1}}
 	for _, tc := range []struct {
@@ -129,7 +129,7 @@ func TestNewBoundsDistanceBoundsDimensionAndArgumentOrder(t *testing.T) {
 	} {
 		_, err := DistanceBounds(tc.in, tc.out, tc.j1, tc.j2)
 		requireInput(t, err, tc.want)
-		_, err = NewBounds(tc.in, tc.out, tc.j1)
+		_, err = NewDiamondBounds(tc.in, tc.out, tc.j1)
 		want := tc.want
 		if want == "j1" {
 			want = "j"

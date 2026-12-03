@@ -1,11 +1,11 @@
 package diamond
 
-// NewBounds encloses the diamond norm of a Hermiticity-preserving map by
+// NewDiamondBounds encloses the diamond norm of a Hermiticity-preserving map by
 // ||J||_1/dIn and max(lambda_max(Tr_out |J|), lower), both dimensionless.
 // J is an unnormalized, input-first, row-major Hermitian Choi matrix.
 // InvalidInputError names d_in, d_out (also for product > MaxDim), or j,
 // checked in that order. NoValueError reports Jacobi nonconvergence.
-func NewBounds[T Float](dIn, dOut int, j []Complex[T]) (Bounds[T], error) {
+func NewDiamondBounds[T Float](dIn, dOut int, j []Complex[T]) (Bounds[T], error) {
 	d, err := checkMapDims(dIn, dOut)
 	if err != nil {
 		return Bounds[T]{}, err
