@@ -5,9 +5,8 @@ import sys
 
 import ricemath_diamond as diamond
 
-# Binary64 values of pi, cos(pi/4), and sin(pi/4), as used by the C example.
-pi = 3.141592653589793
-phases = [0.0, pi / 4]
+# Exact binary64 phase pi/4 and T-matrix entries, as used by the C example.
+phases = [0.0, float.fromhex("0x1.921fb54442d18p-1")]
 identity = [1, 0, 0, 1]
 t = [1, 0, 0, complex(0.7071067811865476, 0.7071067811865475)]
 h = [2, -1j, 1j, 2]
