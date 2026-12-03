@@ -125,8 +125,4 @@ __END__
 
 Math::RiceMath::Diamond::FFI - internal Platypus loader and ABI records
 
-=head1 DESCRIPTION
-
-Each call owns its buffers and C error record.
-
 =cut

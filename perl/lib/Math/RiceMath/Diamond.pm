@@ -58,8 +58,6 @@ Pre-sized output arrays are filled on success and returned (both for C<hermitian
 Bounds return C<{lower, upper}>; other results are scalars.
 Dimensions are at most 16, with C<d_in * d_out E<lt>= 16> for Choi matrices.
 
-=head1 FUNCTIONS
-
     choi_from_kraus(d_in, d_out, kraus, out) / choi_from_kraus_f32
     choi_of_unitary(d, u, out) / choi_of_unitary_f32
     choi_output_trace(d_in, d_out, j, out) / choi_output_trace_f32
