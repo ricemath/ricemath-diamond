@@ -135,6 +135,11 @@ It is not published; see [docs/c-api.md](docs/c-api.md).
 
 A pure Go port of every function is in `go/` (package `diamond`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+## JavaScript and WebAssembly
+
+The workspace member `wasm/` builds a WebAssembly module of the functions, and `wasm/js/` is an ES module that calls it from Node or a browser.
+Both give the results of the Rust crate. They are not published; see [docs/wasm.md](docs/wasm.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record these citations with `read: none` and

@@ -8,10 +8,10 @@ reuses the error codes and the detail record of the C library (`capi/`, see `c-a
 
 | Part | Content | State |
 | --- | --- | --- |
-| 1 | Module `wasm/`: numbered call exports for 37 functions, this document | written |
+| 1 | Module `wasm/`: numbered call exports for 37 functions, this document | done |
 | 2 | JavaScript wrapper `wasm/js/` | done |
-| 3 | Gate step: types check and fixture replay | not written |
-| 4 | Document and example | not written |
+| 3 | Gate step: types check and fixture replay | done |
+| 4 | Document and example | done |
 
 ## Module ABI
 
@@ -138,4 +138,46 @@ try {
 } catch (e) {
   if (e instanceof DiamondError) console.log(e.status, e.code, e.input, e.reason);
 }
+```
+
+## Build
+
+The owner installs the target once: `rustup target add wasm32-unknown-unknown`. Then build the module:
+
+```sh
+cargo build --release --target wasm32-unknown-unknown -p ricemath-diamond-wasm
+```
+
+The module is `target/wasm32-unknown-unknown/release/ricemath_diamond_wasm.wasm`. The gate copies it to
+`target/wasm/`.
+
+## Use from Node
+
+Use Node 22 or later. Read the `.wasm` file, pass the bytes to `load` from `wasm/js/diamond.js`, and call the members
+of `f64` or `f32`. The code in the section `JavaScript wrapper` shows the calls. `wasm/js/example.mjs` is a complete
+program; it takes the path of the `.wasm` file as its first argument.
+
+## Rules
+
+- One instance per thread. The state of the module (argument list, result list, detail record) is per instance.
+- The module has no import: `WebAssembly.instantiate` needs an empty import object.
+- `f32` rounds each float argument to f32, calls the core in f32 and widens the result to f64.
+- A value must be a finite number inside the limit of the function; a count is an integer from 0 to 16777216.
+- A panic in the core is a `WebAssembly.RuntimeError` (trap), not a `DiamondError`. Make a new instance after it.
+- The package `@ricemath/diamond` is private. It is not published.
+
+## Example
+
+`node wasm/js/example.mjs target/wasm/ricemath_diamond_wasm.wasm` prints this. The gate compares the output with the
+block.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+version 0.1.0
+depolarizingDiamond 0.15000000000000002
+dephasingDiamond 0.1
+unitaryDiamondFromPhases 0.958851077208406
+traceNorm 3
+operatorNorm 2
+error 513 invalid_input a has the wrong length
 ```
