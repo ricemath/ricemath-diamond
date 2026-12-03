@@ -15,7 +15,7 @@ solver. It is not published.
 | 6 | Twirl, transfer matrix and fidelities | Done |
 | 7 | Discrimination and input witnesses | Done |
 | 8 | Document, checked examples and README | Done |
-| 9 | cgo package | Planned |
+| 9 | cgo package | Done |
 
 ## Use
 
@@ -187,3 +187,38 @@ invalid input: true
 field: d; reason: must be in 1 ..= MAX_DIM
 error: invalid input d: must be in 1 ..= MAX_DIM
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-diamond-rust/go/cgo` as `diamondcgo` to get
+Rust results through the C library. Build the static library from the repository
+root before building a Go application that imports this package:
+
+```sh
+cargo build --release -p ricemath-diamond-capi
+```
+
+Enable cgo and install a C compiler. The package links
+`target/release/libricemath_diamond_capi.a` with `dl`, `pthread` and `m`.
+Its 23 numerical functions use the pure Go function names with concrete `float64`
+arguments; append `F32` for `float32`. They share `diamond.Complex[T]`,
+`diamond.Bounds[T]` and the Go error types. Each call owns its error record.
+The package doc lists the 14 pure-Go-only functions. With `CGO_ENABLED=0`, only
+the package documentation builds; the pure Go API remains available on all five
+cross-build targets checked by the gate.
+
+One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/`,
+with `GOMAXPROCS=2`, on Intel Xeon CPU E5-2650 v4 @ 2.20GHz:
+
+| Benchmark | Pure Go ns/op | cgo ns/op |
+|---|---:|---:|
+| UnitaryDiscriminationFromPhases | 2498 | 26663 |
+| ChoiFromKraus | 2078 | 5177 |
+
+Each benchmark uses the first good fixture row. A single iteration includes cold
+call overhead, so these numbers describe that run, not steady-state throughput.
+Choose pure Go by default for easy deployment, cross builds and the complete API.
+Choose cgo when the exact Rust computation is required and the static library and
+C toolchain are available. Agreement tests check both precisions against every
+shared fixture and compare results within twice the oracle bound; bit equality
+is not guaranteed between Go math and Rust libm.
