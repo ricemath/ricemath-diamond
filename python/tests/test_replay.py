@@ -11,6 +11,7 @@ from functools import cache
 from itertools import starmap
 from pathlib import Path
 from typing import TYPE_CHECKING
+from unittest.mock import patch
 
 import ricemath_diamond as diamond
 
@@ -233,6 +234,19 @@ def test_fixture_rows_replay() -> None:
     rows, _ = read_rows()
     differences = [difference for row in rows for difference in compare_call(row)]
     assert not differences, f"{len(differences)} differences:\n" + "\n".join(differences[:10])
+
+
+def test_missing_results_environment() -> None:
+    """Given no transcript variable, loading fails with its required name."""
+    with patch.dict(os.environ):
+        os.environ.pop(ENV_NAME, None)
+        try:
+            read_rows()
+        except AssertionError as error:
+            assert ENV_NAME in str(error), f"missing variable name: {error}"
+        else:
+            message = f"loading without {ENV_NAME} must fail"
+            raise AssertionError(message)
 
 
 def test_every_function_covered() -> None:
