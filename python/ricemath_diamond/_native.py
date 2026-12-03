@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Load the C library and describe its functions for ctypes."""
 
 from __future__ import annotations
@@ -36,7 +37,9 @@ def _pair(real: type) -> tuple[type, type]:
     """Make the complex and the bounds structure of one float type."""
     complex_type = type("Complex", (ctypes.Structure,), {"_fields_": (("re", real), ("im", real))})
     bounds_type = type(
-        "Bounds", (ctypes.Structure,), {"_fields_": (("lower", real), ("upper", real))}
+        "Bounds",
+        (ctypes.Structure,),
+        {"_fields_": (("lower", real), ("upper", real))},
     )
     return complex_type, bounds_type
 
@@ -69,8 +72,7 @@ PROTOTYPES = (
     ),
     (
         "hermitian_eigen",
-        "d:size a:in_complex a_len:size values:out_real values_len:size"
-        " vectors:out_complex vectors_len:size",
+        _EIGEN,
     ),
     ("psd_sqrt", "d:size a:in_complex a_len:size out:out_complex out_len:size"),
     ("trace_norm", "d:size a:in_complex a_len:size out:out_real"),

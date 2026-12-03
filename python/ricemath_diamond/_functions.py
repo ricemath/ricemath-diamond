@@ -58,9 +58,9 @@ def _roles(args: list[tuple[str, str]]) -> tuple[list[str], str | None]:
         following = args[index + 1][0] if index + 1 < len(args) else ""
         if kind == "size" and name.endswith("_len"):
             continue
-        if kind.startswith("out_") and kind not in _OUT_ARRAYS:
-            result = kind
-        elif kind in _OUT_ARRAYS and following != name + "_len":
+        if (kind.startswith("out_") and kind not in _OUT_ARRAYS) or (
+            kind in _OUT_ARRAYS and following != name + "_len"
+        ):
             result = kind
         else:
             names.append(name)
@@ -77,7 +77,10 @@ def _array(kind: str, items: list[Any], suffix: str) -> ctypes.Array[Any]:
 
 
 def _convert(
-    args: list[tuple[str, str]], bound: dict[str, Any], suffix: str, single: object
+    args: list[tuple[str, str]],
+    bound: dict[str, Any],
+    suffix: str,
+    single: object,
 ) -> tuple[list[Any], list[tuple[list[Any], ctypes.Array[Any], str]]]:
     """Build the C arguments; return them with the output arrays to copy back."""
     c_args: list[Any] = []
@@ -99,3 +102,53 @@ def _convert(
             if kind.startswith("out_"):
                 outputs.append((bound[item], c_array, kind))
     return c_args, outputs
+
+
+def _finish(
+    outputs: list[tuple[list[Any], ctypes.Array[Any], str]],
+    single: Any,
+    result_kind: str | None,
+) -> object:
+    """Copy the output arrays back and return the result of the call."""
+    for items, c_array, kind in outputs:
+        for index in range(len(items)):
+            value = c_array[index]
+            items[index] = value if kind == "out_real" else complex(value.re, value.im)
+    if result_kind == "out_bounds":
+        return DiamondBounds(single.lower, single.upper)
+    if result_kind is not None:
+        return single.value
+    copies = [items for items, _, _ in outputs]
+    return copies[0] if len(copies) == 1 else tuple(copies)
+
+
+def _make(name: str, text: str, suffix: str) -> Callable[..., object]:
+    """Make the Python function of one C function."""
+    args = arguments(text)
+    names, result_kind = _roles(args)
+    _, _, bounds_type = TYPES[suffix]
+    function = getattr(LIB, f"rm_diamond_{name}{suffix}")
+    signature = inspect.Signature(
+        [inspect.Parameter(item, inspect.Parameter.POSITIONAL_OR_KEYWORD) for item in names],
+    )
+
+    def call(*given: object, **named: object) -> object:
+        bound = dict(signature.bind(*given, **named).arguments)
+        single = bounds_type() if result_kind == "out_bounds" else TYPES[suffix][0]()
+        c_args, outputs = _convert(args, bound, suffix, single)
+        detail = Detail()
+        check(function(*c_args, ctypes.byref(detail)), detail)
+        return _finish(outputs, single, result_kind)
+
+    call.__name__ = call.__qualname__ = name + suffix
+    call.__doc__ = f"Call `rm_diamond_{name}{suffix}`; output sequences are filled and returned."
+    call.__signature__ = signature  # type: ignore[attr-defined]
+    return call
+
+
+FUNCTIONS: dict[str, Callable[..., object]] = {
+    name + suffix: _make(name, text, suffix)
+    for name, text in PROTOTYPES
+    if name in PUBLIC
+    for suffix in TYPES
+}

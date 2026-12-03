@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Error classes: one per kind of the C library, built from a code and a detail struct."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Pure-Python ctypes bindings over the ricemath-diamond C library (part 1)."""
 
 from __future__ import annotations
@@ -29,5 +30,5 @@ __all__ = [
     "UnknownError",
     "__version__",
     "check",
-    *FUNCTIONS,
 ]
+__all__ += FUNCTIONS
