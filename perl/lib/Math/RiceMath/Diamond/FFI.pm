@@ -55,7 +55,7 @@ sub load {
 
 sub make {
     my ( $symbol, $text, $wide ) = @_;
-    my $api    = load();
+    my $api;
     my $real   = $wide ? 'float' : 'double';
     my $format = $wide ? 'f*'    : 'd*';
     my @args   = map { [ split /:/x, $_ ] } split /\s+/x, $text;
@@ -65,9 +65,11 @@ sub make {
             : $_->[1] =~ /[crCV]/x ? ( 'opaque', 'size_t' )
             : 'opaque'
     } @args;
-    my $fn = $api->function( $symbol,
-        [ @types, 'record(Math::RiceMath::Diamond::FFI::Detail)*' ] => 'sint32' );
+    my $fn;
     return sub {
+        $api //= load();
+        $fn  //= $api->function( $symbol,
+            [ @types, 'record(Math::RiceMath::Diamond::FFI::Detail)*' ] => 'sint32' );
         my @given = @_;
         croak 'wrong argument count' if @given != grep { $_->[1] !~ /[BS]/x } @args;
         my ( @native, @buffers, @outputs );
