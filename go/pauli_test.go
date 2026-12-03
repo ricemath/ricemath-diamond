@@ -1,37 +1,33 @@
 package diamond
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 func pauliFunctions[T Float]() map[string]replayFunc[T] {
 	return map[string]replayFunc[T]{
-		"pauli_diagonal_diamond": func(_ string, i []int, a []T) ([]T, error) { v, e := PauliDiagonalDiamond(i[0], a); return []T{v}, e },
+		"pauli_diagonal_diamond": func(_ string, i []int, a []T) ([]T, error) { return scalarResult(PauliDiagonalDiamond(i[0], a)) },
 		"pauli_channel_diamond": func(_ string, i []int, a []T) ([]T, error) {
 			m := 1
 			for k := 0; k < i[0]; k++ {
 				m *= 4
 			}
 			p, q := split(a, m)
-			v, e := PauliChannelDiamond(i[0], p, q)
-			return []T{v}, e
+			return scalarResult(PauliChannelDiamond(i[0], p, q))
 		},
 		"qubit_ptm_diamond": func(_ string, _ []int, a []T) ([]T, error) {
 			p, q := split(a, 3)
-			v, e := QubitPtmDiamond(p, q)
-			return []T{v}, e
+			return scalarResult(QubitPtmDiamond(p, q))
 		},
 		"depolarizing_diamond": func(_ string, i []int, a []T) ([]T, error) {
-			v, e := DepolarizingDiamond(i[0], a[0], a[1])
-			return []T{v}, e
+			return scalarResult(DepolarizingDiamond(i[0], a[0], a[1]))
 		},
 		"weyl_channel_diamond": func(_ string, i []int, a []T) ([]T, error) {
 			p, q := split(a, i[0]*i[0])
-			v, e := WeylChannelDiamond(i[0], p, q)
-			return []T{v}, e
+			return scalarResult(WeylChannelDiamond(i[0], p, q))
 		},
-		"dephasing_diamond": func(_ string, i []int, a []T) ([]T, error) {
-			v, e := DephasingDiamond(i[0], a[0], a[1])
-			return []T{v}, e
-		},
+		"dephasing_diamond": func(_ string, i []int, a []T) ([]T, error) { return scalarResult(DephasingDiamond(i[0], a[0], a[1])) },
 		"weyl_channel_choi": func(v string, i []int, a []T) ([]T, error) {
 			d := i[0]
 			n := d * d * d * d
@@ -130,30 +126,7 @@ func weylProperties[T Float](t *testing.T) {
 			if d > 4 {
 				continue
 			}
-			j, k := zeros[T](d*d*d*d), zeros[T](d*d*d*d)
-			if err := WeylChannelChoi(d, p, j); err != nil {
-				t.Fatal(err)
-			}
-			if err := WeylChannelChoi(d, q, k); err != nil {
-				t.Fatal(err)
-			}
-			bounds := must(DistanceBounds(d, d, j, k))
-			if !closeValue(bounds.Lower, exact, 256) || !closeValue(bounds.Upper, exact, 256) {
-				t.Fatal("Weyl bounds")
-			}
-			trace := zeros[T](d * d)
-			if err := ChoiOutputTrace(d, d, j, trace); err != nil {
-				t.Fatal(err)
-			}
-			for i, z := range trace {
-				want := T(0)
-				if i/d == i%d {
-					want = 1
-				}
-				if !closeValue(z.Re, want, 32) || !closeValue(z.Im, T(0), 32) {
-					t.Fatal("Weyl output trace")
-				}
-			}
+			weylChoiProperties(t, d, p, q, exact)
 		}
 	}
 }
@@ -161,4 +134,67 @@ func weylProperties[T Float](t *testing.T) {
 func TestDephasingDiamondWeylChannelRouteP(t *testing.T) {
 	weylProperties[float64](t)
 	weylProperties[float32](t)
+}
+
+func weylChoiProperties[T Float](t *testing.T, d int, p, q []T, exact T) {
+	t.Helper()
+	j, k := zeros[T](d*d*d*d), zeros[T](d*d*d*d)
+	if err := WeylChannelChoi(d, p, j); err != nil {
+		t.Fatal(err)
+	}
+	if err := WeylChannelChoi(d, q, k); err != nil {
+		t.Fatal(err)
+	}
+	bounds := must(DistanceBounds(d, d, j, k))
+	if !closeValue(bounds.Lower, exact, 256) || !closeValue(bounds.Upper, exact, 256) {
+		t.Fatal("Weyl bounds")
+	}
+	trace := zeros[T](d * d)
+	if err := ChoiOutputTrace(d, d, j, trace); err != nil {
+		t.Fatal(err)
+	}
+	for i, z := range trace {
+		want := T(0)
+		if i/d == i%d {
+			want = 1
+		}
+		if !closeValue(z.Re, want, 32) || !closeValue(z.Im, T(0), 32) {
+			t.Fatal("Weyl output trace")
+		}
+	}
+}
+
+func resultError[T any](_ T, err error) error { return err }
+func TestPauliChannelDiamondErrorsNameFirstBadArgumentAndCheckRanges(t *testing.T) {
+	good := []float64{0, 0, 0, 0}
+	for _, bad := range []float64{math.NaN(), math.Inf(1), -0.1, 1.1} {
+		p := []float64{bad, bad, bad, bad}
+		for _, tc := range []struct {
+			name string
+			err  error
+		}{
+			{"p", resultError(PauliChannelDiamond(1, p, nil))}, {"q", resultError(PauliChannelDiamond(1, good, p))},
+		} {
+			if !errorMatches("InvalidInput:"+tc.name, tc.err) {
+				t.Fatal(tc)
+			}
+		}
+	}
+	for _, tc := range []struct {
+		name string
+		err  error
+	}{
+		{"a", resultError(QubitPtmDiamond([]float64{math.NaN(), 0, 0}, nil))},
+		{"b", resultError(QubitPtmDiamond(good[:3], []float64{math.Inf(1), 0, 0}))},
+		{"d", resultError(DepolarizingDiamond(0, math.NaN(), math.NaN()))},
+		{"p", resultError(DepolarizingDiamond(2, math.NaN(), math.NaN()))},
+		{"q", resultError(DepolarizingDiamond(2, 0.0, math.NaN()))},
+	} {
+		if !errorMatches("InvalidInput:"+tc.name, tc.err) {
+			t.Fatal(tc)
+		}
+	}
+	if !closeValue(must(DepolarizingDiamond(1, -2.0, 3.0)), 0.0, 0) {
+		t.Fatal("dimension one")
+	}
 }

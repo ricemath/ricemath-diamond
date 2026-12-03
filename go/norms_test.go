@@ -9,22 +9,19 @@ import (
 
 func normFunctions[T Float]() map[string]replayFunc[T] {
 	return map[string]replayFunc[T]{
-		"trace_norm":    func(_ string, i []int, a []T) ([]T, error) { v, e := TraceNorm(i[0], cm(a)); return []T{v}, e },
-		"operator_norm": func(_ string, i []int, a []T) ([]T, error) { v, e := OperatorNorm(i[0], cm(a)); return []T{v}, e },
+		"trace_norm":    func(_ string, i []int, a []T) ([]T, error) { return scalarResult(TraceNorm(i[0], cm(a))) },
+		"operator_norm": func(_ string, i []int, a []T) ([]T, error) { return scalarResult(OperatorNorm(i[0], cm(a))) },
 		"helstrom_success": func(_ string, i []int, a []T) ([]T, error) {
 			r, s := split(a[1:], 2*i[0]*i[0])
-			v, e := HelstromSuccess(i[0], a[0], cm(r), cm(s))
-			return []T{v}, e
+			return scalarResult(HelstromSuccess(i[0], a[0], cm(r), cm(s)))
 		},
 		"schatten_norm": func(_ string, i []int, a []T) ([]T, error) {
 			m, p := split(a, len(a)-1)
-			v, e := SchattenNorm(i[0], cm(m), p[0])
-			return []T{v}, e
+			return scalarResult(SchattenNorm(i[0], cm(m), p[0]))
 		},
 		"state_fidelity": func(_ string, i []int, a []T) ([]T, error) {
 			r, s := split(a, 2*i[0]*i[0])
-			v, e := StateFidelity(i[0], cm(r), cm(s))
-			return []T{v}, e
+			return scalarResult(StateFidelity(i[0], cm(r), cm(s)))
 		},
 	}
 }
@@ -247,3 +244,5 @@ func TestStateFidelityProperties(t *testing.T) {
 		t.Fatal(pure)
 	}
 }
+
+func scalarResult[T Float](v T, err error) ([]T, error) { return []T{v}, err }
