@@ -5,36 +5,38 @@ our $VERSION = '0.1.0';
 use Exporter 'import';
 use Math::RiceMath::Diamond::FFI;
 our @EXPORT_OK;
+
 # D: size, R: real, c/r: complex/real input, C/V: complex/real output, B/S: result.
-my @functions=(
-    ['choi_from_kraus','d_in:D d_out:D kraus:c out:C'],
-    ['choi_of_unitary','d:D u:c out:C'],
-    ['choi_output_trace','d_in:D d_out:D j:c out:C'],
-    ['hermitian_eigenvalues','d:D a:c values:V'],
-    ['hermitian_eigen','d:D a:c values:V vectors:C'],
-    ['psd_sqrt','d:D a:c out:C'],
-    ['diamond_bounds','d_in:D d_out:D j:c out:B'],
-    ['diamond_distance_bounds','d_in:D d_out:D j1:c j2:c out:B'],
-    ['trace_norm','d:D a:c out:S'],
-    ['operator_norm','d:D a:c out:S'],
-    ['helstrom_success','d:D prior:R rho:c sigma:c out:S'],
-    ['schatten_norm','d:D a:c p:R out:S'],
-    ['state_fidelity','d:D rho:c sigma:c out:S'],
-    ['pauli_diagonal_diamond','n:D c:r out:S'],
-    ['pauli_channel_diamond','n:D p:r q:r out:S'],
-    ['qubit_ptm_diamond','a:r b:r out:S'],
-    ['depolarizing_diamond','d:D p:R q:R out:S'],
-    ['weyl_channel_diamond','d:D p:r q:r out:S'],
-    ['dephasing_diamond','d:D p:R q:R out:S'],
-    ['weyl_channel_choi','d:D p:r out:C'],
+my @functions = (
+    [ 'choi_from_kraus',         'd_in:D d_out:D kraus:c out:C' ],
+    [ 'choi_of_unitary',         'd:D u:c out:C' ],
+    [ 'choi_output_trace',       'd_in:D d_out:D j:c out:C' ],
+    [ 'hermitian_eigenvalues',   'd:D a:c values:V' ],
+    [ 'hermitian_eigen',         'd:D a:c values:V vectors:C' ],
+    [ 'psd_sqrt',                'd:D a:c out:C' ],
+    [ 'diamond_bounds',          'd_in:D d_out:D j:c out:B' ],
+    [ 'diamond_distance_bounds', 'd_in:D d_out:D j1:c j2:c out:B' ],
+    [ 'trace_norm',              'd:D a:c out:S' ],
+    [ 'operator_norm',           'd:D a:c out:S' ],
+    [ 'helstrom_success',        'd:D prior:R rho:c sigma:c out:S' ],
+    [ 'schatten_norm',           'd:D a:c p:R out:S' ],
+    [ 'state_fidelity',          'd:D rho:c sigma:c out:S' ],
+    [ 'pauli_diagonal_diamond',  'n:D c:r out:S' ],
+    [ 'pauli_channel_diamond',   'n:D p:r q:r out:S' ],
+    [ 'qubit_ptm_diamond',       'a:r b:r out:S' ],
+    [ 'depolarizing_diamond',    'd:D p:R q:R out:S' ],
+    [ 'weyl_channel_diamond',    'd:D p:r q:r out:S' ],
+    [ 'dephasing_diamond',       'd:D p:R q:R out:S' ],
+    [ 'weyl_channel_choi',       'd:D p:r out:C' ],
 );
 for my $row (@functions) {
-    my ($name,$args)=@{$row};
-    for my $suffix (q{},'_f32') {
-        my $public=$name.$suffix;
-        no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the fixed public binding table.
-        *{$public}=Math::RiceMath::Diamond::FFI::make('rm_diamond_'.$public,$args,length $suffix);
-        push @EXPORT_OK,$public;
+    my ( $name, $args ) = @{$row};
+    for my $suffix ( q{}, '_f32' ) {
+        my $public = $name . $suffix;
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the fixed public binding table.
+        *{$public}
+            = Math::RiceMath::Diamond::FFI::make( 'rm_diamond_' . $public, $args, length $suffix );
+        push @EXPORT_OK, $public;
     }
 }
 1;
