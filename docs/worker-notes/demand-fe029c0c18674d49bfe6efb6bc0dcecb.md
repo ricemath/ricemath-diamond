@@ -2,3 +2,4 @@ I will fix the two reported replay-test lint findings without changing test beha
 I will inspect repository rules and the replay helper types, then make the smallest test-only edits.
 I will run focused Python checks and the project gate, recording outcomes and replay timing.
 Fixed FURB140 with itertools.starmap and selected the callable after tuple unpacking; ruff, pyright and refurb pass.
+Initial replay used a stale transcript (50 status mismatches); regenerated it from the current Rust core and reran Python tests.
