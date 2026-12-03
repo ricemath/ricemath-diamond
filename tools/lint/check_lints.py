@@ -103,7 +103,11 @@ TSCONFIG_OPTIONS = {
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
 FORBID = "#![forbid(" + "unsafe_code)]"
-ATTR = re.compile(r"#!?\[\s*(?:cfg_attr\s*\([^\]]*?)?\b(allow|expect)\s*\(", re.DOTALL)
+# Match strings first so punctuation and lint names in reasons remain literal text.
+STRING = r'"(?:\\.|[^"\\])*"'
+ATTR = re.compile(r"#!?\[((?:" + STRING + r"|[^\]])*)\]", re.DOTALL)
+LINT = re.compile(STRING + r"|\b(allow|expect)\s*\(", re.DOTALL)
+PAREN = re.compile(STRING + r"|[()]", re.DOTALL)
 
 
 def files(root: pathlib.Path, suffixes: set[str]) -> list[pathlib.Path]:
@@ -174,14 +178,17 @@ def rule_2(root: pathlib.Path, faults: list[str]) -> None:
 def attributes(text: str) -> list[tuple[str, str]]:
     """Return (kind, attribute text) of each allow or expect lint attribute."""
     out = []
-    for m in ATTR.finditer(text):
-        depth, i = 0, m.end() - 1
-        while i < len(text):
-            depth += {"(": 1, ")": -1}.get(text[i], 0)
-            if depth == 0:
-                break
-            i += 1
-        out.append((m.group(1), text[m.end() : i]))
+    for attr in ATTR.finditer(text):
+        body = attr.group(1)
+        for match in LINT.finditer(body):
+            if match.group(1) is None:
+                continue
+            depth = 1
+            for token in PAREN.finditer(body, match.end()):
+                depth += {"(": 1, ")": -1}.get(token.group(), 0)
+                if depth == 0:
+                    out.append((match.group(1), body[match.end():token.start()]))
+                    break
     return out
 
 
