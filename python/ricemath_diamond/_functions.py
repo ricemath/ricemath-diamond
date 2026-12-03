@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """The public functions, made from the table of C prototypes by one factory."""
 
 from __future__ import annotations
@@ -5,10 +6,10 @@ from __future__ import annotations
 import ctypes
 import inspect
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ._errors import check
-from ._native import TYPES, Detail, arguments, load, PROTOTYPES
+from ._native import PROTOTYPES, TYPES, Detail, arguments, load
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -57,76 +58,44 @@ def _roles(args: list[tuple[str, str]]) -> tuple[list[str], str | None]:
         following = args[index + 1][0] if index + 1 < len(args) else ""
         if kind == "size" and name.endswith("_len"):
             continue
-        if kind in _OUT_ARRAYS and following == name + "_len":
-            names.append(name)
-        elif kind.startswith("out_"):
+        if kind.startswith("out_") and kind not in _OUT_ARRAYS:
+            result = kind
+        elif kind in _OUT_ARRAYS and following != name + "_len":
             result = kind
         else:
             names.append(name)
     return names, result
 
 
-def _make(name: str, text: str, suffix: str) -> Callable[..., object]:
-    """Make the Python function of one C function."""
-    args = arguments(text)
-    names, result_kind = _roles(args)
-    real, complex_type, bounds_type = TYPES[suffix]
-    function = getattr(LIB, f"rm_diamond_{name}{suffix}")
-    signature = inspect.Signature(
-        [inspect.Parameter(item, inspect.Parameter.POSITIONAL_OR_KEYWORD) for item in names]
-    )
-
-    def array(kind: str, items: list[object]) -> ctypes.Array[ctypes.Structure]:
-        """Copy a sequence into a C array that is never empty."""
-        if kind.endswith("real"):
-            return (real * max(len(items), 1))(*[float(item) for item in items])  # type: ignore[arg-type]
-        values = [complex(item) for item in items]  # type: ignore[arg-type]
-        return (complex_type * max(len(values), 1))(*[complex_type(z.real, z.imag) for z in values])
-
-    def call(*given: object, **named: object) -> object:
-        bound = signature.bind(*given, **named).arguments
-        c_args: list[object] = []
-        lengths: dict[str, int] = {}
-        outputs: list[tuple[list[object], ctypes.Array[ctypes.Structure], str]] = []
-        single = bounds_type() if result_kind == "out_bounds" else real()
-        for item, kind in args:
-            if kind == "size" and item.endswith("_len"):
-                c_args.append(lengths[item[:-4]])
-            elif kind == "size":
-                c_args.append(int(bound[item]))  # type: ignore[call-overload]
-            elif kind == "real":
-                c_args.append(float(bound[item]))  # type: ignore[arg-type]
-            elif kind.startswith("out_") and item not in bound:
-                c_args.append(ctypes.byref(single))
-            else:
-                items = bound[item]
-                lengths[item] = len(items)  # type: ignore[arg-type]
-                c_array = array(kind, list(items))  # type: ignore[call-overload]
-                c_args.append(c_array)
-                if kind.startswith("out_"):
-                    outputs.append((items, c_array, kind))  # type: ignore[arg-type]
-        detail = Detail()
-        check(function(*c_args, ctypes.byref(detail)), detail)
-        for items, c_array, kind in outputs:
-            for index in range(len(items)):
-                value = c_array[index]
-                items[index] = value if kind == "out_real" else complex(value.re, value.im)
-        if result_kind == "out_bounds":
-            return DiamondBounds(single.lower, single.upper)
-        if result_kind is not None:
-            return single.value
-        copies = [items for items, _, _ in outputs]
-        return copies[0] if len(copies) == 1 else tuple(copies)
-
-    call.__name__ = call.__qualname__ = name + suffix
-    call.__doc__ = f"Call `rm_diamond_{name}{suffix}`; output sequences are filled and returned."
-    call.__signature__ = signature  # type: ignore[attr-defined]
-    return call
+def _array(kind: str, items: list[Any], suffix: str) -> ctypes.Array[Any]:
+    """Copy a sequence into a C array that is never empty."""
+    real, complex_type, _ = TYPES[suffix]
+    if kind.endswith("real"):
+        return (real * max(len(items), 1))(*[float(item) for item in items])
+    values = [complex(item) for item in items]
+    return (complex_type * max(len(values), 1))(*[complex_type(z.real, z.imag) for z in values])
 
 
-FUNCTIONS: dict[str, Callable[..., object]] = {
-    name + suffix: _make(name, text, suffix)
-    for name, text in PROTOTYPES
-    if name in PUBLIC
-    for suffix in TYPES
-}
+def _convert(
+    args: list[tuple[str, str]], bound: dict[str, Any], suffix: str, single: object
+) -> tuple[list[Any], list[tuple[list[Any], ctypes.Array[Any], str]]]:
+    """Build the C arguments; return them with the output arrays to copy back."""
+    c_args: list[Any] = []
+    lengths: dict[str, int] = {}
+    outputs: list[tuple[list[Any], ctypes.Array[Any], str]] = []
+    for item, kind in args:
+        if kind == "size" and item.endswith("_len"):
+            c_args.append(lengths[item[:-4]])
+        elif kind == "size":
+            c_args.append(int(bound[item]))
+        elif kind == "real":
+            c_args.append(float(bound[item]))
+        elif item not in bound:
+            c_args.append(ctypes.byref(single))
+        else:
+            lengths[item] = len(bound[item])
+            c_array = _array(kind, list(bound[item]), suffix)
+            c_args.append(c_array)
+            if kind.startswith("out_"):
+                outputs.append((bound[item], c_array, kind))
+    return c_args, outputs
