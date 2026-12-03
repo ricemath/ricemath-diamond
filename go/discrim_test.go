@@ -155,3 +155,93 @@ func TestUnitaryDiscriminationFromPhasesErrorsNameFirstArgument(t *testing.T) {
 	discrimErrors[float64](t)
 	discrimErrors[float32](t)
 }
+
+func pauliDiscrimProperties[T Float](t *testing.T) {
+	t.Helper()
+	for _, w := range []T{0, 0.25, 0.5, 1} {
+		p := []T{0.625, 0.125, 0.125, 0.125}
+		q := []T{0.8125, 0.0625, 0.0625, 0.0625}
+		y := must(PauliChannelDiscrimination(w, 1, p, q))
+		if !closeValue(must(DepolarizingDiscrimination(w, 2, T(0.5), T(0.25))), y, 16) || !closeValue(must(QubitPtmDiscrimination(w, []T{0.5, 0.5, 0.5}, []T{0.75, 0.75, 0.75})), y, 16) {
+			t.Fatal("depolarizing forms")
+		}
+		a, b := []T{0.5, 0.25, 0}, []T{0, 0.5, 0.5}
+		pa, pb := discrimProbs(a), discrimProbs(b)
+		if !closeValue(must(QubitPtmDiscrimination(w, a, b)), must(PauliChannelDiscrimination(w, 1, pa[:], pb[:])), 16) {
+			t.Fatal("PTM forms")
+		}
+	}
+	suffix := ".tsv"
+	if is32[T]() {
+		suffix = "_f32.tsv"
+	}
+	table := must(fixture.Read("../tests/data/pdiscrim" + suffix))
+	for _, r := range table.Rows {
+		if r[table.Col("error")] != "-" {
+			continue
+		}
+		a := args[T](r[table.Col("args")])
+		i := ints(r[table.Col("ints")])
+		y := must(discrimEval(r[0], i, a))
+		w, v := a[0], 1-a[0]
+		if y < fmin(w, v) || y > 1 {
+			t.Fatal("probability", y)
+		}
+		if r[0] != "pauli_channel_discrimination" {
+			continue
+		}
+		p, q := split(a[1:], (len(a)-1)/2)
+		if !closeValue(must(PauliChannelDiscrimination(v, i[0], q, p)), y, 8) {
+			t.Fatal("swapped prior")
+		}
+		if abs(w-T(0.5)) < T(1e-12) && !closeValue(y, (1+must(PauliChannelDiamond(i[0], p, q))*T(0.5))*T(0.5), 8) {
+			t.Fatal("equal prior")
+		}
+		if fmin(w, v) < T(1e-12) && !closeValue(y, T(1), 0) {
+			t.Fatal("endpoint")
+		}
+		mass := T(0)
+		for _, x := range p {
+			mass += x
+		}
+		want := fmin(T(1), (1+T(abs(w-v)*mass))*T(0.5))
+		if abs(mass-1) > T(1e-5) || !closeValue(must(PauliChannelDiscrimination(w, i[0], p, p)), want, float64(4*len(p))) {
+			t.Fatal("same channel")
+		}
+	}
+	table = must(fixture.Read("../tests/data/copies" + suffix))
+	for _, r := range table.Rows {
+		if r[table.Col("error")] != "-" {
+			continue
+		}
+		a := args[T](r[table.Col("args")])
+		i := ints(r[table.Col("ints")])
+		switch r[0] {
+		case "copies_for_perfect_discrimination":
+			n := must(CopiesForPerfectDiscrimination(a))
+			if float64(n) != nums(r[table.Col("o")])[0] {
+				t.Fatal("exact count", n)
+			}
+			if !closeValue(must(UnitaryDiamondCopiesFromPhases(a, n)), T(2), 0) {
+				t.Fatal("certainty")
+			}
+			if n > 1 && n < 1000 && must(UnitaryDiamondCopiesFromPhases(a, n-1)) >= 2 {
+				t.Fatal("minimal")
+			}
+		case "unitary_diamond_copies_from_phases":
+			n := uint32(i[0])
+			d := must(UnitaryDiamondCopiesFromPhases(a, n))
+			prev := max(n, 2) - 1
+			if d < must(UnitaryDiamondCopiesFromPhases(a, prev)) || !closeValue(must(UnitaryDiamondCopiesFromPhases(a, 1)), must(UnitaryDiamondFromPhases(a)), 8) {
+				t.Fatal("copy monotonicity")
+			}
+			if !closeValue(must(UnitaryDiscriminationCopiesFromPhases(T(0.5), a, n)), (1+d*T(0.5))*T(0.5), 8) {
+				t.Fatal("copy success")
+			}
+		}
+	}
+}
+func TestCopiesForPerfectDiscriminationDepolarizingDiscriminationQubitPtmDiscriminationProperties(t *testing.T) {
+	pauliDiscrimProperties[float64](t)
+	pauliDiscrimProperties[float32](t)
+}
