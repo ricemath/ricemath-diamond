@@ -1,7 +1,6 @@
 package diamond
 
-// TraceNorm returns sum |lambda| for Hermitian a, in the units of a.
-// InvalidInputError names d then a; NoValueError reports Jacobi nonconvergence.
+// TraceNorm returns sum |lambda| for Hermitian a, in the units of a. InvalidInputError names d then a; NoValueError reports Jacobi nonconvergence.
 func TraceNorm[T Float](d int, a []Complex[T]) (T, error) {
 	var values [MaxDim]T
 	if err := checkEigen(d, a, values[:]); err != nil {
@@ -10,8 +9,7 @@ func TraceNorm[T Float](d int, a []Complex[T]) (T, error) {
 	return traceLower(d, a)
 }
 
-// OperatorNorm returns max |lambda| for Hermitian a, in the units of a.
-// InvalidInputError names d then a; NoValueError reports Jacobi nonconvergence.
+// OperatorNorm returns max |lambda| for Hermitian a, in the units of a. InvalidInputError names d then a; NoValueError reports Jacobi nonconvergence.
 func OperatorNorm[T Float](d int, a []Complex[T]) (T, error) {
 	var values [MaxDim]T
 	if err := HermitianEigenvalues(d, a, values[:]); err != nil {
@@ -20,8 +18,7 @@ func OperatorNorm[T Float](d int, a []Complex[T]) (T, error) {
 	return fmax(abs(values[0]), abs(values[d-1])), nil
 }
 
-// HelstromSuccess returns min(1,(1+||prior*rho-(1-prior)*sigma||_1)/2), a probability.
-// InvalidInputError: d, prior in [0,1], Hermitian rho, sigma; NoValueError: nonconvergence.
+// HelstromSuccess returns min(1,(1+||prior*rho-(1-prior)*sigma||_1)/2), a probability. InvalidInputError: d, prior in [0,1], Hermitian rho, sigma; NoValueError: nonconvergence.
 func HelstromSuccess[T Float](d int, prior T, rho, sigma []Complex[T]) (T, error) {
 	if err := checkDim("d", d); err != nil {
 		return 0, err
@@ -48,8 +45,7 @@ func HelstromSuccess[T Float](d int, prior T, rho, sigma []Complex[T]) (T, error
 	return fmin(T(1), (1+v)*T(0.5)), nil
 }
 
-// SchattenNorm returns (sum |lambda|^p)^(1/p), in the units of Hermitian a.
-// InvalidInputError names d, a, then p (finite and >=1); NoValueError reports nonconvergence.
+// SchattenNorm returns (sum |lambda|^p)^(1/p), in the units of Hermitian a. InvalidInputError names d, a, then p (finite and >=1); NoValueError reports nonconvergence.
 func SchattenNorm[T Float](d int, a []Complex[T], p T) (T, error) {
 	var values [MaxDim]T
 	if err := checkEigen(d, a, values[:]); err != nil {
@@ -73,9 +69,7 @@ func SchattenNorm[T Float](d int, a []Complex[T], p T) (T, error) {
 	return top * powf(s, 1/p), nil
 }
 
-// StateFidelity returns (Tr sqrt(sqrt(rho)*sigma*sqrt(rho)))^2, dimensionless and unclamped.
-// InvalidInputError: d, Hermiticity of rho/sigma, their unit traces, then PSD cutoff.
-// Eigenvalues below -8*d*eps*max|lambda| fail; NoValueError: nonconvergence.
+// StateFidelity returns (Tr sqrt(sqrt(rho)*sigma*sqrt(rho)))^2, dimensionless and unclamped. InvalidInputError: d, Hermiticity of rho/sigma, their unit traces, then PSD cutoff. Eigenvalues below -8*d*eps*max|lambda| fail; NoValueError: nonconvergence.
 func StateFidelity[T Float](d int, rho, sigma []Complex[T]) (T, error) {
 	if err := checkDim("d", d); err != nil {
 		return 0, err
@@ -115,6 +109,7 @@ func StateFidelity[T Float](d int, rho, sigma []Complex[T]) (T, error) {
 	}
 	return sum * sum, nil
 }
+
 func checkTrace[T Float](name string, d int, a []Complex[T]) error {
 	tr := T(0)
 	for i := 0; i < d; i++ {
@@ -125,6 +120,7 @@ func checkTrace[T Float](name string, d int, a []Complex[T]) error {
 	}
 	return nil
 }
+
 func traceLower[T Float](d int, a []Complex[T]) (T, error) {
 	var values [MaxDim]T
 	var work [MaxDim * MaxDim]Complex[T]
@@ -137,6 +133,7 @@ func traceLower[T Float](d int, a []Complex[T]) (T, error) {
 	}
 	return s, nil
 }
+
 func fidelityMultiply[T Float](d int, a, b, out []Complex[T], hermitian bool) {
 	for i := 0; i < d; i++ {
 		for j := 0; j < d; j++ {

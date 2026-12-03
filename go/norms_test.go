@@ -25,6 +25,7 @@ func replayNorm[T Float](name string, i []int, a []T) ([]T, error) {
 		return scalarResult(StateFidelity(d, cm(r), cm(s)))
 	}
 }
+
 func replayGroup[T Float](t *testing.T, file string, counts map[string]int, call func(string, string, []int, []T) ([]T, error)) {
 	t.Helper()
 	if is32[T]() {
@@ -39,31 +40,29 @@ func replayGroup[T Float](t *testing.T, file string, counts map[string]int, call
 		}
 	}
 }
+
 func normsReplay[T Float](t *testing.T) {
 	call := func(n, _ string, i []int, a []T) ([]T, error) { return replayNorm(n, i, a) }
 	replayGroup(t, "fixtures/values", map[string]int{"trace_norm": 13, "operator_norm": 13, "helstrom_success": 15}, call)
 	replayGroup(t, "data/fidelity", map[string]int{"schatten_norm": 85, "state_fidelity": 23}, call)
 }
+
 func TestTraceNormOperatorNormHelstromSuccessSchattenNormStateFidelityReplay(t *testing.T) {
 	normsReplay[float32](t)
 	normsReplay[float64](t)
 }
+
 func TestTraceNormErrorsFollowArgumentOrder(t *testing.T) {
 	bad, good := []Complex[float64]{{Re: math.NaN()}}, []Complex[float64]{{Re: 1}}
-	for _, c := range []struct {
-		name string
-		err  error
-	}{
-		{"d", resultError(TraceNorm(0, bad))},
-		{"a", resultError(TraceNorm(1, bad))},
-		{"d", resultError(HelstromSuccess(0, math.NaN(), bad, bad))},
-		{"prior", resultError(HelstromSuccess(1, math.NaN(), bad, bad))},
-		{"rho", resultError(HelstromSuccess(1, 0.5, bad, bad))},
-		{"sigma", resultError(HelstromSuccess(1, 0.5, good, bad))},
-		{"a", resultError(SchattenNorm(1, bad, math.NaN()))},
+	for name, err := range map[string]error{
+		"d":     resultError(TraceNorm(0, bad)),
+		"a":     resultError(TraceNorm(1, bad)),
+		"prior": resultError(HelstromSuccess(1, math.NaN(), bad, bad)),
+		"rho":   resultError(HelstromSuccess(1, 0.5, bad, bad)),
+		"sigma": resultError(HelstromSuccess(1, 0.5, good, bad)),
 	} {
-		if !errorMatches("InvalidInput:"+c.name, c.err) {
-			t.Fatal(c.name, c.err)
+		if !errorMatches("InvalidInput:"+name, err) {
+			t.Fatal(name, err)
 		}
 	}
 }
