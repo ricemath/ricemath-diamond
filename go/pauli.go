@@ -75,8 +75,7 @@ func channelDistance[T Float](m int, p, q []T) (T, error) {
 	return s, nil
 }
 
-// QubitPtmDiamond returns (|x+y+z|+|x-y-z|+|y-x-z|+|z-x-y|)/4,
-// where (x,y,z)=a-b; the diamond distance is dimensionless.
+// QubitPtmDiamond returns (|x+y+z|+|x-y-z|+|y-x-z|+|z-x-y|)/4 for (x,y,z)=a-b, dimensionless.
 // InvalidInputError names a then b, each with three finite entries.
 func QubitPtmDiamond[T Float](a, b []T) (T, error) {
 	if err := checkReals("a", a, 3); err != nil {
@@ -134,8 +133,8 @@ func checkScalarDistance[T Float](d int, p, q T) error {
 	return checkReals("q", []T{q}, 1)
 }
 
-// WeylChannelChoi writes J=sum p[x*d+z]|X^x Z^z>><<X^x Z^z|, dimensionless,
-// with input-first Choi indexing. Entries after d^4 are unchanged.
+// WeylChannelChoi writes J=sum p[x*d+z]|X^x Z^z>><<X^x Z^z|, dimensionless, input first.
+// Entries after d^4 are unchanged.
 // InvalidInputError names d (1..4), p (d^2 finite entries in [0,1]), then out (room for d^4).
 // Probability sums are not checked; output is untouched on validation errors.
 func WeylChannelChoi[T Float](d int, p []T, out []Complex[T]) error {
