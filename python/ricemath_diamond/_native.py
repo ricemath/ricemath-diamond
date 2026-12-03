@@ -120,15 +120,27 @@ PROTOTYPES = (
     ("weyl_channel_diamond", "d:size p:in_real p_len:size q:in_real q_len:size out:out_real"),
     ("dephasing_diamond", "d:size p:real q:real out:out_real"),
     ("weyl_channel_choi", "d:size p:in_real p_len:size out:out_complex out_len:size"),
-    ('pauli_transfer_matrix', 'n:size j:in_complex j_len:size out:out_real out_len:size'),
-    ('process_fidelity', 'd:size j:in_complex j_len:size out:out_real'),
-    ('unitarity', 'n:size j:in_complex j_len:size out:out_real'),
-    ('unitary_diamond_copies_from_phases', 'phases:in_real phases_len:size copies:u32 out:out_real'),
-    ('unitary_discrimination_copies_from_phases', 'prior:real phases:in_real phases_len:size copies:u32 out:out_real'),
-    ('copies_for_perfect_discrimination', 'phases:in_real phases_len:size out:out_u32'),
-    ('pauli_channel_discrimination', 'prior:real n:size p:in_real p_len:size q:in_real q_len:size out:out_real'),
-    ('depolarizing_discrimination', 'prior:real d:size p:real q:real out:out_real'),
-    ('qubit_ptm_discrimination', 'prior:real a:in_real a_len:size b:in_real b_len:size out:out_real'),
+    ("pauli_transfer_matrix", "n:size j:in_complex j_len:size out:out_real out_len:size"),
+    ("process_fidelity", "d:size j:in_complex j_len:size out:out_real"),
+    ("unitarity", "n:size j:in_complex j_len:size out:out_real"),
+    (
+        "unitary_diamond_copies_from_phases",
+        "phases:in_real phases_len:size copies:u32 out:out_real",
+    ),
+    (
+        "unitary_discrimination_copies_from_phases",
+        "prior:real phases:in_real phases_len:size copies:u32 out:out_real",
+    ),
+    ("copies_for_perfect_discrimination", "phases:in_real phases_len:size out:out_u32"),
+    (
+        "pauli_channel_discrimination",
+        "prior:real n:size p:in_real p_len:size q:in_real q_len:size out:out_real",
+    ),
+    ("depolarizing_discrimination", "prior:real d:size p:real q:real out:out_real"),
+    (
+        "qubit_ptm_discrimination",
+        "prior:real a:in_real a_len:size b:in_real b_len:size out:out_real",
+    ),
 )
 FIXED = ("rm_diamond_error_kind", "rm_diamond_error_kind_name", "rm_diamond_version")
 
