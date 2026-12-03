@@ -7,6 +7,7 @@ import os
 import re
 import struct
 from dataclasses import dataclass
+from itertools import starmap
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -132,7 +133,7 @@ def call_arguments(row: Row) -> list[Argument]:
         offset += count
         if width == 2:
             assert len(values) % 2 == 0, "odd complex list length"
-            args.append([complex(re, im) for re, im in zip(values[::2], values[1::2], strict=True)])
+            args.append(list(starmap(complex, zip(values[::2], values[1::2], strict=True))))
         else:
             args.append(list(values))
     assert offset == len(row.arguments), "unconsumed arguments"
@@ -178,7 +179,8 @@ def flatten(result: object) -> list[float]:
 
 def compare_call(row: Row) -> list[str]:
     """Call one public function and return differences; safe to reuse from thread tests."""
-    function: Callable[..., object] = FUNCTIONS[row.name][row.precision == "f32"]
+    function_f64, function_f32, _, _ = FUNCTIONS[row.name]
+    function: Callable[..., object] = function_f32 if row.precision == "f32" else function_f64
     status, detail, bits = 0, "-", ()
     try:
         result = function(*call_arguments(row))
