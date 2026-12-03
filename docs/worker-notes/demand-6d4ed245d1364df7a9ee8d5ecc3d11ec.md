@@ -10,3 +10,4 @@ Fixed a test-only struct format typo introduced during lint cleanup. Strict Ruff
 Fixed generator line length and added u32 overflow rejection with four edge tests. Focused suite now has 84 cases.
 Gate reached C lint; split added smoke checks into separate functions to meet existing 80-line function limit.
 C lint now passes; full gate is compiling workspace tests. Python lint, format and all 84 focused cases pass.
+Final: implementation and 84 Python tests pass, but gate fails wasm::tests::the_names_match_the_c_export_lines (37 C functions versus 28 WASM names). WASM edits are forbidden; owner scope decision is required.
