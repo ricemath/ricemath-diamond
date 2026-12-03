@@ -63,6 +63,7 @@ sub make {
     my @types  = map {
               $_->[1] eq 'D'       ? 'size_t'
             : $_->[1] eq 'R'       ? $real
+            : $_->[1] eq 'U'       ? 'uint32'
             : $_->[1] =~ /[crCV]/x ? ( 'opaque', 'size_t' )
             : 'opaque'
     } @args;
@@ -72,12 +73,12 @@ sub make {
         $fn  //= $api->function( $symbol,
             [ @types, 'record(Math::RiceMath::Diamond::FFI::Detail)*' ] => 'sint32' );
         my @given = @_;
-        croak 'wrong argument count' if @given != grep { $_->[1] !~ /[BS]/x } @args;
+        croak 'wrong argument count' if @given != grep { $_->[1] !~ /[BSN]/x } @args;
         my ( @native, @buffers, @outputs );
         my $single;
         for my $arg (@args) {
             my ( $name, $kind ) = @{$arg};
-            if ( $kind eq 'D' || $kind eq 'R' ) { push @native, shift @given; next; }
+            if ( $kind =~ /[DRU]/x ) { push @native, shift @given; next; }
             if ( $kind eq 'B' ) {
                 my $class = __PACKAGE__ . ( $wide ? '::Bounds32' : '::Bounds' );
                 $single = $class->new;
