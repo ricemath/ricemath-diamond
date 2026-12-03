@@ -79,6 +79,18 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-diamond-capi
 mkdir -p target/capi
 
+step "Python bindings: lint and format"
+if have ruff; then
+  ruff check --config tools/lint/ruff.toml python
+  ruff format --config tools/lint/ruff.toml --check python
+fi
+step "Python bindings: pytest"
+if python3 -c 'import pytest' >/dev/null 2>&1; then
+  PYTHONPATH=python python3 -m pytest -q python/tests
+else
+  echo "SKIPPED: pytest is not installed; Python bindings"
+fi
+
 step "C library: header is valid C99 and C++11"
 if command -v cc >/dev/null 2>&1; then
   printf '#include "ricemath_diamond.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
@@ -101,7 +113,7 @@ fi
 
 step "C library: header names equal the exported symbols"
 sed -nE 's/^(int32_t |size_t |const char \*)(rm_diamond_[a-z0-9_]+)\(.*/\2/p' capi/include/ricemath_diamond.h | LC_ALL=C sort > target/capi/header-names.txt
-test "$(wc -l < target/capi/header-names.txt)" -eq 59
+test "$(wc -l < target/capi/header-names.txt)" -eq 77
 if command -v nm >/dev/null 2>&1; then
   nm -g --defined-only target/release/libricemath_diamond_capi.a | sed -nE 's/^[0-9a-f]+ T (rm_diamond_[a-z0-9_]+)$/\1/p' | LC_ALL=C sort > target/capi/symbols.txt
   diff -u target/capi/header-names.txt target/capi/symbols.txt

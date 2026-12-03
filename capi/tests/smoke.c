@@ -103,6 +103,29 @@ static void FN(smoke, S)(void) { \
 TEST(double, rm_diamond_complex, rm_diamond_bounds, , 1e-15, 1e-12)
 TEST(float, rm_diamond_complex_f32, rm_diamond_bounds_f32, _f32, 1e-6, 1e-5)
 
+/* Additional exports have their own smoke function to keep each check group small. */
+#define TEST_PART2(T, Z, S) \
+static void FN(smoke_part2, S)(void) { \
+    const T phases[2] = {0, (T)0.5}; \
+    const T p[4] = {1,0,0,0}; const T q[4] = {0,1,0,0}; \
+    const T a[3] = {1,1,1}; const T b[3] = {0,0,0}; \
+    const Z j[16] = {{1,0}, {0,0}, {0,0}, {1,0}, {0,0}, {0,0}, {0,0}, {0,0}, \
+                     {0,0}, {0,0}, {0,0}, {0,0}, {1,0}, {0,0}, {0,0}, {1,0}}; \
+    uint32_t copies = 0; T transfer[16] = {0}; T out = 0; \
+    REAL(T, S, unitary_diamond_copies_from_phases, phases, 2, 2); \
+    REAL(T, S, unitary_discrimination_copies_from_phases, (T)0.5, phases, 2, 2); \
+    REAL(T, S, pauli_channel_discrimination, (T)0.5, 1, p, 4, q, 4); \
+    REAL(T, S, depolarizing_discrimination, (T)0.5, 2, (T)0.25, (T)0.5); \
+    REAL(T, S, qubit_ptm_discrimination, (T)0.5, a, 3, b, 3); \
+    REAL(T, S, process_fidelity, 2, j, 16); \
+    REAL(T, S, unitarity, 1, j, 16); \
+    CHECK(FN(copies_for_perfect_discrimination, S)(phases, 2, &copies, NULL) == 0); CHECK(copies > 0); \
+    CHECK(FN(pauli_transfer_matrix, S)(1, j, 16, transfer, 16, NULL) == 0); \
+    for (size_t i = 0; i < 16; ++i) { CHECK(isfinite(transfer[i])); } \
+}
+TEST_PART2(double, rm_diamond_complex, )
+TEST_PART2(float, rm_diamond_complex_f32, _f32)
+
 static void detail_checks(void)
 {
     rm_diamond_error_detail d;
@@ -140,6 +163,8 @@ int main(void)
     const char *const names[] = { "ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error" };
     rm_diamond_smoke();
     rm_diamond_smoke_f32();
+    rm_diamond_smoke_part2();
+    rm_diamond_smoke_part2_f32();
     detail_checks();
     CHECK(rm_diamond_error_kind(1 + 256 * 3) == 1);
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
