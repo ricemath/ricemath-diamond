@@ -8,3 +8,4 @@ The full gate has reached workspace Rust tests after passing C, JavaScript, Pyth
 Workspace Rust tests and validation-report comparison pass. The full gate is now compiling and testing no_std mode; the Python fix remains limited to transcript setup and the missing-variable regression.
 The repaired Python gate step passes all 87 tests in 0.59 s, replaying 1,092 rows. Rust no_std tests, microcontroller builds, generated C header, export names, C smoke tests, and documented C examples also pass; Go checks are next.
 The first gate run stopped at Go staticcheck because its default cache is read-only in this sandbox. This is an environment failure; rerunning the unchanged gate with XDG_CACHE_HOME under /tmp.
+With XDG_CACHE_HOME=/tmp/diamond-python-replay-cache, the gate passes staticcheck and golangci-lint and reaches Go race tests. Python passes again: 87 tests in 0.53 s, including every replay row and missing-variable regression.
