@@ -18,7 +18,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"pauli_twirl": PauliTwirl[float64], "average_gate_fidelity": AverageGateFidelity[float64], "pauli_transfer_matrix": PauliTransferMatrix[float64], "process_fidelity": ProcessFidelity[float64], "unitarity": Unitarity[float64],
 		"unitary_diamond_from_phases": UnitaryDiamondFromPhases[float64], "unitary_diamond_qubit": UnitaryDiamondQubit[float64],
 		"unitary_discrimination_from_phases": UnitaryDiscriminationFromPhases[float64], "unitary_discrimination_qubit": UnitaryDiscriminationQubit[float64], "unitary_diamond_copies_from_phases": UnitaryDiamondCopiesFromPhases[float64], "unitary_discrimination_copies_from_phases": UnitaryDiscriminationCopiesFromPhases[float64], "copies_for_perfect_discrimination": CopiesForPerfectDiscrimination[float64],
-		"pauli_channel_discrimination": PauliChannelDiscrimination[float64], "depolarizing_discrimination": DepolarizingDiscrimination[float64], "qubit_ptm_discrimination": QubitPtmDiscrimination[float64], "diamond_lower_at": DiamondLowerAt[float64], "diamond_lower_product": DiamondLowerProduct[float64],
+		"pauli_channel_discrimination": PauliChannelDiscrimination[float64], "depolarizing_discrimination": DepolarizingDiscrimination[float64], "qubit_ptm_discrimination": QubitPtmDiscrimination[float64], "diamond_lower_at": LowerAt[float64], "diamond_lower_product": LowerProduct[float64],
 	}
 	count := 0
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
