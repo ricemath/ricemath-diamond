@@ -6,3 +6,4 @@ Reproduced perlcritic failures while the four distribution assertions passed; up
 Focused Perl lint and formatting checks now pass; the distribution test passes all four assertions in under a second. Perltidy also required one alignment change in Makefile.PL. The full gate is running.
 Perlcritic and podchecker report clean results; distribution tests pass from both the repository root and perl/. The gate passed lint stages and is compiling the workspace tests; no further source change is needed so far.
 The gate passed workspace and no_std tests, documentation checks, microcontroller builds, and the 507-check C smoke test. It has reached the Go checks; waiting for the remaining binding checks.
+The first gate stopped at staticcheck because its home-directory cache is read-only in the sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME under target/ so checkers can write their caches.
