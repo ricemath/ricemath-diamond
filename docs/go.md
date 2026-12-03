@@ -163,9 +163,10 @@ This preserves the separate multiplication and addition steps of the Rust code.
 
 ## Tests
 
-The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, as well as
-`complex.tsv`, `complex_f32.tsv`, `bounds.tsv`, and `bounds_f32.tsv` in the same
-folder. Reference values come from the generators in `tools/oracle/`.
+The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`,
+including their complex arithmetic and bounds rows. They also replay the
+`fidelity`, `weyl`, `ptm`, `copies`, and `pdiscrim` tables in `tests/data/`, each with
+`.tsv` and `_f32.tsv` forms. Reference values come from the generators in `tools/oracle/`.
 The row-specific bound is `k*eps*scale`, with `eps = 2^-52` or `2^-23`.
 Tests compare route O oracle values, route X values where present, expected
 errors, and mathematical properties. The fixture manifest protects the inputs.
