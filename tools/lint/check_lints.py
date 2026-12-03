@@ -12,7 +12,7 @@ R4 per file, the lint names in expect attributes plus the C and Go exception mar
    equal tools/lint/baseline.txt.
 R5 tools/lint/ruff-baseline.toml holds only the extend line and the per-file table; when ruff
    is on PATH, the (file, code) pairs that ruff finds equal the pairs of that table.
-R6 --self-test: a copy of the repository passes, and fails after each of three changes.
+R6 --self-test: a copy passes, and rejects weakened settings and invalid lint attributes.
 
 Prints one line `check_lints: <path>: <fault>` per fault and exits 1, else prints
 `lint standard v1: ok, <N> baseline exceptions`.
@@ -297,8 +297,15 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 
 
 def self_test() -> list[str]:
-    """Return the faults of the self test (R6): one pass and three failing changes."""
+    """Check R6, including nested attributes and literal punctuation in reasons."""
     out = []
+    # Given nested attributes, count every lint and preserve punctuation in reasons.
+    sample = '#[cfg_attr(any(), expect(dead_code, unused, reason = "literal ) ]"), '
+    sample += 'expect(clippy::panic, reason = "allow(x)"))]'
+    if [(kind, lint_names(body)) for kind, body in attributes(sample)] != [
+        ("expect", 2), ("expect", 1),
+    ]:
+        out.append("self-test: nested lint names or literal punctuation are parsed incorrectly")
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "repo"
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(*SKIP))
