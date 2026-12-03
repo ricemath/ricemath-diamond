@@ -54,9 +54,8 @@ Math::RiceMath::Diamond - diamond norm and related functions over the ricemath-d
 
 All functions below have a C<_f32> twin. Arguments follow Rust order.
 Complex entries are C<[re, im]> pairs, and matrices are row-major array references.
-Output arrays must be pre-sized; they are filled only on success and returned.
-C<hermitian_eigen> returns an array reference containing both output arrays.
-Bounds return a hash reference with C<lower> and C<upper>. Other results are scalars.
+Pre-sized output arrays are filled on success and returned (both for C<hermitian_eigen>).
+Bounds return C<{lower, upper}>; other results are scalars.
 Dimensions are at most 16, with C<d_in * d_out E<lt>= 16> for Choi matrices.
 
 =head1 FUNCTIONS
