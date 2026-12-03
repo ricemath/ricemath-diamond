@@ -26,7 +26,6 @@ func replayNorm[T Float](name string, i []int, a []T) ([]T, error) {
 }
 
 func replayGroup[T Float](t *testing.T, file string, counts map[string]int, call func(string, string, []int, []T) ([]T, error)) {
-	t.Helper()
 	if is32[T]() {
 		file += "_f32"
 	}
