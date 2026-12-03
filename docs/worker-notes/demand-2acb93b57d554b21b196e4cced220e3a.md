@@ -7,3 +7,4 @@ Focused Perl lint and formatting checks now pass; the distribution test passes a
 Perlcritic and podchecker report clean results; distribution tests pass from both the repository root and perl/. The gate passed lint stages and is compiling the workspace tests; no further source change is needed so far.
 The gate passed workspace and no_std tests, documentation checks, microcontroller builds, and the 507-check C smoke test. It has reached the Go checks; waiting for the remaining binding checks.
 The first gate stopped at staticcheck because its home-directory cache is read-only in the sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME under target/ so checkers can write their caches.
+The rerun passed the Rust and C checks again and reached staticcheck with the writable checker cache. Source changes remain limited to the Perl test and Makefile.PL formatting.
