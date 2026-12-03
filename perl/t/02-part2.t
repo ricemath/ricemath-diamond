@@ -17,26 +17,16 @@ sub complex_list {
 my ( %names, %layout );
 for my $row (
     qw(
-    0:pauli_diagonal_diamond:1:0:1
-    1:pauli_channel_diamond:1:1:1
-    2:qubit_ptm_diamond:0:1:1
-    3:depolarizing_diamond:1:0:0
-    8:hermitian_eigenvalues:1:0:0:v
-    9:hermitian_eigen:1:0:0:vc
-    10:psd_sqrt:1:0:0:c
-    11:trace_norm:1:0:0
-    12:operator_norm:1:0:0
-    13:helstrom_success:2:1:0
-    14:choi_from_kraus:2:0:0:p
-    15:choi_of_unitary:1:0:0:u
-    16:choi_output_trace:2:0:0:c
-    17:diamond_bounds:2:0:0
-    18:diamond_distance_bounds:2:1:0
-    23:schatten_norm:1:0:0
-    24:state_fidelity:1:1:0
-    25:weyl_channel_diamond:1:1:1
-    26:dephasing_diamond:1:0:0
-    27:weyl_channel_choi:1:0:1:u
+    0:pauli_diagonal_diamond:1:0:1 1:pauli_channel_diamond:1:1:1
+    2:qubit_ptm_diamond:0:1:1 3:depolarizing_diamond:1:0:0
+    8:hermitian_eigenvalues:1:0:0:v 9:hermitian_eigen:1:0:0:vc
+    10:psd_sqrt:1:0:0:c 11:trace_norm:1:0:0
+    12:operator_norm:1:0:0 13:helstrom_success:2:1:0
+    14:choi_from_kraus:2:0:0:p 15:choi_of_unitary:1:0:0:u
+    16:choi_output_trace:2:0:0:c 17:diamond_bounds:2:0:0
+    18:diamond_distance_bounds:2:1:0 23:schatten_norm:1:0:0
+    24:state_fidelity:1:1:0 25:weyl_channel_diamond:1:1:1
+    26:dephasing_diamond:1:0:0 27:weyl_channel_choi:1:0:1:u
     )
     )
 {
