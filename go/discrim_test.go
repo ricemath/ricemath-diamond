@@ -10,9 +10,9 @@ func discrimEval[T Float](name string, i []int, a []T) (T, error) {
 	case "diamond_lower_at", "diamond_lower_product":
 		j, state := split(a, 2*i[0]*i[1]*i[0]*i[1])
 		if name == "diamond_lower_at" {
-			return DiamondLowerAt(i[0], i[1], cm(j), cm(state))
+			return LowerAt(i[0], i[1], cm(j), cm(state))
 		}
-		return DiamondLowerProduct(i[0], i[1], cm(j), cm(state))
+		return LowerProduct(i[0], i[1], cm(j), cm(state))
 	case "unitary_discrimination_from_phases":
 		return UnitaryDiscriminationFromPhases(a[0], a[1:])
 	case "unitary_discrimination_qubit":
@@ -43,7 +43,7 @@ func discrimReplay[T Float](t *testing.T) {
 	replayGroup(t, "data/pdiscrim", map[string]int{"pauli_channel_discrimination": 7, "depolarizing_discrimination": 3, "qubit_ptm_discrimination": 2}, call)
 }
 
-func TestUnitaryDiscriminationCopiesFromPhasesPauliChannelDiscriminationDiamondLowerAtDiamondLowerProductReplay(t *testing.T) {
+func TestUnitaryDiscriminationCopiesFromPhasesPauliChannelDiscriminationLowerAtLowerProductReplay(t *testing.T) {
 	discrimReplay[float64](t)
 	discrimReplay[float32](t)
 }
