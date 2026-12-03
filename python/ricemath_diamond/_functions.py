@@ -97,7 +97,7 @@ def _convert(
     args: list[tuple[str, str]],
     bound: dict[str, Any],
     suffix: str,
-    single: object,
+    single: ctypes.Structure | ctypes.c_double | ctypes.c_float | ctypes.c_uint32,
 ) -> tuple[list[Any], list[tuple[list[Any], ctypes.Array[Any], str]]]:
     """Build the C arguments; return them with the output arrays to copy back."""
     c_args: list[Any] = []
@@ -135,9 +135,9 @@ def _finish(
         for index in range(len(items)):
             value = c_array[index]
             items[index] = value if kind == "out_real" else complex(value.re, value.im)
-    if result_kind == "out_bounds":
-        return DiamondBounds(single.lower, single.upper)
     if result_kind is not None:
+        if isinstance(single, ctypes.Structure):
+            return DiamondBounds(single.lower, single.upper)
         return single.value
     copies = [items for items, _, _ in outputs]
     return copies[0] if len(copies) == 1 else tuple(copies)
@@ -154,11 +154,13 @@ def _make(name: str, text: str, suffix: str) -> Callable[..., object]:
     )
 
     def call(*given: object, **named: object) -> object:
-        bound = dict(signature.bind(*given, **named).arguments)
-        result_type = {"out_bounds": bounds_type, "out_u32": ctypes.c_uint32}.get(
-            result_kind,
-            TYPES[suffix][0],
-        )
+        bound = signature.bind(*given, **named).arguments.copy()
+        if result_kind == "out_bounds":
+            result_type = bounds_type
+        elif result_kind == "out_u32":
+            result_type = ctypes.c_uint32
+        else:
+            result_type = TYPES[suffix][0]
         single = result_type()
         c_args, outputs = _convert(args, bound, suffix, single)
         detail = Detail()
