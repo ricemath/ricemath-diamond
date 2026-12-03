@@ -2,11 +2,9 @@ package diamond
 
 import "errors"
 
-// DiamondLowerAt returns ||(sqrt(sigma) ⊗ I) J (sqrt(sigma) ⊗ I)||_1,
-// dimensionless for channel differences. InvalidInputError checks d_in, d_out
-// in 1..MaxDim and product <=MaxDim, Hermitian j, then Hermitian sigma with
-// trace 1 within 2^-12 and no eigenvalue below -8*dIn*eps*max|lambda|.
-// NoValueError reports eigen nonconvergence. J is input-first, row-major.
+// DiamondLowerAt returns ||(sqrt(sigma) ⊗ I) J (sqrt(sigma) ⊗ I)||_1, dimensionless for channel differences.
+// InvalidInputError checks dimensions in 1..MaxDim with product <=MaxDim, Hermitian j, then Hermitian sigma
+// with trace 1 within 2^-12 and eigenvalues >=-8*dIn*eps*max|lambda|. NoValueError means nonconvergence; J is input-first, row-major.
 func DiamondLowerAt[T Float](dIn, dOut int, j, sigma []Complex[T]) (T, error) {
 	d, err := checkWitnessChoi(dIn, dOut, j)
 	if err != nil {
@@ -54,11 +52,9 @@ func DiamondLowerAt[T Float](dIn, dOut int, j, sigma []Complex[T]) (T, error) {
 	return traceLower(d, output[:])
 }
 
-// DiamondLowerProduct returns ||Phi(|ket><ket|)||_1 by contracting input-first
-// J[(i,a),(k,b)] with ket[i]*conj(ket[k]); dimensionless for channel differences.
-// InvalidInputError checks d_in, d_out in 1..MaxDim and product <=MaxDim,
-// Hermitian j, then finite ket of length dIn and squared norm 1 within 2^-12.
-// NoValueError reports eigen nonconvergence. Matrices are row-major.
+// DiamondLowerProduct returns ||Phi(|ket><ket|)||_1, contracting input-first J[(i,a),(k,b)] with ket[i]*conj(ket[k]).
+// Units are dimensionless for channel differences. InvalidInputError checks d_in, d_out in 1..MaxDim with product <=MaxDim,
+// Hermitian row-major j, then finite ket (length dIn, squared norm 1 within 2^-12). NoValueError means eigen nonconvergence.
 func DiamondLowerProduct[T Float](dIn, dOut int, j, ket []Complex[T]) (T, error) {
 	d, err := checkWitnessChoi(dIn, dOut, j)
 	if err != nil {

@@ -6,8 +6,7 @@ import (
 )
 
 // UnitaryDiscriminationFromPhases returns probability min(1,(1+sqrt((w-q)^2+4*w*q*s^2))/2), q=1-w.
-// Here s=sin(a/2) for shortest arc a<pi, else 1; phases are radians.
-// InvalidInputError checks prior in [0,1], then 1..MaxDim finite phases.
+// s=sin(a/2) for shortest arc a<pi, else 1. InvalidInputError checks prior in [0,1], then 1..MaxDim finite phases in radians.
 func UnitaryDiscriminationFromPhases[T Float](prior T, phases []T) (T, error) {
 	if err := checkPrior(prior); err != nil {
 		return 0, err
@@ -17,8 +16,7 @@ func UnitaryDiscriminationFromPhases[T Float](prior T, phases []T) (T, error) {
 }
 
 // UnitaryDiscriminationQubit returns probability min(1,(1+sqrt((w-q)^2+4*w*q*s^2))/2), q=1-w.
-// Here s is half the eigenvalue gap of U†V. InvalidInputError checks prior in [0,1],
-// then u and v for four finite entries and unitarity within 2^-12.
+// s is half the eigenvalue gap of U†V. InvalidInputError checks prior in [0,1], then u and v (four finite entries, unitarity within 2^-12).
 func UnitaryDiscriminationQubit[T Float](prior T, u, v []Complex[T]) (T, error) {
 	if err := checkPrior(prior); err != nil {
 		return 0, err
