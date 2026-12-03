@@ -38,7 +38,7 @@ sub make {
     my @args=map {[split /:/x,$_]} split /\s+/x,$text;
     my %types=(D=>'size_t',R=>$real);
     my @types=map { my $t=$_->[1]; exists $types{$t}?$types{$t}:$t =~ /[crCV]/x?('opaque','size_t'):'opaque' } @args;
-    my $fn=$api->function($symbol,[@types,'record(Math::RiceMath::Diamond::FFI::Detail)']=>'sint32');
+    my $fn=$api->function($symbol,[@types,'record(Math::RiceMath::Diamond::FFI::Detail)*']=>'sint32');
     return sub {
         my @given=@_; my (@native,@buffers,@outputs); my $single;
         for my $arg (@args) {
@@ -46,7 +46,7 @@ sub make {
             if ($kind eq 'D' || $kind eq 'R') { push @native,shift @given; next; }
             if ($kind eq 'B') {
                 my $class=__PACKAGE__.($wide?'::Bounds32':'::Bounds');
-                $single=$class->new; push @native,$api->cast('record('.$class.')'=>'opaque',$single); next;
+                $single=$class->new; push @native,$api->cast('record('.$class.')*'=>'opaque',$single); next;
             }
             my $items=$kind eq 'S'?[0]:shift @given;
             croak "$name must be an array reference" if ref $items ne 'ARRAY';
@@ -57,7 +57,7 @@ sub make {
             push @outputs,[$items,\$buffers[-1],$kind] if $kind =~ /[CVS]/x;
         }
         croak 'too many arguments' if @given;
-        warn join(q{,},@native),qq{ buffers },join(q{,},map {length $_} @buffers),qq{\n}; my $detail=Math::RiceMath::Diamond::FFI::Detail->new;
+        my $detail=Math::RiceMath::Diamond::FFI::Detail->new;
         Math::RiceMath::Diamond::Error::check($fn->call(@native,$detail),$detail);
         for my $out (@outputs) {
             my ($items,$buffer,$kind)=@{$out}; my @v=unpack $format,${$buffer};
