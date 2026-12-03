@@ -156,7 +156,10 @@ fn witness_eigenvalue_cutoff_is_exact() {
     let at = diamond_lower_at(2, 1, &j, &diag(&[1.0, 16.0 * EPS])).unwrap();
     assert_eq!(at.to_bits(), 1.0_f64.to_bits());
     let below = diamond_lower_at(2, 1, &j, &diag(&[1.0, -17.0 * EPS]));
-    assert!(matches!(below, Err(Error::InvalidInput { name: "sigma", .. })));
+    assert!(matches!(
+        below,
+        Err(Error::InvalidInput { name: "sigma", .. })
+    ));
 }
 
 #[test]

@@ -270,7 +270,7 @@ fn iterate<T: Float>(
     mut vectors: Option<&mut [Complex<T>]>,
 ) -> Result<(), Error> {
     let fro2 = w.iter().fold(T::ZERO, |s, z| s + z.norm_sqr());
-    let tol = T::EPSILON * T::EPSILON / fro2;
+    let tol = T::EPSILON * T::EPSILON * fro2;
     let mut sweep = 0;
     loop {
         let mut off2 = T::ZERO;
