@@ -28,6 +28,23 @@ my @functions = (
     [ 'weyl_channel_diamond',    'd:D p:r q:r out:S' ],
     [ 'dephasing_diamond',       'd:D p:R q:R out:S' ],
     [ 'weyl_channel_choi',       'd:D p:r out:C' ],
+    [ 'pauli_twirl',                 'n:D j:c out:V' ],
+    [ 'average_gate_fidelity',       'd:D j:c out:S' ],
+    [ 'pauli_transfer_matrix',       'n:D j:c out:V' ],
+    [ 'process_fidelity',            'd:D j:c out:S' ],
+    [ 'unitarity',                   'n:D j:c out:S' ],
+    [ 'unitary_diamond_from_phases', 'phases:r out:S' ],
+    [ 'unitary_diamond_qubit',       'u:c v:c out:S' ],
+    [ 'unitary_discrimination_from_phases', 'prior:R phases:r out:S' ],
+    [ 'unitary_discrimination_qubit', 'prior:R u:c v:c out:S' ],
+    [ 'unitary_diamond_copies_from_phases', 'phases:r copies:U out:S' ],
+    [ 'unitary_discrimination_copies_from_phases', 'prior:R phases:r copies:U out:S' ],
+    [ 'copies_for_perfect_discrimination', 'phases:r out:N' ],
+    [ 'pauli_channel_discrimination', 'prior:R n:D p:r q:r out:S' ],
+    [ 'depolarizing_discrimination', 'prior:R d:D p:R q:R out:S' ],
+    [ 'qubit_ptm_discrimination',    'prior:R a:r b:r out:S' ],
+    [ 'diamond_lower_at',            'd_in:D d_out:D j:c sigma:c out:S' ],
+    [ 'diamond_lower_product',       'd_in:D d_out:D j:c ket:c out:S' ],
 );
 for my $row (@functions) {
     my ( $name, $args ) = @{$row};
@@ -78,6 +95,23 @@ Dimensions are at most 16, with C<d_in * d_out E<lt>= 16> for Choi matrices.
     weyl_channel_diamond(d, p, q) / weyl_channel_diamond_f32
     dephasing_diamond(d, p, q) / dephasing_diamond_f32
     weyl_channel_choi(d, p, out) / weyl_channel_choi_f32
+    pauli_twirl(n, j, out) / pauli_twirl_f32
+    average_gate_fidelity(d, j) / average_gate_fidelity_f32
+    pauli_transfer_matrix(n, j, out) / pauli_transfer_matrix_f32
+    process_fidelity(d, j) / process_fidelity_f32
+    unitarity(n, j) / unitarity_f32
+    unitary_diamond_from_phases(phases) / unitary_diamond_from_phases_f32
+    unitary_diamond_qubit(u, v) / unitary_diamond_qubit_f32
+    unitary_discrimination_from_phases(prior, phases) / unitary_discrimination_from_phases_f32
+    unitary_discrimination_qubit(prior, u, v) / unitary_discrimination_qubit_f32
+    unitary_diamond_copies_from_phases(phases, copies) / unitary_diamond_copies_from_phases_f32
+    unitary_discrimination_copies_from_phases(prior, phases, copies) / unitary_discrimination_copies_from_phases_f32
+    copies_for_perfect_discrimination(phases) / copies_for_perfect_discrimination_f32
+    pauli_channel_discrimination(prior, n, p, q) / pauli_channel_discrimination_f32
+    depolarizing_discrimination(prior, d, p, q) / depolarizing_discrimination_f32
+    qubit_ptm_discrimination(prior, a, b) / qubit_ptm_discrimination_f32
+    diamond_lower_at(d_in, d_out, j, sigma) / diamond_lower_at_f32
+    diamond_lower_product(d_in, d_out, j, ket) / diamond_lower_product_f32
 
 =head1 ERRORS
 

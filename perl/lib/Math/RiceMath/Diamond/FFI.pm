@@ -63,6 +63,7 @@ sub make {
     my @types  = map {
               $_->[1] eq 'D'       ? 'size_t'
             : $_->[1] eq 'R'       ? $real
+            : $_->[1] eq 'U'       ? 'uint32'
             : $_->[1] =~ /[crCV]/x ? ( 'opaque', 'size_t' )
             : 'opaque'
     } @args;
@@ -72,12 +73,12 @@ sub make {
         $fn  //= $api->function( $symbol,
             [ @types, 'record(Math::RiceMath::Diamond::FFI::Detail)*' ] => 'sint32' );
         my @given = @_;
-        croak 'wrong argument count' if @given != grep { $_->[1] !~ /[BS]/x } @args;
+        croak 'wrong argument count' if @given != grep { $_->[1] !~ /[BSN]/x } @args;
         my ( @native, @buffers, @outputs );
         my $single;
         for my $arg (@args) {
             my ( $name, $kind ) = @{$arg};
-            if ( $kind eq 'D' || $kind eq 'R' ) { push @native, shift @given; next; }
+            if ( $kind =~ /[DRU]/x ) { push @native, shift @given; next; }
             if ( $kind eq 'B' ) {
                 my $class = __PACKAGE__ . ( $wide ? '::Bounds32' : '::Bounds' );
                 $single = $class->new;
@@ -90,7 +91,7 @@ sub make {
         Math::RiceMath::Diamond::Error::check( $fn->call( @native, $detail ), $detail );
         finish( $_, $format ) for @outputs;
         return { lower => $single->lower, upper => $single->upper } if $single;
-        return $outputs[0][0][0] if @outputs && $outputs[0][2] eq 'S';
+        return $outputs[0][0][0] if @outputs && $outputs[0][2] =~ /[SN]/x;
         return @outputs == 1 ? $outputs[0][0] : [ map { $_->[0] } @outputs ];
     };
 }
@@ -99,7 +100,7 @@ sub array_arg {
     my ( $arg, $format, $given, $state ) = @_;
     my ( $name, $kind )                  = @{$arg};
     my ( $native, $buffers, $outputs )   = @{$state};
-    my $items = $kind eq 'S' ? [0] : shift @{$given};
+    my $items = $kind =~ /[SN]/x ? [0] : shift @{$given};
     croak "$name must be an array reference" if ref $items ne 'ARRAY';
     my $complex = $kind =~ /[cC]/x;
     for my $item ( @{$items} ) {
@@ -107,18 +108,18 @@ sub array_arg {
         croak "$name needs real entries"  if !$complex && ref $item;
     }
     my @values = map { ref $_ eq 'ARRAY' ? @{$_} : $_ } @{$items};
-    push @{$buffers}, pack( $format, @values ? @values : ( 0, 0 ) );
+    push @{$buffers}, pack( $kind eq 'N' ? 'L*' : $format, @values ? @values : ( 0, 0 ) );
     my ($ptr) = FFI::Platypus::Buffer::scalar_to_buffer( $buffers->[-1] );
     push @{$native},  $ptr;
-    push @{$native},  scalar @{$items}                   if $kind ne 'S';
-    push @{$outputs}, [ $items, \$buffers->[-1], $kind ] if $kind =~ /[CVS]/x;
+    push @{$native},  scalar @{$items}                   if $kind !~ /[SN]/x;
+    push @{$outputs}, [ $items, \$buffers->[-1], $kind ] if $kind =~ /[CVSN]/x;
     return;
 }
 
 sub finish {
     my ( $out, $format ) = @_;
     my ( $items, $buffer, $kind ) = @{$out};
-    my @v = unpack $format, ${$buffer};
+    my @v = unpack $kind eq 'N' ? 'L*' : $format, ${$buffer};
     @{$items} = $kind eq 'C' ? map { [ splice @v, 0, 2 ] } 1 .. @{$items} : splice @v, 0,
         scalar @{$items};
     return;
