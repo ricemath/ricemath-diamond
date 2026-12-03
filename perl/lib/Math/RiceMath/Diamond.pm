@@ -52,7 +52,7 @@ Math::RiceMath::Diamond - diamond norm and related functions over the ricemath-d
 
 =head1 DESCRIPTION
 
-All functions below have an C<_f32> twin. Arguments follow Rust order.
+All functions below have a C<_f32> twin. Arguments follow Rust order.
 Complex entries are C<[re, im]> pairs, and matrices are row-major array references.
 Output arrays must be pre-sized; they are filled only on success and returned.
 C<hermitian_eigen> returns an array reference containing both output arrays.
@@ -61,85 +61,45 @@ Dimensions are at most 16, with C<d_in * d_out E<lt>= 16> for Choi matrices.
 
 =head1 FUNCTIONS
 
-=head2 choi_from_kraus / choi_from_kraus_f32
+C<choi_from_kraus(d_in, d_out, kraus, out)> / C<choi_from_kraus_f32>.
 
-C<choi_from_kraus(d_in, d_out, kraus, out)> calls the corresponding C function.
+C<choi_of_unitary(d, u, out)> / C<choi_of_unitary_f32>.
 
-=head2 choi_of_unitary / choi_of_unitary_f32
+C<choi_output_trace(d_in, d_out, j, out)> / C<choi_output_trace_f32>.
 
-C<choi_of_unitary(d, u, out)> calls the corresponding C function.
+C<hermitian_eigenvalues(d, a, values)> / C<hermitian_eigenvalues_f32>.
 
-=head2 choi_output_trace / choi_output_trace_f32
+C<hermitian_eigen(d, a, values, vectors)> / C<hermitian_eigen_f32>.
 
-C<choi_output_trace(d_in, d_out, j, out)> calls the corresponding C function.
+C<psd_sqrt(d, a, out)> / C<psd_sqrt_f32>.
 
-=head2 hermitian_eigenvalues / hermitian_eigenvalues_f32
+C<diamond_bounds(d_in, d_out, j)> / C<diamond_bounds_f32>.
 
-C<hermitian_eigenvalues(d, a, values)> calls the corresponding C function.
+C<diamond_distance_bounds(d_in, d_out, j1, j2)> / C<diamond_distance_bounds_f32>.
 
-=head2 hermitian_eigen / hermitian_eigen_f32
+C<trace_norm(d, a)> / C<trace_norm_f32>.
 
-C<hermitian_eigen(d, a, values, vectors)> calls the corresponding C function.
+C<operator_norm(d, a)> / C<operator_norm_f32>.
 
-=head2 psd_sqrt / psd_sqrt_f32
+C<helstrom_success(d, prior, rho, sigma)> / C<helstrom_success_f32>.
 
-C<psd_sqrt(d, a, out)> calls the corresponding C function.
+C<schatten_norm(d, a, p)> / C<schatten_norm_f32>.
 
-=head2 diamond_bounds / diamond_bounds_f32
+C<state_fidelity(d, rho, sigma)> / C<state_fidelity_f32>.
 
-C<diamond_bounds(d_in, d_out, j)> calls the corresponding C function.
+C<pauli_diagonal_diamond(n, c)> / C<pauli_diagonal_diamond_f32>.
 
-=head2 diamond_distance_bounds / diamond_distance_bounds_f32
+C<pauli_channel_diamond(n, p, q)> / C<pauli_channel_diamond_f32>.
 
-C<diamond_distance_bounds(d_in, d_out, j1, j2)> calls the corresponding C function.
+C<qubit_ptm_diamond(a, b)> / C<qubit_ptm_diamond_f32>.
 
-=head2 trace_norm / trace_norm_f32
+C<depolarizing_diamond(d, p, q)> / C<depolarizing_diamond_f32>.
 
-C<trace_norm(d, a)> calls the corresponding C function.
+C<weyl_channel_diamond(d, p, q)> / C<weyl_channel_diamond_f32>.
 
-=head2 operator_norm / operator_norm_f32
+C<dephasing_diamond(d, p, q)> / C<dephasing_diamond_f32>.
 
-C<operator_norm(d, a)> calls the corresponding C function.
-
-=head2 helstrom_success / helstrom_success_f32
-
-C<helstrom_success(d, prior, rho, sigma)> calls the corresponding C function.
-
-=head2 schatten_norm / schatten_norm_f32
-
-C<schatten_norm(d, a, p)> calls the corresponding C function.
-
-=head2 state_fidelity / state_fidelity_f32
-
-C<state_fidelity(d, rho, sigma)> calls the corresponding C function.
-
-=head2 pauli_diagonal_diamond / pauli_diagonal_diamond_f32
-
-C<pauli_diagonal_diamond(n, c)> calls the corresponding C function.
-
-=head2 pauli_channel_diamond / pauli_channel_diamond_f32
-
-C<pauli_channel_diamond(n, p, q)> calls the corresponding C function.
-
-=head2 qubit_ptm_diamond / qubit_ptm_diamond_f32
-
-C<qubit_ptm_diamond(a, b)> calls the corresponding C function.
-
-=head2 depolarizing_diamond / depolarizing_diamond_f32
-
-C<depolarizing_diamond(d, p, q)> calls the corresponding C function.
-
-=head2 weyl_channel_diamond / weyl_channel_diamond_f32
-
-C<weyl_channel_diamond(d, p, q)> calls the corresponding C function.
-
-=head2 dephasing_diamond / dephasing_diamond_f32
-
-C<dephasing_diamond(d, p, q)> calls the corresponding C function.
-
-=head2 weyl_channel_choi / weyl_channel_choi_f32
-
-C<weyl_channel_choi(d, p, out)> calls the corresponding C function.
+C<weyl_channel_choi(d, p, out)> / C<weyl_channel_choi_f32>.
 
 =head1 ERRORS
 
