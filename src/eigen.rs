@@ -381,6 +381,7 @@ mod tests {
     fn iteration_limit_rejects_nonconvergence() {
         // A nonfinite internal work entry prevents the convergence comparison from succeeding.
         // Check the iteration limit in a child so a broken counter fails within one second.
+        #[cfg(not(feature = "std"))]
         extern crate std;
         use core::time::Duration;
         use std::process::{Command, Stdio};
