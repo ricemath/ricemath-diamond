@@ -109,10 +109,15 @@ static double element(const mxArray *arg, size_t index)
     return data[at];
 }
 
+static int is_count(double v)
+{
+    return v >= 0.0 && v <= RM_MEX_UINT_LIMIT && v == floor(v);
+}
+
 static void check_integers(const rm_mex_entry *entry, const double *a)
 {
     for (size_t j = 0; j < entry->nargs; j++) {
-        if (entry->kinds[j] == 'n' && !(a[j] >= 0.0 && a[j] <= RM_MEX_UINT_LIMIT && a[j] == floor(a[j]))) {
+        if (entry->kinds[j] == 'n' && is_count(a[j]) == 0) {
             fail_invalid("an integer argument is not a non-negative integer");
         }
     }
@@ -121,7 +126,7 @@ static void check_integers(const rm_mex_entry *entry, const double *a)
 static mxArray *run(const rm_mex_entry *entry, const mxArray *const *args, const rm_mex_plan *plan)
 {
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(plan->shape), mxGetDimensions(plan->shape),
-                                           plan->single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+                                           plan->single != 0 ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     for (size_t i = 0; i < plan->count; i++) {
         double a[RM_MEX_MAX_ARGS] = {0.0};
         double value = 0.0;
@@ -138,7 +143,7 @@ static mxArray *run(const rm_mex_entry *entry, const mxArray *const *args, const
             fail_status(code, &det);
             return result;
         }
-        if (plan->single) {
+        if (plan->single != 0) {
             ((float *)mxGetData(result))[i] = (float)value;
         } else {
             ((double *)mxGetData(result))[i] = value;
@@ -171,7 +176,7 @@ static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *pr
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     (void)nlhs;
-    if (nrhs < 1 || !mxIsChar(prhs[0])) {
+    if (nrhs < 1 || mxIsChar(prhs[0]) == 0) {
         fail_invalid("the first argument must be a command or function name");
         return;
     }
