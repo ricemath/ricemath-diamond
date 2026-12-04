@@ -10,3 +10,4 @@ Refined the exact replay filter to include mutation columns: several source line
 The exact 33-mutant replay is running with the correct column-specific filter. Full sweep progress is five caught mutants; compilation remains the dominant cost.
 Workspace tests and the validation report pass; the gate is now checking no_std mode. The focused replay covers exactly the original 33 operators.
 Stopped the broad sweep after its initial caught results because rebuilding all 958 exceeds the available verification budget; retaining exact-33 replay and complete gate as the focused evidence.
+The exact replay has caught the inclusive u32 maximum mutant. Broad sweep stopped with nine caught, zero missed; no claim of a completed 958-mutant run will be made.
