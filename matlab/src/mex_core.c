@@ -4,18 +4,12 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-
 #include "mex.h"
 #include "ricemath_diamond.h"
 #include "ricemath_diamond_mex_table.h"
-
 #define RM_MEX_MAX_ARGS 4U
 #define RM_MEX_ID "ricemath:diamond:"
-
-static void fail_invalid(const char *text)
-{
-    mexErrMsgIdAndTxt(RM_MEX_ID "invalid_input", "%s", text);
-}
+#define fail_invalid(text) mexErrMsgIdAndTxt(RM_MEX_ID "invalid_input", "%s", (text))
 
 static double element(const mxArray *arg, size_t index)
 {
