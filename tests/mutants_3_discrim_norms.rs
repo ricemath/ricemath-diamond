@@ -238,3 +238,14 @@ fn fidelity_f32_checks_both_sides_of_the_middle_matrix_cutoff() {
         Err(Error::InvalidInput { name: "sigma", .. })
     ));
 }
+
+#[test]
+fn shifting_a_short_arc_preserves_its_distance() {
+    // Both pairs have the same exact one-radian separation and hence the same channel distance.
+    let want = 2.0 * (0.5_f64).sin();
+    for phases in [[0.0, 1.0], [3.0, 4.0]] {
+        for got in both_arcs(&phases) {
+            assert!((got - want).abs() < 5.0e-16, "got {got}, want {want}");
+        }
+    }
+}
