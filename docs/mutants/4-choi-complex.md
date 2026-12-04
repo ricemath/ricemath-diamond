@@ -7,6 +7,8 @@ Mutants not caught before this row: 2; killed by this row: 0; listed as equivale
 
 The Choi mutation increases the work but exposes no evaluation or step counter in the API;
 `block = 1` leaves even the loop count unchanged.
+The mutation scan reported this change as TIMEOUT at its automatic 20-second test limit;
+the extra iterations can multiply the loop count by 256 without changing the matrix entries.
 The accumulator starts at positive zero, so signed-zero products and exact cancellation do not
 leave a negative-zero result that the extra additions could change.
 
