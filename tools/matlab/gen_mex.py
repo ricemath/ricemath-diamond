@@ -32,31 +32,26 @@ def parse():
     return found
 
 
-def classify(params, twin):
-    """Return the argument kinds ('n' count, 'r' real) of a bindable function, else a reason."""
-    if len(params) < 2 or params[-1][1] != "rm_diamond_error_detail":
-        return None, "no detail argument"
-    if any(p[2] and p[3] != "out" for p in params[:-1]):
-        return None, "slice argument"
-    if params[-2][2:] != ("*", "out") or params[-2][1] != "double":
-        return None, "caller buffer or struct result"
-    if twin[-2][1] != "float":
-        return None, "no f32 twin"
-    if any(p[1] not in ("size_t", "double") for p in params[:-2]):
-        return None, "argument type"
-    return "".join("n" if p[1] == "size_t" else "r" for p in params[:-2]), ""
-
-
 def split_functions():
     """Return (bound list of (name, kinds, argument names), skipped list of (name, reason))."""
     found = parse()
     bound, skipped = [], []
+    pad = [("", "", "", "")] * 2
     for name in sorted(n for n in found if not n.endswith("_f32") and n not in META):
-        kinds, reason = classify(found[name], found.get(name + "_f32", [("", "", "", "")] * 2))
-        if kinds is None:
+        p, twin = pad + found[name], pad + found.get(name + "_f32", [])
+        reasons = [
+            (p[-1][1] != "rm_diamond_error_detail", "no detail argument"),
+            (any(a[2] and a[3] != "out" for a in p[:-1]), "slice argument"),
+            (p[-2][2:] != ("*", "out") or p[-2][1] != "double", "caller buffer or struct result"),
+            (twin[-2][1] != "float", "no f32 twin"),
+            (any(a[1] not in ("size_t", "double", "") for a in p[:-2]), "argument type"),
+        ]
+        reason = next((text for bad, text in reasons if bad), "")
+        if reason:
             skipped.append((name, reason))
         else:
-            bound.append((name, kinds, [p[3] for p in found[name][:-2]]))
+            kinds = "".join("n" if a[1] == "size_t" else "r" for a in found[name][:-2])
+            bound.append((name, kinds, [a[3] for a in found[name][:-2]]))
     return bound, skipped
 
 
