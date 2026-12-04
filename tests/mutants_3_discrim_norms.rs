@@ -56,11 +56,8 @@ fn arc_of_a_phase_just_below_zero_wraps_to_zero() {
 
 #[test]
 fn arc_of_a_phase_reduced_to_a_negative_value_is_zero() {
-    let tau = core::f64::consts::TAU;
-    let theta = (1..2000_u32)
-        .map(|i| f64::from(i) * 1.0e15)
-        .find(|t| t - tau * (t / tau).floor() < 0.0)
-        .unwrap();
+    // This exactly represented phase reduces below zero through floating-point cancellation.
+    let theta = 17.0e15;
     let want = 2.0 * (0.5_f64).sin();
     for got in both_arcs(&[theta, 1.0]) {
         assert!((got - want).abs() < 5.0e-16, "got {got}, want {want}");
