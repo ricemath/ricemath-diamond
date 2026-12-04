@@ -110,19 +110,9 @@ def wrapper(name, kinds, args):
     )
 
 
-def build():
-    """Return {relative path: text} of every generated file."""
-    bound, _ = split_functions()
-    files = {"ricemath_diamond_mex_table.h": table(bound), "miss_hit.cfg": "enable: false\n",
-             f"{PKG}/version.m": wrapper("version", "", [])}
-    for name, kinds, args in bound:
-        files[f"{PKG}/{name}.m"] = wrapper(name, kinds, args)
-    return files
-
-
-def check(files):
+def check(files, stale):
     """Print a diff for each changed, missing or stale file; return the failure count."""
-    bad = [p for p in (GEN / PKG).glob("*.m") if f"{PKG}/{p.name}" not in files]
+    bad = list(stale)
     print("".join(f"stale file: {p}\n" for p in bad), end="")
     for rel, text in sorted(files.items()):
         old = (GEN / rel).read_text() if (GEN / rel).exists() else ""
@@ -140,20 +130,23 @@ def main():
         ap.add_argument("--" + flag, action="store_true")
     opts = ap.parse_args()
     bound, skipped = split_functions()
-    files = build()
+    files = {"ricemath_diamond_mex_table.h": table(bound), "miss_hit.cfg": "enable: false\n",
+             f"{PKG}/version.m": wrapper("version", "", [])}
+    for name, kinds, args in bound:
+        files[f"{PKG}/{name}.m"] = wrapper(name, kinds, args)
+    stale = [p for p in (GEN / PKG).glob("*.m") if f"{PKG}/{p.name}" not in files]
     if opts.list:
         print("\n".join(n for n, _, _ in bound))
     elif opts.list_skipped:
         print("\n".join(f"{n}: {r}" for n, r in skipped))
     elif opts.check:
-        return 1 if check(files) else 0
+        return 1 if check(files, stale) else 0
     else:
         for rel, text in files.items():
             (GEN / rel).parent.mkdir(parents=True, exist_ok=True)
             (GEN / rel).write_text(text)
-        for path in (GEN / PKG).glob("*.m"):
-            if f"{PKG}/{path.name}" not in files:
-                path.unlink()
+        for path in stale:
+            path.unlink()
     return 0
 
 
