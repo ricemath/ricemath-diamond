@@ -22,3 +22,7 @@ Validation with cargo-mutants 27.1.0 completed all 142 mutations: 133 caught, on
 The run used the requested two-file command with `TMPDIR` under `target/` because the
 initial run exhausted the system temporary filesystem and left 138 mutations unviable.
 Neither scan reported any other MISSED or TIMEOUT mutation.
+
+The focused tests pass in 0.01 seconds together, and `tools/gate.sh` exits zero with
+`GATE GREEN` when temporary and cache directories are set under `target/` via `TMPDIR`
+and `XDG_CACHE_HOME`; no production source or repository configuration changed.
