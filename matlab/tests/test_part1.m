@@ -1,7 +1,6 @@
 function test_part1()
 %TEST_PART1  Tests of part 1: the gateway, the generated wrappers and the Rust bits.
-%   Expected bits come from one Rust run: RICEMATH_DIAMOND_RESULTS names the file written by the
-%   example fixture_results. Errors: test() reports a failed block.
+%   Expected bits come from one Rust run (file named by RICEMATH_DIAMOND_RESULTS). Errors: none.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
@@ -38,8 +37,7 @@ end
 %! assert(size(r), [2 2]);
 %! assert(typecast(r(2, 1), 'uint8'), typecast(s, 'uint8'));
 %! assert(size(ricemath.diamond.depolarizing_diamond(2, 0.2 * ones(2, 3, 4), 0.5)), [2 3 4]);
-%! r = ricemath.diamond.depolarizing_diamond(2, single([0.1 0.2]), 0.5);
-%! assert(class(r), 'single');
+%! assert(class(ricemath.diamond.depolarizing_diamond(2, single([0.1 0.2]), 0.5)), 'single');
 %!test
 %! try
 %!   ricemath.diamond.depolarizing_diamond(1000, 0.1, 0.2);

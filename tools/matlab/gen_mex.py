@@ -140,8 +140,7 @@ def main():
         for rel, text in files.items():
             (GEN / rel).parent.mkdir(parents=True, exist_ok=True)
             (GEN / rel).write_text(text)
-        for path in stale:
-            path.unlink()
+        list(map(Path.unlink, stale))
     return 0
 
 
