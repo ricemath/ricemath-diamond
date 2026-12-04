@@ -17,13 +17,6 @@ static void fail_invalid(const char *text)
     mexErrMsgIdAndTxt(RM_MEX_ID "invalid_input", "%s", text);
 }
 
-static void fail_status(int32_t code, const rm_diamond_error_detail *det)
-{
-    char id[96];
-    (void)snprintf(id, sizeof id, RM_MEX_ID "%s", rm_diamond_error_kind_name(code));
-    mexErrMsgIdAndTxt(id, "%.100s: %.100s", det->field, det->reason);
-}
-
 static double element(const mxArray *arg, size_t index)
 {
     const size_t at = mxGetNumberOfElements(arg) == 1U ? 0U : index;
@@ -78,9 +71,9 @@ static mxArray *run(const rm_mex_entry *entry, const mxArray *const *args)
         }
         const int32_t code = entry->call(a, single, &value, &det);
         if (code != 0) {
-            det.field[sizeof det.field - 1U] = '\0';
-            det.reason[sizeof det.reason - 1U] = '\0';
-            fail_status(code, &det);
+            char id[96];
+            (void)snprintf(id, sizeof id, RM_MEX_ID "%s", rm_diamond_error_kind_name(code));
+            mexErrMsgIdAndTxt(id, "%.100s: %.100s", det.field, det.reason);
         }
         if (single != 0) {
             ((float *)mxGetData(result))[i] = (float)value;
