@@ -189,3 +189,52 @@ fn fidelity_f32_accepts_exact_cutoff_and_trace_boundaries() {
         ));
     }
 }
+
+#[test]
+fn fidelity_f64_rejects_one_ulp_beyond_each_negative_cutoff() {
+    let z = re(0.0);
+    let cutoff = 16.0 * f64::EPSILON;
+    let below = f64::from_bits(cutoff.to_bits() + 1);
+    let invalid_rho = [re(1.0), z, z, re(-below)];
+    let pure = [re(1.0), z, z, z];
+    assert!(matches!(
+        state_fidelity(2, &invalid_rho, &pure),
+        Err(Error::InvalidInput { name: "rho", .. })
+    ));
+
+    // Multiplication by rho = I/4 scales sigma and its cutoff by the same exact power of two.
+    let mut rho = [z; 16];
+    let mut sigma = [z; 16];
+    for k in 0..4 {
+        rho[k * 5] = re(0.25);
+    }
+    sigma[0] = re(1.0);
+    let cutoff = 32.0 * f64::EPSILON;
+    sigma[15] = re(-f64::from_bits(cutoff.to_bits() + 1));
+    assert!(matches!(
+        state_fidelity(4, &rho, &sigma),
+        Err(Error::InvalidInput { name: "sigma", .. })
+    ));
+}
+
+#[test]
+fn fidelity_f32_checks_both_sides_of_the_middle_matrix_cutoff() {
+    let z = Complex::real(0.0_f32);
+    let mut rho = [z; 16];
+    let mut sigma = [z; 16];
+    for k in 0..4 {
+        rho[k * 5] = Complex::real(0.25);
+    }
+    sigma[0] = Complex::real(1.0);
+    let cutoff = 32.0 * f32::EPSILON;
+    sigma[15] = Complex::real(-cutoff);
+    assert_eq!(
+        state_fidelity(4, &rho, &sigma).unwrap().to_bits(),
+        0.25_f32.to_bits()
+    );
+    sigma[15] = Complex::real(-f32::from_bits(cutoff.to_bits() + 1));
+    assert!(matches!(
+        state_fidelity(4, &rho, &sigma),
+        Err(Error::InvalidInput { name: "sigma", .. })
+    ));
+}
