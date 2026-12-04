@@ -3,3 +3,4 @@ I will keep production code unchanged and add only observable boundary coverage 
 I will check mutant-tool availability, use reversible probes if unavailable, and run the project gate.
 The existing focused integration and Jacobi-limit tests pass; cargo-mutants is available and reports 958 candidates, with the full gate started independently.
 The full mutation baseline failed because /tmp filled during linking; restarted with temporary builds under target and debug information disabled. Added f32 cutoff and one-ulp trace rejection coverage.
+The restarted full baseline passes; all 13 focused integration checks pass in 0.04 seconds. The gate passed lint checks and is building workspace tests.
