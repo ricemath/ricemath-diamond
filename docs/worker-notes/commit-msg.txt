@@ -1,0 +1,12 @@
+DIAMOND-MATLAB-1: MEX gateway generator, wrappers, lint config and MATLAB gate steps
+
+Adds tools/matlab/gen_mex.py, matlab/src/mex_core.c, the call function, miss_hit.cfg, the Octave
+tests, the generated files, four MATLAB gate steps and the AGENTS.md item.
+
+Scope note: of the 37 public functions only 3 have scalar inputs and a scalar result
+(depolarizing_diamond, dephasing_diamond, depolarizing_discrimination); the other 34 take a
+slice or a caller buffer and are listed by --list-skipped (parts 2 and 3).
+Not run on this host (no cargo, octave; clang-tidy, cppcheck and miss_hit need approval): the gate,
+the Octave tests. Seconds of the MATLAB steps: not measured.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
