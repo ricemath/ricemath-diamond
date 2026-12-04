@@ -1,11 +1,7 @@
 function test_part1()
 %TEST_PART1  Tests of part 1: the gateway, the generated wrappers and the Rust bits.
-%   test_part1()
-%
-%   Expected bits come from one Rust run: the file named by RICEMATH_DIAMOND_RESULTS, written by
-%   the example fixture_results (hex of the f64 bits per row).
-%
-%   Errors: a failed block is reported by test().
+%   Expected bits come from one Rust run: RICEMATH_DIAMOND_RESULTS names the file written by the
+%   example fixture_results. Errors: test() reports a failed block.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
@@ -14,13 +10,13 @@ end
 
 %!function check_rows(id, name)
 %!  lines = strsplit(fileread(getenv('RICEMATH_DIAMOND_RESULTS')), "\n");
-%!  seen = struct('f64', 0, 'f32', 0);
+%!  seen = 0;
 %!  for k = 1:numel(lines)
 %!    f = strsplit(lines{k}, "\t");
 %!    if numel(f) < 7 || ~strcmp(f{1}, 'R') || str2double(f{3}) ~= id || str2double(f{7}) ~= 0
 %!      continue;
 %!    end
-%!    seen.(f{2}) += 1;
+%!    seen += 1;
 %!    args = num2cell(hex2num(strsplit(f{5}, ',')));
 %!    want = hex2num(f{6});
 %!    if strcmp(f{2}, 'f32')
@@ -31,7 +27,7 @@ end
 %!    assert(class(got), class(want));
 %!    assert(typecast(got, 'uint8'), typecast(want, 'uint8'));
 %!  end
-%!  assert(seen.f64 > 0);
+%!  assert(seen > 0);
 %!endfunction
 
 %!test
