@@ -80,3 +80,14 @@ with zero. A nonzero integer cannot be an integer multiple of the irrational num
 so this is a loss of phase information for an accepted input. The negative-remainder test
 checks the existing clamp behavior, rather than claiming an exact mathematical reference
 for that large phase. Correcting range reduction is outside this tests-only row.
+
+## Verification
+
+Cargo-mutants 27.1.0 checked all 33 original mutants against the final regression file
+and library unit tests: **16 caught, 17 missed, no timeouts** in 35 seconds. Every missed
+mutant is listed in the equivalent table above. Both compilation and execution were limited
+to those test targets; the project gate separately checks the complete project.
+The requested unrestricted 958-candidate sweep was interrupted for the session time budget:
+101 outcomes were recorded (91 caught, 3 missed, 6 timed out, 1 unviable). Its three misses
+are `copies_arc:224` (`<` to `<=`), `copies_arc:228` (`>` to `>=`) and `copies_arc:239`
+(`-` to `+`), all listed above. This is a partial sweep, not a claim about all 958 candidates.
