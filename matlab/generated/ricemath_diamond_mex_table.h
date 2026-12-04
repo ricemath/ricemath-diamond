@@ -7,7 +7,8 @@ typedef struct rm_mex_entry {
     const char *name;
     size_t nargs;
     const char *kinds;
-    int32_t (*call)(const double *a, int single, double *out, rm_diamond_error_detail *det);
+    int32_t (*call)(const double *a, int single, double *out,
+                    rm_diamond_error_detail *det);
 } rm_mex_entry;
 
 static int32_t call_dephasing_diamond(const double *a, int single, double *out,

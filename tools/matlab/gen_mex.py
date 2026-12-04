@@ -182,7 +182,7 @@ def build() -> dict[str, str]:
     return files
 
 
-def check(files):
+def check(files: dict[str, str]) -> int:
     """Print a diff for each changed, missing or stale file; return the failure count."""
     bad = 0
     for rel, text in sorted(files.items()):
@@ -190,9 +190,13 @@ def check(files):
         old = path.read_text() if path.exists() else ""
         if old != text:
             bad += 1
-            sys.stdout.writelines(
-                difflib.unified_diff(old.splitlines(True), text.splitlines(True), f"a/{rel}", f"b/{rel}")
+            diff = difflib.unified_diff(
+                old.splitlines(keepends=True),
+                text.splitlines(keepends=True),
+                f"a/{rel}",
+                f"b/{rel}",
             )
+            sys.stdout.writelines(diff)
     for path in sorted((GEN / PKG).glob("*.m")):
         if f"{PKG}/{path.name}" not in files:
             bad += 1
@@ -200,7 +204,7 @@ def check(files):
     return bad
 
 
-def main():
+def main() -> int:
     """Entry point."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--check", action="store_true")

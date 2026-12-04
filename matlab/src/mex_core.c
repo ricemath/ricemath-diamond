@@ -76,20 +76,22 @@ static int make_plan(size_t nargs, const mxArray *const *args, rm_mex_plan *plan
     plan->single = 0;
     for (size_t i = 0; i < nargs; i++) {
         const mxClassID cls = mxGetClassID(args[i]);
-        if (!mxIsNumeric(args[i]) || mxIsComplex(args[i])) {
+        if (mxIsNumeric(args[i]) == 0 || mxIsComplex(args[i]) != 0) {
             return 1;
         }
         if (cls != mxDOUBLE_CLASS && cls != mxSINGLE_CLASS) {
             return 1;
         }
-        plan->single = plan->single || cls == mxSINGLE_CLASS;
+        if (cls == mxSINGLE_CLASS) {
+            plan->single = 1;
+        }
         if (mxGetNumberOfElements(plan->shape) == 1U && mxGetNumberOfElements(args[i]) != 1U) {
             plan->shape = args[i];
         }
     }
     plan->count = mxGetNumberOfElements(plan->shape);
     for (size_t i = 0; i < nargs; i++) {
-        if (mxGetNumberOfElements(args[i]) != 1U && !same_dims(args[i], plan->shape)) {
+        if (mxGetNumberOfElements(args[i]) != 1U && same_dims(args[i], plan->shape) == 0) {
             return 2;
         }
     }
