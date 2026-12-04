@@ -39,7 +39,8 @@ static const mxArray *pick_shape(size_t nargs, const mxArray *const *args, int *
         const mwSize nd = mxGetNumberOfDimensions(shape);
         if (mxGetNumberOfElements(args[i]) != 1U &&
             (mxGetNumberOfDimensions(args[i]) != nd ||
-             memcmp(mxGetDimensions(args[i]), mxGetDimensions(shape), nd * sizeof(mwSize)) != 0)) {
+             memcmp(mxGetDimensions(args[i]), mxGetDimensions(shape),
+                    (size_t)nd * sizeof(mwSize)) != 0)) {
             fail_invalid("array arguments must have the same size, or be scalars");
         }
     }
