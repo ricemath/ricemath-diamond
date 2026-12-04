@@ -70,3 +70,13 @@ The parent terminates and reaps the child if the counter mutation removes the li
 The real binary search and insertion sorts terminate by strict interval/index decrease;
 they have no independent iteration cap. Production code remains unchanged in this tests-only row.
 The Jacobi counter mutation is likewise unbounded without its sweep increment; the new test catches it.
+
+## Input-range finding
+
+`copies_arc` (`src/discrim.rs:223`) and `half_arc_sine` (`src/unitary.rs:136`) reduce
+finite phases by subtracting a rounded multiple of tau. For the exactly represented integer
+`17.0e15`, cancellation produces a negative remainder and the following branch replaces it
+with zero. A nonzero integer cannot be an integer multiple of the irrational number tau,
+so this is a loss of phase information for an accepted input. The negative-remainder test
+checks the existing clamp behavior, rather than claiming an exact mathematical reference
+for that large phase. Correcting range reduction is outside this tests-only row.
