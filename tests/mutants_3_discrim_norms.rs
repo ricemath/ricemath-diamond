@@ -1,7 +1,12 @@
 //! Tests that kill the mutants of `src/discrim.rs`, `src/norms.rs`, `src/pauli.rs`,
 //! `src/unitary.rs` and `src/witness.rs` not caught before.
 
-use ricemath_diamond::discrim::{copies_for_perfect_discrimination, unitary_diamond_copies_from_phases};
+#[cfg(test)]
+mod common;
+
+use ricemath_diamond::discrim::{
+    copies_for_perfect_discrimination, unitary_diamond_copies_from_phases,
+};
 use ricemath_diamond::norms::{helstrom_success, state_fidelity};
 use ricemath_diamond::pauli::weyl_channel_choi;
 use ricemath_diamond::{
