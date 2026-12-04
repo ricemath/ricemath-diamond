@@ -7,7 +7,6 @@ function test_part1()
 
 test('test_part1');
 end
-
 %!function check_rows(id, name)
 %!  lines = strsplit(fileread(getenv('RICEMATH_DIAMOND_RESULTS')), "\n");
 %!  seen = 0;
@@ -29,12 +28,10 @@ end
 %!  end
 %!  assert(seen > 0);
 %!endfunction
-
 %!test
 %! check_rows(3, 'depolarizing_diamond');
 %! check_rows(26, 'dephasing_diamond');
 %! check_rows(35, 'depolarizing_discrimination');
-
 %!test
 %! r = ricemath.diamond.depolarizing_diamond(2, [0.1 0.2; 0.3 0.4], 0.5);
 %! s = ricemath.diamond.depolarizing_diamond(2, 0.3, 0.5);
@@ -43,7 +40,6 @@ end
 %! assert(size(ricemath.diamond.depolarizing_diamond(2, 0.2 * ones(2, 3, 4), 0.5)), [2 3 4]);
 %! r = ricemath.diamond.depolarizing_diamond(2, single([0.1 0.2]), 0.5);
 %! assert(class(r), 'single');
-
 %!test
 %! try
 %!   ricemath.diamond.depolarizing_diamond(1000, 0.1, 0.2);
@@ -51,7 +47,6 @@ end
 %! catch err
 %!   assert(err.identifier, 'ricemath:diamond:invalid_input');
 %! end
-
 %!test
 %! toml = fileread('Cargo.toml');
 %! tok = regexp(toml, '^version\s*=\s*"([^"]+)"', 'tokens', 'once', 'lineanchors');
