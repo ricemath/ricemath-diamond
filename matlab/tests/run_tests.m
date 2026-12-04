@@ -1,16 +1,12 @@
 function failures = run_tests()
 %RUN_TESTS  Run the %! blocks of every test_*.m file next to this file.
 %   failures = run_tests()
-%
-%   Outputs:
-%     failures  number of failed blocks; a file with no block counts as one failure (count)
-%
+%   Outputs: failures is the number of failed blocks (count); a file with no block counts as one.
 %   Errors: none; a failure is counted and printed.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-here = fileparts(mfilename('fullpath'));
-files = dir(fullfile(here, 'test_*.m'));
+files = dir(fullfile(fileparts(mfilename('fullpath')), 'test_*.m'));
 failures = 0;
 for k = 1:numel(files)
     [~, name] = fileparts(files(k).name);
