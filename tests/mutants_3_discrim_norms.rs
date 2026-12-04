@@ -157,3 +157,35 @@ fn witness_sums_eigenvalues_in_ascending_order() {
     let product = diamond_lower_product(1, 3, &j, &[re(1.0)]).unwrap();
     assert_eq!(product.to_bits(), want.to_bits());
 }
+
+#[test]
+fn fidelity_f32_accepts_exact_cutoff_and_trace_boundaries() {
+    let z = Complex::real(0.0_f32);
+    let c = 16.0 * f32::EPSILON;
+    let rho = [Complex::real(1.0), z, z, Complex::real(-c)];
+    let pure = [Complex::real(1.0), z, z, z];
+    assert_eq!(
+        state_fidelity(2, &rho, &pure).unwrap().to_bits(),
+        1.0_f32.to_bits()
+    );
+    let below = f32::from_bits(c.to_bits() + 1);
+    let invalid = [Complex::real(1.0), z, z, Complex::real(-below)];
+    assert!(matches!(
+        state_fidelity(2, &invalid, &pure),
+        Err(Error::InvalidInput { name: "rho", .. })
+    ));
+    let tol = 1.0_f32 / 4096.0;
+    for x in [1.0 + tol, 1.0 - tol] {
+        let state = [Complex::real(x)];
+        assert!(state_fidelity(1, &state, &state).is_ok());
+        let outside = if x > 1.0 {
+            f32::from_bits(x.to_bits() + 1)
+        } else {
+            f32::from_bits(x.to_bits() - 1)
+        };
+        assert!(matches!(
+            state_fidelity(1, &[Complex::real(1.0)], &[Complex::real(outside)]),
+            Err(Error::InvalidInput { name: "sigma", .. })
+        ));
+    }
+}
