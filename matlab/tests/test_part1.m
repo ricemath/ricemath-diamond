@@ -1,11 +1,12 @@
 function test_part1()
-%TEST_PART1  Tests of part 1: the gateway, the generated wrappers and the Rust bits.
-%   Expected bits come from one Rust run (file named by RICEMATH_DIAMOND_RESULTS). Errors: none.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1  Tests of part 1: the gateway, the generated wrappers and the Rust bits.
+    %   Expected bits come from one Rust run (file named by RICEMATH_DIAMOND_RESULTS). Errors: none.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
 
-test('test_part1');
+    test('test_part1');
 end
+
 %!function check_rows(id, name)
 %!  lines = strsplit(fileread(getenv('RICEMATH_DIAMOND_RESULTS')), "\n");
 %!  seen = 0;

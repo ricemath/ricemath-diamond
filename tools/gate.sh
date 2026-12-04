@@ -292,7 +292,10 @@ bad=$(grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_s
 bad="$bad$(grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\([^,]+,[^,]+,[^,)]*[A-Za-z]' || true)"
 if [ -n "$bad" ]; then printf 'lint exception without a reason:\n%s\n' "$bad"; exit 1; fi
 for t in mh_style mh_lint mh_metric; do
-  if have "$t"; then "$t" --ci matlab; fi
+  if have "$t"; then
+    if "$t" --help | grep -q -- '--ci'; then "$t" --ci matlab
+    else "$t" matlab; fi
+  fi
 done
 
 step "MATLAB: MEX gateway C lint"
