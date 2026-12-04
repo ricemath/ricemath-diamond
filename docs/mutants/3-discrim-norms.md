@@ -55,7 +55,7 @@ The parent terminates and reaps the child if the counter mutation removes the li
 | Location | Mutation | Does an iteration limit stop it? |
 |---|---|---|
 | `discrim.rs:196`, `copies_for_perfect_discrimination` | `<` to `<=` | No: when lo=hi and the upper branch keeps hi=mid, the interval no longer shrinks. |
-| `discrim.rs:197`, `copies_for_perfect_discrimination` | `-` to `/` | No: mid can equal lo while hi remains larger, and assigning hi=mid can also break the ordered interval. |
+| `discrim.rs:197`, `copies_for_perfect_discrimination` | `-` to `/` | No: with lo=1 and hi=2 the quotient midpoint is 2, so the upper branch repeats hi=mid=2. |
 | `discrim.rs:197`, `copies_for_perfect_discrimination` | `/` to `%` | No: the remainder midpoint need not shrink the interval, so the same endpoints can repeat. |
 | `discrim.rs:201`, `copies_for_perfect_discrimination` | `+` to `*` | No: lo=mid can repeat the lower endpoint indefinitely. |
 | `discrim.rs:201`, `copies_for_perfect_discrimination` | `+` to `-` | No: lo=mid-1 can repeat or move backward instead of shrinking the interval. |
