@@ -251,15 +251,16 @@ fn shifting_a_short_arc_preserves_its_distance() {
 }
 
 #[test]
-fn helstrom_distinguishes_orthogonal_states_in_dimension_three() {
+fn helstrom_distinguishes_orthogonal_states_at_maximum_dimension() {
     let z = re(0.0);
-    let mut rho = [z; 9];
-    let mut sigma = [z; 9];
-    rho[8] = re(1.0);
+    let d = ricemath_diamond::MAX_DIM;
+    let mut rho = [z; ricemath_diamond::MAX_DIM * ricemath_diamond::MAX_DIM];
+    let mut sigma = rho;
+    rho[d * d - 1] = re(1.0);
     sigma[0] = re(1.0);
     // A measurement in the computational basis distinguishes these states with certainty.
     for prior in [0.25, 0.5, 0.75] {
-        let got = helstrom_success(3, prior, &rho, &sigma).unwrap();
+        let got = helstrom_success(d, prior, &rho, &sigma).unwrap();
         assert_eq!(got.to_bits(), 1.0_f64.to_bits());
     }
 }
