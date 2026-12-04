@@ -79,8 +79,10 @@ def table(bound: list[tuple[str, str, list[str]]]) -> str:
             f"    return rm_diamond_{name}({a64});\n}}"
         )
     rows = "".join(f'    {{"{n}", {len(k)}U, "{k}", call_{n}}},\n' for n, k, _ in bound)
-    out.append(f"static const rm_mex_entry rm_mex_table[] = {{\n{rows}}};")
-    out.append("#define RM_MEX_COUNT (sizeof rm_mex_table / sizeof rm_mex_table[0])\n")
+    out.extend((
+        f"static const rm_mex_entry rm_mex_table[] = {{\n{rows}}};",
+        "#define RM_MEX_COUNT (sizeof rm_mex_table / sizeof rm_mex_table[0])\n",
+    ))
     return "\n".join(out)
 
 
