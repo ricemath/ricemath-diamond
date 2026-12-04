@@ -28,8 +28,8 @@ function runGate({ missingTool, missingTarget, rustupFails = false, module } = {
           ? 'exit 9'
           : `printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`;
       }
-      if (tool === 'perl' && module === 'FFI::Platypus') body = '[[ "$1" != -MFFI::Platypus ]]';
-      if (tool === 'perl' && module === 'Test2::V0') body = '[[ "$1" != -MTest2::V0 ]]';
+      if (tool === 'perl' && module === 'FFI::Platypus') body = "[[ \"$1\" != '-MFFI::Platypus' ]]";
+      if (tool === 'perl' && module === 'Test2::V0') body = "[[ \"$1\" != '-MTest2::V0' ]]";
       if (tool === 'python3' && module === 'pytest') body = 'exit 1';
       writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
