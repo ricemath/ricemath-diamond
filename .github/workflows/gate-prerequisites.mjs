@@ -154,10 +154,10 @@ for (const [name, line] of [
 
 test('Given tools/gate.sh, when it is read, then tool skips are gone and file guards remain', () => {
   const skips = gateText.split('\n').filter((line) => line.includes('SKIPPED'));
-  assert.deepEqual(skips.map((line) => line.trim()), [
-    'echo "SKIPPED: no C files"',
-    'echo "SKIPPED: no JavaScript files"',
-  ]);
+  assert.deepEqual(
+    skips.map((line) => line.match(/SKIPPED: [^"]+/)[0]),
+    ['SKIPPED: no C files', 'SKIPPED: no JavaScript files'],
+  );
   assert.equal(/\bhave_go\b|\bhave\(\)/.test(gateText), false);
   assert.equal(gateText.includes('CGO_ENABLED=0 go test'), false);
   assert.equal(gateText.includes('rustup target list | grep'), false);
