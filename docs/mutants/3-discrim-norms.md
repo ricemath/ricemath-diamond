@@ -42,7 +42,7 @@ the inclusive middle-matrix cutoff and the immediately adjacent rejected value.
 | `discrim.rs:237` | `-` to `/` | `arc_of_two_phases_uses_the_wrap_gap_when_it_is_the_largest` checks the shortest arc. |
 | `discrim.rs:240` | `-` to `+` | `shifting_a_short_arc_preserves_its_distance` checks that a global phase shift preserves a one-radian arc. |
 | `eigen.rs:297` | `+=` to `*=` | `iteration_limit_rejects_nonconvergence` checks termination in an isolated child with a one-second deadline. |
-| `norms.rs:158` | `*` to `+` | `helstrom_of_equal_states_with_equal_prior_is_one_half` checks identical states. |
+| `norms.rs:158` | `*` to `+` | `helstrom_distinguishes_orthogonal_states_in_dimension_three` checks a state in the last basis position, beyond the shortened work slice. |
 | `norms.rs:265` | `<` to `<=` | `state_fidelity_accepts_rho_eigenvalue_exactly_at_minus_cutoff` checks the inclusive negative cutoff. |
 | `norms.rs:306` | `<` to `<=` | `state_fidelity_accepts_sigma_eigenvalue_exactly_at_minus_cutoff` checks the middle-matrix cutoff. |
 | `norms.rs:322` | `>` to `>=` | `state_fidelity_accepts_trace_exactly_at_the_tolerance` checks both trace boundaries. |
