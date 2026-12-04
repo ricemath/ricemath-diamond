@@ -16,3 +16,9 @@ leave a negative-zero result that the extra additions could change.
 and exact Choi matrices for block sizes 1, 2 and 16 with an untouched output tail.
 An opposite-phase Kraus pair checks the bits after exact cancellation with signed-zero inputs.
 These tests support the equivalence facts; they do not claim to kill equivalent mutants.
+
+Validation with cargo-mutants 27.1.0 completed all 142 mutations: 133 caught, one MISSED
+(`Complex::zero`), one TIMEOUT (`choi_entry`), and seven unviable.
+The run used the requested two-file command with `TMPDIR` under `target/` because the
+initial run exhausted the system temporary filesystem and left 138 mutations unviable.
+Neither scan reported any other MISSED or TIMEOUT mutation.
