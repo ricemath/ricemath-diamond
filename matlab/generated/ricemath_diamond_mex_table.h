@@ -2,7 +2,6 @@
 #ifndef RICEMATH_DIAMOND_MEX_TABLE_H
 #define RICEMATH_DIAMOND_MEX_TABLE_H
 #include "ricemath_diamond.h"
-
 typedef struct rm_mex_entry {
     const char *name;
     size_t nargs;
@@ -10,7 +9,6 @@ typedef struct rm_mex_entry {
     int32_t (*call)(const double *a, int single, double *out,
                     rm_diamond_error_detail *det);
 } rm_mex_entry;
-
 static int32_t call_dephasing_diamond(const double *a, int single, double *out,
     rm_diamond_error_detail *det)
 {
@@ -22,7 +20,6 @@ static int32_t call_dephasing_diamond(const double *a, int single, double *out,
     }
     return rm_diamond_dephasing_diamond((size_t)a[0], a[1], a[2], out, det);
 }
-
 static int32_t call_depolarizing_diamond(const double *a, int single, double *out,
     rm_diamond_error_detail *det)
 {
@@ -34,7 +31,6 @@ static int32_t call_depolarizing_diamond(const double *a, int single, double *ou
     }
     return rm_diamond_depolarizing_diamond((size_t)a[0], a[1], a[2], out, det);
 }
-
 static int32_t call_depolarizing_discrimination(const double *a, int single, double *out,
     rm_diamond_error_detail *det)
 {
@@ -46,7 +42,6 @@ static int32_t call_depolarizing_discrimination(const double *a, int single, dou
     }
     return rm_diamond_depolarizing_discrimination(a[0], (size_t)a[1], a[2], a[3], out, det);
 }
-
 static const rm_mex_entry rm_mex_table[] = {
     {"dephasing_diamond", 3U, "nrr", call_dephasing_diamond},
     {"depolarizing_diamond", 3U, "nrr", call_depolarizing_diamond},

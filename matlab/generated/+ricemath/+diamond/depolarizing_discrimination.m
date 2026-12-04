@@ -11,10 +11,8 @@ function out = depolarizing_discrimination(prior, d, p, q)
 %   Outputs:
 %     out  result of the C function, same shape as the inputs (dimensionless)
 %
-%   Errors: ricemath:diamond:invalid_input, ricemath:diamond:no_value,
-%   ricemath:diamond:null_pointer, ricemath:diamond:panic,
-%   ricemath:diamond:unknown_error; the message has the field and the reason of the
-%   C error detail.
+%   Errors: ricemath:diamond:<kind> with kind one of invalid_input, no_value, null_pointer, panic, unknown_error;
+%   the message has the field and the reason of the C error detail.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
