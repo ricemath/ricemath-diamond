@@ -249,3 +249,17 @@ fn shifting_a_short_arc_preserves_its_distance() {
         }
     }
 }
+
+#[test]
+fn helstrom_distinguishes_orthogonal_states_in_dimension_three() {
+    let z = re(0.0);
+    let mut rho = [z; 9];
+    let mut sigma = [z; 9];
+    rho[8] = re(1.0);
+    sigma[0] = re(1.0);
+    // A measurement in the computational basis distinguishes these states with certainty.
+    for prior in [0.25, 0.5, 0.75] {
+        let got = helstrom_success(3, prior, &rho, &sigma).unwrap();
+        assert_eq!(got.to_bits(), 1.0_f64.to_bits());
+    }
+}
