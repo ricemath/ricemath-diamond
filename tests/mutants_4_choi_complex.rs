@@ -58,3 +58,26 @@ fn rectangular_kraus_at_dimension_boundaries() {
     check_rectangular_kraus::<f32>();
     check_rectangular_kraus::<f64>();
 }
+
+fn check_cancellation<T: Float>() {
+    let kraus = [
+        Complex::new(T::ONE, -T::ZERO),
+        Complex::new(-T::ZERO, T::ONE),
+        Complex::new(T::ONE, T::ZERO),
+        Complex::new(T::ZERO, -T::ONE),
+    ];
+    // The two opposite phases cancel off the diagonal, leaving twice the identity.
+    let mut out = [Complex::<T>::zero(); 4];
+    choi_from_kraus(2, 1, &kraus, &mut out).unwrap();
+    for (value, expected) in out.iter().zip([2.0_f64, 0.0, 0.0, 2.0]) {
+        assert_eq!(value.re.to_f64().to_bits(), expected.to_bits());
+        assert_eq!(value.im.to_f64().to_bits(), 0.0_f64.to_bits());
+    }
+}
+
+/// Given opposite Kraus phases and signed zeros, exact cancellation yields positive zeros.
+#[test]
+fn kraus_cancellation_has_positive_zero_bits() {
+    check_cancellation::<f32>();
+    check_cancellation::<f64>();
+}

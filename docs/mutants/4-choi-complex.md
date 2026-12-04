@@ -12,4 +12,5 @@ leave a negative-zero result that the extra additions could change.
 
 `tests/mutants_4_choi_complex.rs` checks both zero components by bits for both float types,
 and exact Choi matrices for block sizes 1, 2 and 16 with an untouched output tail.
+An opposite-phase Kraus pair checks the bits after exact cancellation with signed-zero inputs.
 These tests support the equivalence facts; they do not claim to kill equivalent mutants.
