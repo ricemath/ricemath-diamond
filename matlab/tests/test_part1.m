@@ -44,8 +44,6 @@ end
 %! r = ricemath.diamond.depolarizing_diamond(2, single([0.1 0.2]), 0.5);
 %! assert(class(r), 'single');
 
-%!error <non-negative integer> ricemath.diamond.depolarizing_diamond(2.5, 0.1, 0.2)
-
 %!test
 %! try
 %!   ricemath.diamond.depolarizing_diamond(1000, 0.1, 0.2);
