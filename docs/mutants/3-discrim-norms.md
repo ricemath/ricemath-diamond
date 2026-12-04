@@ -40,7 +40,7 @@ the inclusive middle-matrix cutoff and the immediately adjacent rejected value.
 | `discrim.rs:224` | `||` to `&&` | `arc_of_a_phase_just_below_zero_wraps_to_zero` checks a remainder rounded to tau. |
 | `discrim.rs:224` | `<` to `==` | `arc_of_a_phase_reduced_to_a_negative_value_is_zero` checks a negative remainder. |
 | `discrim.rs:237` | `-` to `/` | `arc_of_two_phases_uses_the_wrap_gap_when_it_is_the_largest` checks the shortest arc. |
-| `discrim.rs:240` | `-` to `+` | `arc_of_phases_with_a_gap_inside_uses_that_gap` checks an interior largest gap. |
+| `discrim.rs:240` | `-` to `+` | `shifting_a_short_arc_preserves_its_distance` checks that a global phase shift preserves a one-radian arc. |
 | `eigen.rs:297` | `+=` to `*=` | `iteration_limit_rejects_nonconvergence` checks termination in an isolated child with a one-second deadline. |
 | `norms.rs:158` | `*` to `+` | `helstrom_of_equal_states_with_equal_prior_is_one_half` checks identical states. |
 | `norms.rs:265` | `<` to `<=` | `state_fidelity_accepts_rho_eigenvalue_exactly_at_minus_cutoff` checks the inclusive negative cutoff. |
