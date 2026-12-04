@@ -24,7 +24,7 @@ fn zero_and_default_have_positive_zero_bits() {
 }
 
 fn check_rectangular_kraus<T: Float>() {
-    // Two orthogonal basis preparations give I on the output; all entries are exact.
+    // Two basis preparations give endpoint diagonal entries; all entries are exact.
     // Exercise block = 1 (no change in loop count), rectangular blocks and MAX_DIM.
     for d_out in [1, 2, 16] {
         let mut kraus = [Complex::<T>::zero(); 32];
