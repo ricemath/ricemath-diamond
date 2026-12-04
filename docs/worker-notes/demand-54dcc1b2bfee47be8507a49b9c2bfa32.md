@@ -8,3 +8,4 @@ The restarted full baseline passes; all 13 focused integration checks pass in 0.
 Started an exact replay of the original 33 mutations using the unit and regression tests; the full 958-mutant sweep and project gate remain running.
 Refined the exact replay filter to include mutation columns: several source lines contain more than one occurrence of the same operator. Documented the added f32 boundary coverage.
 The exact 33-mutant replay is running with the correct column-specific filter. Full sweep progress is five caught mutants; compilation remains the dominant cost.
+Workspace tests and the validation report pass; the gate is now checking no_std mode. The focused replay covers exactly the original 33 operators.
