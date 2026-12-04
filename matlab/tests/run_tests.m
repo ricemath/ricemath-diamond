@@ -1,7 +1,8 @@
 function failures = run_tests()
     % RUN_TESTS  Run the %! blocks of every test_*.m file next to this file.
     %   failures = run_tests()
-    %   Outputs: failures is the number of failed blocks (count); a file with no block counts as one.
+    %   Outputs: failures is the number of failed blocks (count).
+    %   A file with no block counts as one failure.
     %   Errors: none; a failure is counted and printed.
     %
     %   Copyright (c) 2026 Kevin J. Rice
