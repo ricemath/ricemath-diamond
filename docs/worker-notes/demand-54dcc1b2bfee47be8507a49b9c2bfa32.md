@@ -5,3 +5,4 @@ The existing focused integration and Jacobi-limit tests pass; cargo-mutants is a
 The full mutation baseline failed because /tmp filled during linking; restarted with temporary builds under target and debug information disabled. Added f32 cutoff and one-ulp trace rejection coverage.
 The restarted full baseline passes; all 13 focused integration checks pass in 0.04 seconds. The gate passed lint checks and is building workspace tests.
 - 2026-12-04T04:12:54Z launcher: no commit for 60 s; 215 s elapsed. Files changed so far: docs/worker-notes/demand-54dcc1b2bfee47be8507a49b9c2bfa32.md, tests/mutants_3_discrim_norms.rs.
+Started an exact replay of the original 33 mutations using the unit and regression tests; the full 958-mutant sweep and project gate remain running.
