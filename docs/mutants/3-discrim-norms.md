@@ -4,8 +4,11 @@ The locations below refer to the original work packet; test additions can move l
 The integration tests are in `tests/mutants_3_discrim_norms.rs`; the iteration-limit test is
 in `src/eigen.rs` within `#[cfg(test)]`. Reference values use exact boundary arithmetic,
 trigonometry of specified arcs, and explicitly ordered floating-point sums, not new fixtures.
-The f32 regression also checks the negative cutoff and rejects trace values one ulp outside
-both ends of the accepted interval, including the sigma argument.
+The f32 regressions check both negative eigenvalue cutoffs and reject trace values one ulp
+outside both ends of the accepted interval, including the sigma argument. The f64 regression
+`fidelity_f64_rejects_one_ulp_beyond_each_negative_cutoff` rejects eigenvalues one ulp
+beyond both cutoffs; `fidelity_f32_checks_both_sides_of_the_middle_matrix_cutoff` checks
+the inclusive middle-matrix cutoff and the immediately adjacent rejected value.
 
 ## Equivalent mutants
 
