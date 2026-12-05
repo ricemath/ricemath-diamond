@@ -1,12 +1,7 @@
 function archive = build_pkg(out_dir, mex_file)
     % BUILD_PKG  Stage an Octave binary package outside the checkout.
-    %   archive = build_pkg(out_dir, mex_file)
-    %   Inputs: out_dir is an external output folder; mex_file is the built gateway.
-    %   Output: archive is the full path to ricemath-diamond-<version>.tar.gz.
     %   Errors: ricemath:pkg:invalid_path for an output path inside the checkout.
-    %   Other I/O or generator failures raise an assertion.
     %   Copyright (c) 2026 Kevin J. Rice
-
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     out_dir = external_path(out_dir, root);
     assert(isfile(mex_file), 'MEX file does not exist');
