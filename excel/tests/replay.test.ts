@@ -27,7 +27,24 @@ function argumentsOf(name: string, values: number[]): (number | number[][])[] {
     const middle = Math.floor(flat.length / 2);
     return [flat.slice(0, middle), flat.slice(middle)];
   };
-  if (["depolarizing_diamond", "dephasing_diamond"].includes(name)) return args;
+  if (["depolarizing_diamond", "dephasing_diamond", "depolarizing_discrimination"].includes(name)) return args;
+  if (["unitary_diamond_from_phases", "copies_for_perfect_discrimination"].includes(name)) return [range()];
+  if (name === "unitary_diamond_copies_from_phases") {
+    const copies = scalar();
+    return [range(), copies];
+  }
+  if (name === "unitary_diamond_qubit") return [range(2 * scalar()), range()];
+  if (name.includes("discrimination")) {
+    const prior = scalar();
+    if (name === "unitary_discrimination_from_phases") return [prior, range()];
+    if (name === "unitary_discrimination_qubit") return [prior, range(2 * scalar()), range()];
+    if (name === "unitary_discrimination_copies_from_phases") {
+      const copies = scalar();
+      return [prior, range(), copies];
+    }
+    if (name === "pauli_channel_discrimination") return [prior, scalar(), range(scalar()), range()];
+    if (name === "qubit_ptm_discrimination") return [prior, range(scalar()), range()];
+  }
   if (name === "qubit_ptm_diamond") return [range(scalar()), range()];
   const d = scalar();
   if (name === "helstrom_success") return [d, scalar(), range(2 * scalar()), range()];
@@ -39,18 +56,26 @@ function argumentsOf(name: string, values: number[]): (number | number[][])[] {
     return [d, range(scalar() * (name === "state_fidelity" ? 2 : 1)), range()];
   }
   if (
-    ["choi_from_kraus", "choi_output_trace", "diamond_bounds", "diamond_distance_bounds"].includes(
+    ["choi_from_kraus", "choi_output_trace", "diamond_bounds", "diamond_distance_bounds", "diamond_lower_at", "diamond_lower_product"].includes(
       name,
     )
   ) {
     const out = scalar();
-    return name === "diamond_distance_bounds"
+    return ["diamond_distance_bounds", "diamond_lower_at", "diamond_lower_product"].includes(name)
       ? [d, out, range(2 * scalar()), range()]
       : [d, out, range()];
   }
   return [d, range()];
 }
-await test("all 17 new custom functions exist", (): void => {
+await test("every f64 wrapper member has exactly one custom function", (): void => {
+  const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
+  for (const member of Object.keys(diamond.f64).filter((name): boolean => name !== "call")) {
+    const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
+    assert.equal(typeof functions[name as keyof typeof functions], "function", `missing custom function for ${member}`);
+    assert.equal(source.match(new RegExp(`@customfunction ${name.toUpperCase()}\\b`, "g"))?.length, 1, member);
+  }
+});
+await test("all 17 earlier custom functions exist", (): void => {
   for (const name of added)
     assert.equal(typeof functions[name as keyof typeof functions], "function", name);
 });
@@ -72,17 +97,13 @@ await test("all fixture files are represented in the native replay", (): void =>
 });
 await test("every bound f64 R line returns native bits or its Excel error", (t): void => {
   let replayed = 0;
-  const unbound = new Map<string, number>();
   for (const row of rows) {
     const [, , id, label, input, output, status, detail] = row;
     assert.ok(id && label && input && output && status && detail);
     const name = diamond.functionNames[Number(id)];
     assert.ok(name);
     const fn = functions[name as keyof typeof functions];
-    if (typeof fn !== "function") {
-      unbound.set(name, (unbound.get(name) ?? 0) + 1);
-      continue;
-    }
+    assert.equal(typeof fn, "function", `missing custom function for ${name}`);
     const args = argumentsOf(name, numbers(input));
     const invoke = (): unknown => Reflect.apply(fn, undefined, args);
     if (Number(status) !== 0) {
@@ -108,10 +129,10 @@ await test("every bound f64 R line returns native bits or its Excel error", (t):
     }
     replayed += 1;
   }
-  assert.ok(replayed > 0);
-  t.diagnostic(
-    `Excel replay: ${String(replayed)} f64 lines; unbound ${String([...unbound.values()].reduce((a: number, b: number): number => a + b, 0))}: ${JSON.stringify(Object.fromEntries(unbound))}`,
-  );
+  assert.equal(replayed, rows.length);
+  for (const name of diamond.functionNames)
+    assert.ok(rows.some((row): boolean => diamond.functionNames[Number(row[2])] === name), `missing R lines for ${name}`);
+  t.diagnostic(`Excel replay: ${String(replayed)} f64 lines; all wrapper members covered`);
 });
 await test("integer arguments reject fractions, nonfinite values and out-of-range counts", (): void => {
   for (const n of [0, 1.5, NaN, Infinity, 17]) {
