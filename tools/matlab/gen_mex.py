@@ -184,7 +184,8 @@ def slice_call(name: str) -> str:
         lines.extend(output_lines(results))
         branches.append("\n".join(lines).replace("(double)", "") if not suffix
                         else "\n".join(lines))
-    return (f"static mxArray *slice_{name}(const mxArray *const *args, int single, mxArray **err)\n{{\n"
+    return (f"static mxArray *slice_{name}(const mxArray *const *args, int single,\n"
+            "    mxArray **err)\n{\n"
             "    if (single != 0) {\n" + branches[0] + "\n    } else {\n"
             + branches[1] + "\n    }\n}")
 

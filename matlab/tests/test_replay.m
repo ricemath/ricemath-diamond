@@ -30,6 +30,7 @@ function test_replay()
     end
     ending = sscanf(lines{end}, 'END %d');
     assert(isscalar(ending) && ending == count, 'R count does not equal END');
+    assert(numel(ricemath_diamond_mex('functions')), size(seen, 2));
     assert(all(seen(:) > 0), 'every bound function must have f64 and f32 rows');
     fprintf('MATLAB replay: %d rows, %d differences\n', count, numel(differences));
     for k = 1:min(10, numel(differences))
