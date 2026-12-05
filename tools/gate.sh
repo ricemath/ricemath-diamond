@@ -55,6 +55,49 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY'
+import json
+from pathlib import Path
+import re
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"gate: ERROR: release files: {message}")
+
+
+citation = Path("CITATION.cff").read_text(encoding="utf-8")
+fields = {}
+for line in citation.splitlines():
+    match = re.fullmatch(r"([a-z-]+):\s*(.*?)\s*", line)
+    if match:
+        key, value = match.groups()
+        require(key not in fields, f"duplicate CITATION.cff field {key}")
+        fields[key] = value
+    owner = re.fullmatch(r'\s*(?:-\s+)?(orcid|doi|date-released):\s*(.*?)\s*', line)
+    if owner:
+        require(owner[2] == '""', f"CITATION.cff {owner[1]} must be absent or empty")
+
+require(fields.get("cff-version") == "1.2.0", "CITATION.cff cff-version must be 1.2.0")
+require(fields.get("license") == '"MIT OR Apache-2.0"', "CITATION.cff license must be MIT OR Apache-2.0")
+title = fields.get("title", "")
+if title.startswith('"'):
+    title = json.loads(title)
+elif title.startswith("'") and title.endswith("'"):
+    title = title[1:-1].replace("''", "'")
+require(isinstance(title, str) and bool(title.strip()), "CITATION.cff must have a title")
+zenodo = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
+require(zenodo.get("title") == title, "release titles must match")
+require(zenodo.get("license") == "MIT OR Apache-2.0", "Zenodo license must be MIT OR Apache-2.0")
+for key in ("doi", "publication_date"):
+    require(zenodo.get(key) == "", f"Zenodo {key} must be empty")
+creators = zenodo.get("creators")
+require(isinstance(creators, list) and bool(creators), "Zenodo must have creators")
+for creator in creators:
+    require(isinstance(creator, dict) and creator.get("orcid") == "", "Zenodo creator orcid must be empty")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
