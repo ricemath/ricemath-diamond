@@ -27,8 +27,10 @@ function argumentsOf(name: string, values: number[]): (number | number[][])[] {
     const middle = Math.floor(flat.length / 2);
     return [flat.slice(0, middle), flat.slice(middle)];
   };
-  if (["depolarizing_diamond", "dephasing_diamond", "depolarizing_discrimination"].includes(name)) return args;
-  if (["unitary_diamond_from_phases", "copies_for_perfect_discrimination"].includes(name)) return [range()];
+  if (["depolarizing_diamond", "dephasing_diamond", "depolarizing_discrimination"].includes(name))
+    return args;
+  if (["unitary_diamond_from_phases", "copies_for_perfect_discrimination"].includes(name))
+    return [range()];
   if (name === "unitary_diamond_copies_from_phases") {
     const copies = scalar();
     return [range(), copies];
@@ -56,9 +58,14 @@ function argumentsOf(name: string, values: number[]): (number | number[][])[] {
     return [d, range(scalar() * (name === "state_fidelity" ? 2 : 1)), range()];
   }
   if (
-    ["choi_from_kraus", "choi_output_trace", "diamond_bounds", "diamond_distance_bounds", "diamond_lower_at", "diamond_lower_product"].includes(
-      name,
-    )
+    [
+      "choi_from_kraus",
+      "choi_output_trace",
+      "diamond_bounds",
+      "diamond_distance_bounds",
+      "diamond_lower_at",
+      "diamond_lower_product",
+    ].includes(name)
   ) {
     const out = scalar();
     return ["diamond_distance_bounds", "diamond_lower_at", "diamond_lower_product"].includes(name)
@@ -71,8 +78,16 @@ await test("every f64 wrapper member has exactly one custom function", (): void 
   const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
   for (const member of Object.keys(diamond.f64).filter((name): boolean => name !== "call")) {
     const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
-    assert.equal(typeof functions[name as keyof typeof functions], "function", `missing custom function for ${member}`);
-    assert.equal(source.match(new RegExp(`@customfunction ${name.toUpperCase()}\\b`, "g"))?.length, 1, member);
+    assert.equal(
+      typeof functions[name as keyof typeof functions],
+      "function",
+      `missing custom function for ${member}`,
+    );
+    assert.equal(
+      source.match(new RegExp(`@customfunction ${name.toUpperCase()}\\b`, "g"))?.length,
+      1,
+      member,
+    );
   }
 });
 await test("all 17 earlier custom functions exist", (): void => {
@@ -131,7 +146,10 @@ await test("every bound f64 R line returns native bits or its Excel error", (t):
   }
   assert.equal(replayed, rows.length);
   for (const name of diamond.functionNames)
-    assert.ok(rows.some((row): boolean => diamond.functionNames[Number(row[2])] === name), `missing R lines for ${name}`);
+    assert.ok(
+      rows.some((row): boolean => diamond.functionNames[Number(row[2])] === name),
+      `missing R lines for ${name}`,
+    );
   t.diagnostic(`Excel replay: ${String(replayed)} f64 lines; all wrapper members covered`);
 });
 await test("integer arguments reject fractions, nonfinite values and out-of-range counts", (): void => {
