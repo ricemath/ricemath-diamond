@@ -23,9 +23,9 @@ await test('four functions return wrapper bits as columns', (): void => {
   const u = [[1, 0, 0, 0], [0, 0, 1, 0]];
   const j = diamond.f64.choiOfUnitary(2, u);
   const cases: [number[][], Float64Array][] = [
-    [choi_from_kraus(2, 2, u), diamond.f64.choiFromKraus(2, 2, 4, u)],
+    [choi_from_kraus(2, 2, u), diamond.f64.choiFromKraus(2, 2, u)],
     [choi_of_unitary(2, u), j],
-    [choi_output_trace(2, 2, [Array.from(j)]), diamond.f64.choiOutputTrace(2, 2, j.length / 2, Array.from(j))],
+    [choi_output_trace(2, 2, [Array.from(j)]), diamond.f64.choiOutputTrace(2, 2, Array.from(j))],
     [hermitian_eigenvalues(2, u), diamond.f64.hermitianEigenvalues(2, u)],
   ];
   for (const [actual, expected] of cases) {
