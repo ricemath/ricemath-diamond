@@ -10,7 +10,9 @@ import { call, column, dimension, engine } from "./engine.ts";
  * @returns Dimensionless Choi entries as an interleaved real/imaginary column, input first.
  */
 export function choi_from_kraus(d_in: number, d_out: number, kraus: number[][]): number[][] {
-  return call(() => column(engine().f64.choiFromKraus(dimension("d_in", d_in), dimension("d_out", d_out), kraus)));
+  return call(() =>
+    column(engine().f64.choiFromKraus(dimension("d_in", d_in), dimension("d_out", d_out), kraus)),
+  );
 }
 
 /**
@@ -35,7 +37,9 @@ export function choi_of_unitary(d: number, u: number[][]): number[][] {
  * @returns Dimensionless d_in*d_in partial trace as an interleaved real/imaginary column.
  */
 export function choi_output_trace(d_in: number, d_out: number, j: number[][]): number[][] {
-  return call(() => column(engine().f64.choiOutputTrace(dimension("d_in", d_in), dimension("d_out", d_out), j)));
+  return call(() =>
+    column(engine().f64.choiOutputTrace(dimension("d_in", d_in), dimension("d_out", d_out), j)),
+  );
 }
 
 /**
