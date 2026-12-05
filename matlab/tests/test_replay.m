@@ -7,6 +7,8 @@ function test_replay()
     path = getenv('RICEMATH_DIAMOND_RESULTS');
     assert(~isempty(path), 'RICEMATH_DIAMOND_RESULTS must name the native fixture results');
     lines = strsplit(strtrim(fileread(path)), "\n");
+    header = fileread(fullfile(fileparts(mfilename('fullpath')), ...
+                              '..', '..', 'capi', 'include', 'ricemath_diamond.h'));
     seen = zeros(2, 37);
     differences = {};
     count = 0;
@@ -23,7 +25,7 @@ function test_replay()
         count = count + 1;
         try
             [got, err] = feval(['ricemath.diamond.' name], args{:});
-            check_row(f, got, err, name, args);
+            check_row(f, got, err, name, args, header);
         catch failure
             differences{end + 1} = sprintf('line %d %s: %s', k, name, failure.message);
         end
@@ -47,12 +49,19 @@ function values = numbers(text)
     end
 end
 
-function check_row(f, got, err, name, args)
+function check_row(f, got, err, name, args, header)
     % Check errors in both output forms; successful f32 results widen exactly to f64.
     status = 0;
     field = '-';
     if ~isempty(err)
         status = err.status;
+        assert(err.code, status);
+        kinds = {'ok', 'invalid_input', 'no_value', 'null_pointer', 'panic', 'unknown_error'};
+        assert(err.kind_name, kinds{mod(str2double(f{7}), 256) + 1});
+        assert(err.set, 0);
+        assert(ischar(err.reason) && ~isempty(err.reason));
+        numeric = {'expected', 'found', 'index', 'expected_value', 'found_value'};
+        assert(~any(isfield(err, numeric)), 'unset detail fields must be absent');
         if ~isempty(err.field)
             field = err.field;
         end
@@ -69,8 +78,28 @@ function check_row(f, got, err, name, args)
     end
     assert(field, f{8});
     want = numbers(f{6});
+    if isempty(err)
+        precision = 'double';
+        if strcmp(f{2}, 'f32')
+            precision = 'single';
+        end
+        assert(class(got), precision);
+    end
     assert(typecast(double(got(:)), 'uint64'), typecast(want(:), 'uint64'));
-    assert(status, str2double(f{7}));
+    assert(status, c_status(str2double(f{7}), f{8}, name, header));
+end
+
+function status = c_status(reference, field, name, header)
+    % Reference positions belong to the numbered API; encode the same field in the C ABI.
+    declaration = regexp(header, ['int32_t rm_diamond_' name '\(([^;]+)\);'], 'tokens', 'once');
+    assert(~isempty(declaration), 'missing C declaration for %s', name);
+    parameters = strsplit(declaration{1}, ',');
+    names = cellfun(@(p) regexp(p, '\w+$', 'match', 'once'), parameters, 'UniformOutput', false);
+    position = find(strcmp(names, field));
+    status = mod(reference, 256);
+    if ~isempty(position)
+        status = status + 256 * position;
+    end
 end
 
 function [name, args] = unpack(id, a)
