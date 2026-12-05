@@ -1,9 +1,6 @@
 function test_pkg(isolated)
     % TEST_PKG  Build, install and call the package without checkout paths.
-    %   Given a built MEX, installation uses only a temporary prefix and list.
-    %   Errors: assertions fail on source-tree writes or a checkout-loaded function.
     %   Copyright (c) 2026 Kevin J. Rice
-
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     if nargin == 0
         folder = strrep(fullfile(root, 'matlab', 'tests'), char(39), char([39 39]));

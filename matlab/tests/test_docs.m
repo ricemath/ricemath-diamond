@@ -3,7 +3,6 @@ function test_docs(document)
     %   test_docs(document) checks supplied Markdown; no argument reads docs/matlab.md.
     %   Errors: ricemath:docs:mismatch names the first changed line.
     %   Copyright (c) 2026 Kevin J. Rice
-
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     if nargin == 0
         document = fileread(fullfile(root, 'docs', 'matlab.md'));
