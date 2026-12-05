@@ -141,6 +141,7 @@ The workspace member `wasm/` builds a WebAssembly module of the functions, and `
 Both give the results of the Rust crate. They are not published; see [docs/wasm.md](docs/wasm.md).
 
 - [Excel add-in](docs/excel.md)
+- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md)
 
 ## Python
 
