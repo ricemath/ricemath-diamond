@@ -5,8 +5,7 @@
   xsi:type="TaskPaneApp">
   <Id>8ebd57ee-5ab1-4d4d-817b-594531e8ca60</Id>
   <Version>0.1.0.0</Version>
-  <ProviderName>ricemath</ProviderName>
-  <DefaultLocale>en-US</DefaultLocale>
+  <ProviderName>ricemath</ProviderName><DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="RiceMath Diamond" />
   <Description DefaultValue="Diamond norm functions for quantum channels." />
   <!-- HTTPS localhost URLs are placeholders for local sideloading. -->
@@ -18,8 +17,7 @@
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
     <Requirements><bt:Sets DefaultMinVersion="1.1"><bt:Set Name="SharedRuntime" MinVersion="1.1" /></bt:Sets></Requirements>
-    <Hosts><Host xsi:type="Workbook">
-        <Runtimes><Runtime resid="Page" lifetime="long" /></Runtimes>
+    <Hosts><Host xsi:type="Workbook"><Runtimes><Runtime resid="Page" lifetime="long" /></Runtimes>
         <AllFormFactors><ExtensionPoint xsi:type="CustomFunctions">
           <Script><SourceLocation resid="Script" /></Script>
           <Page><SourceLocation resid="Page" /></Page>
@@ -27,11 +25,9 @@
             <Namespace resid="Namespace" />
         </ExtensionPoint></AllFormFactors>
     </Host></Hosts>
-    <Resources><bt:Urls>
-        <bt:Url id="Page" DefaultValue="https://localhost:3000/excel/src/functions.html" />
+    <Resources><bt:Urls>        <bt:Url id="Page" DefaultValue="https://localhost:3000/excel/src/functions.html" />
         <bt:Url id="Script" DefaultValue="https://localhost:3000/excel/src/register.js" />
         <bt:Url id="Metadata" DefaultValue="https://localhost:3000/excel/generated/functions.json" />
     </bt:Urls><bt:ShortStrings><bt:String id="Namespace" DefaultValue="DIAMOND" /></bt:ShortStrings>
-    </Resources>
-  </VersionOverrides>
+    </Resources></VersionOverrides>
 </OfficeApp>
