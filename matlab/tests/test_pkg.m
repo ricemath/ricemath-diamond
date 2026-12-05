@@ -1,25 +1,29 @@
-function test_pkg()
+function test_pkg(isolated)
     % TEST_PKG  Build, install and call the package without checkout paths.
     %   Given a built MEX, installation uses only a temporary prefix and list.
     %   Errors: assertions fail on source-tree writes or a checkout-loaded function.
     %   Copyright (c) 2026 Kevin J. Rice
 
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-    original_path = path();
-    restore_path = onCleanup(@() path(original_path));
+    if nargin == 0
+        command = sprintf(['octave --no-gui --no-window-system --norc --quiet ' ...
+                           '--eval "addpath(''%s''); test_pkg(true);"'], ...
+                          fullfile(root, 'matlab', 'tests'));
+        [status, output] = system(command);
+        assert(status == 0, output);
+        return
+    end
+    addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
+            fullfile(root, 'target', 'matlab'));
     addpath(fullfile(root, 'matlab', 'pkg'));
     work = tempname();
     mkdir(work);
     remove_work = onCleanup(@() rmdir(work, 's'));
-    [prefix, archprefix] = pkg('prefix');
-    local_list = pkg('local_list');
-    global_list = pkg('global_list');
-    restore_pkg = onCleanup(@() restore_settings(prefix, archprefix, local_list, global_list));
     pkg('prefix', fullfile(work, 'installed'), fullfile(work, 'arch'));
     pkg('local_list', fullfile(work, 'local.list'));
     pkg('global_list', fullfile(work, 'global.list'));
     mex_file = which('ricemath_diamond_mex');
-    before = tree_snapshot(root);
+    before = tree_snapshot(fullfile(root, 'matlab'));
     archive = build_pkg(fullfile(work, 'build'), mex_file);
     assert(isfile(archive));
     rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
@@ -32,34 +36,11 @@ function test_pkg()
     assert(strncmp(which('ricemath.diamond.depolarizing_diamond'), work, numel(work)));
     value = ricemath.diamond.depolarizing_diamond(2, 0.1, 0.3);
     assert(abs(value - 0.3) < 1e-14);
-    assert(before, tree_snapshot(root));
+    assert(before, tree_snapshot(fullfile(root, 'matlab')));
     pkg('unload', 'ricemath-diamond');
 end
 
-function restore_settings(prefix, archprefix, local_list, global_list)
-    % RESTORE_SETTINGS  Restore the caller's package database locations.
-    pkg('prefix', prefix, archprefix);
-    pkg('local_list', local_list);
-    pkg('global_list', global_list);
-end
-
-function result = tree_snapshot(root)
-    % TREE_SNAPSHOT  Capture names, sizes and modification times of binding source files.
-    files = dir(fullfile(root, 'matlab'));
-    result = '';
-    for k = 1:numel(files)
-        if any(strcmp(files(k).name, {'.', '..'}))
-            continue
-        end
-        name = fullfile(root, 'matlab', files(k).name);
-        result = [result sprintf('%s %d %.12g\n', name, files(k).bytes, files(k).datenum)];
-        if files(k).isdir
-            result = [result tree_snapshot_folder(name)];
-        end
-    end
-end
-
-function result = tree_snapshot_folder(folder)
+function result = tree_snapshot(folder)
     % TREE_SNAPSHOT_FOLDER  Recurse through a source subfolder without shell commands.
     files = dir(folder);
     result = '';
@@ -70,7 +51,7 @@ function result = tree_snapshot_folder(folder)
         name = fullfile(folder, files(k).name);
         result = [result sprintf('%s %d %.12g\n', name, files(k).bytes, files(k).datenum)];
         if files(k).isdir
-            result = [result tree_snapshot_folder(name)];
+            result = [result tree_snapshot(name)];
         end
     end
 end
