@@ -44,32 +44,35 @@ static mxArray *column_result(const double *values, size_t count, int single)
 
 #include "ricemath_diamond_mex_table.h"
 
+static int check_slice_arg(const mxArray *arg, char kind)
+{
+    const mxClassID cls = mxGetClassID(arg);
+    const size_t count = mxGetNumberOfElements(arg);
+    if ((cls != mxDOUBLE_CLASS && cls != mxSINGLE_CLASS) || mxIsComplex(arg) != 0 ||
+        mxIsSparse(arg) != 0 || mxGetNumberOfDimensions(arg) != 2U) {
+        fail_invalid("arguments must be full real double or single vectors or scalars");
+    }
+    if (kind == 'c' || kind == 'v') {
+        if ((count != 0U && mxGetM(arg) != 1U && mxGetN(arg) != 1U) ||
+            (kind == 'c' && (count % 2U != 0U || count > (size_t)2U * RM_DIAMOND_MAX_ENTRIES))) {
+            fail_invalid("slice arguments must be vectors with complete complex entries");
+        }
+    } else if (count != 1U) {
+        fail_invalid("scalar arguments must contain one value");
+    } else if (kind == 'n') {
+        const double value = element(arg, 0U);
+        if (!isfinite(value) || value < 0.0 || value > 4294967295.0 || value != floor(value)) {
+            fail_invalid("an integer argument is not a non-negative integer");
+        }
+    }
+    return cls == mxSINGLE_CLASS ? 1 : 0;
+}
+
 static mxArray *run_slice(const rm_mex_entry *entry, const mxArray *const *args)
 {
     int single = 0;
     for (size_t k = 0; k < entry->nargs; k++) {
-        const mxArray *arg = args[k];
-        const mxClassID cls = mxGetClassID(arg);
-        const size_t count = mxGetNumberOfElements(arg);
-        const char kind = entry->kinds[k];
-        if ((cls != mxDOUBLE_CLASS && cls != mxSINGLE_CLASS) || mxIsComplex(arg) != 0 ||
-            mxIsSparse(arg) != 0 || mxGetNumberOfDimensions(arg) != 2U) {
-            fail_invalid("arguments must be full real double or single vectors or scalars");
-        }
-        single |= cls == mxSINGLE_CLASS ? 1 : 0;
-        if (kind == 'c' || kind == 'v') {
-            if ((count != 0U && mxGetM(arg) != 1U && mxGetN(arg) != 1U) ||
-                (kind == 'c' && (count % 2U != 0U || count > 2U * RM_DIAMOND_MAX_ENTRIES))) {
-                fail_invalid("slice arguments must be vectors with complete complex entries");
-            }
-        } else if (count != 1U) {
-            fail_invalid("scalar arguments must contain one value");
-        } else if (kind == 'n') {
-            const double value = element(arg, 0U);
-            if (!isfinite(value) || value < 0.0 || value > 4294967295.0 || value != floor(value)) {
-                fail_invalid("an integer argument is not a non-negative integer");
-            }
-        }
+        single |= check_slice_arg(args[k], entry->kinds[k]);
     }
     return entry->slice(args, single);
 }
