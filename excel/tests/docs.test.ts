@@ -50,11 +50,21 @@ await test("Given the wasm module, when the example runs, then each documented o
   compareLines(result.stdout, outputBlock(document()));
 });
 await test("Given a changed output line, when compared, then the differing line is named", (): void => {
-  const expected = outputBlock(document());
-  const changed = expected.replace(/[^\n]+/, "changed output");
+  const doc = document();
+  const expected = outputBlock(doc);
+  const lines = expected.trimEnd().split("\n");
+  for (const [index, line] of lines.entries()) {
+    const changed = outputBlock(doc.replace(line, "changed output"));
+    assert.throws(
+      (): void => {
+        compareLines(expected, changed);
+      },
+      new RegExp(`example output line ${String(index + 1)}\\b`),
+    );
+  }
   assert.throws((): void => {
-    compareLines(changed, expected);
-  }, /example output line 1/);
+    compareLines(expected, `${expected}extra line\n`);
+  }, /example output line/);
 });
 await test("Given the example source, when read, then the document contains the exact TypeScript", (): void => {
   const source = readFileSync(resolve(root, "excel/examples/example.ts"), "utf8");
