@@ -182,7 +182,8 @@ def slice_call(name: str) -> str:
                       f"    const int32_t code = rm_diamond_{name}{suffix}({', '.join(actual)});"))
         lines.extend(f"    mxFree({a[3]});" for a in params if a[0])
         lines.extend(output_lines(results))
-        branches.append("\n".join(lines))
+        branches.append("\n".join(lines).replace("(double)", "") if not suffix
+                        else "\n".join(lines))
     return (f"static mxArray *slice_{name}(const mxArray *const *args, int single)\n{{\n"
             "    if (single != 0) {\n" + branches[0] + "\n    } else {\n"
             + branches[1] + "\n    }\n}")
@@ -201,13 +202,16 @@ def wrapper(name: str, kinds: str, args: list[str]) -> str:
                    "%   Scalar arguments: one value. Buffer results: column vectors.\n"
                    "%   Bounds: lower, upper. Eigen: values, then interleaved column eigenvectors\n"
                    "%   stored row-major. Empty vectors follow the core input rules.\n")
+    result_doc = ("column vector; complex buffers interleaved re, im"
+                  if "c" in kinds or "v" in kinds
+                  else "same shape as the inputs; version: character vector")
     call = "".join(", " + a for a in args)
     return (
         f"function out = {name}({arglist})\n"
         f"%{name.upper()}  Call rm_diamond_{name} of the C library, with broadcast.\n"
         f"%   out = ricemath.diamond.{name}({arglist})\n%\n"
         f"%   Inputs (real arrays; a scalar is broadcast; single in gives single out):\n{inputs}%\n"
-        "%   Outputs:\n%     out  result, same shape as the inputs; version: character vector\n%\n"
+        f"%   Outputs:\n%     out  {result_doc}\n%\n"
         "%   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has\n"
         "%   the field and the reason of the C error detail.\n%\n"
         "%   Copyright (c) 2026 Kevin J. Rice\n\n"

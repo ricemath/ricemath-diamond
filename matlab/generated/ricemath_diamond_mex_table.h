@@ -32,8 +32,8 @@ static mxArray *slice_average_gate_fidelity(const mxArray *const *args, int sing
     const size_t j_count = mxGetNumberOfElements(args[1]) / 2U;
     rm_diamond_complex *j = mxCalloc(j_count + 1U, sizeof *j);
     for (size_t k = 0; k < j_count; k++) {
-        j[k].re = (double)element(args[1], 2U * k + 0U);
-        j[k].im = (double)element(args[1], 2U * k + 1U);
+        j[k].re = element(args[1], 2U * k + 0U);
+        j[k].im = element(args[1], 2U * k + 1U);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -42,7 +42,7 @@ static mxArray *slice_average_gate_fidelity(const mxArray *const *args, int sing
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -80,8 +80,8 @@ static mxArray *slice_choi_from_kraus(const mxArray *const *args, int single)
     const size_t kraus_count = mxGetNumberOfElements(args[2]) / 2U;
     rm_diamond_complex *kraus = mxCalloc(kraus_count + 1U, sizeof *kraus);
     for (size_t k = 0; k < kraus_count; k++) {
-        kraus[k].re = (double)element(args[2], 2U * k + 0U);
-        kraus[k].im = (double)element(args[2], 2U * k + 1U);
+        kraus[k].re = element(args[2], 2U * k + 0U);
+        kraus[k].im = element(args[2], 2U * k + 1U);
     }
     const size_t out_count = safe_d_in * safe_d_out * safe_d_in * safe_d_out;
     rm_diamond_complex out[RM_DIAMOND_MAX_ENTRIES] = {0};
@@ -92,8 +92,8 @@ static mxArray *slice_choi_from_kraus(const mxArray *const *args, int single)
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
-        flat[used++] = (double)out[k].re;
-        flat[used++] = (double)out[k].im;
+        flat[used++] = out[k].re;
+        flat[used++] = out[k].im;
     }
     return column_result(flat, used, single);
     }
@@ -128,8 +128,8 @@ static mxArray *slice_choi_of_unitary(const mxArray *const *args, int single)
     const size_t u_count = mxGetNumberOfElements(args[1]) / 2U;
     rm_diamond_complex *u = mxCalloc(u_count + 1U, sizeof *u);
     for (size_t k = 0; k < u_count; k++) {
-        u[k].re = (double)element(args[1], 2U * k + 0U);
-        u[k].im = (double)element(args[1], 2U * k + 1U);
+        u[k].re = element(args[1], 2U * k + 0U);
+        u[k].im = element(args[1], 2U * k + 1U);
     }
     const size_t out_count = safe_d * safe_d * safe_d * safe_d;
     rm_diamond_complex out[RM_DIAMOND_MAX_ENTRIES] = {0};
@@ -140,8 +140,8 @@ static mxArray *slice_choi_of_unitary(const mxArray *const *args, int single)
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
-        flat[used++] = (double)out[k].re;
-        flat[used++] = (double)out[k].im;
+        flat[used++] = out[k].re;
+        flat[used++] = out[k].im;
     }
     return column_result(flat, used, single);
     }
@@ -178,8 +178,8 @@ static mxArray *slice_choi_output_trace(const mxArray *const *args, int single)
     const size_t j_count = mxGetNumberOfElements(args[2]) / 2U;
     rm_diamond_complex *j = mxCalloc(j_count + 1U, sizeof *j);
     for (size_t k = 0; k < j_count; k++) {
-        j[k].re = (double)element(args[2], 2U * k + 0U);
-        j[k].im = (double)element(args[2], 2U * k + 1U);
+        j[k].re = element(args[2], 2U * k + 0U);
+        j[k].im = element(args[2], 2U * k + 1U);
     }
     const size_t out_count = safe_d_in * safe_d_in;
     rm_diamond_complex out[RM_DIAMOND_MAX_ENTRIES] = {0};
@@ -190,8 +190,8 @@ static mxArray *slice_choi_output_trace(const mxArray *const *args, int single)
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
-        flat[used++] = (double)out[k].re;
-        flat[used++] = (double)out[k].im;
+        flat[used++] = out[k].re;
+        flat[used++] = out[k].im;
     }
     return column_result(flat, used, single);
     }
@@ -217,7 +217,7 @@ static mxArray *slice_copies_for_perfect_discrimination(const mxArray *const *ar
     const size_t phases_count = mxGetNumberOfElements(args[0]) / 1U;
     double *phases = mxCalloc(phases_count + 1U, sizeof *phases);
     for (size_t k = 0; k < phases_count; k++) {
-        phases[k] = (double)element(args[0], k);
+        phases[k] = element(args[0], k);
     }
     uint32_t out = 0;
     rm_diamond_error_detail det = {0};
@@ -226,7 +226,7 @@ static mxArray *slice_copies_for_perfect_discrimination(const mxArray *const *ar
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -290,8 +290,8 @@ static mxArray *slice_diamond_bounds(const mxArray *const *args, int single)
     const size_t j_count = mxGetNumberOfElements(args[2]) / 2U;
     rm_diamond_complex *j = mxCalloc(j_count + 1U, sizeof *j);
     for (size_t k = 0; k < j_count; k++) {
-        j[k].re = (double)element(args[2], 2U * k + 0U);
-        j[k].im = (double)element(args[2], 2U * k + 1U);
+        j[k].re = element(args[2], 2U * k + 0U);
+        j[k].im = element(args[2], 2U * k + 1U);
     }
     rm_diamond_bounds out = {0};
     rm_diamond_error_detail det = {0};
@@ -300,8 +300,8 @@ static mxArray *slice_diamond_bounds(const mxArray *const *args, int single)
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out.lower;
-    flat[used++] = (double)out.upper;
+    flat[used++] = out.lower;
+    flat[used++] = out.upper;
     return column_result(flat, used, single);
     }
 }
@@ -339,14 +339,14 @@ static mxArray *slice_diamond_distance_bounds(const mxArray *const *args, int si
     const size_t j1_count = mxGetNumberOfElements(args[2]) / 2U;
     rm_diamond_complex *j1 = mxCalloc(j1_count + 1U, sizeof *j1);
     for (size_t k = 0; k < j1_count; k++) {
-        j1[k].re = (double)element(args[2], 2U * k + 0U);
-        j1[k].im = (double)element(args[2], 2U * k + 1U);
+        j1[k].re = element(args[2], 2U * k + 0U);
+        j1[k].im = element(args[2], 2U * k + 1U);
     }
     const size_t j2_count = mxGetNumberOfElements(args[3]) / 2U;
     rm_diamond_complex *j2 = mxCalloc(j2_count + 1U, sizeof *j2);
     for (size_t k = 0; k < j2_count; k++) {
-        j2[k].re = (double)element(args[3], 2U * k + 0U);
-        j2[k].im = (double)element(args[3], 2U * k + 1U);
+        j2[k].re = element(args[3], 2U * k + 0U);
+        j2[k].im = element(args[3], 2U * k + 1U);
     }
     rm_diamond_bounds out = {0};
     rm_diamond_error_detail det = {0};
@@ -356,8 +356,8 @@ static mxArray *slice_diamond_distance_bounds(const mxArray *const *args, int si
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out.lower;
-    flat[used++] = (double)out.upper;
+    flat[used++] = out.lower;
+    flat[used++] = out.upper;
     return column_result(flat, used, single);
     }
 }
@@ -394,14 +394,14 @@ static mxArray *slice_diamond_lower_at(const mxArray *const *args, int single)
     const size_t j_count = mxGetNumberOfElements(args[2]) / 2U;
     rm_diamond_complex *j = mxCalloc(j_count + 1U, sizeof *j);
     for (size_t k = 0; k < j_count; k++) {
-        j[k].re = (double)element(args[2], 2U * k + 0U);
-        j[k].im = (double)element(args[2], 2U * k + 1U);
+        j[k].re = element(args[2], 2U * k + 0U);
+        j[k].im = element(args[2], 2U * k + 1U);
     }
     const size_t sigma_count = mxGetNumberOfElements(args[3]) / 2U;
     rm_diamond_complex *sigma = mxCalloc(sigma_count + 1U, sizeof *sigma);
     for (size_t k = 0; k < sigma_count; k++) {
-        sigma[k].re = (double)element(args[3], 2U * k + 0U);
-        sigma[k].im = (double)element(args[3], 2U * k + 1U);
+        sigma[k].re = element(args[3], 2U * k + 0U);
+        sigma[k].im = element(args[3], 2U * k + 1U);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -411,7 +411,7 @@ static mxArray *slice_diamond_lower_at(const mxArray *const *args, int single)
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -448,14 +448,14 @@ static mxArray *slice_diamond_lower_product(const mxArray *const *args, int sing
     const size_t j_count = mxGetNumberOfElements(args[2]) / 2U;
     rm_diamond_complex *j = mxCalloc(j_count + 1U, sizeof *j);
     for (size_t k = 0; k < j_count; k++) {
-        j[k].re = (double)element(args[2], 2U * k + 0U);
-        j[k].im = (double)element(args[2], 2U * k + 1U);
+        j[k].re = element(args[2], 2U * k + 0U);
+        j[k].im = element(args[2], 2U * k + 1U);
     }
     const size_t ket_count = mxGetNumberOfElements(args[3]) / 2U;
     rm_diamond_complex *ket = mxCalloc(ket_count + 1U, sizeof *ket);
     for (size_t k = 0; k < ket_count; k++) {
-        ket[k].re = (double)element(args[3], 2U * k + 0U);
-        ket[k].im = (double)element(args[3], 2U * k + 1U);
+        ket[k].re = element(args[3], 2U * k + 0U);
+        ket[k].im = element(args[3], 2U * k + 1U);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -465,7 +465,7 @@ static mxArray *slice_diamond_lower_product(const mxArray *const *args, int sing
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -498,18 +498,18 @@ static mxArray *slice_helstrom_success(const mxArray *const *args, int single)
     return column_result(flat, used, single);
     } else {
     const size_t d = (size_t)element(args[0], 0U);
-    const double prior = (double)element(args[1], 0U);
+    const double prior = element(args[1], 0U);
     const size_t rho_count = mxGetNumberOfElements(args[2]) / 2U;
     rm_diamond_complex *rho = mxCalloc(rho_count + 1U, sizeof *rho);
     for (size_t k = 0; k < rho_count; k++) {
-        rho[k].re = (double)element(args[2], 2U * k + 0U);
-        rho[k].im = (double)element(args[2], 2U * k + 1U);
+        rho[k].re = element(args[2], 2U * k + 0U);
+        rho[k].im = element(args[2], 2U * k + 1U);
     }
     const size_t sigma_count = mxGetNumberOfElements(args[3]) / 2U;
     rm_diamond_complex *sigma = mxCalloc(sigma_count + 1U, sizeof *sigma);
     for (size_t k = 0; k < sigma_count; k++) {
-        sigma[k].re = (double)element(args[3], 2U * k + 0U);
-        sigma[k].im = (double)element(args[3], 2U * k + 1U);
+        sigma[k].re = element(args[3], 2U * k + 0U);
+        sigma[k].im = element(args[3], 2U * k + 1U);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -519,7 +519,7 @@ static mxArray *slice_helstrom_success(const mxArray *const *args, int single)
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -558,8 +558,8 @@ static mxArray *slice_hermitian_eigen(const mxArray *const *args, int single)
     const size_t a_count = mxGetNumberOfElements(args[1]) / 2U;
     rm_diamond_complex *a = mxCalloc(a_count + 1U, sizeof *a);
     for (size_t k = 0; k < a_count; k++) {
-        a[k].re = (double)element(args[1], 2U * k + 0U);
-        a[k].im = (double)element(args[1], 2U * k + 1U);
+        a[k].re = element(args[1], 2U * k + 0U);
+        a[k].im = element(args[1], 2U * k + 1U);
     }
     const size_t values_count = safe_d;
     double values[RM_DIAMOND_MAX_ENTRIES] = {0};
@@ -572,11 +572,11 @@ static mxArray *slice_hermitian_eigen(const mxArray *const *args, int single)
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < values_count; k++) {
-        flat[used++] = (double)values[k];
+        flat[used++] = values[k];
     }
     for (size_t k = 0; k < vectors_count; k++) {
-        flat[used++] = (double)vectors[k].re;
-        flat[used++] = (double)vectors[k].im;
+        flat[used++] = vectors[k].re;
+        flat[used++] = vectors[k].im;
     }
     return column_result(flat, used, single);
     }
@@ -610,8 +610,8 @@ static mxArray *slice_hermitian_eigenvalues(const mxArray *const *args, int sing
     const size_t a_count = mxGetNumberOfElements(args[1]) / 2U;
     rm_diamond_complex *a = mxCalloc(a_count + 1U, sizeof *a);
     for (size_t k = 0; k < a_count; k++) {
-        a[k].re = (double)element(args[1], 2U * k + 0U);
-        a[k].im = (double)element(args[1], 2U * k + 1U);
+        a[k].re = element(args[1], 2U * k + 0U);
+        a[k].im = element(args[1], 2U * k + 1U);
     }
     const size_t values_count = safe_d;
     double values[RM_DIAMOND_MAX_ENTRIES] = {0};
@@ -622,7 +622,7 @@ static mxArray *slice_hermitian_eigenvalues(const mxArray *const *args, int sing
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < values_count; k++) {
-        flat[used++] = (double)values[k];
+        flat[used++] = values[k];
     }
     return column_result(flat, used, single);
     }
@@ -651,8 +651,8 @@ static mxArray *slice_operator_norm(const mxArray *const *args, int single)
     const size_t a_count = mxGetNumberOfElements(args[1]) / 2U;
     rm_diamond_complex *a = mxCalloc(a_count + 1U, sizeof *a);
     for (size_t k = 0; k < a_count; k++) {
-        a[k].re = (double)element(args[1], 2U * k + 0U);
-        a[k].im = (double)element(args[1], 2U * k + 1U);
+        a[k].re = element(args[1], 2U * k + 0U);
+        a[k].im = element(args[1], 2U * k + 1U);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -661,7 +661,7 @@ static mxArray *slice_operator_norm(const mxArray *const *args, int single)
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -694,12 +694,12 @@ static mxArray *slice_pauli_channel_diamond(const mxArray *const *args, int sing
     const size_t p_count = mxGetNumberOfElements(args[1]) / 1U;
     double *p = mxCalloc(p_count + 1U, sizeof *p);
     for (size_t k = 0; k < p_count; k++) {
-        p[k] = (double)element(args[1], k);
+        p[k] = element(args[1], k);
     }
     const size_t q_count = mxGetNumberOfElements(args[2]) / 1U;
     double *q = mxCalloc(q_count + 1U, sizeof *q);
     for (size_t k = 0; k < q_count; k++) {
-        q[k] = (double)element(args[2], k);
+        q[k] = element(args[2], k);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -709,7 +709,7 @@ static mxArray *slice_pauli_channel_diamond(const mxArray *const *args, int sing
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -739,17 +739,17 @@ static mxArray *slice_pauli_channel_discrimination(const mxArray *const *args, i
     flat[used++] = (double)out;
     return column_result(flat, used, single);
     } else {
-    const double prior = (double)element(args[0], 0U);
+    const double prior = element(args[0], 0U);
     const size_t n = (size_t)element(args[1], 0U);
     const size_t p_count = mxGetNumberOfElements(args[2]) / 1U;
     double *p = mxCalloc(p_count + 1U, sizeof *p);
     for (size_t k = 0; k < p_count; k++) {
-        p[k] = (double)element(args[2], k);
+        p[k] = element(args[2], k);
     }
     const size_t q_count = mxGetNumberOfElements(args[3]) / 1U;
     double *q = mxCalloc(q_count + 1U, sizeof *q);
     for (size_t k = 0; k < q_count; k++) {
-        q[k] = (double)element(args[3], k);
+        q[k] = element(args[3], k);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -759,7 +759,7 @@ static mxArray *slice_pauli_channel_discrimination(const mxArray *const *args, i
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -786,7 +786,7 @@ static mxArray *slice_pauli_diagonal_diamond(const mxArray *const *args, int sin
     const size_t c_count = mxGetNumberOfElements(args[1]) / 1U;
     double *c = mxCalloc(c_count + 1U, sizeof *c);
     for (size_t k = 0; k < c_count; k++) {
-        c[k] = (double)element(args[1], k);
+        c[k] = element(args[1], k);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -795,7 +795,7 @@ static mxArray *slice_pauli_diagonal_diamond(const mxArray *const *args, int sin
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -828,8 +828,8 @@ static mxArray *slice_pauli_transfer_matrix(const mxArray *const *args, int sing
     const size_t j_count = mxGetNumberOfElements(args[1]) / 2U;
     rm_diamond_complex *j = mxCalloc(j_count + 1U, sizeof *j);
     for (size_t k = 0; k < j_count; k++) {
-        j[k].re = (double)element(args[1], 2U * k + 0U);
-        j[k].im = (double)element(args[1], 2U * k + 1U);
+        j[k].re = element(args[1], 2U * k + 0U);
+        j[k].im = element(args[1], 2U * k + 1U);
     }
     const size_t out_count = (size_t)1 << (4U * safe_n);
     double out[RM_DIAMOND_MAX_ENTRIES] = {0};
@@ -840,7 +840,7 @@ static mxArray *slice_pauli_transfer_matrix(const mxArray *const *args, int sing
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
-        flat[used++] = (double)out[k];
+        flat[used++] = out[k];
     }
     return column_result(flat, used, single);
     }
@@ -874,8 +874,8 @@ static mxArray *slice_pauli_twirl(const mxArray *const *args, int single)
     const size_t j_count = mxGetNumberOfElements(args[1]) / 2U;
     rm_diamond_complex *j = mxCalloc(j_count + 1U, sizeof *j);
     for (size_t k = 0; k < j_count; k++) {
-        j[k].re = (double)element(args[1], 2U * k + 0U);
-        j[k].im = (double)element(args[1], 2U * k + 1U);
+        j[k].re = element(args[1], 2U * k + 0U);
+        j[k].im = element(args[1], 2U * k + 1U);
     }
     const size_t out_count = (size_t)1 << (2U * safe_n);
     double out[RM_DIAMOND_MAX_ENTRIES] = {0};
@@ -886,7 +886,7 @@ static mxArray *slice_pauli_twirl(const mxArray *const *args, int single)
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
-        flat[used++] = (double)out[k];
+        flat[used++] = out[k];
     }
     return column_result(flat, used, single);
     }
@@ -915,8 +915,8 @@ static mxArray *slice_process_fidelity(const mxArray *const *args, int single)
     const size_t j_count = mxGetNumberOfElements(args[1]) / 2U;
     rm_diamond_complex *j = mxCalloc(j_count + 1U, sizeof *j);
     for (size_t k = 0; k < j_count; k++) {
-        j[k].re = (double)element(args[1], 2U * k + 0U);
-        j[k].im = (double)element(args[1], 2U * k + 1U);
+        j[k].re = element(args[1], 2U * k + 0U);
+        j[k].im = element(args[1], 2U * k + 1U);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -925,7 +925,7 @@ static mxArray *slice_process_fidelity(const mxArray *const *args, int single)
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -959,8 +959,8 @@ static mxArray *slice_psd_sqrt(const mxArray *const *args, int single)
     const size_t a_count = mxGetNumberOfElements(args[1]) / 2U;
     rm_diamond_complex *a = mxCalloc(a_count + 1U, sizeof *a);
     for (size_t k = 0; k < a_count; k++) {
-        a[k].re = (double)element(args[1], 2U * k + 0U);
-        a[k].im = (double)element(args[1], 2U * k + 1U);
+        a[k].re = element(args[1], 2U * k + 0U);
+        a[k].im = element(args[1], 2U * k + 1U);
     }
     const size_t out_count = safe_d * safe_d;
     rm_diamond_complex out[RM_DIAMOND_MAX_ENTRIES] = {0};
@@ -971,8 +971,8 @@ static mxArray *slice_psd_sqrt(const mxArray *const *args, int single)
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
-        flat[used++] = (double)out[k].re;
-        flat[used++] = (double)out[k].im;
+        flat[used++] = out[k].re;
+        flat[used++] = out[k].im;
     }
     return column_result(flat, used, single);
     }
@@ -1004,12 +1004,12 @@ static mxArray *slice_qubit_ptm_diamond(const mxArray *const *args, int single)
     const size_t a_count = mxGetNumberOfElements(args[0]) / 1U;
     double *a = mxCalloc(a_count + 1U, sizeof *a);
     for (size_t k = 0; k < a_count; k++) {
-        a[k] = (double)element(args[0], k);
+        a[k] = element(args[0], k);
     }
     const size_t b_count = mxGetNumberOfElements(args[1]) / 1U;
     double *b = mxCalloc(b_count + 1U, sizeof *b);
     for (size_t k = 0; k < b_count; k++) {
-        b[k] = (double)element(args[1], k);
+        b[k] = element(args[1], k);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -1019,7 +1019,7 @@ static mxArray *slice_qubit_ptm_diamond(const mxArray *const *args, int single)
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -1048,16 +1048,16 @@ static mxArray *slice_qubit_ptm_discrimination(const mxArray *const *args, int s
     flat[used++] = (double)out;
     return column_result(flat, used, single);
     } else {
-    const double prior = (double)element(args[0], 0U);
+    const double prior = element(args[0], 0U);
     const size_t a_count = mxGetNumberOfElements(args[1]) / 1U;
     double *a = mxCalloc(a_count + 1U, sizeof *a);
     for (size_t k = 0; k < a_count; k++) {
-        a[k] = (double)element(args[1], k);
+        a[k] = element(args[1], k);
     }
     const size_t b_count = mxGetNumberOfElements(args[2]) / 1U;
     double *b = mxCalloc(b_count + 1U, sizeof *b);
     for (size_t k = 0; k < b_count; k++) {
-        b[k] = (double)element(args[2], k);
+        b[k] = element(args[2], k);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -1067,7 +1067,7 @@ static mxArray *slice_qubit_ptm_discrimination(const mxArray *const *args, int s
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -1096,10 +1096,10 @@ static mxArray *slice_schatten_norm(const mxArray *const *args, int single)
     const size_t a_count = mxGetNumberOfElements(args[1]) / 2U;
     rm_diamond_complex *a = mxCalloc(a_count + 1U, sizeof *a);
     for (size_t k = 0; k < a_count; k++) {
-        a[k].re = (double)element(args[1], 2U * k + 0U);
-        a[k].im = (double)element(args[1], 2U * k + 1U);
+        a[k].re = element(args[1], 2U * k + 0U);
+        a[k].im = element(args[1], 2U * k + 1U);
     }
-    const double p = (double)element(args[2], 0U);
+    const double p = element(args[2], 0U);
     double out = 0;
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_schatten_norm(d, a, a_count, p, &out, &det);
@@ -1107,7 +1107,7 @@ static mxArray *slice_schatten_norm(const mxArray *const *args, int single)
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -1142,14 +1142,14 @@ static mxArray *slice_state_fidelity(const mxArray *const *args, int single)
     const size_t rho_count = mxGetNumberOfElements(args[1]) / 2U;
     rm_diamond_complex *rho = mxCalloc(rho_count + 1U, sizeof *rho);
     for (size_t k = 0; k < rho_count; k++) {
-        rho[k].re = (double)element(args[1], 2U * k + 0U);
-        rho[k].im = (double)element(args[1], 2U * k + 1U);
+        rho[k].re = element(args[1], 2U * k + 0U);
+        rho[k].im = element(args[1], 2U * k + 1U);
     }
     const size_t sigma_count = mxGetNumberOfElements(args[2]) / 2U;
     rm_diamond_complex *sigma = mxCalloc(sigma_count + 1U, sizeof *sigma);
     for (size_t k = 0; k < sigma_count; k++) {
-        sigma[k].re = (double)element(args[2], 2U * k + 0U);
-        sigma[k].im = (double)element(args[2], 2U * k + 1U);
+        sigma[k].re = element(args[2], 2U * k + 0U);
+        sigma[k].im = element(args[2], 2U * k + 1U);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -1159,7 +1159,7 @@ static mxArray *slice_state_fidelity(const mxArray *const *args, int single)
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -1187,8 +1187,8 @@ static mxArray *slice_trace_norm(const mxArray *const *args, int single)
     const size_t a_count = mxGetNumberOfElements(args[1]) / 2U;
     rm_diamond_complex *a = mxCalloc(a_count + 1U, sizeof *a);
     for (size_t k = 0; k < a_count; k++) {
-        a[k].re = (double)element(args[1], 2U * k + 0U);
-        a[k].im = (double)element(args[1], 2U * k + 1U);
+        a[k].re = element(args[1], 2U * k + 0U);
+        a[k].im = element(args[1], 2U * k + 1U);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -1197,7 +1197,7 @@ static mxArray *slice_trace_norm(const mxArray *const *args, int single)
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -1225,8 +1225,8 @@ static mxArray *slice_unitarity(const mxArray *const *args, int single)
     const size_t j_count = mxGetNumberOfElements(args[1]) / 2U;
     rm_diamond_complex *j = mxCalloc(j_count + 1U, sizeof *j);
     for (size_t k = 0; k < j_count; k++) {
-        j[k].re = (double)element(args[1], 2U * k + 0U);
-        j[k].im = (double)element(args[1], 2U * k + 1U);
+        j[k].re = element(args[1], 2U * k + 0U);
+        j[k].im = element(args[1], 2U * k + 1U);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -1235,7 +1235,7 @@ static mxArray *slice_unitarity(const mxArray *const *args, int single)
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -1261,7 +1261,7 @@ static mxArray *slice_unitary_diamond_copies_from_phases(const mxArray *const *a
     const size_t phases_count = mxGetNumberOfElements(args[0]) / 1U;
     double *phases = mxCalloc(phases_count + 1U, sizeof *phases);
     for (size_t k = 0; k < phases_count; k++) {
-        phases[k] = (double)element(args[0], k);
+        phases[k] = element(args[0], k);
     }
     const uint32_t copies = (uint32_t)element(args[1], 0U);
     double out = 0;
@@ -1271,7 +1271,7 @@ static mxArray *slice_unitary_diamond_copies_from_phases(const mxArray *const *a
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -1296,7 +1296,7 @@ static mxArray *slice_unitary_diamond_from_phases(const mxArray *const *args, in
     const size_t phases_count = mxGetNumberOfElements(args[0]) / 1U;
     double *phases = mxCalloc(phases_count + 1U, sizeof *phases);
     for (size_t k = 0; k < phases_count; k++) {
-        phases[k] = (double)element(args[0], k);
+        phases[k] = element(args[0], k);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -1305,7 +1305,7 @@ static mxArray *slice_unitary_diamond_from_phases(const mxArray *const *args, in
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -1338,14 +1338,14 @@ static mxArray *slice_unitary_diamond_qubit(const mxArray *const *args, int sing
     const size_t u_count = mxGetNumberOfElements(args[0]) / 2U;
     rm_diamond_complex *u = mxCalloc(u_count + 1U, sizeof *u);
     for (size_t k = 0; k < u_count; k++) {
-        u[k].re = (double)element(args[0], 2U * k + 0U);
-        u[k].im = (double)element(args[0], 2U * k + 1U);
+        u[k].re = element(args[0], 2U * k + 0U);
+        u[k].im = element(args[0], 2U * k + 1U);
     }
     const size_t v_count = mxGetNumberOfElements(args[1]) / 2U;
     rm_diamond_complex *v = mxCalloc(v_count + 1U, sizeof *v);
     for (size_t k = 0; k < v_count; k++) {
-        v[k].re = (double)element(args[1], 2U * k + 0U);
-        v[k].im = (double)element(args[1], 2U * k + 1U);
+        v[k].re = element(args[1], 2U * k + 0U);
+        v[k].im = element(args[1], 2U * k + 1U);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -1355,7 +1355,7 @@ static mxArray *slice_unitary_diamond_qubit(const mxArray *const *args, int sing
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -1379,11 +1379,11 @@ static mxArray *slice_unitary_discrimination_copies_from_phases(const mxArray *c
     flat[used++] = (double)out;
     return column_result(flat, used, single);
     } else {
-    const double prior = (double)element(args[0], 0U);
+    const double prior = element(args[0], 0U);
     const size_t phases_count = mxGetNumberOfElements(args[1]) / 1U;
     double *phases = mxCalloc(phases_count + 1U, sizeof *phases);
     for (size_t k = 0; k < phases_count; k++) {
-        phases[k] = (double)element(args[1], k);
+        phases[k] = element(args[1], k);
     }
     const uint32_t copies = (uint32_t)element(args[2], 0U);
     double out = 0;
@@ -1393,7 +1393,7 @@ static mxArray *slice_unitary_discrimination_copies_from_phases(const mxArray *c
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -1416,11 +1416,11 @@ static mxArray *slice_unitary_discrimination_from_phases(const mxArray *const *a
     flat[used++] = (double)out;
     return column_result(flat, used, single);
     } else {
-    const double prior = (double)element(args[0], 0U);
+    const double prior = element(args[0], 0U);
     const size_t phases_count = mxGetNumberOfElements(args[1]) / 1U;
     double *phases = mxCalloc(phases_count + 1U, sizeof *phases);
     for (size_t k = 0; k < phases_count; k++) {
-        phases[k] = (double)element(args[1], k);
+        phases[k] = element(args[1], k);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -1429,7 +1429,7 @@ static mxArray *slice_unitary_discrimination_from_phases(const mxArray *const *a
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -1460,18 +1460,18 @@ static mxArray *slice_unitary_discrimination_qubit(const mxArray *const *args, i
     flat[used++] = (double)out;
     return column_result(flat, used, single);
     } else {
-    const double prior = (double)element(args[0], 0U);
+    const double prior = element(args[0], 0U);
     const size_t u_count = mxGetNumberOfElements(args[1]) / 2U;
     rm_diamond_complex *u = mxCalloc(u_count + 1U, sizeof *u);
     for (size_t k = 0; k < u_count; k++) {
-        u[k].re = (double)element(args[1], 2U * k + 0U);
-        u[k].im = (double)element(args[1], 2U * k + 1U);
+        u[k].re = element(args[1], 2U * k + 0U);
+        u[k].im = element(args[1], 2U * k + 1U);
     }
     const size_t v_count = mxGetNumberOfElements(args[2]) / 2U;
     rm_diamond_complex *v = mxCalloc(v_count + 1U, sizeof *v);
     for (size_t k = 0; k < v_count; k++) {
-        v[k].re = (double)element(args[2], 2U * k + 0U);
-        v[k].im = (double)element(args[2], 2U * k + 1U);
+        v[k].re = element(args[2], 2U * k + 0U);
+        v[k].im = element(args[2], 2U * k + 1U);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -1481,7 +1481,7 @@ static mxArray *slice_unitary_discrimination_qubit(const mxArray *const *args, i
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
@@ -1514,7 +1514,7 @@ static mxArray *slice_weyl_channel_choi(const mxArray *const *args, int single)
     const size_t p_count = mxGetNumberOfElements(args[1]) / 1U;
     double *p = mxCalloc(p_count + 1U, sizeof *p);
     for (size_t k = 0; k < p_count; k++) {
-        p[k] = (double)element(args[1], k);
+        p[k] = element(args[1], k);
     }
     const size_t out_count = safe_d * safe_d * safe_d * safe_d;
     rm_diamond_complex out[RM_DIAMOND_MAX_ENTRIES] = {0};
@@ -1525,8 +1525,8 @@ static mxArray *slice_weyl_channel_choi(const mxArray *const *args, int single)
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
-        flat[used++] = (double)out[k].re;
-        flat[used++] = (double)out[k].im;
+        flat[used++] = out[k].re;
+        flat[used++] = out[k].im;
     }
     return column_result(flat, used, single);
     }
@@ -1560,12 +1560,12 @@ static mxArray *slice_weyl_channel_diamond(const mxArray *const *args, int singl
     const size_t p_count = mxGetNumberOfElements(args[1]) / 1U;
     double *p = mxCalloc(p_count + 1U, sizeof *p);
     for (size_t k = 0; k < p_count; k++) {
-        p[k] = (double)element(args[1], k);
+        p[k] = element(args[1], k);
     }
     const size_t q_count = mxGetNumberOfElements(args[2]) / 1U;
     double *q = mxCalloc(q_count + 1U, sizeof *q);
     for (size_t k = 0; k < q_count; k++) {
-        q[k] = (double)element(args[2], k);
+        q[k] = element(args[2], k);
     }
     double out = 0;
     rm_diamond_error_detail det = {0};
@@ -1575,7 +1575,7 @@ static mxArray *slice_weyl_channel_diamond(const mxArray *const *args, int singl
     check_error(code, &det);
     double flat[528] = {0};
     size_t used = 0U;
-    flat[used++] = (double)out;
+    flat[used++] = out;
     return column_result(flat, used, single);
     }
 }

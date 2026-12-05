@@ -11,7 +11,7 @@ function out = hermitian_eigenvalues(d, a)
 %   stored row-major. Empty vectors follow the core input rules.
 %
 %   Outputs:
-%     out  result, same shape as the inputs; version: character vector
+%     out  column vector; complex buffers interleaved re, im
 %
 %   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has
 %   the field and the reason of the C error detail.
