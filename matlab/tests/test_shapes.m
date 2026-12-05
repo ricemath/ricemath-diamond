@@ -72,7 +72,7 @@ end
 %!   assert(typecast(got(:), 'uint8'), typecast(want(:), 'uint8'));
 %!   if seen(precision, id + 1) == 0 && ~isempty(args{slice})
 %!     bad = args;
-%!     bad{slice} = bad{slice}(1:end - 1);
+%!     bad{slice} = zeros(1, 513, class(bad{slice}));
 %!     try
 %!       feval(['ricemath.diamond.' name], bad{:});
 %!       assert(false, 'bad length accepted');
