@@ -23,22 +23,17 @@ function test_pkg(isolated)
     pkg('global_list', fullfile(work, 'global.list'));
     mex_file = which('ricemath_diamond_mex');
     before = tree_snapshot(fullfile(root, 'matlab'));
-    rejected = false;
-    try
-        build_pkg(fullfile(root, 'matlab', 'forbidden-output'), mex_file);
-    catch err
-        rejected = strcmp(err.identifier, 'ricemath:pkg:invalid_path');
-    end
-    assert(rejected, 'builder must reject an output folder inside the checkout');
     [status, message] = symlink(fullfile(root, 'matlab'), fullfile(work, 'linked'));
     assert(status == 0, 'cannot create test symlink: %s', message);
-    rejected = false;
-    try
-        build_pkg(fullfile(work, 'linked', 'forbidden-output'), mex_file);
-    catch err
-        rejected = strcmp(err.identifier, 'ricemath:pkg:invalid_path');
+    for parent = {fullfile(root, 'matlab'), fullfile(work, 'linked')}
+        rejected = false;
+        try
+            build_pkg(fullfile(parent{1}, 'forbidden-output'), mex_file);
+        catch err
+            rejected = strcmp(err.identifier, 'ricemath:pkg:invalid_path');
+        end
+        assert(rejected, 'builder must reject output inside the checkout, including symlinks');
     end
-    assert(rejected, 'builder must reject output through a symlink into the checkout');
     archive = build_pkg(fullfile(work, 'build output''s'), mex_file);
     assert(isfile(archive));
     stages = dir(fullfile(work, 'build output''s'));
@@ -59,7 +54,6 @@ function test_pkg(isolated)
 end
 
 function cleanup_package(work)
-    % CLEANUP_PACKAGE  Uninstall from the temporary database before removing its folders.
     if strcmp(pkg('local_list'), fullfile(work, 'local.list'))
         packages = pkg('list');
         for k = 1:numel(packages)
@@ -75,7 +69,6 @@ function cleanup_package(work)
 end
 
 function result = tree_snapshot(folder)
-    % TREE_SNAPSHOT_FOLDER  Recurse through a source subfolder without shell commands.
     files = dir(folder);
     result = '';
     for k = 1:numel(files)

@@ -35,7 +35,6 @@ function archive = build_pkg(out_dir, mex_file)
 end
 
 function target = external_path(target, root)
-    % EXTERNAL_PATH  Resolve existing ancestors, including symbolic links, before writing.
     target = make_absolute_filename(target);
     ancestor = target;
     suffix = {};
@@ -53,7 +52,6 @@ function target = external_path(target, root)
 end
 
 function write_index(root, folder)
-    % WRITE_INDEX  List every generated public wrapper in the package index.
     old_dir = pwd();
     restore = onCleanup(@() cd(old_dir));
     cd(root);
@@ -71,7 +69,6 @@ function write_index(root, folder)
 end
 
 function quoted = shell_quote(value)
-    % SHELL_QUOTE  Keep paths, spaces and apostrophes literal in the tar invocation.
     quote = char(39);
     quoted = [quote strrep(value, quote, char([39 34 39 34 39])) quote];
 end
