@@ -10,7 +10,7 @@ function test_pkg(isolated)
                            '--eval "addpath(''%s''); test_pkg(true);"'], ...
                           fullfile(root, 'matlab', 'tests'));
         [status, output] = system(command);
-        assert(status == 0, output);
+        assert(status == 0, 'package subprocess failed: %s', output);
         return
     end
     addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
@@ -24,8 +24,17 @@ function test_pkg(isolated)
     pkg('global_list', fullfile(work, 'global.list'));
     mex_file = which('ricemath_diamond_mex');
     before = tree_snapshot(fullfile(root, 'matlab'));
-    archive = build_pkg(fullfile(work, 'build'), mex_file);
+    rejected = false;
+    try
+        build_pkg(fullfile(root, 'matlab', 'forbidden-output'), mex_file);
+    catch err
+        rejected = strcmp(err.identifier, 'ricemath:pkg:invalid_path');
+    end
+    assert(rejected, 'builder must reject an output folder inside the checkout');
+    archive = build_pkg(fullfile(work, 'build output''s'), mex_file);
     assert(isfile(archive));
+    stages = dir(fullfile(work, 'build output''s'));
+    assert(numel(stages), 3);
     rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
            fileparts(mex_file));
     clear ricemath_diamond_mex ricemath_diamond_call;
