@@ -22,7 +22,7 @@ function [out, err] = ricemath_diamond_call(name, varargin)
     end
     [out, err] = ricemath_diamond_mex(name, args{:});
     if isempty(err)
-        return;
+        return
     end
     switch err.kind_name
         case 'invalid_input'
