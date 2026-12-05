@@ -165,3 +165,42 @@ test('Given tools/gate.sh, when it is read, then tool skips are gone and file gu
   assert.deepEqual(listed, tools);
   for (const target of targets) assert.equal(gateText.includes(`require_target ${target}`), true);
 });
+
+function runRelease(citation, zenodo) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-release-'));
+  try {
+    writeFileSync(join(root, 'CITATION.cff'), citation);
+    writeFileSync(join(root, '.zenodo.json'), zenodo);
+    const start = gateText.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+    const end = gateText.indexOf('\nstep ', start + 1);
+    assert.equal(start >= 0 && end > start, true, 'release validation step exists');
+    return spawnSync('/bin/bash', ['-s'], {
+      cwd: root,
+      input: ['set -euo pipefail', 'step() { :; }', gateText.slice(start, end)].join('\n'),
+      encoding: 'utf8',
+      timeout: 5000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+const citation = readFileSync(join(repo, 'CITATION.cff'), 'utf8');
+const zenodoPath = join(repo, '.zenodo.json');
+
+test('Given real release files, when the release step runs, then it passes with blank owner fields', () => {
+  const result = runRelease(citation, readFileSync(zenodoPath, 'utf8'));
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('Given a filled CITATION.cff doi, when the release step runs, then it fails', () => {
+  const result = runRelease(`${citation}\ndoi: "10.0000/example"\n`, readFileSync(zenodoPath, 'utf8'));
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+});
+
+test('Given a filled Zenodo doi, when the release step runs, then it fails', () => {
+  const zenodo = JSON.parse(readFileSync(zenodoPath, 'utf8'));
+  zenodo.doi = '10.0000/example';
+  const result = runRelease(citation, JSON.stringify(zenodo));
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+});
