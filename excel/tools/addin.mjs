@@ -62,12 +62,8 @@ function functionsJson(check) {
     if (index >= 0 || old.length !== lines.length) {
       const line = index < 0 ? lines.length : index;
       const id = /"id": "([^"]+)"/g;
-      const preceding = [
-        ...lines
-          .slice(0, line + 1)
-          .join("\n")
-          .matchAll(id),
-      ].at(-1)?.[1];
+      const prefix = lines.slice(0, line + 1).join("\n");
+      const preceding = [...prefix.matchAll(id)].at(-1)?.[1];
       fail(`${preceding ?? "functions.json"}: differs at line ${line + 1}`);
     }
   } else {
@@ -130,8 +126,7 @@ function build(out) {
   functionsJson(true);
   const dir = resolve(out);
   const rel = relative(root, dir);
-  if (!rel || rel.startsWith("..") || rel === "excel" || rel.startsWith("excel/"))
-    fail("output must be a build directory inside the repository");
+  if (!rel.startsWith("target/")) fail("output must be inside target/");
   execFileSync(
     "tsc",
     ["-p", resolve(root, "excel/tsconfig.json"), "--rootDir", root, "--outDir", dir],

@@ -82,15 +82,20 @@ await test("Given registration, when Office is ready, then every metadata id is 
       },
     },
     CustomFunctions: {
+      Error,
+      ErrorCode: {
+        invalidNumber: "invalidNumber",
+        notAvailable: "notAvailable",
+        invalidValue: "invalidValue",
+      },
       associate: (id: string): void => {
         ids.push(id);
       },
     },
   });
-  await import("../src/register.ts");
+  const { registrations } = await import("../src/register.ts");
   assert.ok(ready);
-  const source = readFileSync(join(root, "excel/src/register.ts"), "utf8");
-  const mapped = [...source.matchAll(/^  ([A-Z_]+): functions\./gm)].map((m) => m[1]);
+  const mapped = Object.keys(registrations);
   assert.deepEqual(mapped.sort(), metadata.functions.map((f) => f.id).sort());
   assert.equal(ids.length, 0);
   const wasm = readFileSync(
@@ -101,6 +106,9 @@ await test("Given registration, when Office is ready, then every metadata id is 
   });
   await ready();
   assert.deepEqual(ids.sort(), mapped.sort());
+  assert.throws((): void => {
+    registrations.CHOI_OF_UNITARY(0, []);
+  }, /invalidNumber/);
 });
 await test("Given build inputs, when built, then the runtime assets preserve imports", () => {
   const result = run(root, "build", "target/excel/test-dist");
