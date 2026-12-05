@@ -44,3 +44,22 @@ end
 %! [r, err] = ricemath.diamond.depolarizing_diamond([2 0], 0.1, 0.2);
 %! assert(isempty(r));
 %! assert(err.field, 'd');
+%!test
+%! for precision = {@double, @single}
+%!   [r, err] = ricemath.diamond.copies_for_perfect_discrimination(precision{1}(0));
+%!   assert(isempty(r));
+%!   assert(err.status, 2);
+%!   assert(err.kind_name, 'no_value');
+%!   assert(err.field, '');
+%!   assert(err.set, 0);
+%!   assert(err.message, ['no value: ' err.reason]);
+%!   caught = false;
+%!   try
+%!     ricemath.diamond.copies_for_perfect_discrimination(precision{1}(0));
+%!   catch thrown
+%!     caught = true;
+%!     assert(thrown.identifier, 'ricemath:diamond:no_value');
+%!     assert(~isempty(strfind(thrown.message, err.message)));
+%!   end
+%!   assert(caught);
+%! end
