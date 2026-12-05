@@ -1,4 +1,4 @@
-function out = pauli_diagonal_diamond(n, c)
+function varargout = pauli_diagonal_diamond(n, c)
 %PAULI_DIAGONAL_DIAMOND  Call rm_diamond_pauli_diagonal_diamond of the C library, with broadcast.
 %   out = ricemath.diamond.pauli_diagonal_diamond(n, c)
 %
@@ -14,9 +14,9 @@ function out = pauli_diagonal_diamond(n, c)
 %     out  column vector; complex buffers interleaved re, im
 %
 %   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has
-%   the field and the reason of the C error detail.
+%   the Rust Display text. [out, err] returns [] and the C detail on failure.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-out = ricemath_diamond_call('pauli_diagonal_diamond', n, c);
+[varargout{1:max(1, nargout)}] = ricemath_diamond_call('pauli_diagonal_diamond', n, c);
 end

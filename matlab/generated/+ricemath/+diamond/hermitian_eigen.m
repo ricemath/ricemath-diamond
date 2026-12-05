@@ -1,4 +1,4 @@
-function out = hermitian_eigen(d, a)
+function varargout = hermitian_eigen(d, a)
 %HERMITIAN_EIGEN  Call rm_diamond_hermitian_eigen of the C library, with broadcast.
 %   out = ricemath.diamond.hermitian_eigen(d, a)
 %
@@ -14,9 +14,9 @@ function out = hermitian_eigen(d, a)
 %     out  column vector; complex buffers interleaved re, im
 %
 %   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has
-%   the field and the reason of the C error detail.
+%   the Rust Display text. [out, err] returns [] and the C detail on failure.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-out = ricemath_diamond_call('hermitian_eigen', d, a);
+[varargout{1:max(1, nargout)}] = ricemath_diamond_call('hermitian_eigen', d, a);
 end

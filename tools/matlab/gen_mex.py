@@ -52,7 +52,7 @@ def table(bound: list[tuple[str, str, list[str]]]) -> str:
         '#include "ricemath_diamond.h"\n'
         "typedef struct rm_mex_entry {\n    const char *name;\n    size_t nargs;\n"
         "    const char *kinds;\n"
-        "    mxArray *(*slice)(const mxArray *const *args, int single);\n"
+        "    mxArray *(*slice)(const mxArray *const *args, int single, mxArray **err);\n"
         "    int32_t (*call)(const double *a, int single, double *out,\n"
         "                    rm_diamond_error_detail *det);\n} rm_mex_entry;"
     )
@@ -111,7 +111,7 @@ def input_lines(arg: str, ctype: str, index: int, real: str) -> list[str]:
 
 def output_lines(results: list) -> list[str]:
     """Flatten scalar, bounds and buffer outputs without changing precision."""
-    lines = ["    check_error(code, &det);", "    double flat[528] = {0};",
+    lines = ["    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);", "    double flat[528] = {0};",
              "    size_t used = 0U;"]
     for result in results:
         if isinstance(result, tuple):
@@ -184,7 +184,7 @@ def slice_call(name: str) -> str:
         lines.extend(output_lines(results))
         branches.append("\n".join(lines).replace("(double)", "") if not suffix
                         else "\n".join(lines))
-    return (f"static mxArray *slice_{name}(const mxArray *const *args, int single)\n{{\n"
+    return (f"static mxArray *slice_{name}(const mxArray *const *args, int single, mxArray **err)\n{{\n"
             "    if (single != 0) {\n" + branches[0] + "\n    } else {\n"
             + branches[1] + "\n    }\n}")
 
@@ -207,15 +207,15 @@ def wrapper(name: str, kinds: str, args: list[str]) -> str:
                   else "same shape as the inputs; version: character vector")
     call = "".join(", " + a for a in args)
     return (
-        f"function out = {name}({arglist})\n"
+        f"function varargout = {name}({arglist})\n"
         f"%{name.upper()}  Call rm_diamond_{name} of the C library, with broadcast.\n"
         f"%   out = ricemath.diamond.{name}({arglist})\n%\n"
         f"%   Inputs (real arrays; a scalar is broadcast; single in gives single out):\n{inputs}%\n"
         f"%   Outputs:\n%     out  {result_doc}\n%\n"
         "%   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has\n"
-        "%   the field and the reason of the C error detail.\n%\n"
+        "%   the Rust Display text. [out, err] returns [] and the C detail on failure.\n%\n"
         "%   Copyright (c) 2026 Kevin J. Rice\n\n"
-        f"out = ricemath_diamond_call('{name}'{call});\nend\n"
+        f"[varargout{{1:max(1, nargout)}}] = ricemath_diamond_call('{name}'{call});\nend\n"
     )
 
 

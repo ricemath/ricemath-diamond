@@ -1,4 +1,4 @@
-function out = ricemath_diamond_call(name, varargin)
+function [out, err] = ricemath_diamond_call(name, varargin)
     % RICEMATH_DIAMOND_CALL  Call one function of the C library through the MEX gateway.
     %   out = ricemath_diamond_call(name, arg1, ...)
     %
@@ -7,7 +7,7 @@ function out = ricemath_diamond_call(name, varargin)
     %   Slices are real vectors, complex entries interleaved re, im in row-major order.
     %   Slice functions take scalar parameters and return a column vector of results.
     %   Outputs: out is that column, the common scalar input shape, or the version text.
-    %   Errors: ricemath:diamond:invalid_input for a bad argument; the gateway throws the others.
+    %   Errors: one output throws the Rust Display text; [out, err] returns the C detail.
     %
     %   Copyright (c) 2026 Kevin J. Rice
 
@@ -20,5 +20,19 @@ function out = ricemath_diamond_call(name, varargin)
             args{k} = double(args{k});
         end
     end
-    out = ricemath_diamond_mex(name, args{:});
+    [out, err] = ricemath_diamond_mex(name, args{:});
+    if isempty(err)
+        return;
+    end
+    switch err.kind_name
+        case 'invalid_input'
+            err.message = ['invalid input ' err.field ': ' err.reason];
+        case 'no_value'
+            err.message = ['no value: ' err.reason];
+        otherwise
+            err.message = [err.field ': ' err.reason];
+    end
+    if nargout < 2
+        error(['ricemath:diamond:' err.kind_name], '%s', err.message);
+    end
 end
