@@ -250,3 +250,207 @@ export function weyl_channel_choi(d: number, p: number[][]): number[][] {
 export function pauli_twirl(n: number, j: number[][]): number[][] {
   return call(() => column(engine().f64.pauliTwirl(integer("n", n, 2), j)));
 }
+
+// Zero reaches the core so invalid phases retain their documented precedence.
+function copyCount(value: number): number {
+  if (!Number.isInteger(value) || value < 0 || value > 16777216)
+    throw new DiamondError(1, "copies", "must be a finite integer in 0..16777216");
+  return value;
+}
+/** Compute average channel fidelity against the identity.
+ * @customfunction AVERAGE_GATE_FIDELITY
+ * @param d System dimension, integer 1..4.
+ * @param j Dimensionless finite Hermitian d^4 complex entries, input-first row-major interleaved real/imaginary range; d=2^n for qubits. Channel trace is d; positivity and trace preservation are assumed.
+ * @returns Dimensionless average gate fidelity, assuming a trace-preserving channel.
+ */
+export function average_gate_fidelity(d: number, j: number[][]): number {
+  return call(() => engine().f64.averageGateFidelity(integer("d", d, 4), j));
+}
+/** Compute the full real Pauli transfer matrix.
+ * @customfunction PAULI_TRANSFER_MATRIX
+ * @param n Qubit count, integer 1..2.
+ * @param j Dimensionless finite Hermitian d^4 complex entries, input-first row-major interleaved real/imaginary range; d=2^n for qubits. Channel trace is d; positivity and trace preservation are assumed.
+ * @returns Dimensionless row-major column of 16^n entries, base-4 I,X,Y,Z with first qubit most significant.
+ */
+export function pauli_transfer_matrix(n: number, j: number[][]): number[][] {
+  return call(() => column(engine().f64.pauliTransferMatrix(integer("n", n, 2), j)));
+}
+/** Compute process fidelity against the identity.
+ * @customfunction PROCESS_FIDELITY
+ * @param d System dimension, integer 1..4.
+ * @param j Dimensionless finite Hermitian d^4 complex entries, input-first row-major interleaved real/imaginary range; d=2^n for qubits. Channel trace is d; positivity and trace preservation are assumed.
+ * @returns Dimensionless process fidelity; positivity and trace preservation are assumed.
+ */
+export function process_fidelity(d: number, j: number[][]): number {
+  return call(() => engine().f64.processFidelity(integer("d", d, 4), j));
+}
+/** Compute channel unitarity from its Pauli transfer matrix.
+ * @customfunction UNITARITY
+ * @param n Qubit count, integer 1..2.
+ * @param j Dimensionless finite Hermitian d^4 complex entries, input-first row-major interleaved real/imaginary range; d=2^n for qubits. Channel trace is d; positivity and trace preservation are assumed.
+ * @returns Dimensionless unitarity, assuming a trace-preserving channel.
+ */
+export function unitarity(n: number, j: number[][]): number {
+  return call(() => engine().f64.unitarity(integer("n", n, 2), j));
+}
+/** Compute exact unitary-channel diamond distance.
+ * @customfunction UNITARY_DIAMOND_FROM_PHASES
+ * @param phases Range of 1..16 finite relative eigenphases in radians, any order.
+ * @returns Full dimensionless diamond distance in [0,2].
+ */
+export function unitary_diamond_from_phases(phases: number[][]): number {
+  return call(() => engine().f64.unitaryDiamondFromPhases(phases));
+}
+/** Compute exact diamond distance between qubit unitary channels.
+ * @customfunction UNITARY_DIAMOND_QUBIT
+ * @param u Four finite dimensionless complex entries, row-major interleaved real/imaginary range; unitary within 2^-12.
+ * @param v Four finite dimensionless complex entries, row-major interleaved real/imaginary range; unitary within 2^-12.
+ * @returns Full dimensionless diamond distance in [0,2].
+ */
+export function unitary_diamond_qubit(u: number[][], v: number[][]): number {
+  return call(() => engine().f64.unitaryDiamondQubit(u.flat().length / 2, u, v));
+}
+/** Compute optimal unitary-channel discrimination success.
+ * @customfunction UNITARY_DISCRIMINATION_FROM_PHASES
+ * @param prior Dimensionless finite prior in [0,1] for the first channel.
+ * @param phases Range of 1..16 finite relative eigenphases in radians, any order.
+ * @returns Dimensionless success probability in [0,1].
+ */
+export function unitary_discrimination_from_phases(prior: number, phases: number[][]): number {
+  return call(() => engine().f64.unitaryDiscriminationFromPhases(prior, phases));
+}
+/** Compute optimal qubit unitary-channel discrimination success.
+ * @customfunction UNITARY_DISCRIMINATION_QUBIT
+ * @param prior Dimensionless finite prior in [0,1] for the first channel.
+ * @param u Four finite dimensionless complex entries, row-major interleaved real/imaginary range; unitary within 2^-12.
+ * @param v Four finite dimensionless complex entries, row-major interleaved real/imaginary range; unitary within 2^-12.
+ * @returns Dimensionless success probability in [0,1].
+ */
+export function unitary_discrimination_qubit(prior: number, u: number[][], v: number[][]): number {
+  return call(() => engine().f64.unitaryDiscriminationQubit(prior, u.flat().length / 2, u, v));
+}
+/** Compute exact diamond distance with parallel channel uses.
+ * @customfunction UNITARY_DIAMOND_COPIES_FROM_PHASES
+ * @param phases Range of 1..16 finite relative eigenphases in radians, any order.
+ * @param copies Positive integer channel-use count, 1..16777216 (wrapper limit).
+ * @returns Full dimensionless diamond distance in [0,2].
+ */
+export function unitary_diamond_copies_from_phases(phases: number[][], copies: number): number {
+  return call(() => engine().f64.unitaryDiamondCopiesFromPhases(copyCount(copies), phases));
+}
+/** Compute discrimination success with parallel channel uses.
+ * @customfunction UNITARY_DISCRIMINATION_COPIES_FROM_PHASES
+ * @param prior Dimensionless finite prior in [0,1] for the first channel.
+ * @param phases Range of 1..16 finite relative eigenphases in radians, any order.
+ * @param copies Positive integer channel-use count, 1..16777216 (wrapper limit).
+ * @returns Dimensionless success probability in [0,1].
+ */
+export function unitary_discrimination_copies_from_phases(
+  prior: number,
+  phases: number[][],
+  copies: number,
+): number {
+  return call(() =>
+    engine().f64.unitaryDiscriminationCopiesFromPhases(prior, copyCount(copies), phases),
+  );
+}
+/** Find the smallest parallel-use count for perfect discrimination.
+ * @customfunction COPIES_FOR_PERFECT_DISCRIMINATION
+ * @param phases Range of 1..16 finite relative eigenphases in radians, any order.
+ * @returns Positive integer channel-use count, at most 4294967295; #NUM! if none exists within that range.
+ */
+export function copies_for_perfect_discrimination(phases: number[][]): number {
+  return call(() => engine().f64.copiesForPerfectDiscrimination(phases));
+}
+/** Compute optimal Pauli-channel discrimination success.
+ * @customfunction PAULI_CHANNEL_DISCRIMINATION
+ * @param prior Dimensionless finite prior in [0,1] for the first channel.
+ * @param n Qubit count, integer 1..4.
+ * @param p Range of 4^n dimensionless probabilities in [0,1], normalized sum assumed; base-4 I,X,Y,Z, first qubit most significant.
+ * @param q Range of 4^n dimensionless probabilities in [0,1], normalized sum assumed; base-4 I,X,Y,Z, first qubit most significant.
+ * @returns Dimensionless success probability in [0,1].
+ */
+export function pauli_channel_discrimination(
+  prior: number,
+  n: number,
+  p: number[][],
+  q: number[][],
+): number {
+  return call(() =>
+    engine().f64.pauliChannelDiscrimination(prior, integer("n", n, 4), p.flat().length, p, q),
+  );
+}
+/** Compute optimal depolarizing-channel discrimination success.
+ * @customfunction DEPOLARIZING_DISCRIMINATION
+ * @param prior Dimensionless finite prior in [0,1] for the first channel.
+ * @param d System dimension, integer 1..16.
+ * @param p Dimensionless finite mixing probability in [0,1].
+ * @param q Dimensionless finite mixing probability in [0,1].
+ * @returns Dimensionless success probability in [0,1].
+ */
+export function depolarizing_discrimination(
+  prior: number,
+  d: number,
+  p: number,
+  q: number,
+): number {
+  return call(() => engine().f64.depolarizingDiscrimination(prior, dimension("d", d), p, q));
+}
+/** Compute discrimination success from qubit Pauli transfer diagonals.
+ * @customfunction QUBIT_PTM_DISCRIMINATION
+ * @param prior Dimensionless finite prior in [0,1] for the first channel.
+ * @param a Three finite dimensionless diagonal values in X,Y,Z order; complete positivity is assumed.
+ * @param b Three finite dimensionless diagonal values in X,Y,Z order; complete positivity is assumed.
+ * @returns Dimensionless success probability in [0,1].
+ */
+export function qubit_ptm_discrimination(prior: number, a: number[][], b: number[][]): number {
+  return call(() => engine().f64.qubitPtmDiscrimination(prior, a.flat().length, a, b));
+}
+/** Evaluate a diamond-norm lower bound at a stated input.
+ * @customfunction DIAMOND_LOWER_AT
+ * @param d_in Input dimension, integer 1..16; d_in*d_out at most 16.
+ * @param d_out Output dimension, integer 1..16.
+ * @param j Finite Hermitian (d_in*d_out)^2 complex Choi entries, input-first row-major interleaved real/imaginary range.
+ * @param sigma Dimensionless d_in^2 finite Hermitian complex entries, interleaved range; trace 1 within 2^-12, eigenvalues at least -8*d_in*eps*max|lambda|.
+ * @returns Nonnegative lower bound, dimensionless for channel differences.
+ */
+export function diamond_lower_at(
+  d_in: number,
+  d_out: number,
+  j: number[][],
+  sigma: number[][],
+): number {
+  return call(() =>
+    engine().f64.diamondLowerAt(
+      dimension("d_in", d_in),
+      dimension("d_out", d_out),
+      j.flat().length / 2,
+      j,
+      sigma,
+    ),
+  );
+}
+/** Evaluate a diamond-norm lower bound at a stated input.
+ * @customfunction DIAMOND_LOWER_PRODUCT
+ * @param d_in Input dimension, integer 1..16; d_in*d_out at most 16.
+ * @param d_out Output dimension, integer 1..16.
+ * @param j Finite Hermitian (d_in*d_out)^2 complex Choi entries, input-first row-major interleaved real/imaginary range.
+ * @param ket Dimensionless d_in finite complex entries, interleaved range; squared norm 1 within 2^-12.
+ * @returns Nonnegative lower bound, dimensionless for channel differences.
+ */
+export function diamond_lower_product(
+  d_in: number,
+  d_out: number,
+  j: number[][],
+  ket: number[][],
+): number {
+  return call(() =>
+    engine().f64.diamondLowerProduct(
+      dimension("d_in", d_in),
+      dimension("d_out", d_out),
+      j.flat().length / 2,
+      j,
+      ket,
+    ),
+  );
+}
