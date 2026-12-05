@@ -1,12 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-
 export function bits(value: number): string {
   const view = new DataView(new ArrayBuffer(8));
   view.setFloat64(0, value);
   return view.getBigUint64(0).toString(16).padStart(16, "0");
 }
-
 export function numbers(text: string): number[] {
   if (text === "-") return [];
   return text.split(",").map((hex: string): number => {
@@ -16,7 +14,6 @@ export function numbers(text: string): number[] {
     return view.getFloat64(0);
   });
 }
-
 export function fixtures(): Record<string, string>[][] {
   return ["values", "copies", "fidelity", "pdiscrim", "ptm", "weyl"].flatMap(
     (name: string): Record<string, string>[][] =>
@@ -40,7 +37,6 @@ export function fixtures(): Record<string, string>[][] {
       }),
   );
 }
-
 export function results(): string[][] {
   const path = process.env.RICEMATH_DIAMOND_RESULTS;
   assert.ok(path, "RICEMATH_DIAMOND_RESULTS must name the native results file");

@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/diamond.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, numbers, results } from "./lib/fixtures.ts";
-
 const rows = results();
 const path = process.env.RICEMATH_DIAMOND_WASM;
 assert.ok(path, "RICEMATH_DIAMOND_WASM must name the wasm module");
@@ -15,7 +14,6 @@ const added =
   "hermitian_eigen psd_sqrt diamond_bounds diamond_distance_bounds trace_norm operator_norm helstrom_success schatten_norm state_fidelity pauli_diagonal_diamond pauli_channel_diamond qubit_ptm_diamond depolarizing_diamond weyl_channel_diamond dephasing_diamond weyl_channel_choi pauli_twirl".split(
     " ",
   );
-
 // Decode the numbered-call ABI into worksheet scalars and nested ranges.
 function argumentsOf(name: string, values: number[]): (number | number[][])[] {
   const args = [...values];
@@ -52,12 +50,10 @@ function argumentsOf(name: string, values: number[]): (number | number[][])[] {
   }
   return [d, range()];
 }
-
 await test("all 17 new custom functions exist", (): void => {
   for (const name of added)
     assert.equal(typeof functions[name as keyof typeof functions], "function", name);
 });
-
 await test("all fixture files are represented in the native replay", (): void => {
   const files = fixtures();
   assert.equal(files.length, 12);
@@ -74,7 +70,6 @@ await test("all fixture files are represented in the native replay", (): void =>
     );
   assert.equal(rows.length, expected.length);
 });
-
 await test("every bound f64 R line returns native bits or its Excel error", (t): void => {
   let replayed = 0;
   const unbound = new Map<string, number>();
@@ -117,4 +112,17 @@ await test("every bound f64 R line returns native bits or its Excel error", (t):
   t.diagnostic(
     `Excel replay: ${String(replayed)} f64 lines; unbound ${String([...unbound.values()].reduce((a: number, b: number): number => a + b, 0))}: ${JSON.stringify(Object.fromEntries(unbound))}`,
   );
+});
+await test("integer arguments reject fractions, nonfinite values and out-of-range counts", (): void => {
+  for (const n of [0, 1.5, NaN, Infinity, 17]) {
+    for (const invoke of [
+      (): number => functions.pauli_diagonal_diamond(n, []),
+      (): number[][] => functions.pauli_twirl(n, []),
+      (): number[][] => functions.weyl_channel_choi(n, []),
+    ])
+      assert.throws(invoke, /#NUM!/);
+  }
+  assert.throws((): number => functions.pauli_diagonal_diamond(5, []), /#NUM!.*n:/);
+  assert.throws((): number[][] => functions.pauli_twirl(3, []), /#NUM!.*n:/);
+  assert.throws((): number[][] => functions.weyl_channel_choi(5, []), /#NUM!.*d:/);
 });
