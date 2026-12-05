@@ -86,7 +86,13 @@ end
 %! seen(:, [4 27 36]) = 1;
 %! assert(all(seen(:) > 0));
 %!test
-%! assert(ricemath.diamond.choi_from_kraus(1, 1, []), [0; 0]);
+%! try
+%!   ricemath.diamond.choi_from_kraus(1, 1, []);
+%!   assert(false, 'empty Kraus list accepted');
+%! catch err
+%!   assert(err.identifier, 'ricemath:diamond:invalid_input');
+%!   assert(~isempty(strfind(err.message, 'kraus:')));
+%! end
 %! a = [1 0 0 0 0 0 2 0];
 %! row = ricemath.diamond.hermitian_eigen(2, a);
 %! col = ricemath.diamond.hermitian_eigen(2, a');
