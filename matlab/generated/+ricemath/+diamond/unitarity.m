@@ -1,4 +1,4 @@
-function out = unitarity(n, j)
+function varargout = unitarity(n, j)
 %UNITARITY  Call rm_diamond_unitarity of the C library, with broadcast.
 %   out = ricemath.diamond.unitarity(n, j)
 %
@@ -14,9 +14,9 @@ function out = unitarity(n, j)
 %     out  column vector; complex buffers interleaved re, im
 %
 %   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has
-%   the field and the reason of the C error detail.
+%   the Rust Display text. [out, err] returns [] and the C detail on failure.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-out = ricemath_diamond_call('unitarity', n, j);
+[varargout{1:max(1, nargout)}] = ricemath_diamond_call('unitarity', n, j);
 end

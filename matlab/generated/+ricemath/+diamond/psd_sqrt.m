@@ -1,4 +1,4 @@
-function out = psd_sqrt(d, a)
+function varargout = psd_sqrt(d, a)
 %PSD_SQRT  Call rm_diamond_psd_sqrt of the C library, with broadcast.
 %   out = ricemath.diamond.psd_sqrt(d, a)
 %
@@ -14,9 +14,9 @@ function out = psd_sqrt(d, a)
 %     out  column vector; complex buffers interleaved re, im
 %
 %   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has
-%   the field and the reason of the C error detail.
+%   the Rust Display text. [out, err] returns [] and the C detail on failure.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-out = ricemath_diamond_call('psd_sqrt', d, a);
+[varargout{1:max(1, nargout)}] = ricemath_diamond_call('psd_sqrt', d, a);
 end
