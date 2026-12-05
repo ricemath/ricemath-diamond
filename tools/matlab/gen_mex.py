@@ -125,7 +125,7 @@ def output_lines(results: list) -> list[str]:
     return [*lines, "    return column_result(flat, used, single);"]
 
 
-def buffer_lines(name: str, arg: str, ctype: str, buffer: bool) -> tuple[list[str], list]:
+def buffer_lines(name: str, arg: str, ctype: str, *, buffer: bool) -> tuple[list[str], list]:
     """Declare a typed scalar, bounds struct or caller buffer."""
     if "bounds" in ctype:
         return [f"    {ctype} {arg} = {{0}};"], [f"{arg}.lower", f"{arg}.upper"]
@@ -162,7 +162,7 @@ def slice_call(name: str) -> str:
                 index += 1
             else:
                 buffer = any(a[3] == arg + "_len" for a in params)
-                declarations, outputs = buffer_lines(name, arg, ctype, buffer)
+                declarations, outputs = buffer_lines(name, arg, ctype, buffer=buffer)
                 lines.extend(declarations)
                 results.extend(outputs)
                 actual.append(arg if buffer else "&" + arg)
