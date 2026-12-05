@@ -7,3 +7,6 @@ Replay tests are written before implementation; building native results and wasm
 The red test failed on missing hermitian_eigen as intended. Added all 17 bindings with ABI lengths and documented output shapes; running focused checks.
 Focused Node tests pass: 343 bound f64 lines match native bits or mapped errors; 203 unbound lines are counted. Fixed strict lint findings and started the full gate.
 Strict tsc, eslint and prettier checks pass. Added integer edge cases; the full gate has passed Rust and shared lint checks and continues.
+All 10 focused tests pass in under one second. Missing RICEMATH_DIAMOND_RESULTS fails explicitly. Full gate continues through no_std tests.
+Gate passed native replay, wasm bindings, C checks and Python checks; Go checks are running. Source changes remain the three authorized Excel files, plus required worker notes.
+First full gate stopped because staticcheck tried a read-only home cache. Rerunning with XDG_CACHE_HOME inside target; no source workaround is needed.

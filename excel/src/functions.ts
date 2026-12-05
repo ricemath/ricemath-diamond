@@ -60,7 +60,6 @@ function integer(name: string, value: number, max: number): number {
   if (value > max) throw new DiamondError(1, name, `must be an integer in 1..${String(max)}`);
   return value;
 }
-
 /** Compute Hermitian eigenvalues and eigenvectors.
  * @customfunction HERMITIAN_EIGEN
  * @param d Dimension, integer 1..16.
@@ -70,7 +69,6 @@ function integer(name: string, value: number, max: number): number {
 export function hermitian_eigen(d: number, a: number[][]): number[][] {
   return call(() => column(engine().f64.hermitianEigen(dimension("d", d), a)));
 }
-
 /** Compute a positive semidefinite matrix square root.
  * @customfunction PSD_SQRT
  * @param d Dimension, integer 1..16.
@@ -80,7 +78,6 @@ export function hermitian_eigen(d: number, a: number[][]): number[][] {
 export function psd_sqrt(d: number, a: number[][]): number[][] {
   return call(() => column(engine().f64.psdSqrt(dimension("d", d), a)));
 }
-
 /** Bound the diamond norm of a Hermiticity-preserving map.
  * @customfunction DIAMOND_BOUNDS
  * @param d_in Input dimension, integer 1..16; d_in*d_out at most 16.
@@ -94,7 +91,6 @@ export function diamond_bounds(d_in: number, d_out: number, j: number[][]): numb
     return [[b.lower, b.upper]];
   });
 }
-
 /** Bound the diamond distance between two maps.
  * @customfunction DIAMOND_DISTANCE_BOUNDS
  * @param d_in Input dimension, integer 1..16; d_in*d_out at most 16.
@@ -120,7 +116,6 @@ export function diamond_distance_bounds(
     return [[b.lower, b.upper]];
   });
 }
-
 /** Sum the absolute Hermitian eigenvalues.
  * @customfunction TRACE_NORM
  * @param d Dimension, integer 1..16.
@@ -130,7 +125,6 @@ export function diamond_distance_bounds(
 export function trace_norm(d: number, a: number[][]): number {
   return call(() => engine().f64.traceNorm(dimension("d", d), a));
 }
-
 /** Return the largest absolute Hermitian eigenvalue.
  * @customfunction OPERATOR_NORM
  * @param d Dimension, integer 1..16.
@@ -140,7 +134,6 @@ export function trace_norm(d: number, a: number[][]): number {
 export function operator_norm(d: number, a: number[][]): number {
   return call(() => engine().f64.operatorNorm(dimension("d", d), a));
 }
-
 /** Compute optimal binary state discrimination success.
  * @customfunction HELSTROM_SUCCESS
  * @param d Dimension, integer 1..16.
@@ -159,7 +152,6 @@ export function helstrom_success(
     engine().f64.helstromSuccess(dimension("d", d), prior, rho.flat().length / 2, rho, sigma),
   );
 }
-
 /** Compute the Schatten p-norm of a Hermitian matrix.
  * @customfunction SCHATTEN_NORM
  * @param d Dimension, integer 1..16.
@@ -170,7 +162,6 @@ export function helstrom_success(
 export function schatten_norm(d: number, a: number[][], p: number): number {
   return call(() => engine().f64.schattenNorm(dimension("d", d), p, a));
 }
-
 /** Compute squared fidelity between density matrices.
  * @customfunction STATE_FIDELITY
  * @param d Dimension, integer 1..16.
@@ -183,7 +174,6 @@ export function state_fidelity(d: number, rho: number[][], sigma: number[][]): n
     engine().f64.stateFidelity(dimension("d", d), rho.flat().length / 2, rho, sigma),
   );
 }
-
 /** Compute the exact diamond norm of a Pauli-diagonal map.
  * @customfunction PAULI_DIAGONAL_DIAMOND
  * @param n Qubit count, integer 1..4.
@@ -193,7 +183,6 @@ export function state_fidelity(d: number, rho: number[][], sigma: number[][]): n
 export function pauli_diagonal_diamond(n: number, c: number[][]): number {
   return call(() => engine().f64.pauliDiagonalDiamond(integer("n", n, 4), c));
 }
-
 /** Compute exact diamond distance between Pauli channels.
  * @customfunction PAULI_CHANNEL_DIAMOND
  * @param n Qubit count, integer 1..4.
@@ -204,7 +193,6 @@ export function pauli_diagonal_diamond(n: number, c: number[][]): number {
 export function pauli_channel_diamond(n: number, p: number[][], q: number[][]): number {
   return call(() => engine().f64.pauliChannelDiamond(integer("n", n, 4), p.flat().length, p, q));
 }
-
 /** Compute exact distance from qubit Pauli transfer diagonals.
  * @customfunction QUBIT_PTM_DIAMOND
  * @param a Three finite dimensionless values in X,Y,Z order; positivity is not checked.
@@ -214,7 +202,6 @@ export function pauli_channel_diamond(n: number, p: number[][], q: number[][]): 
 export function qubit_ptm_diamond(a: number[][], b: number[][]): number {
   return call(() => engine().f64.qubitPtmDiamond(a.flat().length, a, b));
 }
-
 /** Compute exact distance of depolarizing maps toward I/d.
  * @customfunction DEPOLARIZING_DIAMOND
  * @param d Dimension, integer 1..16.
@@ -225,7 +212,6 @@ export function qubit_ptm_diamond(a: number[][], b: number[][]): number {
 export function depolarizing_diamond(d: number, p: number, q: number): number {
   return call(() => engine().f64.depolarizingDiamond(dimension("d", d), p, q));
 }
-
 /** Compute exact distance of maps mixing toward diag(rho).
  * @customfunction DEPHASING_DIAMOND
  * @param d Dimension, integer 1..16.
@@ -236,7 +222,6 @@ export function depolarizing_diamond(d: number, p: number, q: number): number {
 export function dephasing_diamond(d: number, p: number, q: number): number {
   return call(() => engine().f64.dephasingDiamond(dimension("d", d), p, q));
 }
-
 /** Compute exact distance between Weyl channels.
  * @customfunction WEYL_CHANNEL_DIAMOND
  * @param d Dimension, integer 1..16.
@@ -247,7 +232,6 @@ export function dephasing_diamond(d: number, p: number, q: number): number {
 export function weyl_channel_diamond(d: number, p: number[][], q: number[][]): number {
   return call(() => engine().f64.weylChannelDiamond(dimension("d", d), p.flat().length, p, q));
 }
-
 /** Construct the input-first Choi matrix of a Weyl map.
  * @customfunction WEYL_CHANNEL_CHOI
  * @param d Dimension, integer 1..4.
@@ -257,7 +241,6 @@ export function weyl_channel_diamond(d: number, p: number[][], q: number[][]): n
 export function weyl_channel_choi(d: number, p: number[][]): number[][] {
   return call(() => column(engine().f64.weylChannelChoi(integer("d", d, 4), p)));
 }
-
 /** Compute Pauli probabilities after twirling a channel.
  * @customfunction PAULI_TWIRL
  * @param n Qubit count, integer 1..2.
