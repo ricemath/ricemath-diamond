@@ -149,7 +149,9 @@ def slice_call(name: str) -> str:
         # Clamp dimensions before buffer arithmetic; the core reports invalid dimensions itself.
         for arg in ("d", "d_in", "d_out", "n"):
             for i, line in enumerate(lines):
-                if line.startswith(f"    const size_t {arg} ="):
+                if line.startswith(f"    const size_t {arg} =") and any(
+                    "_count =" in ln and re.search(rf"\b{arg}\b", ln) for ln in lines
+                ):
                     limit = "2U" if arg == "n" else "RM_DIAMOND_MAX_DIM"
                     lines.insert(i + 1, f"    const size_t safe_{arg} = {arg} <= {limit} ? {arg} : 0U;")
         lines = [re.sub(r"\b(d|d_in|d_out|n)\b", r"safe_\1", line)
