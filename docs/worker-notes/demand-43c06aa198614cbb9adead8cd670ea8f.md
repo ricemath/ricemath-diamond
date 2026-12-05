@@ -10,3 +10,4 @@ Strict tsc, eslint and prettier checks pass. Added integer edge cases; the full 
 All 10 focused tests pass in under one second. Missing RICEMATH_DIAMOND_RESULTS fails explicitly. Full gate continues through no_std tests.
 Gate passed native replay, wasm bindings, C checks and Python checks; Go checks are running. Source changes remain the three authorized Excel files, plus required worker notes.
 First full gate stopped because staticcheck tried a read-only home cache. Rerunning with XDG_CACHE_HOME inside target; no source workaround is needed.
+The second gate uses a writable cache and is running. Scope check shows only the three Excel files and this required note; total additions stay below 400 lines.
