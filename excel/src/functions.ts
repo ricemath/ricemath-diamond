@@ -57,7 +57,7 @@ export function hermitian_eigenvalues(d: number, a: number[][]): number[][] {
 
 function integer(name: string, value: number, max: number): number {
   dimension(name, value);
-  if (value > max) throw new DiamondError(1, name, `must be an integer in 1..${max}`);
+  if (value > max) throw new DiamondError(1, name, `must be an integer in 1..${String(max)}`);
   return value;
 }
 

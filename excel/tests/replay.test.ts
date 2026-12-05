@@ -21,8 +21,8 @@ function argumentsOf(name: string, values: number[]): (number | number[][])[] {
   const args = [...values];
   const scalar = (): number => {
     const value = args.shift();
-    assert.notEqual(value, undefined);
-    return value as number;
+    assert.ok(value !== undefined);
+    return value;
   };
   const range = (count: number = args.length): number[][] => {
     const flat = args.splice(0, count);
@@ -80,7 +80,7 @@ await test("every bound f64 R line returns native bits or its Excel error", (t):
   const unbound = new Map<string, number>();
   for (const row of rows) {
     const [, , id, label, input, output, status, detail] = row;
-    assert.ok(id && input && output && status && detail);
+    assert.ok(id && label && input && output && status && detail);
     const name = diamond.functionNames[Number(id)];
     assert.ok(name);
     const fn = functions[name as keyof typeof functions];
@@ -115,6 +115,6 @@ await test("every bound f64 R line returns native bits or its Excel error", (t):
   }
   assert.ok(replayed > 0);
   t.diagnostic(
-    `Excel replay: ${replayed} f64 lines; unbound ${[...unbound.values()].reduce((a: number, b: number): number => a + b, 0)}: ${JSON.stringify(Object.fromEntries(unbound))}`,
+    `Excel replay: ${String(replayed)} f64 lines; unbound ${String([...unbound.values()].reduce((a: number, b: number): number => a + b, 0))}: ${JSON.stringify(Object.fromEntries(unbound))}`,
   );
 });

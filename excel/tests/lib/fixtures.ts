@@ -46,7 +46,7 @@ export function results(): string[][] {
   assert.ok(path, "RICEMATH_DIAMOND_RESULTS must name the native results file");
   const lines = readFileSync(path, "utf8").trimEnd().split(/\r?\n/);
   const rows = lines.filter((line: string): boolean => line.startsWith("R\t"));
-  assert.equal(lines.at(-1), `END ${rows.length}`);
+  assert.equal(lines.at(-1), `END ${String(rows.length)}`);
   assert.ok(rows.length > 0);
   return rows
     .map((line: string): string[] => line.split("\t"))
