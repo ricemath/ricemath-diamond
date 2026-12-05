@@ -281,7 +281,7 @@ if command -v tsc >/dev/null 2>&1; then
 else echo "SKIPPED: tsc"; fi
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
-bad=$(grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE '// eslint-disable-next-line [@A-Za-z0-9_/-]+(, *[@A-Za-z0-9_/-]+)* -- [^[:space:]]' || true)
+bad=$(grep -rnE '(^|[[:space:]])(//|/\*)[[:space:]]*eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE '// eslint-disable-next-line [@A-Za-z0-9_/-]+(, *[@A-Za-z0-9_/-]+)* -- [^[:space:]]' || true)
 if [ -n "$bad" ]; then printf 'lint exception needs a rule and reason:\n%s\n' "$bad"; exit 1; fi
 if command -v eslint >/dev/null 2>&1 && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
   eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
