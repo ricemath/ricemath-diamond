@@ -85,3 +85,21 @@ end
 %! end
 %! seen(:, [4 27 36]) = 1;
 %! assert(all(seen(:) > 0));
+%!test
+%! assert(ricemath.diamond.choi_from_kraus(1, 1, []), [0; 0]);
+%! a = [1 0 0 0 0 0 2 0];
+%! row = ricemath.diamond.hermitian_eigen(2, a);
+%! col = ricemath.diamond.hermitian_eigen(2, a');
+%! assert(typecast(row, 'uint8'), typecast(col, 'uint8'));
+%! assert(class(ricemath.diamond.trace_norm(2, single(a))), 'single');
+%! invalid = {{2, a(1:end - 1)}, {2, reshape(a, 2, 4)}, ...
+%!   {2, sparse(a)}, {2, complex(a, ones(size(a)))}, {2, ones(2, 2, 2)}, ...
+%!   {NaN, a}, {Inf, a}, {-1, a}, {1.5, a}, {[2 2], a}};
+%! for k = 1:numel(invalid)
+%!   try
+%!     ricemath.diamond.trace_norm(invalid{k}{:});
+%!     assert(false, 'bad shape accepted');
+%!   catch err
+%!     assert(err.identifier, 'ricemath:diamond:invalid_input');
+%!   end
+%! end
