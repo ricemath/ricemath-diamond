@@ -24,7 +24,15 @@ function compareLines(actual: string, expected: string): void {
 }
 await test("Given the Excel document, when read, then owner steps and all required sections exist", (): void => {
   const doc = document();
-  for (const section of ["Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+  for (const section of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
     assert.ok(doc.includes(`## ${section}\n`), section);
   }
   assert.match(doc, /Owner steps/);
@@ -33,7 +41,11 @@ await test("Given the Excel document, when read, then owner steps and all requir
 await test("Given the wasm module, when the example runs, then each documented output line matches", (): void => {
   const path = process.env.RICEMATH_DIAMOND_WASM;
   assert.ok(path, "RICEMATH_DIAMOND_WASM must name the wasm module");
-  const result = spawnSync(process.execPath, ["--experimental-strip-types", "excel/examples/example.ts", path], { cwd: root, encoding: "utf8", timeout: 10000 });
+  const result = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", "excel/examples/example.ts", path],
+    { cwd: root, encoding: "utf8", timeout: 10000 },
+  );
   assert.equal(result.status, 0, result.stderr);
   compareLines(result.stdout, outputBlock(document()));
 });
@@ -49,7 +61,9 @@ await test("Given the example source, when read, then the document contains the 
   assert.equal(block[1], source);
 });
 await test("Given functions.json, when the document is checked, then every Excel id has a table row", (): void => {
-  const metadata = JSON.parse(readFileSync(resolve(root, "excel/generated/functions.json"), "utf8")) as { functions: { id: string }[] };
+  const metadata = JSON.parse(
+    readFileSync(resolve(root, "excel/generated/functions.json"), "utf8"),
+  ) as { functions: { id: string }[] };
   const doc = document();
   for (const { id } of metadata.functions) {
     assert.ok(doc.includes(`| \`DIAMOND.${id}\` |`), id);
