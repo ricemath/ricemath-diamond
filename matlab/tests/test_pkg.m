@@ -27,7 +27,7 @@ function test_pkg(isolated)
     archive = build_pkg(fullfile(work, 'build'), mex_file);
     assert(isfile(archive));
     rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-            fileparts(mex_file));
+           fileparts(mex_file));
     clear ricemath_diamond_mex ricemath_diamond_call;
     pkg('install', '-local', archive);
     uninstall = onCleanup(@() pkg('uninstall', '-local', 'ricemath-diamond'));
