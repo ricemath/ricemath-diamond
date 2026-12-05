@@ -18,7 +18,7 @@ function test_pkg(isolated)
     addpath(fullfile(root, 'matlab', 'pkg'));
     work = tempname();
     mkdir(work);
-    remove_work = onCleanup(@() rmdir(work, 's'));
+    remove_work = onCleanup(@() cleanup_package(work));
     pkg('prefix', fullfile(work, 'installed'), fullfile(work, 'arch'));
     pkg('local_list', fullfile(work, 'local.list'));
     pkg('global_list', fullfile(work, 'global.list'));
@@ -31,6 +31,15 @@ function test_pkg(isolated)
         rejected = strcmp(err.identifier, 'ricemath:pkg:invalid_path');
     end
     assert(rejected, 'builder must reject an output folder inside the checkout');
+    [status, message] = symlink(fullfile(root, 'matlab'), fullfile(work, 'linked'));
+    assert(status == 0, 'cannot create test symlink: %s', message);
+    rejected = false;
+    try
+        build_pkg(fullfile(work, 'linked', 'forbidden-output'), mex_file);
+    catch err
+        rejected = strcmp(err.identifier, 'ricemath:pkg:invalid_path');
+    end
+    assert(rejected, 'builder must reject output through a symlink into the checkout');
     archive = build_pkg(fullfile(work, 'build output''s'), mex_file);
     assert(isfile(archive));
     stages = dir(fullfile(work, 'build output''s'));
@@ -39,7 +48,6 @@ function test_pkg(isolated)
            fileparts(mex_file));
     clear ricemath_diamond_mex ricemath_diamond_call;
     pkg('install', '-local', archive);
-    uninstall = onCleanup(@() pkg('uninstall', '-local', 'ricemath-diamond'));
     pkg('load', 'ricemath-diamond');
     assert(strncmp(which('ricemath_diamond_mex'), work, numel(work)));
     assert(strncmp(which('ricemath.diamond.depolarizing_diamond'), work, numel(work)));
@@ -47,6 +55,24 @@ function test_pkg(isolated)
     assert(abs(value - 0.3) < 1e-14);
     assert(before, tree_snapshot(fullfile(root, 'matlab')));
     pkg('unload', 'ricemath-diamond');
+    pkg('uninstall', '-local', 'ricemath-diamond');
+    assert(isempty(pkg('list')));
+end
+
+function cleanup_package(work)
+    % CLEANUP_PACKAGE  Uninstall from the temporary database before removing its folders.
+    if strcmp(pkg('local_list'), fullfile(work, 'local.list'))
+        packages = pkg('list');
+        for k = 1:numel(packages)
+            if strcmp(packages{k}.name, 'ricemath-diamond')
+                pkg('unload', 'ricemath-diamond');
+                pkg('uninstall', '-local', 'ricemath-diamond');
+            end
+        end
+    end
+    if isfolder(work)
+        rmdir(work, 's');
+    end
 end
 
 function result = tree_snapshot(folder)
