@@ -8,7 +8,7 @@ function test_replay()
     assert(~isempty(path), 'RICEMATH_DIAMOND_RESULTS must name the native fixture results');
     lines = strsplit(strtrim(fileread(path)), "\n");
     header = fileread(fullfile(fileparts(mfilename('fullpath')), ...
-                              '..', '..', 'capi', 'include', 'ricemath_diamond.h'));
+                               '..', '..', 'capi', 'include', 'ricemath_diamond.h'));
     seen = zeros(2, 37);
     differences = {};
     count = 0;
