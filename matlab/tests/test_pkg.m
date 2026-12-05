@@ -6,9 +6,11 @@ function test_pkg(isolated)
 
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     if nargin == 0
-        command = sprintf(['octave --no-gui --no-window-system --norc --quiet ' ...
-                           '--eval "addpath(''%s''); test_pkg(true);"'], ...
-                          fullfile(root, 'matlab', 'tests'));
+        folder = strrep(fullfile(root, 'matlab', 'tests'), char(39), char([39 39]));
+        program = sprintf('addpath(''%s''); test_pkg(true);', folder);
+        quoted = [char(39) strrep(program, char(39), char([39 34 39 34 39])) char(39)];
+        command = ['octave --no-gui --no-window-system --norc --quiet --eval ' ...
+                   quoted ' 2>&1'];
         [status, output] = system(command);
         assert(status == 0, 'package subprocess failed: %s', output);
         return
