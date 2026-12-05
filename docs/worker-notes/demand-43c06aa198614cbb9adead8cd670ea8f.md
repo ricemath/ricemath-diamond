@@ -5,3 +5,4 @@ Run the declared gate and record replay coverage and any blockers.
 Confirmed wasm ABI requires explicit slice lengths; replay will decode these into worksheet ranges.
 Replay tests are written before implementation; building native results and wasm for the red test.
 The red test failed on missing hermitian_eigen as intended. Added all 17 bindings with ABI lengths and documented output shapes; running focused checks.
+Focused Node tests pass: 343 bound f64 lines match native bits or mapped errors; 203 unbound lines are counted. Fixed strict lint findings and started the full gate.
