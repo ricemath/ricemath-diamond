@@ -29,7 +29,6 @@ function test_docs(document)
 end
 
 function compare_lines(expected, actual, label)
-    % COMPARE_LINES  Report an exact mismatch with its block and line number.
     expected = strsplit(expected, sprintf('\n'), 'CollapseDelimiters', false);
     actual = strsplit(actual, sprintf('\n'), 'CollapseDelimiters', false);
     for k = 1:max(numel(expected), numel(actual))
