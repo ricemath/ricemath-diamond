@@ -380,46 +380,22 @@ mod tests {
     #[test]
     fn iteration_limit_rejects_nonconvergence() {
         // A nonfinite internal work entry prevents the convergence comparison from succeeding.
-        // Check the iteration limit in a child so a broken counter fails within one second.
+        // Use a timed worker so a broken counter fails within one second, including under
+        // a cross-target runner: launching current_exe would bypass that runner.
         #[cfg(not(feature = "std"))]
         extern crate std;
         use core::time::Duration;
-        use std::process::{Command, Stdio};
-        use std::time::Instant;
-        const CHILD: &str = "DIAMOND_ITERATION_LIMIT_CHILD";
-        if std::env::var_os(CHILD).is_some() {
+        use std::sync::mpsc;
+        let (sender, receiver) = mpsc::sync_channel(1);
+        let worker = std::thread::spawn(move || {
             let mut work = [Complex::real(f64::NAN)];
-            assert!(matches!(
-                super::iterate(1, &mut work, None),
-                Err(Error::NoValue { .. })
-            ));
-            return;
-        }
-        let mut child = Command::new(std::env::current_exe().unwrap())
-            .args([
-                "--exact",
-                "eigen::tests::iteration_limit_rejects_nonconvergence",
-            ])
-            .env(CHILD, "1")
-            .stdout(Stdio::null())
-            .spawn()
-            .unwrap();
-        let start = Instant::now();
-        loop {
-            if let Some(status) = child.try_wait().unwrap() {
-                assert!(status.success());
-                break;
-            }
-            if start.elapsed() >= Duration::from_secs(1) {
-                child.kill().unwrap();
-                child.wait().unwrap();
-                assert!(
-                    start.elapsed() < Duration::from_secs(1),
-                    "Jacobi iteration limit did not stop the child"
-                );
-            }
-            std::thread::sleep(Duration::from_millis(5));
-        }
+            sender.send(super::iterate(1, &mut work, None)).unwrap();
+        });
+        assert!(matches!(
+            receiver.recv_timeout(Duration::from_secs(1)),
+            Ok(Err(Error::NoValue { .. }))
+        ));
+        worker.join().unwrap();
     }
 
     #[test]
