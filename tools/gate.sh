@@ -263,4 +263,47 @@ if have octave && have mkoctfile; then
   RICEMATH_DIAMOND_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 fi
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then
+  if command -v node >/dev/null 2>&1; then node excel/tools/addin.mjs functions-json --check
+  else echo "SKIPPED: node"; fi
+else echo "SKIPPED: excel/tools/addin.mjs"; fi
+
+step "Excel: tsc --strict --noEmit"
+if command -v tsc >/dev/null 2>&1; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+  else echo "SKIPPED: @types/node"; fi
+else echo "SKIPPED: tsc"; fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+bad=$(grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE '// eslint-disable-next-line [@A-Za-z0-9_/-]+(, *[@A-Za-z0-9_/-]+)* -- [^[:space:]]' || true)
+if [ -n "$bad" ]; then printf 'lint exception needs a rule and reason:\n%s\n' "$bad"; exit 1; fi
+if command -v eslint >/dev/null 2>&1 && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+else echo "SKIPPED: eslint/typescript-eslint"; fi
+if command -v prettier >/dev/null 2>&1; then prettier --config excel/package.json --check excel
+else echo "SKIPPED: prettier"; fi
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  if command -v node >/dev/null 2>&1; then node excel/tools/addin.mjs check-manifest
+  else echo "SKIPPED: node"; fi
+else echo "SKIPPED: excel/manifest.xml"; fi
+
+step "Excel: custom functions under Node over the wasm module"
+if command -v node >/dev/null 2>&1 && [ -f target/wasm/ricemath_diamond_wasm.wasm ]; then
+  RICEMATH_DIAMOND_WASM="$PWD/target/wasm/ricemath_diamond_wasm.wasm" RICEMATH_DIAMOND_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+else echo "SKIPPED: node or wasm target"; fi
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  if command -v node >/dev/null 2>&1 && command -v tsc >/dev/null 2>&1; then node excel/tools/addin.mjs build target/excel/dist
+  else echo "SKIPPED: node or tsc"; fi
+else echo "SKIPPED: excel/tools/addin.mjs"; fi
+
 printf '\nGATE GREEN\n'
