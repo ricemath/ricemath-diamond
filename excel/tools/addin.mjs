@@ -76,7 +76,7 @@ function functionsJson(check) {
   }
 }
 const assets = ["excel/src/functions.html", "excel/generated/functions.json", "excel/manifest.xml"];
-const outputs = [...assets, "excel/src/register.js", "icon.svg"];
+const outputs = [...assets, "excel/src/register.js"];
 function checkManifest() {
   const xml = read("excel/manifest.xml");
   const clean = xml.replace(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>/g, "");
@@ -143,10 +143,6 @@ function build(out) {
     copyFileSync(resolve(root, path), dest);
   }
   writeFileSync(resolve(dir, "package.json"), '{"type":"module"}\n');
-  writeFileSync(
-    resolve(dir, "icon.svg"),
-    '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><path fill="#246" d="M16 0 32 16 16 32 0 16Z"/></svg>\n',
-  );
   const wasm = resolve(root, "target/wasm/ricemath_diamond_wasm.wasm");
   if (!existsSync(wasm))
     fail("required wasm module missing: target/wasm/ricemath_diamond_wasm.wasm");
