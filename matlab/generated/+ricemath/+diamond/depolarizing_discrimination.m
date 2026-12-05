@@ -9,7 +9,7 @@ function out = depolarizing_discrimination(prior, d, p, q)
 %     q  parameter of channel 2 (dimensionless)
 %
 %   Outputs:
-%     out  result, same shape as the inputs; version: character vector
+%     out  same shape as the inputs; version: character vector
 %
 %   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has
 %   the field and the reason of the C error detail.

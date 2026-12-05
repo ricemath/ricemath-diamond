@@ -6,7 +6,6 @@
 #include <string.h>
 #include "mex.h"
 #include "ricemath_diamond.h"
-#include "ricemath_diamond_mex_table.h"
 #define RM_MEX_MAX_ARGS 4U
 #define RM_MEX_ID "ricemath:diamond:"
 #define fail_invalid(text) mexErrMsgIdAndTxt(RM_MEX_ID "invalid_input", "%s", (text))
@@ -20,13 +19,71 @@ static double element(const mxArray *arg, size_t index)
     return ((const double *)mxGetData(arg))[at];
 }
 
+static void check_error(int32_t code, const rm_diamond_error_detail *det)
+{
+    if (code != 0) {
+        char id[96];
+        (void)snprintf(id, sizeof id, RM_MEX_ID "%s", rm_diamond_error_kind_name(code));
+        mexErrMsgIdAndTxt(id, "%.100s: %.100s", det->field, det->reason);
+    }
+}
+
+static mxArray *column_result(const double *values, size_t count, int single)
+{
+    mxArray *result = mxCreateNumericMatrix((mwSize)count, 1,
+                                            single != 0 ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+    for (size_t k = 0; k < count; k++) {
+        if (single != 0) {
+            ((float *)mxGetData(result))[k] = (float)values[k];
+        } else {
+            ((double *)mxGetData(result))[k] = values[k];
+        }
+    }
+    return result;
+}
+
+#include "ricemath_diamond_mex_table.h"
+
+static int check_slice_arg(const mxArray *arg, char kind)
+{
+    const mxClassID cls = mxGetClassID(arg);
+    const size_t count = mxGetNumberOfElements(arg);
+    if ((cls != mxDOUBLE_CLASS && cls != mxSINGLE_CLASS) || mxIsComplex(arg) != 0 ||
+        mxIsSparse(arg) != 0 || mxGetNumberOfDimensions(arg) != 2U) {
+        fail_invalid("arguments must be full real double or single vectors or scalars");
+    }
+    if (kind == 'c' || kind == 'v') {
+        if ((count != 0U && mxGetM(arg) != 1U && mxGetN(arg) != 1U) ||
+            (kind == 'c' && (count % 2U != 0U || count > (size_t)2U * RM_DIAMOND_MAX_ENTRIES))) {
+            fail_invalid("slice arguments must be vectors with complete complex entries");
+        }
+    } else if (count != 1U) {
+        fail_invalid("scalar arguments must contain one value");
+    } else if (kind == 'n') {
+        const double value = element(arg, 0U);
+        if (!isfinite(value) || value < 0.0 || value > 4294967295.0 || value != floor(value)) {
+            fail_invalid("an integer argument is not a non-negative integer");
+        }
+    }
+    return cls == mxSINGLE_CLASS ? 1 : 0;
+}
+
+static mxArray *run_slice(const rm_mex_entry *entry, const mxArray *const *args)
+{
+    int single = 0;
+    for (size_t k = 0; k < entry->nargs; k++) {
+        single |= check_slice_arg(args[k], entry->kinds[k]);
+    }
+    return entry->slice(args, single);
+}
+
 /* Check classes and shapes; return the argument whose shape the result takes. */
 static const mxArray *pick_shape(size_t nargs, const mxArray *const *args, int *single)
 {
     const mxArray *shape = args[0];
     for (size_t i = 0; i < nargs; i++) {
         const mxClassID cls = mxGetClassID(args[i]);
-        if (mxIsNumeric(args[i]) == 0 || mxIsComplex(args[i]) != 0 ||
+        if (mxIsNumeric(args[i]) == 0 || mxIsComplex(args[i]) != 0 || mxIsSparse(args[i]) != 0 ||
             (cls != mxDOUBLE_CLASS && cls != mxSINGLE_CLASS)) {
             fail_invalid("arguments must be real arrays of class double or single");
         }
@@ -49,6 +106,9 @@ static const mxArray *pick_shape(size_t nargs, const mxArray *const *args, int *
 
 static mxArray *run(const rm_mex_entry *entry, const mxArray *const *args)
 {
+    if (entry->slice != NULL) {
+        return run_slice(entry, args);
+    }
     int single = 0;
     const mxArray *shape = pick_shape(entry->nargs, args, &single);
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
