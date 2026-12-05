@@ -4,7 +4,9 @@ function out = ricemath_diamond_call(name, varargin)
     %
     %   Inputs: name is a gateway function name or 'version'; each arg is a real numeric array
     %   (dimensionless); integers and logicals become double, single selects the _f32 export.
-    %   Outputs: out is an array of the common input shape, or the version text.
+    %   Slices are real vectors, complex entries interleaved re, im in row-major order.
+    %   Slice functions take scalar parameters and return a column vector of results.
+    %   Outputs: out is that column, the common scalar input shape, or the version text.
     %   Errors: ricemath:diamond:invalid_input for a bad argument; the gateway throws the others.
     %
     %   Copyright (c) 2026 Kevin J. Rice
