@@ -23,20 +23,20 @@ function replace(dir: string, file: string, from: string, to: string): void {
   writeFileSync(path, readFileSync(path, "utf8").replace(from, to));
 }
 
-test("Given generated metadata, when checked, then all 37 functions match", () => {
+await test("Given generated metadata, when checked, then all 37 functions match", () => {
   assert.equal(run(root, "functions-json", "--check").status, 0);
   const text = readFileSync(join(root, "excel/generated/functions.json"), "utf8");
   assert.equal((JSON.parse(text) as { functions: unknown[] }).functions.length, 37);
   assert.ok(text.endsWith("\n"));
 });
-test("Given changed parameter text, when checked, then name and differing line are reported", () => {
+await test("Given changed parameter text, when checked, then name and differing line are reported", () => {
   const dir = sandbox();
   replace(dir, "src/functions.ts", "@param d_in Input dimension", "@param d_in Changed dimension");
   const result = run(dir, "functions-json", "--check");
   assert.notEqual(result.status, 0);
   assert.match(String(result.stderr), /CHOI_FROM_KRAUS.*line/);
 });
-test("Given missing descriptions, when generated, then the function is named", () => {
+await test("Given missing descriptions, when generated, then the function is named", () => {
   for (const [from, to] of [
     ["Construct the dimensionless Choi matrix from Kraus operators.", ""],
     ["@param d_out Output dimension, integer 1..16.", "@param d_out"],
@@ -49,13 +49,14 @@ test("Given missing descriptions, when generated, then the function is named", (
     assert.match(String(result.stderr), /CHOI_FROM_KRAUS/);
   }
 });
-test("Given manifest mutations, when checked, then invalid namespace, resource, XML and version fail", () => {
+await test("Given manifest mutations, when checked, then invalid namespace, resource, XML and version fail", () => {
   assert.equal(run(root, "check-manifest").status, 0);
   for (const [from, to] of [
     ["DIAMOND", "WRONG"],
     ["functions.html", "missing.html"],
     ["</OfficeApp>", "</Wrong>"],
     ["0.1.0.0", "0.2.0.0"],
+    ["https://localhost:3000/icon.svg", "https://example.invalid/icon.svg"],
   ]) {
     const dir = sandbox();
     assert.ok(from !== undefined && to !== undefined);
@@ -63,7 +64,7 @@ test("Given manifest mutations, when checked, then invalid namespace, resource, 
     assert.notEqual(run(dir, "check-manifest").status, 0);
   }
 });
-test("Given registration, when Office is ready, then every metadata id is associated", async () => {
+await test("Given registration, when Office is ready, then every metadata id is associated", async () => {
   const metadata = JSON.parse(
     readFileSync(join(root, "excel/generated/functions.json"), "utf8"),
   ) as {
@@ -89,4 +90,28 @@ test("Given registration, when Office is ready, then every metadata id is associ
   const mapped = [...source.matchAll(/^  ([A-Z_]+): functions\./gm)].map((m) => m[1]);
   assert.deepEqual(mapped.sort(), metadata.functions.map((f) => f.id).sort());
   assert.equal(ids.length, 0);
+  const wasm = readFileSync(
+    process.env.RICEMATH_DIAMOND_WASM ?? join(root, "target/wasm/ricemath_diamond_wasm.wasm"),
+  );
+  Object.assign(globalThis, {
+    fetch: (): Promise<Response> => Promise.resolve(new Response(wasm)),
+  });
+  await ready();
+  assert.deepEqual(ids.sort(), mapped.sort());
+});
+await test("Given build inputs, when built, then the runtime assets preserve imports", () => {
+  const result = run(root, "build", "target/excel/test-dist");
+  assert.equal(result.status, 0, String(result.stderr));
+  for (const path of [
+    "excel/src/register.js",
+    "excel/src/engine.js",
+    "excel/src/functions.js",
+    "wasm/js/diamond.js",
+    "excel/src/ricemath_diamond_wasm.wasm",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "excel/manifest.xml",
+  ]) {
+    assert.ok(readFileSync(join(root, "target/excel/test-dist", path)).length > 0);
+  }
 });

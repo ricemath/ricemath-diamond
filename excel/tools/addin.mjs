@@ -112,9 +112,10 @@ function checkManifest() {
   if (!/<bt:String\s+id="Namespace"\s+DefaultValue="DIAMOND"\s*\/>/.test(xml))
     fail("manifest namespace must be DIAMOND");
   for (const match of xml.matchAll(
-    /(?:DefaultValue|SourceLocation|IconUrl)[^>]*?(https:\/\/localhost:3000\/[^"<\s]*)/g,
+    /<(?:bt:Url|SourceLocation|IconUrl)\b[^>]*\bDefaultValue="([^"]+)"/g,
   )) {
-    if (!outputs.includes(new URL(match[1]).pathname.slice(1)))
+    const url = new URL(match[1]);
+    if (url.origin !== "https://localhost:3000" || !outputs.includes(url.pathname.slice(1)))
       fail(`manifest resource missing: ${match[1]}`);
   }
   const ids = new Set([...xml.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
