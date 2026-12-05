@@ -378,6 +378,51 @@ mod tests {
     }
 
     #[test]
+    fn iteration_limit_rejects_nonconvergence() {
+        // A nonfinite internal work entry prevents the convergence comparison from succeeding.
+        // Check the iteration limit in a child so a broken counter fails within one second.
+        #[cfg(not(feature = "std"))]
+        extern crate std;
+        use core::time::Duration;
+        use std::process::{Command, Stdio};
+        use std::time::Instant;
+        const CHILD: &str = "DIAMOND_ITERATION_LIMIT_CHILD";
+        if std::env::var_os(CHILD).is_some() {
+            let mut work = [Complex::real(f64::NAN)];
+            assert!(matches!(
+                super::iterate(1, &mut work, None),
+                Err(Error::NoValue { .. })
+            ));
+            return;
+        }
+        let mut child = Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "eigen::tests::iteration_limit_rejects_nonconvergence",
+            ])
+            .env(CHILD, "1")
+            .stdout(Stdio::null())
+            .spawn()
+            .unwrap();
+        let start = Instant::now();
+        loop {
+            if let Some(status) = child.try_wait().unwrap() {
+                assert!(status.success());
+                break;
+            }
+            if start.elapsed() >= Duration::from_secs(1) {
+                child.kill().unwrap();
+                child.wait().unwrap();
+                assert!(
+                    start.elapsed() < Duration::from_secs(1),
+                    "Jacobi iteration limit did not stop the child"
+                );
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    #[test]
     fn two_by_two() {
         let a = [c(2.0, 0.0), c(0.0, -1.0), c(0.0, 1.0), c(2.0, 0.0)];
         let (mut vals, mut vecs) = ([0.0; 2], [c(0.0, 0.0); 4]);
