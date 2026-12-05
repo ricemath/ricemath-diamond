@@ -8,8 +8,7 @@ typedef struct rm_mex_entry {
     int32_t (*call)(const double *a, int single, double *out,
                     rm_diamond_error_detail *det);
 } rm_mex_entry;
-static mxArray *slice_average_gate_fidelity(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_average_gate_fidelity(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -47,8 +46,7 @@ static mxArray *slice_average_gate_fidelity(const mxArray *const *args, int sing
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_choi_from_kraus(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_choi_from_kraus(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d_in = (size_t)element(args[0], 0U);
@@ -100,8 +98,7 @@ static mxArray *slice_choi_from_kraus(const mxArray *const *args, int single,
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_choi_of_unitary(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_choi_of_unitary(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -149,8 +146,7 @@ static mxArray *slice_choi_of_unitary(const mxArray *const *args, int single,
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_choi_output_trace(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_choi_output_trace(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d_in = (size_t)element(args[0], 0U);
@@ -200,8 +196,7 @@ static mxArray *slice_choi_output_trace(const mxArray *const *args, int single,
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_copies_for_perfect_discrimination(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_copies_for_perfect_discrimination(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t phases_count = mxGetNumberOfElements(args[0]) / 1U;
@@ -268,8 +263,7 @@ static int32_t call_depolarizing_discrimination(const double *a, int single, dou
     }
     return rm_diamond_depolarizing_discrimination(a[0], (size_t)a[1], a[2], a[3], out, det);
 }
-static mxArray *slice_diamond_bounds(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_diamond_bounds(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d_in = (size_t)element(args[0], 0U);
@@ -311,8 +305,7 @@ static mxArray *slice_diamond_bounds(const mxArray *const *args, int single,
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_diamond_distance_bounds(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_diamond_distance_bounds(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d_in = (size_t)element(args[0], 0U);
@@ -368,8 +361,7 @@ static mxArray *slice_diamond_distance_bounds(const mxArray *const *args, int si
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_diamond_lower_at(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_diamond_lower_at(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d_in = (size_t)element(args[0], 0U);
@@ -423,8 +415,7 @@ static mxArray *slice_diamond_lower_at(const mxArray *const *args, int single,
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_diamond_lower_product(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_diamond_lower_product(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d_in = (size_t)element(args[0], 0U);
@@ -478,8 +469,7 @@ static mxArray *slice_diamond_lower_product(const mxArray *const *args, int sing
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_helstrom_success(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_helstrom_success(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -533,8 +523,7 @@ static mxArray *slice_helstrom_success(const mxArray *const *args, int single,
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_hermitian_eigen(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_hermitian_eigen(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -592,8 +581,7 @@ static mxArray *slice_hermitian_eigen(const mxArray *const *args, int single,
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_hermitian_eigenvalues(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_hermitian_eigenvalues(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -639,8 +627,7 @@ static mxArray *slice_hermitian_eigenvalues(const mxArray *const *args, int sing
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_operator_norm(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_operator_norm(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -678,8 +665,7 @@ static mxArray *slice_operator_norm(const mxArray *const *args, int single,
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_pauli_channel_diamond(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_pauli_channel_diamond(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t n = (size_t)element(args[0], 0U);
@@ -727,8 +713,7 @@ static mxArray *slice_pauli_channel_diamond(const mxArray *const *args, int sing
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_pauli_channel_discrimination(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_pauli_channel_discrimination(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const float prior = (float)element(args[0], 0U);
@@ -778,8 +763,7 @@ static mxArray *slice_pauli_channel_discrimination(const mxArray *const *args, i
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_pauli_diagonal_diamond(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_pauli_diagonal_diamond(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t n = (size_t)element(args[0], 0U);
@@ -815,8 +799,7 @@ static mxArray *slice_pauli_diagonal_diamond(const mxArray *const *args, int sin
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_pauli_transfer_matrix(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_pauli_transfer_matrix(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t n = (size_t)element(args[0], 0U);
@@ -862,8 +845,7 @@ static mxArray *slice_pauli_transfer_matrix(const mxArray *const *args, int sing
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_pauli_twirl(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_pauli_twirl(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t n = (size_t)element(args[0], 0U);
@@ -909,8 +891,7 @@ static mxArray *slice_pauli_twirl(const mxArray *const *args, int single,
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_process_fidelity(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_process_fidelity(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -948,8 +929,7 @@ static mxArray *slice_process_fidelity(const mxArray *const *args, int single,
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_psd_sqrt(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_psd_sqrt(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -997,8 +977,7 @@ static mxArray *slice_psd_sqrt(const mxArray *const *args, int single,
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_qubit_ptm_diamond(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_qubit_ptm_diamond(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t a_count = mxGetNumberOfElements(args[0]) / 1U;
@@ -1044,8 +1023,7 @@ static mxArray *slice_qubit_ptm_diamond(const mxArray *const *args, int single,
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_qubit_ptm_discrimination(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_qubit_ptm_discrimination(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const float prior = (float)element(args[0], 0U);
@@ -1093,8 +1071,7 @@ static mxArray *slice_qubit_ptm_discrimination(const mxArray *const *args, int s
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_schatten_norm(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_schatten_norm(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -1134,8 +1111,7 @@ static mxArray *slice_schatten_norm(const mxArray *const *args, int single,
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_state_fidelity(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_state_fidelity(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -1187,8 +1163,7 @@ static mxArray *slice_state_fidelity(const mxArray *const *args, int single,
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_trace_norm(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_trace_norm(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -1226,8 +1201,7 @@ static mxArray *slice_trace_norm(const mxArray *const *args, int single,
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_unitarity(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_unitarity(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t n = (size_t)element(args[0], 0U);
@@ -1265,8 +1239,7 @@ static mxArray *slice_unitarity(const mxArray *const *args, int single,
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_unitary_diamond_copies_from_phases(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_unitary_diamond_copies_from_phases(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t phases_count = mxGetNumberOfElements(args[0]) / 1U;
@@ -1302,8 +1275,7 @@ static mxArray *slice_unitary_diamond_copies_from_phases(const mxArray *const *a
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_unitary_diamond_from_phases(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_unitary_diamond_from_phases(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t phases_count = mxGetNumberOfElements(args[0]) / 1U;
@@ -1337,8 +1309,7 @@ static mxArray *slice_unitary_diamond_from_phases(const mxArray *const *args, in
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_unitary_diamond_qubit(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_unitary_diamond_qubit(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t u_count = mxGetNumberOfElements(args[0]) / 2U;
@@ -1388,8 +1359,7 @@ static mxArray *slice_unitary_diamond_qubit(const mxArray *const *args, int sing
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_unitary_discrimination_copies_from_phases(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_unitary_discrimination_copies_from_phases(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const float prior = (float)element(args[0], 0U);
@@ -1427,8 +1397,7 @@ static mxArray *slice_unitary_discrimination_copies_from_phases(const mxArray *c
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_unitary_discrimination_from_phases(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_unitary_discrimination_from_phases(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const float prior = (float)element(args[0], 0U);
@@ -1464,8 +1433,7 @@ static mxArray *slice_unitary_discrimination_from_phases(const mxArray *const *a
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_unitary_discrimination_qubit(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_unitary_discrimination_qubit(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const float prior = (float)element(args[0], 0U);
@@ -1517,8 +1485,7 @@ static mxArray *slice_unitary_discrimination_qubit(const mxArray *const *args, i
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_weyl_channel_choi(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_weyl_channel_choi(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -1564,8 +1531,7 @@ static mxArray *slice_weyl_channel_choi(const mxArray *const *args, int single,
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_weyl_channel_diamond(const mxArray *const *args, int single,
-    mxArray **err)
+static mxArray *slice_weyl_channel_diamond(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
