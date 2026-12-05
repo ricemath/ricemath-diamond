@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { DiamondError, load, STATUS } from "../../wasm/js/diamond.js";
@@ -37,7 +38,7 @@ await test("four functions return wrapper bits as columns", (): void => {
     assert.deepEqual(
       actual.map((row: number[]): number => {
         assert.equal(row.length, 1);
-        return row[0] as number;
+        return row[0]!;
       }),
       Array.from(expected),
     );
@@ -80,4 +81,54 @@ await test("error mapping supports Office factory and preserves other exceptions
     },
     (error: unknown): boolean => error === original,
   );
+});
+
+const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+assert.ok(excelGate.startsWith("JS_TOOLS="));
+
+function gateProbe(comment: string): ReturnType<typeof spawnSync> {
+  // Isolate the appended steps: earlier gate prerequisites deliberately require tsc.
+  return spawnSync("bash", ["-euo", "pipefail"], {
+    encoding: "utf8",
+    env: { ...process.env, EXCEL_LINT_LINE: comment },
+    input: `
+step() { printf '\n== %s\n' "$*"; }
+command() {
+  if [ "\${1:-}" = -v ]; then return 1; fi
+  builtin command "$@"
+}
+grep() {
+  if [ "\${1:-}" = -rnE ]; then
+    if [ -n "$EXCEL_LINT_LINE" ]; then printf '%s\n' "$EXCEL_LINT_LINE"; fi
+  else builtin command grep "$@"; fi
+}
+${excelGate}`,
+  });
+}
+
+await test("Excel gate skips missing optional tools and ends green", (): void => {
+  const result = gateProbe("");
+  assert.equal(result.status, 0, String(result.stderr));
+  for (const tool of ["tsc", "eslint/typescript-eslint", "prettier", "node or wasm target"]) {
+    assert.ok(String(result.stdout).includes(`SKIPPED: ${tool}`));
+  }
+  assert.ok(String(result.stdout).trimEnd().endsWith("GATE GREEN"));
+});
+
+await test("Excel gate rejects lint exceptions without a rule and reason", (): void => {
+  for (const comment of [
+    "// eslint-disable",
+    "// eslint-disable-next-line -- reason",
+    "// eslint-disable-next-line no-console",
+  ]) {
+    const line = `excel/src/functions.ts:1:${comment}`;
+    const result = gateProbe(line);
+    assert.equal(result.status, 1);
+    assert.ok(String(result.stdout).includes(line));
+  }
+  const valid = gateProbe(
+    "excel/src/functions.ts:1:// eslint-disable-next-line no-console -- explanation",
+  );
+  assert.equal(valid.status, 0, String(valid.stderr));
 });
