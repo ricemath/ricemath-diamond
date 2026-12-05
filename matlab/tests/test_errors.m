@@ -43,9 +43,9 @@ end
 %!   assert(err.code, err.status);
 %!   assert(err.kind_name, 'invalid_input');
 %!   assert(err.field, 'b');
-%!   assert(err.reason, 'must have length 3');
+%!   assert(err.reason, 'has the wrong length');
 %!   assert(err.set, 0);
-%!   assert(err.message, 'invalid input b: must have length 3');
+%!   assert(err.message, 'invalid input b: has the wrong length');
 %!   caught = false;
 %!   try
 %!     ricemath.diamond.qubit_ptm_diamond(precision{1}([0 0 0]), precision{1}([]));
