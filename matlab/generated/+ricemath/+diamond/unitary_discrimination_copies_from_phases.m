@@ -1,4 +1,4 @@
-function out = unitary_discrimination_copies_from_phases(prior, phases, copies)
+function varargout = unitary_discrimination_copies_from_phases(prior, phases, copies)
 %UNITARY_DISCRIMINATION_COPIES_FROM_PHASES  Call rm_diamond_unitary_discrimination_copies_from_phases of the C library, with broadcast.
 %   out = ricemath.diamond.unitary_discrimination_copies_from_phases(prior, phases, copies)
 %
@@ -15,9 +15,9 @@ function out = unitary_discrimination_copies_from_phases(prior, phases, copies)
 %     out  column vector; complex buffers interleaved re, im
 %
 %   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has
-%   the field and the reason of the C error detail.
+%   the Rust Display text. [out, err] returns [] and the C detail on failure.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-out = ricemath_diamond_call('unitary_discrimination_copies_from_phases', prior, phases, copies);
+[varargout{1:max(1, nargout)}] = ricemath_diamond_call('unitary_discrimination_copies_from_phases', prior, phases, copies);
 end

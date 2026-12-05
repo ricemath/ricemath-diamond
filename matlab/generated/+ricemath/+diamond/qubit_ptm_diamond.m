@@ -1,4 +1,4 @@
-function out = qubit_ptm_diamond(a, b)
+function varargout = qubit_ptm_diamond(a, b)
 %QUBIT_PTM_DIAMOND  Call rm_diamond_qubit_ptm_diamond of the C library, with broadcast.
 %   out = ricemath.diamond.qubit_ptm_diamond(a, b)
 %
@@ -14,9 +14,9 @@ function out = qubit_ptm_diamond(a, b)
 %     out  column vector; complex buffers interleaved re, im
 %
 %   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has
-%   the field and the reason of the C error detail.
+%   the Rust Display text. [out, err] returns [] and the C detail on failure.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-out = ricemath_diamond_call('qubit_ptm_diamond', a, b);
+[varargout{1:max(1, nargout)}] = ricemath_diamond_call('qubit_ptm_diamond', a, b);
 end

@@ -1,4 +1,4 @@
-function out = schatten_norm(d, a, p)
+function varargout = schatten_norm(d, a, p)
 %SCHATTEN_NORM  Call rm_diamond_schatten_norm of the C library, with broadcast.
 %   out = ricemath.diamond.schatten_norm(d, a, p)
 %
@@ -15,9 +15,9 @@ function out = schatten_norm(d, a, p)
 %     out  column vector; complex buffers interleaved re, im
 %
 %   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has
-%   the field and the reason of the C error detail.
+%   the Rust Display text. [out, err] returns [] and the C detail on failure.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-out = ricemath_diamond_call('schatten_norm', d, a, p);
+[varargout{1:max(1, nargout)}] = ricemath_diamond_call('schatten_norm', d, a, p);
 end

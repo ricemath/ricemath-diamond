@@ -4,11 +4,11 @@ typedef struct rm_mex_entry {
     const char *name;
     size_t nargs;
     const char *kinds;
-    mxArray *(*slice)(const mxArray *const *args, int single);
+    mxArray *(*slice)(const mxArray *const *args, int single, mxArray **err);
     int32_t (*call)(const double *a, int single, double *out,
                     rm_diamond_error_detail *det);
 } rm_mex_entry;
-static mxArray *slice_average_gate_fidelity(const mxArray *const *args, int single)
+static mxArray *slice_average_gate_fidelity(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -22,7 +22,7 @@ static mxArray *slice_average_gate_fidelity(const mxArray *const *args, int sing
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_average_gate_fidelity_f32(d, j, j_count, &out, &det);
     mxFree(j);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -39,14 +39,14 @@ static mxArray *slice_average_gate_fidelity(const mxArray *const *args, int sing
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_average_gate_fidelity(d, j, j_count, &out, &det);
     mxFree(j);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_choi_from_kraus(const mxArray *const *args, int single)
+static mxArray *slice_choi_from_kraus(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d_in = (size_t)element(args[0], 0U);
@@ -64,7 +64,7 @@ static mxArray *slice_choi_from_kraus(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_choi_from_kraus_f32(d_in, d_out, kraus, kraus_count, out, out_count, &det);
     mxFree(kraus);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
@@ -88,7 +88,7 @@ static mxArray *slice_choi_from_kraus(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_choi_from_kraus(d_in, d_out, kraus, kraus_count, out, out_count, &det);
     mxFree(kraus);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
@@ -98,7 +98,7 @@ static mxArray *slice_choi_from_kraus(const mxArray *const *args, int single)
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_choi_of_unitary(const mxArray *const *args, int single)
+static mxArray *slice_choi_of_unitary(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -114,7 +114,7 @@ static mxArray *slice_choi_of_unitary(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_choi_of_unitary_f32(d, u, u_count, out, out_count, &det);
     mxFree(u);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
@@ -136,7 +136,7 @@ static mxArray *slice_choi_of_unitary(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_choi_of_unitary(d, u, u_count, out, out_count, &det);
     mxFree(u);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
@@ -146,7 +146,7 @@ static mxArray *slice_choi_of_unitary(const mxArray *const *args, int single)
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_choi_output_trace(const mxArray *const *args, int single)
+static mxArray *slice_choi_output_trace(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d_in = (size_t)element(args[0], 0U);
@@ -163,7 +163,7 @@ static mxArray *slice_choi_output_trace(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_choi_output_trace_f32(d_in, d_out, j, j_count, out, out_count, &det);
     mxFree(j);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
@@ -186,7 +186,7 @@ static mxArray *slice_choi_output_trace(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_choi_output_trace(d_in, d_out, j, j_count, out, out_count, &det);
     mxFree(j);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
@@ -196,7 +196,7 @@ static mxArray *slice_choi_output_trace(const mxArray *const *args, int single)
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_copies_for_perfect_discrimination(const mxArray *const *args, int single)
+static mxArray *slice_copies_for_perfect_discrimination(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t phases_count = mxGetNumberOfElements(args[0]) / 1U;
@@ -208,7 +208,7 @@ static mxArray *slice_copies_for_perfect_discrimination(const mxArray *const *ar
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_copies_for_perfect_discrimination_f32(phases, phases_count, &out, &det);
     mxFree(phases);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -223,7 +223,7 @@ static mxArray *slice_copies_for_perfect_discrimination(const mxArray *const *ar
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_copies_for_perfect_discrimination(phases, phases_count, &out, &det);
     mxFree(phases);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
@@ -263,7 +263,7 @@ static int32_t call_depolarizing_discrimination(const double *a, int single, dou
     }
     return rm_diamond_depolarizing_discrimination(a[0], (size_t)a[1], a[2], a[3], out, det);
 }
-static mxArray *slice_diamond_bounds(const mxArray *const *args, int single)
+static mxArray *slice_diamond_bounds(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d_in = (size_t)element(args[0], 0U);
@@ -278,7 +278,7 @@ static mxArray *slice_diamond_bounds(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_diamond_bounds_f32(d_in, d_out, j, j_count, &out, &det);
     mxFree(j);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out.lower;
@@ -297,7 +297,7 @@ static mxArray *slice_diamond_bounds(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_diamond_bounds(d_in, d_out, j, j_count, &out, &det);
     mxFree(j);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out.lower;
@@ -305,7 +305,7 @@ static mxArray *slice_diamond_bounds(const mxArray *const *args, int single)
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_diamond_distance_bounds(const mxArray *const *args, int single)
+static mxArray *slice_diamond_distance_bounds(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d_in = (size_t)element(args[0], 0U);
@@ -327,7 +327,7 @@ static mxArray *slice_diamond_distance_bounds(const mxArray *const *args, int si
     const int32_t code = rm_diamond_diamond_distance_bounds_f32(d_in, d_out, j1, j1_count, j2, j2_count, &out, &det);
     mxFree(j1);
     mxFree(j2);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out.lower;
@@ -353,7 +353,7 @@ static mxArray *slice_diamond_distance_bounds(const mxArray *const *args, int si
     const int32_t code = rm_diamond_diamond_distance_bounds(d_in, d_out, j1, j1_count, j2, j2_count, &out, &det);
     mxFree(j1);
     mxFree(j2);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out.lower;
@@ -361,7 +361,7 @@ static mxArray *slice_diamond_distance_bounds(const mxArray *const *args, int si
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_diamond_lower_at(const mxArray *const *args, int single)
+static mxArray *slice_diamond_lower_at(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d_in = (size_t)element(args[0], 0U);
@@ -383,7 +383,7 @@ static mxArray *slice_diamond_lower_at(const mxArray *const *args, int single)
     const int32_t code = rm_diamond_diamond_lower_at_f32(d_in, d_out, j, j_count, sigma, sigma_count, &out, &det);
     mxFree(j);
     mxFree(sigma);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -408,14 +408,14 @@ static mxArray *slice_diamond_lower_at(const mxArray *const *args, int single)
     const int32_t code = rm_diamond_diamond_lower_at(d_in, d_out, j, j_count, sigma, sigma_count, &out, &det);
     mxFree(j);
     mxFree(sigma);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_diamond_lower_product(const mxArray *const *args, int single)
+static mxArray *slice_diamond_lower_product(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d_in = (size_t)element(args[0], 0U);
@@ -437,7 +437,7 @@ static mxArray *slice_diamond_lower_product(const mxArray *const *args, int sing
     const int32_t code = rm_diamond_diamond_lower_product_f32(d_in, d_out, j, j_count, ket, ket_count, &out, &det);
     mxFree(j);
     mxFree(ket);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -462,14 +462,14 @@ static mxArray *slice_diamond_lower_product(const mxArray *const *args, int sing
     const int32_t code = rm_diamond_diamond_lower_product(d_in, d_out, j, j_count, ket, ket_count, &out, &det);
     mxFree(j);
     mxFree(ket);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_helstrom_success(const mxArray *const *args, int single)
+static mxArray *slice_helstrom_success(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -491,7 +491,7 @@ static mxArray *slice_helstrom_success(const mxArray *const *args, int single)
     const int32_t code = rm_diamond_helstrom_success_f32(d, prior, rho, rho_count, sigma, sigma_count, &out, &det);
     mxFree(rho);
     mxFree(sigma);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -516,14 +516,14 @@ static mxArray *slice_helstrom_success(const mxArray *const *args, int single)
     const int32_t code = rm_diamond_helstrom_success(d, prior, rho, rho_count, sigma, sigma_count, &out, &det);
     mxFree(rho);
     mxFree(sigma);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_hermitian_eigen(const mxArray *const *args, int single)
+static mxArray *slice_hermitian_eigen(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -541,7 +541,7 @@ static mxArray *slice_hermitian_eigen(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_hermitian_eigen_f32(d, a, a_count, values, values_count, vectors, vectors_count, &det);
     mxFree(a);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < values_count; k++) {
@@ -568,7 +568,7 @@ static mxArray *slice_hermitian_eigen(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_hermitian_eigen(d, a, a_count, values, values_count, vectors, vectors_count, &det);
     mxFree(a);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < values_count; k++) {
@@ -581,7 +581,7 @@ static mxArray *slice_hermitian_eigen(const mxArray *const *args, int single)
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_hermitian_eigenvalues(const mxArray *const *args, int single)
+static mxArray *slice_hermitian_eigenvalues(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -597,7 +597,7 @@ static mxArray *slice_hermitian_eigenvalues(const mxArray *const *args, int sing
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_hermitian_eigenvalues_f32(d, a, a_count, values, values_count, &det);
     mxFree(a);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < values_count; k++) {
@@ -618,7 +618,7 @@ static mxArray *slice_hermitian_eigenvalues(const mxArray *const *args, int sing
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_hermitian_eigenvalues(d, a, a_count, values, values_count, &det);
     mxFree(a);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < values_count; k++) {
@@ -627,7 +627,7 @@ static mxArray *slice_hermitian_eigenvalues(const mxArray *const *args, int sing
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_operator_norm(const mxArray *const *args, int single)
+static mxArray *slice_operator_norm(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -641,7 +641,7 @@ static mxArray *slice_operator_norm(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_operator_norm_f32(d, a, a_count, &out, &det);
     mxFree(a);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -658,14 +658,14 @@ static mxArray *slice_operator_norm(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_operator_norm(d, a, a_count, &out, &det);
     mxFree(a);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_pauli_channel_diamond(const mxArray *const *args, int single)
+static mxArray *slice_pauli_channel_diamond(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t n = (size_t)element(args[0], 0U);
@@ -684,7 +684,7 @@ static mxArray *slice_pauli_channel_diamond(const mxArray *const *args, int sing
     const int32_t code = rm_diamond_pauli_channel_diamond_f32(n, p, p_count, q, q_count, &out, &det);
     mxFree(p);
     mxFree(q);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -706,14 +706,14 @@ static mxArray *slice_pauli_channel_diamond(const mxArray *const *args, int sing
     const int32_t code = rm_diamond_pauli_channel_diamond(n, p, p_count, q, q_count, &out, &det);
     mxFree(p);
     mxFree(q);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_pauli_channel_discrimination(const mxArray *const *args, int single)
+static mxArray *slice_pauli_channel_discrimination(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const float prior = (float)element(args[0], 0U);
@@ -733,7 +733,7 @@ static mxArray *slice_pauli_channel_discrimination(const mxArray *const *args, i
     const int32_t code = rm_diamond_pauli_channel_discrimination_f32(prior, n, p, p_count, q, q_count, &out, &det);
     mxFree(p);
     mxFree(q);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -756,14 +756,14 @@ static mxArray *slice_pauli_channel_discrimination(const mxArray *const *args, i
     const int32_t code = rm_diamond_pauli_channel_discrimination(prior, n, p, p_count, q, q_count, &out, &det);
     mxFree(p);
     mxFree(q);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_pauli_diagonal_diamond(const mxArray *const *args, int single)
+static mxArray *slice_pauli_diagonal_diamond(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t n = (size_t)element(args[0], 0U);
@@ -776,7 +776,7 @@ static mxArray *slice_pauli_diagonal_diamond(const mxArray *const *args, int sin
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_pauli_diagonal_diamond_f32(n, c, c_count, &out, &det);
     mxFree(c);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -792,14 +792,14 @@ static mxArray *slice_pauli_diagonal_diamond(const mxArray *const *args, int sin
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_pauli_diagonal_diamond(n, c, c_count, &out, &det);
     mxFree(c);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_pauli_transfer_matrix(const mxArray *const *args, int single)
+static mxArray *slice_pauli_transfer_matrix(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t n = (size_t)element(args[0], 0U);
@@ -815,7 +815,7 @@ static mxArray *slice_pauli_transfer_matrix(const mxArray *const *args, int sing
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_pauli_transfer_matrix_f32(n, j, j_count, out, out_count, &det);
     mxFree(j);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
@@ -836,7 +836,7 @@ static mxArray *slice_pauli_transfer_matrix(const mxArray *const *args, int sing
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_pauli_transfer_matrix(n, j, j_count, out, out_count, &det);
     mxFree(j);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
@@ -845,7 +845,7 @@ static mxArray *slice_pauli_transfer_matrix(const mxArray *const *args, int sing
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_pauli_twirl(const mxArray *const *args, int single)
+static mxArray *slice_pauli_twirl(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t n = (size_t)element(args[0], 0U);
@@ -861,7 +861,7 @@ static mxArray *slice_pauli_twirl(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_pauli_twirl_f32(n, j, j_count, out, out_count, &det);
     mxFree(j);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
@@ -882,7 +882,7 @@ static mxArray *slice_pauli_twirl(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_pauli_twirl(n, j, j_count, out, out_count, &det);
     mxFree(j);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
@@ -891,7 +891,7 @@ static mxArray *slice_pauli_twirl(const mxArray *const *args, int single)
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_process_fidelity(const mxArray *const *args, int single)
+static mxArray *slice_process_fidelity(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -905,7 +905,7 @@ static mxArray *slice_process_fidelity(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_process_fidelity_f32(d, j, j_count, &out, &det);
     mxFree(j);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -922,14 +922,14 @@ static mxArray *slice_process_fidelity(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_process_fidelity(d, j, j_count, &out, &det);
     mxFree(j);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_psd_sqrt(const mxArray *const *args, int single)
+static mxArray *slice_psd_sqrt(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -945,7 +945,7 @@ static mxArray *slice_psd_sqrt(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_psd_sqrt_f32(d, a, a_count, out, out_count, &det);
     mxFree(a);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
@@ -967,7 +967,7 @@ static mxArray *slice_psd_sqrt(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_psd_sqrt(d, a, a_count, out, out_count, &det);
     mxFree(a);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
@@ -977,7 +977,7 @@ static mxArray *slice_psd_sqrt(const mxArray *const *args, int single)
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_qubit_ptm_diamond(const mxArray *const *args, int single)
+static mxArray *slice_qubit_ptm_diamond(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t a_count = mxGetNumberOfElements(args[0]) / 1U;
@@ -995,7 +995,7 @@ static mxArray *slice_qubit_ptm_diamond(const mxArray *const *args, int single)
     const int32_t code = rm_diamond_qubit_ptm_diamond_f32(a, a_count, b, b_count, &out, &det);
     mxFree(a);
     mxFree(b);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -1016,14 +1016,14 @@ static mxArray *slice_qubit_ptm_diamond(const mxArray *const *args, int single)
     const int32_t code = rm_diamond_qubit_ptm_diamond(a, a_count, b, b_count, &out, &det);
     mxFree(a);
     mxFree(b);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_qubit_ptm_discrimination(const mxArray *const *args, int single)
+static mxArray *slice_qubit_ptm_discrimination(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const float prior = (float)element(args[0], 0U);
@@ -1042,7 +1042,7 @@ static mxArray *slice_qubit_ptm_discrimination(const mxArray *const *args, int s
     const int32_t code = rm_diamond_qubit_ptm_discrimination_f32(prior, a, a_count, b, b_count, &out, &det);
     mxFree(a);
     mxFree(b);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -1064,14 +1064,14 @@ static mxArray *slice_qubit_ptm_discrimination(const mxArray *const *args, int s
     const int32_t code = rm_diamond_qubit_ptm_discrimination(prior, a, a_count, b, b_count, &out, &det);
     mxFree(a);
     mxFree(b);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_schatten_norm(const mxArray *const *args, int single)
+static mxArray *slice_schatten_norm(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -1086,7 +1086,7 @@ static mxArray *slice_schatten_norm(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_schatten_norm_f32(d, a, a_count, p, &out, &det);
     mxFree(a);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -1104,14 +1104,14 @@ static mxArray *slice_schatten_norm(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_schatten_norm(d, a, a_count, p, &out, &det);
     mxFree(a);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_state_fidelity(const mxArray *const *args, int single)
+static mxArray *slice_state_fidelity(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -1132,7 +1132,7 @@ static mxArray *slice_state_fidelity(const mxArray *const *args, int single)
     const int32_t code = rm_diamond_state_fidelity_f32(d, rho, rho_count, sigma, sigma_count, &out, &det);
     mxFree(rho);
     mxFree(sigma);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -1156,14 +1156,14 @@ static mxArray *slice_state_fidelity(const mxArray *const *args, int single)
     const int32_t code = rm_diamond_state_fidelity(d, rho, rho_count, sigma, sigma_count, &out, &det);
     mxFree(rho);
     mxFree(sigma);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_trace_norm(const mxArray *const *args, int single)
+static mxArray *slice_trace_norm(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -1177,7 +1177,7 @@ static mxArray *slice_trace_norm(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_trace_norm_f32(d, a, a_count, &out, &det);
     mxFree(a);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -1194,14 +1194,14 @@ static mxArray *slice_trace_norm(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_trace_norm(d, a, a_count, &out, &det);
     mxFree(a);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_unitarity(const mxArray *const *args, int single)
+static mxArray *slice_unitarity(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t n = (size_t)element(args[0], 0U);
@@ -1215,7 +1215,7 @@ static mxArray *slice_unitarity(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_unitarity_f32(n, j, j_count, &out, &det);
     mxFree(j);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -1232,14 +1232,14 @@ static mxArray *slice_unitarity(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_unitarity(n, j, j_count, &out, &det);
     mxFree(j);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_unitary_diamond_copies_from_phases(const mxArray *const *args, int single)
+static mxArray *slice_unitary_diamond_copies_from_phases(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t phases_count = mxGetNumberOfElements(args[0]) / 1U;
@@ -1252,7 +1252,7 @@ static mxArray *slice_unitary_diamond_copies_from_phases(const mxArray *const *a
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_unitary_diamond_copies_from_phases_f32(phases, phases_count, copies, &out, &det);
     mxFree(phases);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -1268,14 +1268,14 @@ static mxArray *slice_unitary_diamond_copies_from_phases(const mxArray *const *a
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_unitary_diamond_copies_from_phases(phases, phases_count, copies, &out, &det);
     mxFree(phases);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_unitary_diamond_from_phases(const mxArray *const *args, int single)
+static mxArray *slice_unitary_diamond_from_phases(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t phases_count = mxGetNumberOfElements(args[0]) / 1U;
@@ -1287,7 +1287,7 @@ static mxArray *slice_unitary_diamond_from_phases(const mxArray *const *args, in
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_unitary_diamond_from_phases_f32(phases, phases_count, &out, &det);
     mxFree(phases);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -1302,14 +1302,14 @@ static mxArray *slice_unitary_diamond_from_phases(const mxArray *const *args, in
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_unitary_diamond_from_phases(phases, phases_count, &out, &det);
     mxFree(phases);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_unitary_diamond_qubit(const mxArray *const *args, int single)
+static mxArray *slice_unitary_diamond_qubit(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t u_count = mxGetNumberOfElements(args[0]) / 2U;
@@ -1329,7 +1329,7 @@ static mxArray *slice_unitary_diamond_qubit(const mxArray *const *args, int sing
     const int32_t code = rm_diamond_unitary_diamond_qubit_f32(u, u_count, v, v_count, &out, &det);
     mxFree(u);
     mxFree(v);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -1352,14 +1352,14 @@ static mxArray *slice_unitary_diamond_qubit(const mxArray *const *args, int sing
     const int32_t code = rm_diamond_unitary_diamond_qubit(u, u_count, v, v_count, &out, &det);
     mxFree(u);
     mxFree(v);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_unitary_discrimination_copies_from_phases(const mxArray *const *args, int single)
+static mxArray *slice_unitary_discrimination_copies_from_phases(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const float prior = (float)element(args[0], 0U);
@@ -1373,7 +1373,7 @@ static mxArray *slice_unitary_discrimination_copies_from_phases(const mxArray *c
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_unitary_discrimination_copies_from_phases_f32(prior, phases, phases_count, copies, &out, &det);
     mxFree(phases);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -1390,14 +1390,14 @@ static mxArray *slice_unitary_discrimination_copies_from_phases(const mxArray *c
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_unitary_discrimination_copies_from_phases(prior, phases, phases_count, copies, &out, &det);
     mxFree(phases);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_unitary_discrimination_from_phases(const mxArray *const *args, int single)
+static mxArray *slice_unitary_discrimination_from_phases(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const float prior = (float)element(args[0], 0U);
@@ -1410,7 +1410,7 @@ static mxArray *slice_unitary_discrimination_from_phases(const mxArray *const *a
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_unitary_discrimination_from_phases_f32(prior, phases, phases_count, &out, &det);
     mxFree(phases);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -1426,14 +1426,14 @@ static mxArray *slice_unitary_discrimination_from_phases(const mxArray *const *a
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_unitary_discrimination_from_phases(prior, phases, phases_count, &out, &det);
     mxFree(phases);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_unitary_discrimination_qubit(const mxArray *const *args, int single)
+static mxArray *slice_unitary_discrimination_qubit(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const float prior = (float)element(args[0], 0U);
@@ -1454,7 +1454,7 @@ static mxArray *slice_unitary_discrimination_qubit(const mxArray *const *args, i
     const int32_t code = rm_diamond_unitary_discrimination_qubit_f32(prior, u, u_count, v, v_count, &out, &det);
     mxFree(u);
     mxFree(v);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -1478,14 +1478,14 @@ static mxArray *slice_unitary_discrimination_qubit(const mxArray *const *args, i
     const int32_t code = rm_diamond_unitary_discrimination_qubit(prior, u, u_count, v, v_count, &out, &det);
     mxFree(u);
     mxFree(v);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_weyl_channel_choi(const mxArray *const *args, int single)
+static mxArray *slice_weyl_channel_choi(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -1500,7 +1500,7 @@ static mxArray *slice_weyl_channel_choi(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_weyl_channel_choi_f32(d, p, p_count, out, out_count, &det);
     mxFree(p);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
@@ -1521,7 +1521,7 @@ static mxArray *slice_weyl_channel_choi(const mxArray *const *args, int single)
     rm_diamond_error_detail det = {0};
     const int32_t code = rm_diamond_weyl_channel_choi(d, p, p_count, out, out_count, &det);
     mxFree(p);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     for (size_t k = 0; k < out_count; k++) {
@@ -1531,7 +1531,7 @@ static mxArray *slice_weyl_channel_choi(const mxArray *const *args, int single)
     return column_result(flat, used, single);
     }
 }
-static mxArray *slice_weyl_channel_diamond(const mxArray *const *args, int single)
+static mxArray *slice_weyl_channel_diamond(const mxArray *const *args, int single, mxArray **err)
 {
     if (single != 0) {
     const size_t d = (size_t)element(args[0], 0U);
@@ -1550,7 +1550,7 @@ static mxArray *slice_weyl_channel_diamond(const mxArray *const *args, int singl
     const int32_t code = rm_diamond_weyl_channel_diamond_f32(d, p, p_count, q, q_count, &out, &det);
     mxFree(p);
     mxFree(q);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = (double)out;
@@ -1572,7 +1572,7 @@ static mxArray *slice_weyl_channel_diamond(const mxArray *const *args, int singl
     const int32_t code = rm_diamond_weyl_channel_diamond(d, p, p_count, q, q_count, &out, &det);
     mxFree(p);
     mxFree(q);
-    check_error(code, &det);
+    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);
     double flat[528] = {0};
     size_t used = 0U;
     flat[used++] = out;
