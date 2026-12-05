@@ -6,3 +6,4 @@ Session restrictions prohibit external documentation access and reading home con
 Tests written first: five expected failures confirmed. Implemented metadata generator, XML checks, build and registration; focused tests now running.
 Focused tests passed before gate. Added real wasm startup and build artifact checks; correcting lint-required awaited tests and validating all resource origins.
 Gate reached Go lint, then failed because staticcheck cache was outside writable roots; rerun with XDG_CACHE_HOME under target. Excel lint passes.
+Gate rerun passes Go lint and race tests with writable cache; waiting for wasm and Excel checks. Build now fails explicitly when wasm is missing, per required-tool policy.
