@@ -36,11 +36,8 @@ await test("four functions return wrapper bits as columns", (): void => {
   ];
   for (const [actual, expected] of cases) {
     assert.deepEqual(
-      actual.map((row: number[]): number => {
-        assert.equal(row.length, 1);
-        return row[0]!;
-      }),
-      Array.from(expected),
+      actual,
+      Array.from(expected, (value: number): number[] => [value]),
     );
     assert.deepEqual(
       Buffer.from(new Float64Array(actual.flat()).buffer),
