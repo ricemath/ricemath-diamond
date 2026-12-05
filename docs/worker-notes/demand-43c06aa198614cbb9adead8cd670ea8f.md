@@ -12,3 +12,4 @@ Gate passed native replay, wasm bindings, C checks and Python checks; Go checks 
 First full gate stopped because staticcheck tried a read-only home cache. Rerunning with XDG_CACHE_HOME inside target; no source workaround is needed.
 The second gate uses a writable cache and is running. Scope check shows only the three Excel files and this required note; total additions stay below 400 lines.
 Writable-cache gate passed Go lint, race tests and cross builds; wasm replay matched all 1092 native rows. Perl checks are running.
+Final: all 17 bindings and replay helpers are complete; 10 Excel tests pass, with 343 bound f64 rows and 203 reported unbound rows. The writable-cache gate exited 0 and ended GATE GREEN; existing MATLAB steps emitted undefined-have messages and were not changed. No git writes were run; the launcher handles commits.
