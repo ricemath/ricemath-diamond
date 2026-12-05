@@ -6,3 +6,4 @@ Confirmed wasm ABI requires explicit slice lengths; replay will decode these int
 Replay tests are written before implementation; building native results and wasm for the red test.
 The red test failed on missing hermitian_eigen as intended. Added all 17 bindings with ABI lengths and documented output shapes; running focused checks.
 Focused Node tests pass: 343 bound f64 lines match native bits or mapped errors; 203 unbound lines are counted. Fixed strict lint findings and started the full gate.
+Strict tsc, eslint and prettier checks pass. Added integer edge cases; the full gate has passed Rust and shared lint checks and continues.
