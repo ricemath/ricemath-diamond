@@ -111,7 +111,8 @@ def input_lines(arg: str, ctype: str, index: int, real: str) -> list[str]:
 
 def output_lines(results: list) -> list[str]:
     """Flatten scalar, bounds and buffer outputs without changing precision."""
-    lines = ["    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);", "    double flat[528] = {0};",
+    lines = ["    if (check_error(code, &det, err)) return mxCreateDoubleMatrix(0, 0, mxREAL);",
+             "    double flat[528] = {0};",
              "    size_t used = 0U;"]
     for result in results:
         if isinstance(result, tuple):
