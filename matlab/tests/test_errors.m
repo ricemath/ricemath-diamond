@@ -35,6 +35,28 @@ end
 %!   assert(caught);
 %! end
 %!test
+%! % Given a bad second slice, the C status includes the first slice's length parameter.
+%! for precision = {@double, @single}
+%!   [r, err] = ricemath.diamond.qubit_ptm_diamond(precision{1}([0 0 0]), precision{1}([]));
+%!   assert(isempty(r));
+%!   assert(err.status, 769);
+%!   assert(err.code, err.status);
+%!   assert(err.kind_name, 'invalid_input');
+%!   assert(err.field, 'b');
+%!   assert(err.reason, 'must have length 3');
+%!   assert(err.set, 0);
+%!   assert(err.message, 'invalid input b: must have length 3');
+%!   caught = false;
+%!   try
+%!     ricemath.diamond.qubit_ptm_diamond(precision{1}([0 0 0]), precision{1}([]));
+%!   catch thrown
+%!     caught = true;
+%!     assert(thrown.identifier, 'ricemath:diamond:invalid_input');
+%!     assert(~isempty(strfind(thrown.message, err.message)));
+%!   end
+%!   assert(caught);
+%! end
+%!test
 %! [r, err] = ricemath.diamond.unitary_diamond_from_phases([]);
 %! assert(isempty(r));
 %! assert(err.field, 'phases');
