@@ -1,0 +1,987 @@
+{
+  "functions": [
+    {
+      "id": "AVERAGE_GATE_FIDELITY",
+      "name": "AVERAGE_GATE_FIDELITY",
+      "description": "Compute average channel fidelity against the identity.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "System dimension, integer 1..4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Dimensionless finite Hermitian d^4 complex entries, input-first row-major interleaved real/imaginary range; d=2^n for qubits. Channel trace is d; positivity and trace preservation are assumed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHOI_FROM_KRAUS",
+      "name": "CHOI_FROM_KRAUS",
+      "description": "Construct the dimensionless Choi matrix from Kraus operators.",
+      "parameters": [
+        {
+          "name": "d_in",
+          "description": "Input dimension, integer 1..16; d_in*d_out at most 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_out",
+          "description": "Output dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kraus",
+          "description": "Dimensionless finite complex operators, nonempty blocks of d_out*d_in entries; row-major range with interleaved real and imaginary numbers.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHOI_OF_UNITARY",
+      "name": "CHOI_OF_UNITARY",
+      "description": "Construct the dimensionless Choi matrix of a unitary channel.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, integer 1..16 with d*d at most 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u",
+          "description": "Dimensionless finite unitary d*d complex entries, row-major range; interleaved real and imaginary numbers, unitarity tolerance 2^-12.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHOI_OUTPUT_TRACE",
+      "name": "CHOI_OUTPUT_TRACE",
+      "description": "Trace out the output of a dimensionless Choi matrix.",
+      "parameters": [
+        {
+          "name": "d_in",
+          "description": "Input dimension, integer 1..16; d_in*d_out at most 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_out",
+          "description": "Output dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Dimensionless finite (d_in*d_out)^2 complex entries, input-first row-major range; interleaved real and imaginary numbers, Hermiticity not required.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COPIES_FOR_PERFECT_DISCRIMINATION",
+      "name": "COPIES_FOR_PERFECT_DISCRIMINATION",
+      "description": "Find the smallest parallel-use count for perfect discrimination.",
+      "parameters": [
+        {
+          "name": "phases",
+          "description": "Range of 1..16 finite relative eigenphases in radians, any order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DEPHASING_DIAMOND",
+      "name": "DEPHASING_DIAMOND",
+      "description": "Compute exact distance of maps mixing toward diag(rho).",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Finite dimensionless mixing weight; signed values accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Finite dimensionless mixing weight; signed values accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DEPOLARIZING_DIAMOND",
+      "name": "DEPOLARIZING_DIAMOND",
+      "description": "Compute exact distance of depolarizing maps toward I/d.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Finite dimensionless mixing weight; signed values accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Finite dimensionless mixing weight; signed values accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DEPOLARIZING_DISCRIMINATION",
+      "name": "DEPOLARIZING_DISCRIMINATION",
+      "description": "Compute optimal depolarizing-channel discrimination success.",
+      "parameters": [
+        {
+          "name": "prior",
+          "description": "Dimensionless finite prior in [0,1] for the first channel.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "System dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Dimensionless finite mixing probability in [0,1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Dimensionless finite mixing probability in [0,1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIAMOND_BOUNDS",
+      "name": "DIAMOND_BOUNDS",
+      "description": "Bound the diamond norm of a Hermiticity-preserving map.",
+      "parameters": [
+        {
+          "name": "d_in",
+          "description": "Input dimension, integer 1..16; d_in*d_out at most 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_out",
+          "description": "Output dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Finite Hermitian (d_in*d_out)^2 complex entries, input-first interleaved range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIAMOND_DISTANCE_BOUNDS",
+      "name": "DIAMOND_DISTANCE_BOUNDS",
+      "description": "Bound the diamond distance between two maps.",
+      "parameters": [
+        {
+          "name": "d_in",
+          "description": "Input dimension, integer 1..16; d_in*d_out at most 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_out",
+          "description": "Output dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j1",
+          "description": "Finite Hermitian (d_in*d_out)^2 complex entries, input-first interleaved range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "j2",
+          "description": "Finite Hermitian (d_in*d_out)^2 complex entries, input-first interleaved range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIAMOND_LOWER_AT",
+      "name": "DIAMOND_LOWER_AT",
+      "description": "Evaluate a diamond-norm lower bound at a stated input.",
+      "parameters": [
+        {
+          "name": "d_in",
+          "description": "Input dimension, integer 1..16; d_in*d_out at most 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_out",
+          "description": "Output dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Finite Hermitian (d_in*d_out)^2 complex Choi entries, input-first row-major interleaved real/imaginary range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Dimensionless d_in^2 finite Hermitian complex entries, interleaved range; trace 1 within 2^-12, eigenvalues at least -8*d_in*eps*max|lambda|.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIAMOND_LOWER_PRODUCT",
+      "name": "DIAMOND_LOWER_PRODUCT",
+      "description": "Evaluate a diamond-norm lower bound at a stated input.",
+      "parameters": [
+        {
+          "name": "d_in",
+          "description": "Input dimension, integer 1..16; d_in*d_out at most 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_out",
+          "description": "Output dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Finite Hermitian (d_in*d_out)^2 complex Choi entries, input-first row-major interleaved real/imaginary range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ket",
+          "description": "Dimensionless d_in finite complex entries, interleaved range; squared norm 1 within 2^-12.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HELSTROM_SUCCESS",
+      "name": "HELSTROM_SUCCESS",
+      "description": "Compute optimal binary state discrimination success.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "prior",
+          "description": "Dimensionless prior for rho, finite in [0,1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Finite Hermitian d*d dimensionless complex entries, row-major interleaved range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Finite Hermitian d*d dimensionless complex entries, row-major interleaved range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HERMITIAN_EIGEN",
+      "name": "HERMITIAN_EIGEN",
+      "description": "Compute Hermitian eigenvalues and eigenvectors.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Finite Hermitian d*d complex entries, row-major interleaved real/imaginary range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HERMITIAN_EIGENVALUES",
+      "name": "HERMITIAN_EIGENVALUES",
+      "description": "Return the ascending eigenvalues of a Hermitian matrix.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Finite Hermitian d*d complex entries, row-major range of interleaved real and imaginary numbers; only the lower triangle and real diagonal are used after validation.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OPERATOR_NORM",
+      "name": "OPERATOR_NORM",
+      "description": "Return the largest absolute Hermitian eigenvalue.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Finite Hermitian d*d complex entries, row-major interleaved real/imaginary range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PAULI_CHANNEL_DIAMOND",
+      "name": "PAULI_CHANNEL_DIAMOND",
+      "description": "Compute exact diamond distance between Pauli channels.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1..4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "4^n Dimensionless probabilities in [0,1]; normalized sum is a precondition. Base-4 I,X,Y,Z; first qubit most significant.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "4^n Dimensionless probabilities in [0,1]; normalized sum is a precondition. Same Pauli order as p.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PAULI_CHANNEL_DISCRIMINATION",
+      "name": "PAULI_CHANNEL_DISCRIMINATION",
+      "description": "Compute optimal Pauli-channel discrimination success.",
+      "parameters": [
+        {
+          "name": "prior",
+          "description": "Dimensionless finite prior in [0,1] for the first channel.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1..4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Range of 4^n dimensionless probabilities in [0,1], normalized sum assumed; base-4 I,X,Y,Z, first qubit most significant.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Range of 4^n dimensionless probabilities in [0,1], normalized sum assumed; base-4 I,X,Y,Z, first qubit most significant.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PAULI_DIAGONAL_DIAMOND",
+      "name": "PAULI_DIAGONAL_DIAMOND",
+      "description": "Compute the exact diamond norm of a Pauli-diagonal map.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1..4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "4^n finite dimensionless signed coefficients, base-4 I,X,Y,Z; first qubit most significant.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PAULI_TRANSFER_MATRIX",
+      "name": "PAULI_TRANSFER_MATRIX",
+      "description": "Compute the full real Pauli transfer matrix.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1..2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Dimensionless finite Hermitian d^4 complex entries, input-first row-major interleaved real/imaginary range; d=2^n for qubits. Channel trace is d; positivity and trace preservation are assumed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PAULI_TWIRL",
+      "name": "PAULI_TWIRL",
+      "description": "Compute Pauli probabilities after twirling a channel.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1..2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Finite Hermitian 16^n complex entries, input-first interleaved range; trace 2^n for channels.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PROCESS_FIDELITY",
+      "name": "PROCESS_FIDELITY",
+      "description": "Compute process fidelity against the identity.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "System dimension, integer 1..4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Dimensionless finite Hermitian d^4 complex entries, input-first row-major interleaved real/imaginary range; d=2^n for qubits. Channel trace is d; positivity and trace preservation are assumed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PSD_SQRT",
+      "name": "PSD_SQRT",
+      "description": "Compute a positive semidefinite matrix square root.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Finite Hermitian d*d complex entries, row-major interleaved real/imaginary range. Eigenvalues below -8*d*eps*max|lambda| fail.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "QUBIT_PTM_DIAMOND",
+      "name": "QUBIT_PTM_DIAMOND",
+      "description": "Compute exact distance from qubit Pauli transfer diagonals.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Three finite dimensionless values in X,Y,Z order; positivity is not checked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Three finite dimensionless values in X,Y,Z order; positivity is not checked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "QUBIT_PTM_DISCRIMINATION",
+      "name": "QUBIT_PTM_DISCRIMINATION",
+      "description": "Compute discrimination success from qubit Pauli transfer diagonals.",
+      "parameters": [
+        {
+          "name": "prior",
+          "description": "Dimensionless finite prior in [0,1] for the first channel.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Three finite dimensionless diagonal values in X,Y,Z order; complete positivity is assumed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Three finite dimensionless diagonal values in X,Y,Z order; complete positivity is assumed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SCHATTEN_NORM",
+      "name": "SCHATTEN_NORM",
+      "description": "Compute the Schatten p-norm of a Hermitian matrix.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Finite Hermitian d*d complex entries, row-major interleaved real/imaginary range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Dimensionless exponent, finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STATE_FIDELITY",
+      "name": "STATE_FIDELITY",
+      "description": "Compute squared fidelity between density matrices.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Finite Hermitian d*d dimensionless complex entries, row-major interleaved range. Positive semidefinite; trace within 1/4096 of 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Finite Hermitian d*d dimensionless complex entries, row-major interleaved range. Positive semidefinite; trace within 1/4096 of 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRACE_NORM",
+      "name": "TRACE_NORM",
+      "description": "Sum the absolute Hermitian eigenvalues.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Finite Hermitian d*d complex entries, row-major interleaved real/imaginary range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNITARITY",
+      "name": "UNITARITY",
+      "description": "Compute channel unitarity from its Pauli transfer matrix.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1..2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Dimensionless finite Hermitian d^4 complex entries, input-first row-major interleaved real/imaginary range; d=2^n for qubits. Channel trace is d; positivity and trace preservation are assumed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNITARY_DIAMOND_COPIES_FROM_PHASES",
+      "name": "UNITARY_DIAMOND_COPIES_FROM_PHASES",
+      "description": "Compute exact diamond distance with parallel channel uses.",
+      "parameters": [
+        {
+          "name": "phases",
+          "description": "Range of 1..16 finite relative eigenphases in radians, any order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "copies",
+          "description": "Positive integer channel-use count, 1..16777216 (wrapper limit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNITARY_DIAMOND_FROM_PHASES",
+      "name": "UNITARY_DIAMOND_FROM_PHASES",
+      "description": "Compute exact unitary-channel diamond distance.",
+      "parameters": [
+        {
+          "name": "phases",
+          "description": "Range of 1..16 finite relative eigenphases in radians, any order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNITARY_DIAMOND_QUBIT",
+      "name": "UNITARY_DIAMOND_QUBIT",
+      "description": "Compute exact diamond distance between qubit unitary channels.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Four finite dimensionless complex entries, row-major interleaved real/imaginary range; unitary within 2^-12.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "Four finite dimensionless complex entries, row-major interleaved real/imaginary range; unitary within 2^-12.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNITARY_DISCRIMINATION_COPIES_FROM_PHASES",
+      "name": "UNITARY_DISCRIMINATION_COPIES_FROM_PHASES",
+      "description": "Compute discrimination success with parallel channel uses.",
+      "parameters": [
+        {
+          "name": "prior",
+          "description": "Dimensionless finite prior in [0,1] for the first channel.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "Range of 1..16 finite relative eigenphases in radians, any order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "copies",
+          "description": "Positive integer channel-use count, 1..16777216 (wrapper limit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNITARY_DISCRIMINATION_FROM_PHASES",
+      "name": "UNITARY_DISCRIMINATION_FROM_PHASES",
+      "description": "Compute optimal unitary-channel discrimination success.",
+      "parameters": [
+        {
+          "name": "prior",
+          "description": "Dimensionless finite prior in [0,1] for the first channel.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "Range of 1..16 finite relative eigenphases in radians, any order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNITARY_DISCRIMINATION_QUBIT",
+      "name": "UNITARY_DISCRIMINATION_QUBIT",
+      "description": "Compute optimal qubit unitary-channel discrimination success.",
+      "parameters": [
+        {
+          "name": "prior",
+          "description": "Dimensionless finite prior in [0,1] for the first channel.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u",
+          "description": "Four finite dimensionless complex entries, row-major interleaved real/imaginary range; unitary within 2^-12.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "Four finite dimensionless complex entries, row-major interleaved real/imaginary range; unitary within 2^-12.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WEYL_CHANNEL_CHOI",
+      "name": "WEYL_CHANNEL_CHOI",
+      "description": "Construct the input-first Choi matrix of a Weyl map.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, integer 1..4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "d*d finite dimensionless weights in [0,1], Weyl index x*d+z.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WEYL_CHANNEL_DIAMOND",
+      "name": "WEYL_CHANNEL_DIAMOND",
+      "description": "Compute exact distance between Weyl channels.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, integer 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "d*d Dimensionless probabilities in [0,1]; normalized sum is a precondition. Weyl index x*d+z.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "d*d Dimensionless probabilities in [0,1]; normalized sum is a precondition. Weyl index x*d+z.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
