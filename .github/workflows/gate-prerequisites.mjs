@@ -152,12 +152,28 @@ for (const [name, line] of [
   });
 }
 
-test('Given tools/gate.sh, when it is read, then tool skips are gone and file guards remain', () => {
-  const skips = gateText.split('\n').filter((line) => line.includes('SKIPPED'));
+test('Given tools/gate.sh, when it is read, then only specified Excel tool skips and file guards remain', () => {
+  const excelStart = gateText.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:');
+  assert.notEqual(excelStart, -1, 'Excel steps follow the mandatory gate steps');
+  const skips = gateText.slice(0, excelStart).split('\n').filter((line) => line.includes('SKIPPED'));
   assert.deepEqual(
     skips.map((line) => line.match(/SKIPPED: [^"]+/)[0]),
     ['SKIPPED: no C files', 'SKIPPED: no JavaScript files'],
   );
+  const excelSkips = gateText.slice(excelStart).split('\n').filter((line) => line.includes('SKIPPED'));
+  assert.deepEqual(excelSkips.map((line) => line.match(/SKIPPED: [^"]+/)[0]), [
+    'SKIPPED: node',
+    'SKIPPED: excel/tools/addin.mjs',
+    'SKIPPED: @types/node',
+    'SKIPPED: tsc',
+    'SKIPPED: eslint/typescript-eslint',
+    'SKIPPED: prettier',
+    'SKIPPED: node',
+    'SKIPPED: excel/manifest.xml',
+    'SKIPPED: node or wasm target',
+    'SKIPPED: node or tsc',
+    'SKIPPED: excel/tools/addin.mjs',
+  ]);
   assert.equal(/\bhave_go\b|\bhave\(\)/.test(gateText), false);
   assert.equal(gateText.includes('CGO_ENABLED=0 go test'), false);
   assert.equal(gateText.includes('rustup target list | grep'), false);
