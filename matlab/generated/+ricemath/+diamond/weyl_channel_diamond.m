@@ -1,4 +1,4 @@
-function out = weyl_channel_diamond(d, p, q)
+function varargout = weyl_channel_diamond(d, p, q)
 %WEYL_CHANNEL_DIAMOND  Call rm_diamond_weyl_channel_diamond of the C library, with broadcast.
 %   out = ricemath.diamond.weyl_channel_diamond(d, p, q)
 %
@@ -15,9 +15,9 @@ function out = weyl_channel_diamond(d, p, q)
 %     out  column vector; complex buffers interleaved re, im
 %
 %   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has
-%   the field and the reason of the C error detail.
+%   the Rust Display text. [out, err] returns [] and the C detail on failure.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-out = ricemath_diamond_call('weyl_channel_diamond', d, p, q);
+[varargout{1:max(1, nargout)}] = ricemath_diamond_call('weyl_channel_diamond', d, p, q);
 end

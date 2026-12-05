@@ -1,4 +1,4 @@
-function out = choi_from_kraus(d_in, d_out, kraus)
+function varargout = choi_from_kraus(d_in, d_out, kraus)
 %CHOI_FROM_KRAUS  Call rm_diamond_choi_from_kraus of the C library, with broadcast.
 %   out = ricemath.diamond.choi_from_kraus(d_in, d_out, kraus)
 %
@@ -15,9 +15,9 @@ function out = choi_from_kraus(d_in, d_out, kraus)
 %     out  column vector; complex buffers interleaved re, im
 %
 %   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has
-%   the field and the reason of the C error detail.
+%   the Rust Display text. [out, err] returns [] and the C detail on failure.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-out = ricemath_diamond_call('choi_from_kraus', d_in, d_out, kraus);
+[varargout{1:max(1, nargout)}] = ricemath_diamond_call('choi_from_kraus', d_in, d_out, kraus);
 end

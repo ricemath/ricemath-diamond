@@ -1,4 +1,4 @@
-function out = pauli_twirl(n, j)
+function varargout = pauli_twirl(n, j)
 %PAULI_TWIRL  Call rm_diamond_pauli_twirl of the C library, with broadcast.
 %   out = ricemath.diamond.pauli_twirl(n, j)
 %
@@ -14,9 +14,9 @@ function out = pauli_twirl(n, j)
 %     out  column vector; complex buffers interleaved re, im
 %
 %   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has
-%   the field and the reason of the C error detail.
+%   the Rust Display text. [out, err] returns [] and the C detail on failure.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-out = ricemath_diamond_call('pauli_twirl', n, j);
+[varargout{1:max(1, nargout)}] = ricemath_diamond_call('pauli_twirl', n, j);
 end

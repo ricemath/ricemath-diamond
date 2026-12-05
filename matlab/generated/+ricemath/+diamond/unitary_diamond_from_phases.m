@@ -1,4 +1,4 @@
-function out = unitary_diamond_from_phases(phases)
+function varargout = unitary_diamond_from_phases(phases)
 %UNITARY_DIAMOND_FROM_PHASES  Call rm_diamond_unitary_diamond_from_phases of the C library, with broadcast.
 %   out = ricemath.diamond.unitary_diamond_from_phases(phases)
 %
@@ -13,9 +13,9 @@ function out = unitary_diamond_from_phases(phases)
 %     out  column vector; complex buffers interleaved re, im
 %
 %   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has
-%   the field and the reason of the C error detail.
+%   the Rust Display text. [out, err] returns [] and the C detail on failure.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-out = ricemath_diamond_call('unitary_diamond_from_phases', phases);
+[varargout{1:max(1, nargout)}] = ricemath_diamond_call('unitary_diamond_from_phases', phases);
 end

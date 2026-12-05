@@ -1,4 +1,4 @@
-function out = process_fidelity(d, j)
+function varargout = process_fidelity(d, j)
 %PROCESS_FIDELITY  Call rm_diamond_process_fidelity of the C library, with broadcast.
 %   out = ricemath.diamond.process_fidelity(d, j)
 %
@@ -14,9 +14,9 @@ function out = process_fidelity(d, j)
 %     out  column vector; complex buffers interleaved re, im
 %
 %   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has
-%   the field and the reason of the C error detail.
+%   the Rust Display text. [out, err] returns [] and the C detail on failure.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-out = ricemath_diamond_call('process_fidelity', d, j);
+[varargout{1:max(1, nargout)}] = ricemath_diamond_call('process_fidelity', d, j);
 end

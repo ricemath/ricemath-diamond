@@ -1,4 +1,4 @@
-function out = pauli_channel_discrimination(prior, n, p, q)
+function varargout = pauli_channel_discrimination(prior, n, p, q)
 %PAULI_CHANNEL_DISCRIMINATION  Call rm_diamond_pauli_channel_discrimination of the C library, with broadcast.
 %   out = ricemath.diamond.pauli_channel_discrimination(prior, n, p, q)
 %
@@ -16,9 +16,9 @@ function out = pauli_channel_discrimination(prior, n, p, q)
 %     out  column vector; complex buffers interleaved re, im
 %
 %   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has
-%   the field and the reason of the C error detail.
+%   the Rust Display text. [out, err] returns [] and the C detail on failure.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-out = ricemath_diamond_call('pauli_channel_discrimination', prior, n, p, q);
+[varargout{1:max(1, nargout)}] = ricemath_diamond_call('pauli_channel_discrimination', prior, n, p, q);
 end

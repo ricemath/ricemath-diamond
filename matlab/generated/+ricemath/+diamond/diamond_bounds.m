@@ -1,4 +1,4 @@
-function out = diamond_bounds(d_in, d_out, j)
+function varargout = diamond_bounds(d_in, d_out, j)
 %DIAMOND_BOUNDS  Call rm_diamond_diamond_bounds of the C library, with broadcast.
 %   out = ricemath.diamond.diamond_bounds(d_in, d_out, j)
 %
@@ -15,9 +15,9 @@ function out = diamond_bounds(d_in, d_out, j)
 %     out  column vector; complex buffers interleaved re, im
 %
 %   Errors: ricemath:diamond:<kind>, kind from the C error kind names; the message has
-%   the field and the reason of the C error detail.
+%   the Rust Display text. [out, err] returns [] and the C detail on failure.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-out = ricemath_diamond_call('diamond_bounds', d_in, d_out, j);
+[varargout{1:max(1, nargout)}] = ricemath_diamond_call('diamond_bounds', d_in, d_out, j);
 end
