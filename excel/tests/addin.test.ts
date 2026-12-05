@@ -56,7 +56,10 @@ await test("Given manifest mutations, when checked, then invalid namespace, reso
     ["functions.html", "missing.html"],
     ["</OfficeApp>", "</Wrong>"],
     ["0.1.0.0", "0.2.0.0"],
-    ["https://localhost:3000/icon.svg", "https://example.invalid/icon.svg"],
+    [
+      "https://localhost:3000/excel/src/functions.html",
+      "https://example.invalid/excel/src/functions.html",
+    ],
   ]) {
     const dir = sandbox();
     assert.ok(from !== undefined && to !== undefined);
