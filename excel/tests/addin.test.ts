@@ -9,7 +9,8 @@ import { test } from "node:test";
 const root = resolve(import.meta.dirname, "../..");
 function run(cwd: string, ...args: string[]): ReturnType<typeof spawnSync> {
   return spawnSync(process.execPath, ["excel/tools/addin.mjs", ...args], {
-    cwd, encoding: "utf8",
+    cwd,
+    encoding: "utf8",
   });
 }
 function sandbox(): string {
@@ -51,8 +52,10 @@ test("Given missing descriptions, when generated, then the function is named", (
 test("Given manifest mutations, when checked, then invalid namespace, resource, XML and version fail", () => {
   assert.equal(run(root, "check-manifest").status, 0);
   for (const [from, to] of [
-    ["DIAMOND", "WRONG"], ["functions.html", "missing.html"],
-    ["</OfficeApp>", "</Wrong>"], ["0.1.0.0", "0.2.0.0"],
+    ["DIAMOND", "WRONG"],
+    ["functions.html", "missing.html"],
+    ["</OfficeApp>", "</Wrong>"],
+    ["0.1.0.0", "0.2.0.0"],
   ]) {
     const dir = sandbox();
     assert.ok(from !== undefined && to !== undefined);
@@ -61,14 +64,24 @@ test("Given manifest mutations, when checked, then invalid namespace, resource, 
   }
 });
 test("Given registration, when Office is ready, then every metadata id is associated", async () => {
-  const metadata = JSON.parse(readFileSync(join(root, "excel/generated/functions.json"), "utf8")) as {
+  const metadata = JSON.parse(
+    readFileSync(join(root, "excel/generated/functions.json"), "utf8"),
+  ) as {
     functions: { id: string }[];
   };
   const ids: string[] = [];
   let ready: (() => Promise<void>) | undefined;
   Object.assign(globalThis, {
-    Office: { onReady: (fn: () => Promise<void>): void => { ready = fn; } },
-    CustomFunctions: { associate: (id: string): void => { ids.push(id); } },
+    Office: {
+      onReady: (fn: () => Promise<void>): void => {
+        ready = fn;
+      },
+    },
+    CustomFunctions: {
+      associate: (id: string): void => {
+        ids.push(id);
+      },
+    },
   });
   await import("../src/register.ts");
   assert.ok(ready);

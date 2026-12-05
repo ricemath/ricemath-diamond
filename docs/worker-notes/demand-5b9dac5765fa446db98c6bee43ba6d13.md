@@ -3,3 +3,4 @@ Write Node tests first; verify metadata drift, manifest resources and registrati
 Run focused tests and the declared gate; preserve protected paths and base branch.
 Session restrictions prohibit external documentation access and reading home configuration.
 - 2026-12-05T01:06:35Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-5b9dac5765fa446db98c6bee43ba6d13.md, excel/tests/addin.test.ts.
+Tests written first: five expected failures confirmed. Implemented metadata generator, XML checks, build and registration; focused tests now running.
