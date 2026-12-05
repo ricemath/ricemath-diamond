@@ -15,7 +15,7 @@ function test_docs(document)
     marker = '<!-- expected output of matlab/examples/example.m -->';
     output = regexp(document, [marker '\s*```text\n([\s\S]*?)```'], 'tokens', 'once');
     assert(~isempty(output), 'missing expected output block');
-    actual = evalc('run(script)');
+    actual = evalc(fileread(script));
     compare_lines(output{1}, actual, 'output');
     old_dir = pwd();
     restore = onCleanup(@() cd(old_dir));
