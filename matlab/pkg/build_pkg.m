@@ -12,7 +12,7 @@ function archive = build_pkg(out_dir, mex_file)
     assert(isfile(mex_file), 'MEX file does not exist');
     mex_file = canonicalize_file_name(mex_file);
     description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
-    version = regexp(description, '^Version: (.+)$', 'tokens', 'once', 'lineanchors');
+    version = regexp(description, '^Version: ([^\r\n]+)$', 'tokens', 'once', 'lineanchors');
     toml = fileread(fullfile(root, 'Cargo.toml'));
     core = regexp(toml, '^version = "([^"]+)"', 'tokens', 'once', 'lineanchors');
     assert(strcmp(version{1}, core{1}), 'package version differs from Cargo.toml');
@@ -33,7 +33,10 @@ function archive = build_pkg(out_dir, mex_file)
     assert(copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(folder, 'COPYING')));
     write_index(root, folder);
     archive = fullfile(out_dir, [name '.tar.gz']);
-    tar(archive, {name}, stage);
+    command = ['tar -czf ' shell_quote(archive) ' -C ' shell_quote(stage) ...
+               ' ' shell_quote(name)];
+    [status, output] = system(command);
+    assert(status == 0, 'cannot create package archive: %s', output);
 end
 
 function target = external_path(target, root)
@@ -70,4 +73,10 @@ function write_index(root, folder)
     for k = 1:numel(names)
         fprintf(fid, '  ricemath.diamond.%s\n', names{k});
     end
+end
+
+function quoted = shell_quote(value)
+    % SHELL_QUOTE  Keep paths, spaces and apostrophes literal in the tar invocation.
+    quote = char(39);
+    quoted = [quote strrep(value, quote, char([39 34 39 34 39])) quote];
 end
