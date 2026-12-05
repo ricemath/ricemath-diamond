@@ -30,7 +30,7 @@ end
 %!   catch thrown
 %!     caught = true;
 %!     assert(thrown.identifier, ['ricemath:diamond:' err.kind_name]);
-%!     assert(~isempty(strfind(thrown.message, err.message)));
+%!     assert(thrown.message, err.message);
 %!   end
 %!   assert(caught);
 %! end
@@ -52,7 +52,7 @@ end
 %!   catch thrown
 %!     caught = true;
 %!     assert(thrown.identifier, 'ricemath:diamond:invalid_input');
-%!     assert(~isempty(strfind(thrown.message, err.message)));
+%!     assert(thrown.message, err.message);
 %!   end
 %!   assert(caught);
 %! end
@@ -81,7 +81,7 @@ end
 %!   catch thrown
 %!     caught = true;
 %!     assert(thrown.identifier, 'ricemath:diamond:no_value');
-%!     assert(~isempty(strfind(thrown.message, err.message)));
+%!     assert(thrown.message, err.message);
 %!   end
 %!   assert(caught);
 %! end

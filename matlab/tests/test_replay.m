@@ -72,7 +72,7 @@ function check_row(f, got, err, name, args, header)
         catch thrown
             caught = true;
             assert(thrown.identifier, ['ricemath:diamond:' err.kind_name]);
-            assert(~isempty(strfind(thrown.message, err.message)));
+            assert(thrown.message, err.message);
         end
         assert(caught, 'one-output call did not throw');
     end
