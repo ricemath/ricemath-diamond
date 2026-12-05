@@ -2,16 +2,11 @@
 
 ## Status
 
-The `ricemath.diamond` functions call the Rust core through the C library and one
-MEX gateway. All 37 numerical functions and `version` are available. The binding
-and the Octave package are not published. No File Exchange upload is provided.
-The runtime package needs Octave 8 or later and a MEX built for that host; the
-builder also needs Python 3 to enumerate the generated wrappers.
+`ricemath.diamond` exposes all 37 numerical functions and `version` through one MEX gateway over the Rust C library. The binding and Octave package are not published. The package requires Octave 8 or later and a MEX built for that host. Building the package also requires Python 3.
 
 ## Build with Octave
 
-Run these commands from the repository root. They match the gate's static-library
-and MEX build on Linux; the gateway contains no numerical formulas.
+From the repository root, build the static library and gateway as the gate does on Linux:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-diamond-capi
@@ -19,7 +14,7 @@ mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_diamond_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_diamond_mex.mex
 ```
 
-In Octave, from that same directory:
+In Octave, from the same directory:
 
 ```octave
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
@@ -31,21 +26,11 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-diamond');
 ```
 
-`build_pkg(out_dir, mex_file)` stages the package under the external `out_dir` and
-returns `ricemath-diamond-0.1.0.tar.gz` there. It rejects output paths within the
-checkout, including paths through existing symbolic links. Its temporary staging
-folder is removed on success or error. The archive holds the helper, gateway,
-generated `+ricemath/+diamond` wrappers, `DESCRIPTION`, an `INDEX` enumerated by
-`python3 -I tools/matlab/gen_mex.py --list`, and both licence files. `COPYING` is
-also a copy of the MIT licence for the Octave package manager. `pkg load` supplies
-the paths; checkout paths are unnecessary after installation. An installed MEX
-is specific to its operating system, architecture and Octave ABI. Rebuild on each
-host. Uninstall with `pkg('uninstall', '-local', 'ricemath-diamond')`.
+`build_pkg(out_dir, mex_file)` returns `ricemath-diamond-0.1.0.tar.gz` under the external output directory. It rejects paths inside the checkout, including symbolic links, and cleans its temporary staging folder on success or error. The archive contains the helper, MEX, generated `+ricemath/+diamond` wrappers, `DESCRIPTION`, `INDEX` generated from `python3 -I tools/matlab/gen_mex.py --list`, and both licences (`COPYING` duplicates the MIT licence for Octave). After installation, `pkg load` supplies paths without the checkout. Rebuild the MEX for each OS, architecture and Octave ABI. Uninstall with `pkg('uninstall', '-local', 'ricemath-diamond')`.
 
 ## Build with MATLAB
 
-First build the same release C library. From MATLAB in the repository root, on
-Linux with a configured C compiler:
+Build the same release C library, then run this in MATLAB from the repository root with a configured Linux C compiler:
 
 ```octave
 mex('-R2017b', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -55,45 +40,17 @@ mex('-R2017b', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
-Adapt the library filename and system link libraries for other platforms. The
-separate-complex API (`-R2017b`) matches this gateway. The gate runs Octave only;
-MATLAB compilation and execution have not been checked because no MATLAB licence
-is available. As design decision D54 requires, MATLAB `checkcode` is an owner step,
-not a substitute for the Octave and miss_hit gate checks.
+Adapt library filenames and system libraries on other platforms. The gateway uses the separate-complex API (`-R2017b`). The gate checks Octave only: MATLAB compilation and execution were not run because no licence is available. MATLAB `checkcode` remains an owner step under D54.
 
 ## API
 
-Each call below accepts ordinary real `double` arrays. Any `single` argument
-selects the corresponding `_f32` C export and a `single` result, including integer
-counts represented in the output. Otherwise the C export is f64 and the result
-is `double`. Integers and logical inputs are converted to `double`; dimensions
-and counts must have integral values in range. `version()` returns a character
-vector. The C names in the table show f64; every numerical row also maps to that
-name with `_f32` appended. No `_f32` MATLAB function name is needed.
+Calls accept full, nonsparse real arrays. Any `single` argument selects the `_f32` C export and `single` output; otherwise output is `double`. Integer and logical inputs convert to `double`; dimensions and counts must be integral and in range. The table names f64 exports; every numerical export also has an `_f32` form. `version()` returns text.
 
-Argument notation: `d`, `d_in`, `d_out` are dimensions, at most 16; `n` is the
-number of qubits (1 to 4); `copies` is a nonnegative integer count; `prior` is the
-probability of the first alternative; phases are in radians. All other values
-are dimensionless. Probability vectors `p`, `q`, coefficients `c`, and PTM
-diagonals `a`, `b` are real vectors; PTM diagonals have three entries. Matrix,
-Kraus and ket arguments use **real vectors of interleaved real/imaginary parts**,
-e.g. `[1 0 0 0 0 0 3 0]` is `diag([1 3])`. Native complex arrays are rejected.
-Matrices are row-major, eigenvectors are columns stored in a row-major matrix.
-Choi entries use input first (`i*d_out + a`), with `d_in*d_out <= 16`. Kraus
-operators are consecutive `d_out` by `d_in` blocks. Hermitian functions use the
-lower triangle and real diagonal after validation. See the [C guide](c-api.md)
-and [specifications](../spec/) for domains, lengths and physical assumptions.
+`d`, `d_in`, `d_out` are dimensions up to 16; Choi matrices require `d_in*d_out <= 16`. `n` counts qubits (1 to 4; twirl and PTM use 1 or 2), `copies` is nonnegative, `prior` is the first alternative's probability, and phases are radians. Probability vectors `p`, `q`, coefficients `c` and three-entry PTM diagonals `a`, `b` are real. Other quantities are dimensionless.
 
-Only `depolarizing_diamond`, `dephasing_diamond` and
-`depolarizing_discrimination` broadcast scalars over equally shaped real arrays.
-Their output has the common array shape. Other numerical calls take scalar
-parameters and row or column vector buffers and return a column vector, even
-for a single number. They do not broadcast matrix slices. Full, nonsparse arrays
-are required. The norm and distances use the full diamond norm, without a factor
-of one half.
+Matrix, Kraus and ket buffers are real vectors with interleaved real/imaginary parts: `[1 0 0 0 0 0 3 0]` represents `diag([1 3])`. Native complex arrays are rejected. Matrices are row-major; eigenvectors are columns in row-major storage. Choi indexing is input first (`i*d_out + a`); Kraus buffers hold consecutive `d_out` by `d_in` blocks. Hermitian functions validate then read the lower triangle and real diagonal. See the [C guide](c-api.md) and [specifications](../spec/) for domains and physical assumptions.
 
-The result column below describes the contents of `out`, not struct fields:
-bounds are `[lower; upper]`, and complex results are interleaved re/im.
+Only `depolarizing_diamond`, `dephasing_diamond` and `depolarizing_discrimination` broadcast scalars over equally shaped real arrays, preserving that shape. Other calls accept scalar parameters and vector buffers and return column vectors, including scalar results. Distances use the full diamond norm, with no factor of one half. The table describes `out` contents: bounds are `[lower; upper]`, complex results interleave re/im.
 
 | C export (f64) | MATLAB/Octave call (arguments in order) | Result contents |
 |---|---|---|
@@ -109,7 +66,7 @@ bounds are `[lower; upper]`, and complex results are interleaved re/im.
 | `rm_diamond_diamond_distance_bounds` | `ricemath.diamond.diamond_distance_bounds(d_in, d_out, j1, j2)` | `lower; upper` distance bounds |
 | `rm_diamond_diamond_lower_at` | `ricemath.diamond.diamond_lower_at(d_in, d_out, j, sigma)` | lower bound at the reference state |
 | `rm_diamond_diamond_lower_product` | `ricemath.diamond.diamond_lower_product(d_in, d_out, j, ket)` | lower bound at the product input |
-| `rm_diamond_helstrom_success` | `ricemath.diamond.helstrom_success(d, prior, rho, sigma)` | diamond distance |
+| `rm_diamond_helstrom_success` | `ricemath.diamond.helstrom_success(d, prior, rho, sigma)` | success probability |
 | `rm_diamond_hermitian_eigen` | `ricemath.diamond.hermitian_eigen(d, a)` | `d` ascending eigenvalues, then `2*d*d` interleaved eigenvector entries |
 | `rm_diamond_hermitian_eigenvalues` | `ricemath.diamond.hermitian_eigenvalues(d, a)` | `d` ascending eigenvalues |
 | `rm_diamond_operator_norm` | `ricemath.diamond.operator_norm(d, a)` | Hermitian operator norm |
@@ -136,66 +93,31 @@ bounds are `[lower; upper]`, and complex results are interleaved re/im.
 | `rm_diamond_weyl_channel_choi` | `ricemath.diamond.weyl_channel_choi(d, p)` | `2*d^4` interleaved Choi entries |
 | `rm_diamond_weyl_channel_diamond` | `ricemath.diamond.weyl_channel_diamond(d, p, q)` | diamond distance |
 
-Use `out = ricemath.diamond.<name>(...)` to raise a C/core error with identifier
-`ricemath:diamond:<kind_name>` and Rust Display message. For example, invalid
-input has `ricemath:diamond:invalid_input`, while no available result has
-`ricemath:diamond:no_value`. Other C kinds are `null_pointer`, `panic` and
-`unknown_error`; gateway input errors use `invalid_input`.
 
-Use `[out, err] = ricemath.diamond.<name>(...)` to receive a C/core failure:
-`out` and `err` are respectively `[]` and a detail struct. On success `err` is
-`[]`. Its fields are `status`, `code` (the same encoded C status), `kind_name`,
-`set`, `field`, `reason`, and `message`. `field` names the core argument;
-`message` gives the Rust Display text. The status encodes kind and C parameter
-position as described in the C guide. Optional `expected`, `found`, `index`
-(`uint64`), `expected_value`, `found_value` (`double`) are present only when
-their `set` bits 1, 2, 4, 8, 16 are set. Absent numeric fields are omitted.
-Argument conversion and gateway shape errors still throw in either output form;
-the two-output form returns details for failures reported by the C library.
-If one broadcast element fails, the entire call returns an error without partial
-results. The second output is an error detail, never a second numerical result:
-`hermitian_eigen` packs both eigenvalues and eigenvectors in `out`.
+`out = ricemath.diamond.<name>(...)` raises a C/core failure as `ricemath:diamond:<kind_name>` with the Rust Display message. Kinds include `invalid_input`, `no_value`, `null_pointer`, `panic` and `unknown_error`. Gateway validation uses `invalid_input`.
+
+`[out, err] = ricemath.diamond.<name>(...)` returns `[]` and an error detail struct on C/core failure; success returns `out` and `err = []`. Detail fields are `status`, `code` (same encoded C status), `kind_name`, `set`, `field`, `reason`, `message`. `field` names the core argument; the status encodes kind and C parameter position (see the C guide). Optional `expected`, `found`, `index` (`uint64`), `expected_value`, `found_value` (`double`) appear only for `set` bits 1, 2, 4, 8, 16 respectively. Gateway conversion and shape errors throw in both forms. A failing broadcast returns no partial result. The second output is always error detail; `hermitian_eigen` packs eigenvalues and eigenvectors together in `out`.
 
 ## Bits
 
-The gateway delegates numerical work to the C exports, which call the Rust core.
-Interleaving and copying preserve f64 bits; f32 inputs and outputs round through
-binary32. Integer counts in a single result can round beyond binary32's exact
-integer range. Transcendentals use the core's `libm` implementation. Tests replay
-every generated fixture result against the Rust-runner bit patterns for both
-precisions, including codes and detail fields on failures. Printed decimal text
-is for display; use `typecast` to compare bits. No fixture values are hand edited.
+The gateway delegates all numerical work to C exports calling Rust. Copying preserves f64 bits; f32 values round through binary32, including integer counts beyond its exact range. Transcendentals use the core's `libm`. Tests replay every generated fixture against Rust-runner bits in both precisions, including failure codes and details. Printed decimals are for display; compare bits with `typecast`. Fixtures are never hand edited.
 
 ## Lint and tests
 
-Run `nice -n 10 tools/gate.sh` for the complete offline gate; success ends in
-`GATE GREEN`. The MATLAB steps check generated files with
-`python3 -I tools/matlab/gen_mex.py --check`, run `mh_style`, `mh_lint` and
-`mh_metric --ci` over `matlab/`, lint the gateway C with the configured compiler
-warnings and available C analysis tools, build the MEX, and replay Rust results.
-Lint exceptions require `%| pragma Justify(mh_metric, "<metric>", "<reason>");`
-or `% mh:ignore_style -- <reason>` on the smallest justified item.
+`nice -n 10 tools/gate.sh` runs the offline gate and ends with `GATE GREEN` on success. MATLAB checks include `python3 -I tools/matlab/gen_mex.py --check`, `mh_style`, `mh_lint`, `mh_metric --ci`, gateway C compiler warnings and available C analysis tools, MEX compilation, and fixture replay. Exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>` on the smallest justified item.
 
-To repeat just the Octave suite after building the MEX:
+After building the MEX, repeat the Octave tests from the repository root:
 
 ```sh
 nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-diamond-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_DIAMOND_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 ```
 
-`matlab/tests/run_tests.m` runs the `%!test` blocks in every `test_*.m` file.
-`test_docs.m` compares this example's code and exact output with the script,
-reports the first differing line, checks a deliberately changed output line,
-and requires every generated function in this API table. `test_pkg.m` builds,
-installs and loads the tarball in a child Octave process with temporary package
-prefixes and package lists, removes checkout paths, makes a numerical call, and
-uninstalls it. `onCleanup` removes temporary folders; the test checks that the
-binding source tree did not change. Both new tests run in under one minute.
+`matlab/tests/run_tests.m` runs every `test_*.m` file's `%!test` blocks. `test_docs.m` checks script equality, exact output, API coverage, and a deliberate output mismatch that must name its line. `test_pkg.m` builds, installs and loads the archive in a child Octave process with temporary prefixes and package lists, removes checkout paths, calls a function, uninstalls, and checks the binding source tree stayed unchanged. `onCleanup` removes temporary folders. Both new tests run in under one minute.
 
 ## Example
 
-The checked script is [matlab/examples/example.m](../matlab/examples/example.m).
-Run it after `addpath` as above:
+Run [matlab/examples/example.m](../matlab/examples/example.m) after the `addpath` above:
 
 ```matlab
 % EXAMPLE  Typical calls and the two-output error form of ricemath.diamond.
