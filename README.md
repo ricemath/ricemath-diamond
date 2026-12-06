@@ -165,3 +165,4 @@ code. [Provenance](PROVENANCE.md) and [NOTICE](NOTICE) record these uses and the
 shared seed files from ricemath-qinfo (MIT OR Apache-2.0, same copyright holder).
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
+Development cycle dev-002 starts from main commit da1b381a274a64adb923eb51f3d9e846646dcd81.
