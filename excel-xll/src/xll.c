@@ -24,15 +24,15 @@ static size_t dimension(double d) { return d >= 1 && d <= 16 && d == floor(d) ? 
 static int input_complex(XLOPER12 *input, rm_diamond_complex *out, size_t *len) {
     XLOPER12 multi = {0}; XLOPER12 type = {0}; type.xltype = xltypeInt; type.val.w = xltypeMulti;
     XLOPER12 *args[] = {input, &type};
-    if (input == NULL || excel12v(xlCoerce, &multi, 2, args) != xlretSuccess) { return 0; }
-    int ok = 0;
+    if (input == NULL || excel12v(xlCoerce, &multi, 2, args) != xlretSuccess) { return xlerrValue; }
+    int ok = xlerrNum;
     if ((multi.xltype & 0xfffU) == xltypeMulti && multi.val.array.lparray != NULL && multi.val.array.rows > 0 && multi.val.array.columns > 0) {
         uint64_t n = (uint64_t)multi.val.array.rows * (uint64_t)multi.val.array.columns;
         if (n <= 512 && n % 2 == 0) {
-            ok = 1; *len = (size_t)n / 2;
+            ok = 0; *len = (size_t)n / 2;
             for (size_t i = 0; i < (size_t)n; ++i) {
                 const XLOPER12 *v = &multi.val.array.lparray[i];
-                if (v->xltype != xltypeNum) { ok = 0; break; }
+                if (v->xltype != xltypeNum) { ok = xlerrValue; break; }
                 if (i % 2 == 0) { out[i / 2].re = v->val.num; } else { out[i / 2].im = v->val.num; }
             }
         }
@@ -43,7 +43,7 @@ static XLOPER12 *run(int shape, double di, double dout, XLOPER12 *input) {
     size_t d = dimension(di); size_t e = dimension(dout); size_t len = 0; size_t n = 0;
     rm_diamond_complex a[256] = {{0}}; rm_diamond_complex b[256] = {{0}}; double values[16] = {0}; int32_t code = 0;
     if (d == 0 || e == 0 || (shape != 3 && d * e > 16)) { return error(xlerrNum); }
-    if (!input_complex(input, a, &len)) { return error(xlerrValue); }
+    int input_error = input_complex(input, a, &len); if (input_error != 0) { return error(input_error); }
     switch (shape) {
     case 0: n = d*e*d*e; code = rm_diamond_choi_from_kraus(d, e, a, len, b, n, NULL); break;
     case 1: n = d*d*d*d; code = rm_diamond_choi_of_unitary(d, a, len, b, n, NULL); break;

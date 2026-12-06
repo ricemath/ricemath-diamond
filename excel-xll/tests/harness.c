@@ -7,10 +7,11 @@
 #include <errhandlingapi.h>
 #include <stringapiset.h>
 #include <winnls.h>
+#include <wchar.h>
 #include <stdio.h>
 #include <string.h>
 #include "xll_abi.h"
-#include "ricemath_diamond.h"
+#include "ricemath_diamond.h" // NOLINT(misc-include-cleaner): C API declarations are consumed by X-macro tests.
 static int failures;
 static unsigned seen[4];
 static unsigned frees;
@@ -70,10 +71,10 @@ static void result_is(const XLOPER12 *v, const double *expected, size_t n) {
 #define TEST_kraus(c) Three f = NULL; memcpy((void *)&f, (const void *)&proc, sizeof(f)); check(rm_diamond_##c(2, 2, a, 4, output, 16, NULL) == 0); VERIFY_COMPLEX(16) result_is(f(2, 2, &input), expected, 32); check(f(0, 2, &input)->val.err == xlerrNum)
 #define TEST_trace(c) Three f = NULL; memcpy((void *)&f, (const void *)&proc, sizeof(f)); check(rm_diamond_##c(1, 2, a, 4, output, 1, NULL) == 0); VERIFY_COMPLEX(1) result_is(f(1, 2, &input), expected, 2); check(f(0, 2, &input)->val.err == xlerrNum)
 #define TEST_unitary(c) Two f = NULL; memcpy((void *)&f, (const void *)&proc, sizeof(f)); check(rm_diamond_##c(2, a, 4, output, 16, NULL) == 0); VERIFY_COMPLEX(16) result_is(f(2, &input), expected, 32); check(f(0, &input)->val.err == xlerrNum)
-#define TEST_eigen(c) Two f = NULL; memcpy((void *)&f, (const void *)&proc, sizeof(f)); check(rm_diamond_##c(2, a, 4, expected, 2, NULL) == 0); result_is(f(2, &input), expected, 2); check(f(0, &input)->val.err == xlerrNum); reject_coerce = 1; check(f(2, &input)->val.err == xlerrValue); reject_coerce = 0; check(f(1.5, &input)->val.err == xlerrNum)
+#define TEST_eigen(c) Two f = NULL; memcpy((void *)&f, (const void *)&proc, sizeof(f)); check(rm_diamond_##c(2, a, 4, expected, 2, NULL) == 0); result_is(f(2, &input), expected, 2); check(f(0, &input)->val.err == xlerrNum); reject_coerce = 1; check(f(2, &input)->val.err == xlerrValue); reject_coerce = 0; check(f(1.5, &input)->val.err == xlerrNum); input.val.array.columns = 3; check(f(2, &input)->val.err == xlerrNum); input.val.array.columns = 4; cells[0].xltype = xltypeStr; check(f(2, &input)->val.err == xlerrValue); cells[0].xltype = xltypeNum; input.val.array.rows = 1048576; check(f(2, &input)->val.err == xlerrNum)
 
 #define UDF(c, id, shape, help) static void test_##c(HMODULE dll) { \
-rm_diamond_complex a[] = {{1, 0}, {0, 0}, {0, 0}, {1, 0}}; rm_diamond_complex output[256]; \
+rm_diamond_complex a[] = {{1, 0}, {0, 0}, {0, 0}, {1, 0}}; rm_diamond_complex output[256]; (void)output; \
     double expected[512] = {0}; \
     XLOPER12 cells[8] = {0}; XLOPER12 input = {0}; \
     for (size_t i = 0; i < 4; ++i) { cells[2*i].xltype = xltypeNum; cells[2*i].val.num = a[i].re; cells[2*i+1].xltype = xltypeNum; cells[2*i+1].val.num = a[i].im; } \
