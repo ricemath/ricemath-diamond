@@ -4,3 +4,4 @@ I will verify the focused XLL checks and run the declared tools/gate.sh gate, re
 Inspection found all XLL prerequisites installed and the existing XLL files present; reproduced the gate prerequisite skip-list mismatch before changing its regression test.
 Updated the authorized prerequisite regression test: all 55 tests pass, including missing XLL compiler, Rust target, and wine cases. Running the focused XLL build, lint, and harness next.
 The focused XLL run is building the Windows C library. Full gate started; the initial shell extraction attempt failed before any build, corrected by passing the gate section directly to bash through Python.
+Focused Windows static-library build passed in 13 seconds; cross build is running. Full gate passed prerequisite regressions, fixture hashes, specs, and formatting and reached Rust checks.
