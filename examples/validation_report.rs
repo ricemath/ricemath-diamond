@@ -1,12 +1,5 @@
 //! Deterministic route O/X fixture validation through the crate root, for both float types.
 
-#[expect(
-    dead_code,
-    clippy::panic,
-    clippy::indexing_slicing,
-    clippy::print_stderr,
-    reason = "shared test helper reused by the validation report example"
-)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
