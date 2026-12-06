@@ -7,3 +7,5 @@ The focused XLL run is building the Windows C library. Full gate started; the in
 Focused Windows static-library build passed in 13 seconds; cross build is running. Full gate passed prerequisite regressions, fixture hashes, specs, and formatting and reached Rust checks.
 Full gate exposed pre-existing XLL NOLINT comments absent from the shrinking baseline. Removed umbrella-header suppressions and added a direct C API assertion so no new lint exception is needed; checking focused lint next.
 Focused lint completed, but Wine could not use the inherited read-only /run/user/1000 runtime directory. Retrying with checkout-local XDG_RUNTIME_DIR and TMPDIR; /tmp is also nearly full from unrelated host use.
+Removed all three XLL lint exceptions without editing the baseline; the standard lint exception checker now passes. Full gate is running with checkout-local Wine runtime and temporary directories.
+Wine still selects a read-only server directory even with XDG_RUNTIME_DIR overridden. Investigating its launcher configuration without changing any service or external path; the full gate continues through native C checks.
