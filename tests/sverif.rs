@@ -6,7 +6,7 @@
 #[cfg(test)]
 mod common;
 
-use common::{cm, flat, num, nums, ints, within, zeros};
+use common::{cm, flat, ints, num, nums, within, zeros};
 use ricemath_diamond::bounds::{diamond_bounds, diamond_distance_bounds};
 use ricemath_diamond::choi::{choi_from_kraus, choi_of_unitary, choi_output_trace};
 use ricemath_diamond::discrim::*;
@@ -95,15 +95,25 @@ fn call<T: Float>(function: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error>
 
 /// Route O (and X) of the fresh rows, with the route tolerance `k eps scale` of the fixtures.
 fn fresh<T: Float>() -> usize {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = std::fs::read_to_string(path).unwrap();
     let mut lines = text.lines();
     let head = lines.next().unwrap();
-    assert!(head.starts_with("# generator: tools/sverif/fresh_points.py "), "{head}");
+    assert!(
+        head.starts_with("# generator: tools/sverif/fresh_points.py "),
+        "{head}"
+    );
     assert!(head.contains(" mpmath "), "{head}");
     let cols: Vec<&str> = lines.next().unwrap().split('\t').collect();
     let at = |n: &str| cols.iter().position(|c| *c == n).unwrap();
-    let kcol = if T::MANTISSA_DIGITS == 53 { at("k64") } else { at("k32") };
+    let kcol = if T::MANTISSA_DIGITS == 53 {
+        at("k64")
+    } else {
+        at("k32")
+    };
     let (mut fails, mut rows) = (Vec::new(), 0);
     for line in lines {
         let r: Vec<&str> = line.split('\t').collect();
@@ -112,7 +122,12 @@ fn fresh<T: Float>() -> usize {
         let unit = common::eps::<T>() * num(r[at("scale")]);
         let bound = num(r[kcol]) * unit;
         rows += 1;
-        let name = format!("{} {} ints={}", r[at("function")], r[at("case")], r[at("ints")]);
+        let name = format!(
+            "{} {} ints={}",
+            r[at("function")],
+            r[at("case")],
+            r[at("ints")]
+        );
         let y: Vec<f64> = match call::<T>(r[at("function")], &ints(r[at("ints")]), &a) {
             Ok(y) => y.iter().map(|v| v.to_f64()).collect(),
             Err(e) => {
@@ -124,7 +139,9 @@ fn fresh<T: Float>() -> usize {
             if p.len() != q.len() {
                 return f64::INFINITY;
             }
-            p.iter().zip(q).fold(0.0_f64, |m, (u, v)| m.max((u - v).abs()))
+            p.iter()
+                .zip(q)
+                .fold(0.0_f64, |m, (u, v)| m.max((u - v).abs()))
         };
         let err = diff(&y, &o);
         if !within(err, bound) {
@@ -167,10 +184,22 @@ fn name(e: Result<impl core::fmt::Debug, Error>) -> String {
 /// D3.14: zero arc and a count beyond u32::MAX give NoValue, copies = 0 is rejected.
 #[test]
 fn copies_error_paths() {
-    assert_eq!(name(copies_for_perfect_discrimination(&[0.5_f64, 0.5])), "NoValue");
-    assert_eq!(name(copies_for_perfect_discrimination(&[0.5_f64])), "NoValue");
-    assert_eq!(name(copies_for_perfect_discrimination(&[0.0_f64, 1e-12])), "NoValue");
-    assert!(matches!(unitary_diamond_copies_from_phases(&[0.0_f64, 1.0], 0), Err(Error::InvalidInput { .. })));
+    assert_eq!(
+        name(copies_for_perfect_discrimination(&[0.5_f64, 0.5])),
+        "NoValue"
+    );
+    assert_eq!(
+        name(copies_for_perfect_discrimination(&[0.5_f64])),
+        "NoValue"
+    );
+    assert_eq!(
+        name(copies_for_perfect_discrimination(&[0.0_f64, 1e-12])),
+        "NoValue"
+    );
+    assert!(matches!(
+        unitary_diamond_copies_from_phases(&[0.0_f64, 1.0], 0),
+        Err(Error::InvalidInput { .. })
+    ));
     assert!(matches!(
         unitary_discrimination_copies_from_phases(0.5_f64, &[0.0, 1.0], 0),
         Err(Error::InvalidInput { .. })
@@ -185,7 +214,10 @@ fn copies_count_is_minimal() {
         let n = copies_for_perfect_discrimination(&[T::ZERO, a]).unwrap();
         let pi = T::from_f64(core::f64::consts::PI);
         assert!(T::from_u32(n) * a >= pi, "{arc}: {n} too small");
-        assert!(n == 1 || T::from_u32(n - 1) * a < pi, "{arc}: {n} not minimal");
+        assert!(
+            n == 1 || T::from_u32(n - 1) * a < pi,
+            "{arc}: {n} not minimal"
+        );
     }
     for arc in [0.001, 0.3, 1.0, 3.1, 2.0_f64.powi(-20)] {
         check::<f64>(arc);
@@ -213,8 +245,17 @@ fn prior_range() {
         assert!(unitary_discrimination_from_phases(w, &ph).is_ok());
         assert!(helstrom_success(1, w, &[c(1.0, 0.0)], &[c(1.0, 0.0)]).is_ok());
     }
-    for w in [-f64::MIN_POSITIVE, 1.0 + f64::EPSILON, f64::NAN, f64::INFINITY] {
-        assert_eq!(name(unitary_discrimination_from_phases(w, &ph)), "prior", "w={w}");
+    for w in [
+        -f64::MIN_POSITIVE,
+        1.0 + f64::EPSILON,
+        f64::NAN,
+        f64::INFINITY,
+    ] {
+        assert_eq!(
+            name(unitary_discrimination_from_phases(w, &ph)),
+            "prior",
+            "w={w}"
+        );
     }
 }
 
