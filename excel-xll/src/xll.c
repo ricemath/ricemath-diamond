@@ -74,7 +74,7 @@ static XLOPER12 text(const char *s, XCHAR *buffer) {
     for (size_t i = 0; i < n; ++i) { buffer[i+1] = (unsigned char)s[i]; }
     XLOPER12 v = {0}; v.xltype = xltypeStr; v.val.str = buffer; return v;
 }
-static int register_udf(XLOPER12 *name, const char *proc, const char *types, const char *id, const char *help) {
+static int register_udf(const XLOPER12 *name, const char *proc, const char *types, const char *id, const char *help) {
     XCHAR buffers[8][256]; XLOPER12 v[10] = {0}; XLOPER12 registered = {0}; XLOPER12 *args[10];
     const char *strings[] = {proc, types, id, "", "ricemath diamond", "", "", help};
     v[0] = *name; v[5].xltype = xltypeNum; v[5].val.num = 1;
@@ -99,8 +99,8 @@ EXPORT int WINAPI xlAutoOpen(void) {
 }
 EXPORT int WINAPI xlAutoClose(void);
 EXPORT int WINAPI xlAutoClose(void) { return 1; }
-EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
-EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR buffer[256];
     if (action == NULL || !((action->xltype == xltypeNum && action->val.num == 1) || (action->xltype == xltypeInt && action->val.w == 1))) { return error(xlerrValue); }
     result = text("ricemath diamond", buffer); return &result;
