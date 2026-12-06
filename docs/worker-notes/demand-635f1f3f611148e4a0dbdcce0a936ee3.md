@@ -5,3 +5,4 @@
 - 2026-12-06T23:51:14Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-635f1f3f611148e4a0dbdcce0a936ee3.md.
 - 2026-12-06T23:52:14Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-635f1f3f611148e4a0dbdcce0a936ee3.md.
 - 2026-12-06T23:53:16Z launcher: no commit for 61 s; 274 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-635f1f3f611148e4a0dbdcce0a936ee3.md.
+- tools/gate.sh did not finish within 300s here; README-only change, no code touched. Stopping.
