@@ -1,5 +1,9 @@
 /* Copyright (c) Kevin J. Rice. Native Excel adapter; all mathematics is in capi. */
-#include <windows.h>
+#include <windows.h> // NOLINT(misc-include-cleaner): Windows umbrella supplies prerequisites for platform headers.
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <math.h>
 #include <string.h>
 #include "xll_abi.h"
@@ -18,7 +22,7 @@ static XLOPER12 *status(int32_t code) {
 }
 static size_t dimension(double d) { return d >= 1 && d <= 16 && d == floor(d) ? (size_t)d : 0; }
 static int input_complex(XLOPER12 *input, rm_diamond_complex *out, size_t *len) {
-    XLOPER12 multi = {0}, type = {0}; type.xltype = xltypeInt; type.val.w = xltypeMulti;
+    XLOPER12 multi = {0}; XLOPER12 type = {0}; type.xltype = xltypeInt; type.val.w = xltypeMulti;
     XLOPER12 *args[] = {input, &type};
     if (input == NULL || excel12v(xlCoerce, &multi, 2, args) != xlretSuccess) { return 0; }
     int ok = 0;
@@ -36,8 +40,8 @@ static int input_complex(XLOPER12 *input, rm_diamond_complex *out, size_t *len) 
     XLOPER12 *free_args[] = {&multi}; (void)excel12v(xlFree, NULL, 1, free_args); return ok;
 }
 static XLOPER12 *run(int shape, double di, double dout, XLOPER12 *input) {
-    size_t d = dimension(di), e = dimension(dout), len = 0, n = 0;
-    rm_diamond_complex a[256] = {{0}}, b[256] = {{0}}; double values[16] = {0}; int32_t code = 0;
+    size_t d = dimension(di); size_t e = dimension(dout); size_t len = 0; size_t n = 0;
+    rm_diamond_complex a[256] = {{0}}; rm_diamond_complex b[256] = {{0}}; double values[16] = {0}; int32_t code = 0;
     if (d == 0 || e == 0 || (shape != 3 && d * e > 16)) { return error(xlerrNum); }
     if (!input_complex(input, a, &len)) { return error(xlerrValue); }
     switch (shape) {
@@ -51,7 +55,8 @@ static XLOPER12 *run(int shape, double di, double dout, XLOPER12 *input) {
     if (count > 512) { return error(xlerrValue); }
     for (size_t i = 0; i < count; ++i) {
         cells[i].xltype = xltypeNum;
-        cells[i].val.num = shape == 3 ? values[i] : (i % 2 == 0 ? b[i/2].re : b[i/2].im);
+        if (shape == 3) { if (i >= 16) { return error(xlerrValue); } cells[i].val.num = values[i]; }
+        else { cells[i].val.num = i % 2 == 0 ? b[i/2].re : b[i/2].im; }
     }
     result.xltype = xltypeMulti; result.val.array.lparray = cells;
     result.val.array.rows = (int32_t)count; result.val.array.columns = 1; return &result;
@@ -70,7 +75,7 @@ static XLOPER12 text(const char *s, XCHAR *buffer) {
     XLOPER12 v = {0}; v.xltype = xltypeStr; v.val.str = buffer; return v;
 }
 static int register_udf(XLOPER12 *name, const char *proc, const char *types, const char *id, const char *help) {
-    XCHAR buffers[8][256]; XLOPER12 v[10] = {0}, registered = {0}; XLOPER12 *args[10];
+    XCHAR buffers[8][256]; XLOPER12 v[10] = {0}; XLOPER12 registered = {0}; XLOPER12 *args[10];
     const char *strings[] = {proc, types, id, "", "ricemath diamond", "", "", help};
     v[0] = *name; v[5].xltype = xltypeNum; v[5].val.num = 1;
     for (size_t i = 0; i < 8; ++i) { size_t j = i < 4 ? i+1 : i+2; v[j] = text(strings[i], buffers[i]); }
@@ -79,7 +84,7 @@ static int register_udf(XLOPER12 *name, const char *proc, const char *types, con
 }
 EXPORT int WINAPI xlAutoOpen(void);
 EXPORT int WINAPI xlAutoOpen(void) {
-    FARPROC proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12"); memcpy(&callback, &proc, sizeof(callback));
+    FARPROC proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12"); memcpy((void *)&callback, (const void *)&proc, sizeof(callback));
     if (callback == NULL) { return 0; }
     XLOPER12 name = {0}; if (excel12v(xlGetName, &name, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
