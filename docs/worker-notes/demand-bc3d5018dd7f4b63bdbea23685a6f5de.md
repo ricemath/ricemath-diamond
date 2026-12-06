@@ -10,3 +10,4 @@ Focused lint completed, but Wine could not use the inherited read-only /run/user
 Removed all three XLL lint exceptions without editing the baseline; the standard lint exception checker now passes. Full gate is running with checkout-local Wine runtime and temporary directories.
 Wine still selects a read-only server directory even with XDG_RUNTIME_DIR overridden. Investigating its launcher configuration without changing any service or external path; the full gate continues through native C checks.
 The Wine runtime workaround did not bypass the read-only /run/user/1000/wine server directory; no outside-checkout change was made. Continuing the full gate to verify all checks that can run in this sandbox.
+Full std-mode Rust tests and C API tests passed, along with fixture validation reports. The gate is now compiling no_std host tests; the only observed execution blocker remains Wine server-directory permissions.
