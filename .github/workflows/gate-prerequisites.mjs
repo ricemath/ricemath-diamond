@@ -152,15 +152,17 @@ for (const [name, line] of [
   });
 }
 
-test('Given tools/gate.sh, when it is read, then only specified Excel tool skips and file guards remain', () => {
+test('Given tools/gate.sh, when it is read, then only specified Excel and XLL skips remain', () => {
   const excelStart = gateText.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:');
+  const xllStart = gateText.indexOf('\nXLL_CC=');
   assert.notEqual(excelStart, -1, 'Excel steps follow the mandatory gate steps');
+  assert.ok(xllStart > excelStart, 'XLL steps follow the Excel steps');
   const skips = gateText.slice(0, excelStart).split('\n').filter((line) => line.includes('SKIPPED'));
   assert.deepEqual(
     skips.map((line) => line.match(/SKIPPED: [^"]+/)[0]),
     ['SKIPPED: no C files', 'SKIPPED: no JavaScript files'],
   );
-  const excelSkips = gateText.slice(excelStart).split('\n').filter((line) => line.includes('SKIPPED'));
+  const excelSkips = gateText.slice(excelStart, xllStart).split('\n').filter((line) => line.includes('SKIPPED'));
   assert.deepEqual(excelSkips.map((line) => line.match(/SKIPPED: [^"]+/)[0]), [
     'SKIPPED: node',
     'SKIPPED: excel/tools/addin.mjs',
@@ -174,6 +176,14 @@ test('Given tools/gate.sh, when it is read, then only specified Excel tool skips
     'SKIPPED: node or tsc',
     'SKIPPED: excel/tools/addin.mjs',
   ]);
+  const xllSkips = gateText.slice(xllStart).split('\n').filter((line) => line.includes('SKIPPED'));
+  assert.deepEqual(xllSkips.map((line) => line.match(/SKIPPED: [^"]+/)[0]), [
+    'SKIPPED: $XLL_CC',
+    'SKIPPED: Rust target $XLL_TARGET',
+    'SKIPPED: clang-tidy',
+    'SKIPPED: cppcheck',
+    'SKIPPED: wine',
+  ]);
   assert.equal(/\bhave_go\b|\bhave\(\)/.test(gateText), false);
   assert.equal(gateText.includes('CGO_ENABLED=0 go test'), false);
   assert.equal(gateText.includes('rustup target list | grep'), false);
@@ -181,6 +191,35 @@ test('Given tools/gate.sh, when it is read, then only specified Excel tool skips
   assert.deepEqual(listed, tools);
   for (const target of targets) assert.equal(gateText.includes(`require_target ${target}`), true);
 });
+
+for (const missing of ['compiler', 'target', 'wine']) {
+  test(`Given no XLL ${missing}, when the XLL steps run, then they skip and end green`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'gate-xll-'));
+    try {
+      const stub = (name, body) => writeFileSync(join(root, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+      if (missing !== 'compiler') stub('x86_64-w64-mingw32-gcc', 'exit 0');
+      stub('rustup', missing === 'target' ? 'exit 0' : 'echo x86_64-pc-windows-gnu');
+      stub('grep', 'exec /usr/bin/grep "$@"');
+      const start = gateText.indexOf('\nXLL_CC=');
+      let script = gateText.slice(start);
+      if (missing === 'wine') {
+        script = script.replace(/step "XLL: capi static library[\s\S]*?(?=step "XLL: UDF harness)/, '');
+      }
+      const result = spawnSync('/bin/bash', ['-s'], {
+        env: { PATH: root },
+        input: `set -euo pipefail\nstep() { printf '%s\\n' "$*"; }\n${script}`,
+        encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.error, undefined);
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+      const reason = { compiler: 'x86_64-w64-mingw32-gcc', target: 'Rust target x86_64-pc-windows-gnu', wine: 'wine' }[missing];
+      assert.equal(result.stdout.split(`SKIPPED: ${reason}`).length - 1, missing === 'wine' ? 1 : 4);
+      assert.match(result.stdout, /GATE GREEN\n$/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
 
 function runRelease(citation, zenodo) {
   const root = mkdtempSync(join(tmpdir(), 'gate-release-'));
