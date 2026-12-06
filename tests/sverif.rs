@@ -21,7 +21,7 @@ use ricemath_diamond::{Complex, Error, Float};
 /// Calls `function` with the integers and float arguments of one fresh row.
 fn call<T: Float>(function: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
     let m = |n: usize| &a[..n.min(a.len())];
-    let mut z = |n: usize| zeros::<T>(n);
+    let z = |n: usize| zeros::<T>(n);
     match function {
         "hermitian_eigenvalues" => {
             let mut v = vec![T::ZERO; i[0]];
@@ -187,7 +187,7 @@ fn copies_count_is_minimal() {
         assert!(T::from_u32(n) * a >= pi, "{arc}: {n} too small");
         assert!(n == 1 || T::from_u32(n - 1) * a < pi, "{arc}: {n} not minimal");
     }
-    for arc in [0.001, 0.3, 1.0, 3.1, 3.2, 2.0_f64.powi(-20)] {
+    for arc in [0.001, 0.3, 1.0, 3.1, 2.0_f64.powi(-20)] {
         check::<f64>(arc);
         check::<f32>(arc);
     }

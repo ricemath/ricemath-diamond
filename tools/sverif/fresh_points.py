@@ -133,7 +133,7 @@ def main() -> None:
     for n in (1, 2):
         add("pauli_twirl", "range", [n], hargs(C(K(2**n, 2**n, 3))))
     add("pauli_twirl", "unitary", [2], hargs(C([U(4)])))
-    for d in (2, 3, 5):
+    for d in (2, 3, 4):
         add("average_gate_fidelity", "range", [d], hargs(C(K(d, d, 2))))
 
     keys, kmax = fixture_keys()
@@ -147,6 +147,8 @@ def main() -> None:
         seen.add(key)
         c = fx.Case(fn, "-", case, ints, args)
         o = [mp.mpf(v) for v in F.ROUTES[fn][0]("-", ints, args)]
+        if fn == "helstrom_success":  # spec/norms.yaml: "at most 1"; the oracle has no clip
+            o = [min(mp.mpf(1), v) for v in o]
         ofl = [float(v) for v in o]
         scale = fx.scale_of(c, ofl)
         x = F.XROUTES[fn]("-", ints, args)
