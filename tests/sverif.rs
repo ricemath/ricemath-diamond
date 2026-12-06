@@ -85,7 +85,7 @@ fn call<T: Float>(function: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error>
             unitary_discrimination_qubit(a[0], &cm(&a[1..9]), &cm(&a[9..])).map(|v| vec![v])
         }
         "pauli_twirl" => {
-            let mut o = vec![T::ZERO; 4usize.pow(i[0] as u32)];
+            let mut o = vec![T::ZERO; 4usize.pow(u32::try_from(i[0]).unwrap())];
             pauli_twirl(i[0], &cm(a), &mut o).map(|()| o)
         }
         "average_gate_fidelity" => average_gate_fidelity(i[0], &cm(a)).map(|v| vec![v]),
@@ -181,7 +181,7 @@ fn name(e: Result<impl core::fmt::Debug, Error>) -> String {
     }
 }
 
-/// D3.14: zero arc and a count beyond u32::MAX give NoValue, copies = 0 is rejected.
+/// D3.14: zero arc and a count beyond `u32::MAX` give `NoValue`, copies = 0 is rejected.
 #[test]
 fn copies_error_paths() {
     assert_eq!(
@@ -225,7 +225,7 @@ fn copies_count_is_minimal() {
     }
 }
 
-/// D3.13: schatten_norm accepts p = 1 (equals the trace norm) and rejects p < 1 and non-finite p.
+/// D3.13: `schatten_norm` accepts p = 1 (equals the trace norm) and rejects p < 1 and non-finite p.
 #[test]
 fn schatten_p_range() {
     let a = [c(0.5, 0.0), c(0.25, 0.1), c(0.25, -0.1), c(-0.75, 0.0)];
@@ -266,7 +266,7 @@ fn weyl_choi_leaves_the_tail() {
     let mut out = vec![sentinel; 20];
     weyl_channel_choi(2, &[0.25, 0.25, 0.25, 0.25], &mut out).unwrap();
     for z in &out[16..] {
-        assert!(z.re.to_bits() == sentinel.re.to_bits() && z.im == 3.5);
+        assert!(z.re.to_bits() == sentinel.re.to_bits() && z.im.to_bits() == sentinel.im.to_bits());
     }
     let mut short = vec![sentinel; 15];
     assert_eq!(name(weyl_channel_choi(2, &[0.25; 4], &mut short)), "out");
@@ -284,7 +284,7 @@ fn hermitian_threshold() {
     assert!(hermitian_eigenvalues(2, &a, &mut v).is_ok());
 }
 
-/// D3.7: psd_sqrt zeroes eigenvalues within c = 8 d eps max|lambda| and rejects those below -c.
+/// D3.7: `psd_sqrt` zeroes eigenvalues within c = 8 d eps max|lambda| and rejects those below -c.
 #[test]
 fn psd_cutoff() {
     let d = 2.0_f64;
@@ -292,11 +292,11 @@ fn psd_cutoff() {
     let mk = |x: f64| [c::<f64>(1.0, 0.0), c(0.0, 0.0), c(0.0, 0.0), c(x, 0.0)];
     let mut o = zeros::<f64>(4);
     assert!(psd_sqrt(2, &mk(-0.5 * cut), &mut o).is_ok());
-    assert_eq!(o[3].re, 0.0);
+    assert_eq!(o[3].re.to_bits(), 0.0_f64.to_bits());
     assert_eq!(name(psd_sqrt(2, &mk(-2.0 * cut), &mut o)), "a");
 }
 
-/// D4.3 and D4.20-like identities: depolarizing_diamond equals the Pauli distance of the same weights.
+/// D4.3 and D4.20-like identities: `depolarizing_diamond` equals the Pauli distance of the same weights.
 #[test]
 fn depolarizing_equals_pauli_distance() {
     let (p, q) = (0.25_f64, 0.5_f64);
@@ -304,7 +304,7 @@ fn depolarizing_equals_pauli_distance() {
     let w = |x: f64| [1.0 - x + x / 4.0, x / 4.0, x / 4.0, x / 4.0];
     let direct = pauli_channel_diamond(1, &w(p), &w(q)).unwrap();
     assert!((d - direct).abs() <= 64.0 * f64::EPSILON, "{d} {direct}");
-    assert_eq!(pauli_channel_diamond(1, &w(p), &w(p)).unwrap(), 0.0);
+    assert!(pauli_channel_diamond(1, &w(p), &w(p)).unwrap().abs() <= f64::EPSILON);
 }
 
 /// D4.11: unitary discrimination at w = 1/2 equals (1 + distance / 2) / 2.
@@ -313,7 +313,7 @@ fn discrimination_half_prior() {
     let ph = [0.0_f64, 0.4, 1.1];
     let dist = unitary_diamond_from_phases(&ph).unwrap();
     let p = unitary_discrimination_from_phases(0.5, &ph).unwrap();
-    assert!((p - (1.0 + dist / 2.0) / 2.0).abs() <= 64.0 * f64::EPSILON);
+    assert!((p - (0.5 + dist / 4.0)).abs() <= 64.0 * f64::EPSILON);
 }
 
 /// D3.2: dimension endpoints and one beyond.
