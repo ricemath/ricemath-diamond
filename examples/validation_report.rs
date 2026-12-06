@@ -32,6 +32,11 @@ mod common {
                 .iter()
                 .collect();
             let text = fs::read_to_string(&path)?;
+            Self::parse(name, &text)
+        }
+
+        /// Parses the fixture table, rejecting incomplete rows.
+        pub(super) fn parse(name: &str, text: &str) -> io::Result<Self> {
             let mut lines = text.lines().filter(|l| !l.starts_with('#'));
             let columns: Vec<String> = lines
                 .next()
@@ -408,4 +413,45 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     let output = report()?;
     io::stdout().lock().write_all(output.as_bytes())?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{common, report};
+
+    #[test]
+    fn report_matches_committed_json() -> std::io::Result<()> {
+        // Given both fixture types, when replayed, then the report stays byte-identical.
+        assert_eq!(report()?, include_str!("../docs/validation-report.json"));
+        Ok(())
+    }
+
+    #[test]
+    fn malformed_fixture_data_returns_errors() -> std::io::Result<()> {
+        // Given malformed data, when parsed, then failures are returned without a panic.
+        assert!(common::Table::parse("empty", "# only a comment\n").is_err());
+        assert!(common::Table::parse("short", "a\tb\nvalue\n").is_err());
+        let table = common::Table::parse("valid", "a\tb\nx\ty\n")?;
+        assert!(table.col("missing").is_err());
+        assert!(common::num("bad").is_err());
+        assert!(common::nums("1;bad").is_err());
+        assert!(common::ints("-1").is_err());
+        assert!(common::args::<f32>("bad").is_err());
+        assert!(common::nums("-")?.is_empty());
+        assert!(common::ints("-")?.is_empty());
+        Ok(())
+    }
+
+    #[test]
+    fn replay_rejects_wrong_results() {
+        // Given incorrect values or error kinds, when replayed, then validation fails.
+        for wrong in [
+            Ok(Vec::new()),
+            Err(ricemath_diamond::Error::NoValue { reason: "test" }),
+        ] {
+            let result =
+                common::replay::<f64, _>("unitary_diamond_from_phases", |_, _, _| wrong.clone());
+            assert!(result.is_err_and(|err| err.to_string().contains("failed rows")));
+        }
+    }
 }
