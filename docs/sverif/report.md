@@ -1,0 +1,117 @@
+# SVERIF release assessment
+
+Assessment date: 2026-12-06. Base: 847e1447dc0b16200ecce535a71d913f99412b2c. Grade B, limited by the skipped checks below; this is not a claim that every release statement has been proved.
+The retained implementation supplied 88 fresh rows for B23. Both type replays pass (13 tests total, final focused run 0.20 s); no wrong numerical result was observed. Standard-library comparison against tests/fixtures/ and tests/data/ found zero input collisions after separate f32 and f64 rounding.
+
+Evidence commands: `cargo test --offline --locked -j 2 --test sverif` -> 13 passed; `cargo test --offline --test sverif -- --ignored` -> running 0 tests, 13 filtered out. No C/D/F defect has been demonstrated, so there are no ignored defect tests. `cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings` and Python generator lint pass.
+
+F1 (B): all SKIPPED statements are grouped here. Default Python reports `ModuleNotFoundError: No module named 'mpmath'`; no local package copy was identified in the checkout. The retained header records mpmath 1.3.0 rather than requested 1.4.1. Regeneration, the additional 14 spec functions, exhaustive fresh edge/property checks and upstream comparison are SKIPPED. No network download was attempted because this run forbids network. The generator's upstream argument has no adapter and reports SKIPPED. `cargo public-api` is unavailable; declaration/spec inspection is used instead. `cargo llvm-cov --summary-only` requests missing llvm-tools-preview; coverage is SKIPPED, with no correctness inference. No upstream package source was read or copied. Unavailable upstream/pyo3 inventory is not a missing-binding finding.
+
+F2 (B, D6.2/D6.3/D6.5): docs omit per-function citation/read and f32 statements, and release inventory wording is stale. Proof: src/discrim.rs public docs contain Usage/Errors/Examples/See also but no citation/read or explicit caller-type arithmetic statement; src/lib.rs says 23 functions while `check_specs` reports 37. Do not change source in this verification row.
+
+F3 (B, D7.2): validation completeness gap. `tests/common/mod.rs::max_diff` folds with `m.max((x-y).abs())`; a NaN residual can be discarded. The new fresh comparator rejects nonfinite output, but protected common helpers are unchanged. The fresh hermitian_eigen branch returns only eigenvalues. Its passing oracle comparison cannot prove eigenvector correctness. Generator k uses the largest existing per-function k, rather than an independently justified applicable case; corresponding numerical statements remain SKIPPED, never yes.
+
+Binding inspection: C replay lists B23, C smoke additionally calls fidelity/Weyl/PTM/copies/discrimination exports; coverage of all extra functions/error paths is not established. Go cgo dispatch covers its declared B23 and InvalidInput/NoValue; additions absent from its base are excluded. Python replay enumerates B37 pairs; part2 tests InvalidInput/NoValue. NullPointer, Panic, Unknown and native-loading paths are not exhaustively established. wasm replay runs in gate; exhaustive status/entry mapping remains SKIPPED. Go pure gate replay runs, but complete error-precedence auditing remains SKIPPED. Binding parity checks are ABI evidence, not independent mathematical oracles.
+
+| Statement | Result | Evidence |
+|---|---|---|
+| D1.1 | yes | check_specs reports all 37 implemented; gate compiles existing module integration tests for both precisions (spec row 1). |
+| D1.2 | yes | check_specs reports all 37 implemented; gate compiles existing module integration tests for both precisions (spec row 2). |
+| D1.3 | yes | check_specs reports all 37 implemented; gate compiles existing module integration tests for both precisions (spec row 3). |
+| D1.4 | yes | check_specs reports all 37 implemented; gate compiles existing module integration tests for both precisions (spec row 4). |
+| D1.5 | yes | check_specs reports all 37 implemented; gate compiles existing module integration tests for both precisions (spec row 5). |
+| D1.6 | yes | check_specs reports all 37 implemented; gate compiles existing module integration tests for both precisions (spec row 6). |
+| D1.7 | yes | check_specs reports all 37 implemented; gate compiles existing module integration tests for both precisions (spec row 7). |
+| D1.8 | yes | check_specs reports all 37 implemented; gate compiles existing module integration tests for both precisions (spec row 8). |
+| D1.9 | yes | check_specs reports all 37 implemented; gate compiles existing module integration tests for both precisions (spec row 9). |
+| D1.10 | yes | check_specs reports all 37 implemented; gate compiles existing module integration tests for both precisions (spec row 10). |
+| D1.11 | yes | check_specs reports all 37 implemented; gate compiles existing module integration tests for both precisions (spec row 11). |
+| D1.12 | yes | check_specs reports all 37 implemented; gate compiles existing module integration tests for both precisions (spec row 12). |
+| D1.13 | yes | check_specs reports all 37 implemented; gate compiles existing module integration tests for both precisions (spec row 13). |
+| D1.14 | yes | check_specs reports all 37 implemented; gate compiles existing module integration tests for both precisions (spec row 14). |
+| D1.15 | yes | src/float.rs sealed implementations; host and no_std gate compilation. |
+| D1.16 | yes | src/complex.rs public constructors/operators; src/types.rs MAX_DIM; src/lib.rs VERSION. |
+| D1.17 | yes | Error matching compiled in tests/sverif.rs; core error traits compiled by gate. |
+| D1.18 | yes | check_specs: 14 specs, 37 functions, 37 implemented, all consistent; rg stub search returned no matches. |
+| D1.19 | yes | PLAN.md release scope and exclusions; src/lib.rs exposes exact cases and bounds. |
+| D1.20 | yes | Gate host/no_std/embedded builds; src/lib.rs forbid unsafe; Cargo.toml libm-only dependency. |
+| D2.1 | SKIPPED | Fresh bounds replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
+| D2.2 | SKIPPED | Fresh choi replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
+| D2.3 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D2.4 | SKIPPED | Fresh discrim replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
+| D2.5 | SKIPPED | Fresh eigen replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
+| D2.6 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D2.7 | SKIPPED | Fresh norms replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
+| D2.8 | SKIPPED | Fresh pauli replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
+| D2.9 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D2.10 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D2.11 | SKIPPED | Fresh twirl replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
+| D2.12 | SKIPPED | Fresh unitary replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
+| D2.13 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D2.14 | SKIPPED | Fresh witness replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
+| D2.15 | yes | tools/oracle/formulas.py bounds_o/bounds_s use spectral formulas; no solver iterate. |
+| D3.1 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D3.2 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D3.3 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D3.4 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D3.5 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D3.6 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D3.7 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D3.8 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D3.9 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D3.10 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D3.11 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D3.12 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D3.13 | yes | tests/sverif.rs::schatten_p_range passes finite p=1 and large p, rejects p<1/NaN/infinity; exhaustive extreme spectra remain F1. |
+| D3.14 | yes | tests/sverif.rs::copies_error_paths passes singleton/equal phases, tiny arc and zero copies. |
+| D3.15 | SKIPPED | copies_count_is_minimal passes both types at five arcs; counts beyond exact f32 integers not established (F1). |
+| D3.16 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D3.17 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D3.18 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D4.1 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.2 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.3 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.4 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.5 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.6 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.7 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.8 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.9 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.10 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.11 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.12 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.13 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.14 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.15 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.16 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.17 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.18 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.19 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.20 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.21 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D5.1 | SKIPPED | capi/tests/replay.rs FUNCTIONS covers B23; smoke.c covers further functions, but exhaustive B37 fixture replay not established (F1). |
+| D5.2 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D5.3 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D5.4 | SKIPPED | wasm/tests/replay.mjs and check-types.mjs run in gate; full B37 entry/error inventory not established (F1). |
+| D5.5 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D5.6 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D5.7 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D5.8 | yes | go/cgo/diamondcgo_test.go call dispatch covers base B23, both types; TestAgreement in gate. |
+| D5.9 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D5.10 | yes | python/tests/test_replay.py _LAYOUTS enumerates B37; FUNCTIONS retrieves both precisions; test_every_function_covered runs in gate. |
+| D5.11 | SKIPPED | test_part2.py tests InvalidInput and NoValue; exhaustive NullPointer/Panic/Unknown/library-load witnesses not established (F1). |
+| D5.12 | yes | Assessment restricted to declarations present; no absent pyo3/SIMD/open-row finding. |
+| D6.1 | SKIPPED | check_fn_docs passes required sections; exhaustive per-item units/range/layout review is not established (F1). |
+| D6.2 | no | F2: src/discrim.rs public function docs lack a citation locator/read statement; spec delegation alone does not satisfy each-function wording. |
+| D6.3 | no | F2: src/discrim.rs public function docs omit explicit caller-type f32 arithmetic rule. |
+| D6.4 | SKIPPED | Gate compiles Rust docs and binding examples; an example for every public constant/error/binding item not established (F1). |
+| D6.5 | no | F2: src/lib.rs says all 23 functions; check_specs reports 37. PLAN.md still puts other languages in later work. |
+| D7.1 | yes | Fresh generator calls repository mpmath/numpy formulas; no Rust/native call. Header records mpmath 1.3.0; version-specific checks remain F1. |
+| D7.2 | no | F3: tests/common/mod.rs::max_diff uses f64::max, which can discard NaN residuals; fresh eigen dispatch checks eigenvalues only, not returned vectors. |
+| D7.3 | SKIPPED | Gate existing fixture/property tests plus fresh B23 replay; exhaustive B37 fresh O/X/P inventory not established (F1). |
+| D7.4 | yes | Run-local TMPDIR/XDG_CACHE_HOME gate exited 0; final line GATE GREEN. |
+| D7.5 | yes | Protected source/fixtures unchanged; no service/log access; focused tests finish in 0.06 seconds. |
+
+Gate outcome: `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh` exited 0; last line `GATE GREEN`. Rust, no_std, docs, 90 Python tests, 573 C smoke checks, Go race/cross-builds, 1092 wasm replay rows, 403 Perl tests and 25 Excel Node tests passed. MATLAB checks emitted `have: command not found` and did not establish MATLAB validation; this is an additional F1 SKIPPED tool check. The gate script remains unchanged.
+
+SVERIF: B 2026-12-06 847e1447dc0b16200ecce535a71d913f99412b2c
