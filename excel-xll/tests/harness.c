@@ -24,10 +24,10 @@ static int text_is(const XLOPER12 *v, const char *s) {
     for (size_t i = 0; i < n; ++i) { if (v->val.str[i + 1] != (unsigned char)s[i]) { return 0; } }
     return 1;
 }
+enum { INDEX_kraus = 0, INDEX_unitary = 1, INDEX_trace = 2, INDEX_eigen = 3 };
 static int registration(XLOPER12 **args, XLOPER12 *out) {
         unsigned matched = 0;
-#define UDF(c, id, shape, help) if (text_is(args[1], "xll_" #c)) { ++seen[row]; ++matched; check(text_is(args[2], types)); check(text_is(args[3], "DIAMOND." #id)); check(text_is(args[9], help)); } ++row;
-        unsigned row = 0;
+#define UDF(c, id, shape, help) if (text_is(args[1], "xll_" #c)) { ++seen[INDEX_##shape]; ++matched; check(text_is(args[2], types)); check(text_is(args[3], "DIAMOND." #id)); check(text_is(args[9], help)); }
         const char *types = "QBBQ$";
 #define TWO(c, id, shape, help) UDF(c, id, shape, help)
         TWO(choi_from_kraus, CHOI_FROM_KRAUS, kraus, "Construct the dimensionless Choi matrix from Kraus operators.")
@@ -39,7 +39,7 @@ static int registration(XLOPER12 **args, XLOPER12 *out) {
         UDF(hermitian_eigenvalues, HERMITIAN_EIGENVALUES, eigen, "Return the ascending eigenvalues of a Hermitian matrix (units of a).")
 #undef TWO
 #undef UDF
-        check(row == 4); check(matched == 1 && text_is(args[6], "ricemath diamond"));
+        check(matched == 1 && text_is(args[6], "ricemath diamond"));
         out->xltype = reject_register ? xltypeErr : xltypeNum; out->val.num = 1; return xlretSuccess;
 }
 __declspec(dllexport) int __cdecl MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
