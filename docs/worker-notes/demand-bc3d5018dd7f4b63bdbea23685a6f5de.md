@@ -13,3 +13,4 @@ The Wine runtime workaround did not bypass the read-only /run/user/1000/wine ser
 Full std-mode Rust tests and C API tests passed, along with fixture validation reports. The gate is now compiling no_std host tests; the only observed execution blocker remains Wine server-directory permissions.
 Full gate passed std/no_std Rust tests, doctests, documentation, embedded build, Python bindings (90 tests), and C smoke (573 checks); now validating Go.
 Go static analysis hit a read-only cache outside the checkout. Retrying the full gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE set inside target/xll/cache, preserving code and gate steps.
+- 2026-12-06T16:09:05Z launcher: no commit for 60 s; 522 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-bc3d5018dd7f4b63bdbea23685a6f5de.md, examples/validation_report.rs, excel-xll/src/xll.c, excel-xll/tests/harness.c, tools/lint/baseline.txt.
