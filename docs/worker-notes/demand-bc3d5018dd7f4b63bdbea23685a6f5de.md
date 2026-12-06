@@ -15,3 +15,4 @@ Full gate passed std/no_std Rust tests, doctests, documentation, embedded build,
 Go static analysis hit a read-only cache outside the checkout. Retrying the full gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE set inside target/xll/cache, preserving code and gate steps.
 - 2026-12-06T16:09:05Z launcher: no commit for 60 s; 522 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-bc3d5018dd7f4b63bdbea23685a6f5de.md, examples/validation_report.rs, excel-xll/src/xll.c, excel-xll/tests/harness.c, tools/lint/baseline.txt.
 The gate rerun passed all earlier checks again and reached Go static analysis with writable cache paths; no further source changes were needed.
+Go staticcheck and golangci-lint passed with zero issues using local caches; Go race tests and benchmarks are running.
