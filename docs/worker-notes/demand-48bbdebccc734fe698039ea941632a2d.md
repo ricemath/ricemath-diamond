@@ -25,3 +25,4 @@ Gate monitoring continues after the frozen document; recording progress without 
 Gate monitoring continues after the frozen document; recording progress without reading logfiles or changing criteria.
 Gate monitoring continues after the frozen document; recording progress without reading logfiles or changing criteria.
 Gate monitoring continues after the frozen document; recording progress without reading logfiles or changing criteria.
+Finished: 96 criteria in docs/sverif/dod.md; document checks pass. Required gate exited 0 and ended GATE GREEN; optional MATLAB checks emitted have: command not found. Only the verification document and mandated worker record differ from the base.
