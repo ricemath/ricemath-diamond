@@ -1,3 +1,4 @@
 - Plan: update README.md only; replace or insert the factory-progress block after first heading; run gate; commit.
 - Edited README.md progress block; next: check diff, commit.
 - Committed 4dbff13; running tools/gate.sh.
+- 2026-12-06T23:50:13Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-635f1f3f611148e4a0dbdcce0a936ee3.md.
