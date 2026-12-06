@@ -1,5 +1,4 @@
 //! Windows host substitute: registration and equal-bit UDF checks, no Excel installation.
-#include <windows.h> // NOLINT(misc-include-cleaner): Windows umbrella supplies prerequisites for platform headers.
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stddef.h>
@@ -11,7 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "xll_abi.h"
-#include "ricemath_diamond.h" // NOLINT(misc-include-cleaner): C API declarations are consumed by X-macro tests.
+#include "ricemath_diamond.h"
 static int failures;
 static unsigned seen[4];
 static unsigned frees;
@@ -85,6 +84,7 @@ rm_diamond_complex a[] = {{1, 0}, {0, 0}, {0, 0}, {1, 0}}; rm_diamond_complex ou
 #include "udf_list.h"
 #undef UDF
 int main(int argc, char **argv) {
+    check(rm_diamond_error_kind(0) == 0);
     wchar_t path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE dll = LoadLibraryW(path);

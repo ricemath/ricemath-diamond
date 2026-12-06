@@ -1,5 +1,4 @@
 /* Copyright (c) Kevin J. Rice. Native Excel adapter; all mathematics is in capi. */
-#include <windows.h> // NOLINT(misc-include-cleaner): Windows umbrella supplies prerequisites for platform headers.
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stddef.h>

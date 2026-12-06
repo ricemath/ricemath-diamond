@@ -5,3 +5,4 @@ Inspection found all XLL prerequisites installed and the existing XLL files pres
 Updated the authorized prerequisite regression test: all 55 tests pass, including missing XLL compiler, Rust target, and wine cases. Running the focused XLL build, lint, and harness next.
 The focused XLL run is building the Windows C library. Full gate started; the initial shell extraction attempt failed before any build, corrected by passing the gate section directly to bash through Python.
 Focused Windows static-library build passed in 13 seconds; cross build is running. Full gate passed prerequisite regressions, fixture hashes, specs, and formatting and reached Rust checks.
+Full gate exposed pre-existing XLL NOLINT comments absent from the shrinking baseline. Removed umbrella-header suppressions and added a direct C API assertion so no new lint exception is needed; checking focused lint next.
