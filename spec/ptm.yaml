@@ -1,0 +1,29 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ptm
+module: twirl
+status: implemented
+row: PAULI-TRANSFER-MATRIX-AND-UNITARITY
+functions: [pauli_transfer_matrix, process_fidelity, unitarity]
+signatures: |
+  pub fn pauli_transfer_matrix<T: Float>(n: usize, j: &[Complex<T>], out: &mut [T]) -> Result<(), Error>
+  pub fn process_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, Error>
+  pub fn unitarity<T: Float>(n: usize, j: &[Complex<T>]) -> Result<T, Error>
+summary: "the Pauli transfer matrix, the process fidelity and the unitarity of a one- or two-qubit channel from its Choi matrix"
+fixture: ../data/ptm.tsv pauli_transfer_matrix
+formula: "R[p 4^n + q] = re sum_ijab P_q[i][j] P_p[b][a] J[(i d + a), (j d + b)] / d; F_pro = sum_ij re J[(i d + i), (j d + j)] / d^2; unitarity = sum_{p,q>=1} R_pq^2 / (d^2 - 1)"
+range_note: "n in 1..=2 (else InvalidInput n); d in 1..=4 (else InvalidInput d); j Hermitian with d^4 finite entries (else InvalidInput j); out at least 16^n entries (else InvalidInput out)"
+citations:
+  - source: "Wallman, J. et al., 2015, unitarity of a channel (paper; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits by index sums from the Choi matrix, ptm.tsv and its _f32 twin; the error rows"
+    test: tests/ptm.rs
+  - route: X
+    what: "numpy float64: R from the Kraus form by Kronecker Paulis and einsum"
+    test: tests/ptm.rs
+  - route: P
+    what: "identity gives R = I; a unitary gives R R^T = I and unitarity 1; depolarizing gives (1 - p)^2; F_pro = sum R_pp / d^2 and (d F + 1) / (d + 1) is the average gate fidelity; the qubit twirl is the qubit formula of the diagonal of R"
+    test: tests/ptm.rs
+types: [f32, f64]

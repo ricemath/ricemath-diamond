@@ -1,9 +1,9 @@
 [package]
 name = "ricemath-diamond"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Diamond-norm distances of quantum channels for f32 and f64 without an SDP solver: exact closed forms for unitary channels and Pauli-diagonal channels, two-sided Choi-matrix bounds, input-state lower bounds, channel discrimination, Pauli twirls; no_std, no allocation, bit-identical on every platform through libm."
+description = "Quantum channel diamond-norm distances, Choi-matrix bounds, Pauli noise, Helstrom discrimination and gate fidelity for f32/f64 in allocation-free Rust with no_std support."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["quantum", "diamond-norm", "channel", "choi", "no-std"]
@@ -29,6 +29,7 @@ workspace = true
 
 # Lint standard v1 (ricemath plan file 29, section 1.3). Rows do not weaken these tables.
 [workspace]
+members = ["capi", "wasm"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

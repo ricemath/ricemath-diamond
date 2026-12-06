@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: witness
 module: witness
-status: planned
+status: implemented
 row: INPUT-STATE-LOWER-BOUNDS
 functions: [diamond_lower_at, diamond_lower_product]
 signatures: |

@@ -1,0 +1,16 @@
+{
+  "name": "@ricemath/diamond",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "JavaScript wrapper of the WebAssembly module of ricemath-diamond",
+  "main": "diamond.js",
+  "types": "diamond.d.ts",
+  "exports": {
+    ".": {
+      "types": "./diamond.d.ts",
+      "default": "./diamond.js"
+    }
+  },
+  "license": "MIT OR Apache-2.0"
+}

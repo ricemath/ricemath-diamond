@@ -1,9 +1,8 @@
 //! The diamond-norm distances of Pauli-diagonal maps: Pauli channels, qubit channels given by
 //! the diagonal of their Pauli transfer matrix, and depolarizing channels. All exact.
 //!
-//! Status: planned. Row `PAULI-DIAGONAL-CHANNELS` writes this module and its test file
-//! `tests/pauli.rs`, and sets `status: implemented` in `spec/pauli.yaml`. Nothing else is
-//! in this file yet.
+//! Status: implemented. Row `PAULI-DIAGONAL-CHANNELS`; tests in `tests/pauli.rs`,
+//! specification in `spec/pauli.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -14,6 +13,7 @@
 //! pub fn qubit_ptm_diamond<T: Float>(a: &[T], b: &[T]) -> Result<T, Error>
 //! pub fn depolarizing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error>
 //! ```
+
 //!
 //! Meaning: the map `X -> sum_P c_P P X P^dagger` over the `4^n` Pauli strings `P` of `n` qubits
 //! (index order: one base-4 digit per qubit, `I, X, Y, Z` = 0, 1, 2, 3, the first qubit most
@@ -46,3 +46,271 @@
 //!                         (summed in this order); result s * 0.25
 //! depolarizing_diamond:   g = |p - q|; f = d^2 (from_usize); result (g + g) * ((f - 1) / f)
 //! ```
+
+use crate::Complex;
+use crate::error::{Error, check_dim, invalid};
+use crate::float::Float;
+use crate::matrix::{get_real, set};
+
+fn pauli_count(n: usize) -> Result<usize, Error> {
+    if !(1..=4).contains(&n) {
+        return Err(invalid("n", "must be in 1..=4"));
+    }
+    Ok((0..n).fold(1, |m, _| m * 4))
+}
+
+fn check_reals<T: Float>(name: &'static str, a: &[T], len: usize) -> Result<(), Error> {
+    if a.len() != len {
+        return Err(invalid(name, "has the wrong length"));
+    }
+    if !a.iter().all(|v| v.is_finite()) {
+        return Err(invalid(name, "each entry must be finite"));
+    }
+    Ok(())
+}
+
+fn check_probabilities<T: Float>(name: &'static str, a: &[T], len: usize) -> Result<(), Error> {
+    check_reals(name, a, len)?;
+    if !a.iter().all(|&v| v >= T::ZERO && v <= T::ONE) {
+        return Err(invalid(name, "each entry must be in [0, 1]"));
+    }
+    Ok(())
+}
+
+/// The exact diamond norm `sum_P |c_P|` of `X -> sum_P c_P P X P^dagger`.
+///
+/// # Usage
+///
+/// Use for real coefficients of a Pauli-diagonal map; use [`pauli_channel_diamond`]
+/// for two channel probability lists. `n` is a qubit count in `1..=4`.
+/// `c` has exactly `4^n` finite, dimensionless weights; negative weights are accepted.
+/// Use base-4 Pauli order `I, X, Y, Z`, with the first qubit most significant.
+/// Do not interpret `n` as the Hilbert-space dimension or require `c` to sum to one.
+/// The result is the diamond norm, without the factor one half used in some distance conventions.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `n` outside `1..=4`; then for `c` with a length other
+/// than `4^n` or a non-finite entry.
+///
+/// # Examples
+/// ```
+/// use ricemath_diamond::pauli_diagonal_diamond;
+/// let norm = pauli_diagonal_diamond(1, &[0.5_f64, -0.5, 0.0, 0.0])?;
+/// assert_eq!(norm.to_bits(), 1.0_f64.to_bits());
+/// # Ok::<(), ricemath_diamond::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`pauli_channel_diamond`]: compares probability lists.
+/// - [`crate::diamond_bounds`]: handles general Choi matrices.
+pub fn pauli_diagonal_diamond<T: Float>(n: usize, c: &[T]) -> Result<T, Error> {
+    let m = pauli_count(n)?;
+    check_reals("c", c, m)?;
+    let mut s = T::ZERO;
+    for k in 0..m {
+        s = s + get_real(c, k).abs();
+    }
+    Ok(s)
+}
+
+/// The exact diamond distance `sum_P |p_P - q_P|` of two Pauli channels.
+///
+/// # Usage
+///
+/// Use for two Pauli channels; use [`pauli_diagonal_diamond`] for signed map coefficients.
+/// `n` is a qubit count in `1..=4`; each slice has exactly `4^n` finite probabilities in `[0, 1]`.
+/// Use base-4 Pauli order `I, X, Y, Z`, with the first qubit most significant.
+/// Probabilities and the result are dimensionless. Supply normalized distributions:
+/// their sums are not checked. The result is the full diamond distance, not half of it.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `n` outside `1..=4`; then for `p` or `q` with a length
+/// other than `4^n`, a non-finite entry, or an entry outside `[0, 1]`, in that order.
+///
+/// # Examples
+/// ```
+/// use ricemath_diamond::pauli_channel_diamond;
+/// let d = pauli_channel_diamond(
+///     1, &[1.0_f64, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0])?;
+/// assert_eq!(d.to_bits(), 2.0_f64.to_bits());
+/// # Ok::<(), ricemath_diamond::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`pauli_diagonal_diamond`]: accepts signed coefficients.
+/// - [`qubit_ptm_diamond`]: accepts transfer diagonals.
+pub fn pauli_channel_diamond<T: Float>(n: usize, p: &[T], q: &[T]) -> Result<T, Error> {
+    channel_distance(pauli_count(n)?, p, q)
+}
+
+fn channel_distance<T: Float>(m: usize, p: &[T], q: &[T]) -> Result<T, Error> {
+    check_probabilities("p", p, m)?;
+    check_probabilities("q", q, m)?;
+    let mut s = T::ZERO;
+    for k in 0..m {
+        s = s + (get_real(p, k) - get_real(q, k)).abs();
+    }
+    Ok(s)
+}
+
+/// The exact distance of qubit maps with Pauli transfer diagonals `(1, a)` and `(1, b)`.
+///
+/// # Usage
+///
+/// Use for qubit Pauli transfer diagonals; use [`pauli_channel_diamond`] for Pauli probabilities.
+/// `a` and `b` each have exactly three finite, dimensionless real values in `X, Y, Z` order.
+/// Supply only the non-identity diagonal entries; the identity entry is fixed at one.
+/// These describe Pauli-diagonal maps, not general transfer matrices with off-diagonal terms.
+/// No positivity check is made. The result is the full diamond distance, not half of it.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `a` or `b` with a length other than three or a
+/// non-finite entry; `a` is checked first.
+///
+/// # Examples
+/// ```
+/// use ricemath_diamond::qubit_ptm_diamond;
+/// let d = qubit_ptm_diamond(&[1.0_f64; 3], &[0.0; 3])?;
+/// assert_eq!(d.to_bits(), 1.5_f64.to_bits());
+/// # Ok::<(), ricemath_diamond::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`pauli_channel_diamond`]: accepts probability lists.
+/// - [`depolarizing_diamond`]: handles uniform mixing in any supported dimension.
+pub fn qubit_ptm_diamond<T: Float>(a: &[T], b: &[T]) -> Result<T, Error> {
+    check_reals("a", a, 3)?;
+    check_reals("b", b, 3)?;
+    let x = get_real(a, 0) - get_real(b, 0);
+    let y = get_real(a, 1) - get_real(b, 1);
+    let z = get_real(a, 2) - get_real(b, 2);
+    let mut s = ((x + y) + z).abs();
+    s = s + ((x - y) - z).abs();
+    s = s + ((y - x) - z).abs();
+    s = s + ((z - x) - y).abs();
+    Ok(s * T::from_f64(0.25))
+}
+
+/// The exact distance `2 |p - q| (d^2 - 1) / d^2` of depolarizing maps.
+///
+/// # Usage
+///
+/// Use for maps `rho -> (1-p) rho + p Tr(rho) I/d`; use [`qubit_ptm_diamond`]
+/// for general qubit Pauli transfer diagonals. `d` is a dimension in `1..=MAX_DIM`, not a qubit count.
+/// `p` and `q` may be any finite, dimensionless real values; physicality is not checked.
+/// Here `p` is the mixing weight toward `I/d`, not a non-identity Pauli probability.
+/// The result is the full dimensionless diamond distance; `d = 1` gives zero.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, or a non-finite `p` or `q`,
+/// checked in that order.
+///
+/// # Examples
+/// ```
+/// use ricemath_diamond::depolarizing_diamond;
+/// let d = depolarizing_diamond(2, 0.0_f64, 1.0)?;
+/// assert_eq!(d.to_bits(), 1.5_f64.to_bits());
+/// # Ok::<(), ricemath_diamond::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`qubit_ptm_diamond`]: handles general qubit diagonals.
+/// - [`pauli_channel_diamond`]: handles general Pauli probabilities.
+pub fn depolarizing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
+    check_dim("d", d)?;
+    check_reals("p", &[p], 1)?;
+    check_reals("q", &[q], 1)?;
+    let g = (p - q).abs();
+    let f = T::from_usize(d * d);
+    Ok((g + g) * ((f - T::ONE) / f))
+}
+/// Exact diamond distance of Weyl maps with weights at index `x d + z`.
+/// # Usage
+/// For `d` in `1..=MAX_DIM`, supply `d^2` finite weights; normalization is a precondition.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid dimensions, lengths or weights outside `[0, 1]`.
+/// # Examples
+/// ```
+/// use ricemath_diamond::pauli::weyl_channel_diamond;
+/// assert!(weyl_channel_diamond(1, &[1.0], &[1.0]).unwrap() < 1e-15);
+/// ```
+/// # See also
+/// [`weyl_channel_choi`], [`pauli_channel_diamond`].
+pub fn weyl_channel_diamond<T: Float>(d: usize, p: &[T], q: &[T]) -> Result<T, Error> {
+    check_dim("d", d)?;
+    channel_distance(d * d, p, q)
+}
+
+/// Exact diamond distance of `rho -> (1 - p) rho + p diag(rho)` maps.
+/// # Usage
+/// Returns `2 |p - q| (d - 1) / d`, also for finite signed parameters.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM` or nonfinite `p`, `q`.
+/// # Examples
+/// ```
+/// use ricemath_diamond::pauli::dephasing_diamond;
+/// assert!(dephasing_diamond(2, 0.0, 1.0).unwrap() > 0.99);
+/// ```
+/// # See also
+/// [`weyl_channel_diamond`], [`depolarizing_diamond`].
+pub fn dephasing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
+    check_dim("d", d)?;
+    check_reals("p", &[p], 1)?;
+    check_reals("q", &[q], 1)?;
+    let g = (p - q).abs();
+    let f = T::from_usize(d);
+    Ok((g + g) * ((f - T::ONE) / f))
+}
+
+/// Input-first Choi matrix of a Weyl map, `W = S^x C^z`, index `x d + z`.
+/// # Usage
+/// `S|i> = |i+1 mod d>` and `C|i> = exp(2 pi i i/d)|i>`.
+/// For `d` in `1..=4`, supply `d^2` finite weights in `[0, 1]` and `d^4` output entries.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `d`, `p` or short `out`, in argument order.
+/// # Examples
+/// ```
+/// use ricemath_diamond::{Complex, pauli::weyl_channel_choi};
+/// let mut j = [Complex::zero(); 1];
+/// weyl_channel_choi(1, &[1.0], &mut j).unwrap();
+/// assert!(j[0].re > 0.99);
+/// ```
+/// # See also
+/// [`weyl_channel_diamond`], [`crate::choi_output_trace`].
+pub fn weyl_channel_choi<T: Float>(d: usize, p: &[T], out: &mut [Complex<T>]) -> Result<(), Error> {
+    if !(1..=4).contains(&d) {
+        return Err(invalid("d", "must be in 1..=4"));
+    }
+    check_probabilities("p", p, d * d)?;
+    crate::error::check_room("out", out.len(), d * d * d * d)?;
+    for row in 0..d * d {
+        let (i, a) = (row / d, row % d);
+        let x = (a + d - i) % d;
+        for col in 0..d * d {
+            let (j, b) = (col / d, col % d);
+            let mut s = Complex::zero();
+            if x == (b + d - j) % d {
+                for z in 0..d {
+                    let tau_z = T::from_f64(core::f64::consts::TAU) * T::from_usize(z);
+                    let angle = tau_z * (T::from_usize(i) - T::from_usize(j)) / T::from_usize(d);
+                    let phase = if z == 0 || i == j {
+                        Complex::one()
+                    } else {
+                        Complex::new(angle.cos(), angle.sin())
+                    };
+                    s = s + phase.scale(get_real(p, x * d + z));
+                }
+            }
+            set(out, row * d * d + col, s);
+        }
+    }
+    Ok(())
+}

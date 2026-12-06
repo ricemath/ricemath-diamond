@@ -1,0 +1,28 @@
+name: copies
+module: discrim
+status: implemented
+row: UNITARY-N-COPY-DISCRIMINATION
+functions: [unitary_diamond_copies_from_phases, unitary_discrimination_copies_from_phases, copies_for_perfect_discrimination]
+signatures: |
+  pub fn unitary_diamond_copies_from_phases<T: Float>(phases: &[T], copies: u32) -> Result<T, Error>
+  pub fn unitary_discrimination_copies_from_phases<T: Float>(prior: T, phases: &[T], copies: u32) -> Result<T, Error>
+  pub fn copies_for_perfect_discrimination<T: Float>(phases: &[T]) -> Result<u32, Error>
+summary: Parallel-copy unitary diamond distance, success probability and certainty count.
+fixture: ../data/copies.tsv unitary_diamond_copies_from_phases
+formula: "s_N = sin(N a/2) if N a < pi, else 1; distance = 2 s_N; P = min(1,(1+sqrt((1-2w)^2+4w(1-w)s_N^2))/2); certainty is the least N with from_u32(N)*a >= pi in T"
+range_note: "prior finite in [0,1]; phases 1..=MAX_DIM finite radians; copies positive; count NoValue for zero arc or beyond u32::MAX; argument checks in signature order"
+citations:
+  - source: "Watrous, The Theory of Quantum Information"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath 60 digits; count uses the specified T threshold; oracle_rows replays both precisions with exact counts and named errors"
+    test: tests/copies.rs
+  - route: X
+    what: "numpy float64 N-fold phase sums and largest gap for small N; oracle_rows checks x against O"
+    test: tests/copies.rs
+  - route: P
+    what: "oracle_rows checks one-copy equivalence, monotonicity, prior relation, certainty and predecessor, including large f32 counts"
+    test: tests/copies.rs
+types: [f32, f64]

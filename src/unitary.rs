@@ -38,28 +38,35 @@ use crate::types::MAX_DIM;
 /// The diamond-norm distance `||U . U^dagger - V . V^dagger||_diamond` of two unitary channels,
 /// from the eigenphases `theta_k` (radians, any finite values) of `W = U^dagger V`.
 ///
-/// The result is `2 sin(a / 2)`, where `a` is the length of the shortest arc of the unit
-/// circle that holds every `exp(i theta_k)`, or 2 when `a >= pi` (module doc). It is in
-/// `[0, 2]`; one phase, or equal phases, give 0. The phases are reduced modulo `2 pi` in `T`:
-/// the error grows with `|theta|` (the fixtures count it in the scale).
+/// # Usage
+///
+/// Use when the eigenphases of `U^dagger V` are known; for two qubit matrices directly,
+/// use [`crate::unitary_diamond_qubit`]. Supply `1..=MAX_DIM` finite phases in radians,
+/// not degrees or eigenvalues. Order and a common phase shift do not change the distance.
+/// The dimensionless result is `2 sin(a / 2)` for the shortest enclosing arc `a < pi`,
+/// otherwise 2. Its range is `[0, 2]`, without a factor of one half; one or equal phases
+/// give 0. Reduction modulo `2 pi` happens in `T`, so error grows with phase magnitude;
+/// prefer `f64` to `f32` when large phases must retain small differences.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"phases"` for an empty slice, more than [`MAX_DIM`] phases, or a
 /// NaN or infinite phase.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_diamond::unitary::unitary_diamond_from_phases;
-/// // U = I and V = Z: the eigenphases of Z are 0 and pi, the channels are perfectly
-/// // distinguishable.
-/// let d = unitary_diamond_from_phases(&[0.0_f64, core::f64::consts::PI]).unwrap();
-/// assert!((d - 2.0).abs() < 1e-15);
-/// // A small rotation: 2 sin(a / 2) for the arc a = 0.25.
-/// let d = unitary_diamond_from_phases(&[0.0_f64, 0.25]).unwrap();
-/// assert!((d - 2.0 * (0.125_f64).sin()).abs() < 1e-15);
+/// use ricemath_diamond::unitary_diamond_from_phases;
+/// // Identity versus a Pauli Z gate: the channels are perfectly distinguishable.
+/// let distance = unitary_diamond_from_phases(&[0.0_f64, core::f64::consts::PI]).unwrap();
+/// assert_eq!(distance.to_bits(), 2.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::unitary_diamond_qubit`]: distance directly from two qubit matrices.
+/// - [`crate::unitary_discrimination_from_phases`]: optimal success probability with a prior.
+/// - [`crate::diamond_distance_bounds`]: bounds for channels supplied as Choi matrices.
 pub fn unitary_diamond_from_phases<T: Float>(phases: &[T]) -> Result<T, Error> {
     check_phases(phases)?;
     Ok(T::TWO * half_arc_sine(phases))
@@ -69,25 +76,38 @@ pub fn unitary_diamond_from_phases<T: Float>(phases: &[T]) -> Result<T, Error> {
 /// (row-major `2 x 2`, 4 entries each): `|lambda_1 - lambda_2|` for the eigenvalues of
 /// `W = U^dagger V`, by the form `sqrt(|(w_00 - w_11)^2 + 4 w_01 w_10|)`, at most 2.
 ///
-/// The global phases of `u` and `v` do not change the result. The method is in the module doc.
+/// # Usage
+///
+/// Use for two single-qubit unitary matrices; use [`crate::unitary_diamond_from_phases`]
+/// for larger systems when the eigenphases of `U^dagger V` are known. Each row-major slice
+/// has exactly 4 finite, dimensionless entries. Every entry of `U^dagger U - I` (and of
+/// `V^dagger V - I`) must have modulus at most `2^-12`. Global phases do not affect the
+/// result, which lies in `[0, 2]`; it is the diamond norm without a factor of one half.
+/// Supply gate matrices, not their Choi matrices. The stable gap formula in the module
+/// doc also handles nearly equal gates.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"u"` or `"v"` for a length other than 4, a NaN or infinite entry,
-/// or a matrix that is not unitary (an entry of `U^dagger U - I` above `2^-12`).
+/// or failure of the unitarity check above. `u` is checked before `v`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_diamond::Complex;
-/// use ricemath_diamond::unitary::unitary_diamond_qubit;
-/// let one = Complex::<f64>::one();
-/// let zero = Complex::zero();
-/// let id = [one, zero, zero, one];
+/// use ricemath_diamond::{unitary_diamond_qubit, Complex};
+/// let (one, zero) = (Complex::<f64>::one(), Complex::zero());
+/// let identity = [one, zero, zero, one];
 /// let x = [zero, one, one, zero];
-/// // I and X: perfectly distinguishable.
-/// assert!((unitary_diamond_qubit(&id, &x).unwrap() - 2.0).abs() < 1e-15);
+/// // Identity and a bit flip are perfectly distinguishable.
+/// let distance = unitary_diamond_qubit(&identity, &x).unwrap();
+/// assert_eq!(distance.to_bits(), 2.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::unitary_diamond_from_phases`]: distance from relative eigenphases.
+/// - [`crate::unitary_discrimination_qubit`]: optimal success probability with a prior.
+/// - [`crate::choi_of_unitary`]: represent a unitary channel as a Choi matrix.
 pub fn unitary_diamond_qubit<T: Float>(u: &[Complex<T>], v: &[Complex<T>]) -> Result<T, Error> {
     check_unitary("u", 2, u)?;
     check_unitary("v", 2, v)?;
