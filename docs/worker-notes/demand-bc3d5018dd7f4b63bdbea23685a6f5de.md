@@ -21,3 +21,8 @@ Go race tests and benchmarks passed. Confirmed the four scoped C export signatur
 - 2026-12-06T16:13:11Z launcher: no commit for 60 s; 768 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-bc3d5018dd7f4b63bdbea23685a6f5de.md, examples/validation_report.rs, excel-xll/src/xll.c, excel-xll/tests/harness.c, tools/lint/baseline.txt.
 Gate validation: Excel: custom functions under Node over the wasm module; still running.
 Gate validation: XLL: UDF harness under wine; exited 1.
+Final XLL validation: Windows build with -Werror passed; clang-tidy and cppcheck passed after removing all three inline lint exceptions. No lint baseline changes.
+XLL timings: initial static library 13 s, cross build 17 s, lint 25 s; cached final gate static library 1 s, cross build 4 s, lint 20 s. Fresh and kept-prefix Wine timings could not be measured because wineserver cannot create /run/user/1000/wine/server-fc02-13890009 in this sandbox.
+Full gate passed prerequisites (55 tests), Rust std/no_std tests and docs, Python bindings (90 tests), C smoke (573 checks), Go checks/cross builds, wasm replay (1092 rows), Perl tests (403), and Excel tests (25). Existing MATLAB optional sections printed have: command not found; their steps were left unchanged as required.
+Final gate exited 1 at the XLL Wine harness before any harness test executed; GATE GREEN was not reached. All task code and regression tests are written; the remaining validation needs writable Wine runtime storage on the test host.
+Finished with only the authorized prerequisite regression test, XLL source includes/harness assertion, and required worker notes changed in this continuation; no SDK files, fixtures, service changes, git writes, push, or publication.
