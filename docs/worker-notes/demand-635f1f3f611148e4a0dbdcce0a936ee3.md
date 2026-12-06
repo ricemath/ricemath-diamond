@@ -1,0 +1,2 @@
+- Plan: update README.md only; replace or insert the factory-progress block after first heading; run gate; commit.
+- Edited README.md progress block; next: check diff, commit.
