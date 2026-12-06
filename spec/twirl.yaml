@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: twirl
 module: twirl
-status: planned
+status: implemented
 row: PAULI-TWIRL-AND-GATE-FIDELITY
 functions: [pauli_twirl, average_gate_fidelity]
 signatures: |

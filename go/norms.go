@@ -1,0 +1,143 @@
+package diamond
+
+import "errors"
+
+// TraceNorm returns sum |lambda| for Hermitian a, in the units of a. InvalidInputError names d then a; NoValueError reports Jacobi nonconvergence.
+func TraceNorm[T Float](d int, a []Complex[T]) (T, error) {
+	var values [MaxDim]T
+	if err := checkEigen(d, a, values[:]); err != nil {
+		return 0, err
+	}
+	return traceLower(d, a)
+}
+
+// OperatorNorm returns max |lambda| for Hermitian a, in the units of a. InvalidInputError names d then a; NoValueError reports Jacobi nonconvergence.
+func OperatorNorm[T Float](d int, a []Complex[T]) (T, error) {
+	var values [MaxDim]T
+	if err := HermitianEigenvalues(d, a, values[:]); err != nil {
+		return 0, err
+	}
+	return fmax(abs(values[0]), abs(values[d-1])), nil
+}
+
+// HelstromSuccess returns min(1,(1+||prior*rho-(1-prior)*sigma||_1)/2), a probability. InvalidInputError: d, prior in [0,1], Hermitian rho, sigma; NoValueError: nonconvergence.
+func HelstromSuccess[T Float](d int, prior T, rho, sigma []Complex[T]) (T, error) {
+	if err := checkDim("d", d); err != nil {
+		return 0, err
+	}
+	if !isFinite(prior) || prior < 0 || prior > 1 {
+		return 0, &InvalidInputError{Name: "prior", Reason: "must be finite and in [0, 1]"}
+	}
+	if err := checkHermitian("rho", d, rho); err != nil {
+		return 0, err
+	}
+	if err := checkHermitian("sigma", d, sigma); err != nil {
+		return 0, err
+	}
+	var m [MaxDim * MaxDim]Complex[T]
+	for k := 0; k < d*d; k++ {
+		m[k] = hermAt(rho, d, k/d, k%d).Scale(prior).Sub(hermAt(sigma, d, k/d, k%d).Scale(1 - prior))
+	}
+	v, err := traceLower(d, m[:d*d])
+	if err != nil {
+		return 0, err
+	}
+	return fmin(T(1), (1+v)*T(0.5)), nil
+}
+
+// SchattenNorm returns (sum |lambda|^p)^(1/p), in the units of Hermitian a. InvalidInputError names d, a, then p (finite and >=1); NoValueError reports nonconvergence.
+func SchattenNorm[T Float](d int, a []Complex[T], p T) (T, error) {
+	var values [MaxDim]T
+	if err := checkEigen(d, a, values[:]); err != nil {
+		return 0, err
+	}
+	if !isFinite(p) || p < 1 {
+		return 0, &InvalidInputError{Name: "p", Reason: "must be finite and at least 1"}
+	}
+	var work [MaxDim * MaxDim]Complex[T]
+	if err := eigenLower(d, a, values[:d], nil, work[:d*d]); err != nil {
+		return 0, err
+	}
+	top := fmax(abs(values[0]), abs(values[d-1]))
+	if top <= 0 {
+		return 0, nil
+	}
+	s := T(0)
+	for _, v := range values[:d] {
+		s += powf(abs(v)/top, p)
+	}
+	return top * powf(s, 1/p), nil
+}
+
+// StateFidelity returns (Tr sqrt(sqrt(rho)*sigma*sqrt(rho)))^2, dimensionless and unclamped. InvalidInputError: d, Hermiticity of rho/sigma, their unit traces, then PSD cutoff. Eigenvalues below -8*d*eps*max|lambda| fail; NoValueError: nonconvergence.
+func StateFidelity[T Float](d int, rho, sigma []Complex[T]) (T, error) {
+	if err := checkDim("d", d); err != nil {
+		return 0, err
+	}
+	if err := checkHermitian("rho", d, rho); err != nil {
+		return 0, err
+	}
+	if err := checkHermitian("sigma", d, sigma); err != nil {
+		return 0, err
+	}
+	for i, a := range [][]Complex[T]{rho, sigma} {
+		tr := T(0)
+		for k := 0; k < d; k++ {
+			tr += a[k*d+k].Re
+		}
+		if abs(tr-1) > T(physicalTol) {
+			return 0, &InvalidInputError{Name: []string{"rho", "sigma"}[i], Reason: "must have trace 1"}
+		}
+	}
+	var values [MaxDim]T
+	var va, vb, vc [MaxDim * MaxDim]Complex[T]
+	if err := PsdSqrt(d, rho, vb[:]); err != nil {
+		var input *InvalidInputError
+		if errors.As(err, &input) {
+			return 0, &InvalidInputError{Name: "rho", Reason: input.Reason}
+		}
+		return 0, err
+	}
+	fidelityMultiply(d, sigma, vb[:], va[:], true)
+	fidelityMultiply(d, vb[:], va[:], vc[:], false)
+	if err := eigenLower(d, vc[:d*d], values[:d], nil, vb[:d*d]); err != nil {
+		return 0, err
+	}
+	c := cutoff(d, fmax(abs(values[0]), abs(values[d-1])))
+	sum := T(0)
+	for _, mu := range values[:d] {
+		if mu < -c {
+			return 0, &InvalidInputError{Name: "sigma", Reason: "has a negative eigenvalue"}
+		}
+		sum += sqrt(fmax(mu, T(0)))
+	}
+	return sum * sum, nil
+}
+
+func traceLower[T Float](d int, a []Complex[T]) (T, error) {
+	var values [MaxDim]T
+	var work [MaxDim * MaxDim]Complex[T]
+	if err := eigenLower(d, a, values[:d], nil, work[:d*d]); err != nil {
+		return 0, err
+	}
+	s := T(0)
+	for _, v := range values[:d] {
+		s += abs(v)
+	}
+	return s, nil
+}
+
+func fidelityMultiply[T Float](d int, a, b, out []Complex[T], hermitian bool) {
+	for n := 0; n < d*d; n++ {
+		i, j := n/d, n%d
+		s := ComplexZero[T]()
+		for k := 0; k < d; k++ {
+			v := a[i*d+k]
+			if hermitian {
+				v = hermAt(a, d, i, k)
+			}
+			s = s.Add(v.Mul(b[k*d+j]))
+		}
+		out[n] = s
+	}
+}

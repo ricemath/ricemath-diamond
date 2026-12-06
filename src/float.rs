@@ -216,12 +216,14 @@ impl Float for f32 {
     );
 
     #[inline]
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "the rounding of f64 to the nearest f32 is the purpose of this function"
-    )]
     fn from_f64(v: f64) -> Self {
-        v as f32
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "the rounding of f64 to the nearest f32 is the purpose of this function"
+        )]
+        {
+            v as f32
+        }
     }
     #[inline]
     fn to_f64(self) -> f64 {
@@ -313,5 +315,51 @@ mod tests {
         assert!(same(Float::abs(-0.0_f64), 0.0));
         assert!(same(Float::min(1.0_f64, 2.0), 1.0));
         assert!(same(Float::max(1.0_f32, 2.0), 2.0));
+    }
+
+    #[test]
+    fn from_f64_f32_matches_the_hardware_rounding() {
+        let mut x: u64 = 0x9e37_79b9_7f4a_7c15;
+        for e in [
+            0_u64, 1, 2, 800, 896, 897, 898, 920, 950, 969, 970, 971, 1000, 1023, 1150, 1151, 1152,
+            1500, 2046, 2047,
+        ] {
+            for f in [
+                0_u64,
+                1,
+                0x1f_ffff_ffff,
+                0x2000_0000,
+                0x1fff_ffff,
+                0x2000_0001,
+                0xf_ffff_ffff_ffff,
+                0xf_ffff_e000_0000,
+                1 << 51,
+            ] {
+                for s in [0_u64, 1] {
+                    check_rounding((s << 63) | (e << 52) | f);
+                }
+            }
+        }
+        for _ in 0..200_000 {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            check_rounding(x);
+        }
+    }
+
+    fn check_rounding(b: u64) {
+        let v = f64::from_bits(b);
+        let got = <f32 as Float>::from_f64(v);
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "the cast is the expected hardware rounding result under test"
+        )]
+        let expected = v as f32;
+        if expected.is_nan() {
+            assert!(got.is_nan(), "{b:#x}");
+        } else {
+            assert_eq!(got.to_bits(), expected.to_bits(), "{b:#x}");
+        }
     }
 }

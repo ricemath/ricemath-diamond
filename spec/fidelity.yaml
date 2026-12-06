@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: fidelity
+module: norms
+status: implemented
+row: SCHATTEN-NORM-AND-STATE-FIDELITY
+functions: [schatten_norm, state_fidelity]
+signatures: |
+  pub fn schatten_norm<T: Float>(d: usize, a: &[Complex<T>], p: T) -> Result<T, Error>
+  pub fn state_fidelity<T: Float>(d: usize, rho: &[Complex<T>], sigma: &[Complex<T>]) -> Result<T, Error>
+summary: "the Schatten p-norm of a Hermitian matrix and the squared fidelity of two states, by the eigen solver"
+fixture: ../data/fidelity.tsv state_fidelity
+formula: "||A||_p = (sum_k |lambda_k|^p)^(1/p), p >= 1; F = (Tr sqrt(sqrt(rho) sigma sqrt(rho)))^2"
+range_note: "d in 1..=MAX_DIM (else InvalidInput d); a, rho, sigma Hermitian with d*d finite entries (else InvalidInput with their name); p finite and >= 1 (else InvalidInput p); rho, sigma with real trace within 1/4096 of 1 (else InvalidInput by name); a negative eigenvalue of rho, or of sqrt(rho) sigma sqrt(rho), below the cutoff 8 d eps top (else InvalidInput rho or sigma)"
+citations:
+  - source: "Uhlmann, A., The transition probability in the state space of a *-algebra (paper; not read)"
+    locator: "missing"
+    read: none
+  - source: "Jozsa, R., Fidelity for mixed quantum states (paper; not read)"
+    locator: "missing"
+    read: none
+  - source: "Fuchs, C. A. and van de Graaf, J., Cryptographic distinguishability measures for quantum-mechanical states (paper; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath eighe at 60 digits, tests/data/fidelity.tsv and its _f32 twin; the error rows"
+    test: tests/fidelity.rs
+  - route: X
+    what: "numpy 2.5.5 (BSD-3-Clause): linalg.eigvalsh and linalg.eigh in float64"
+    test: tests/fidelity.rs
+  - route: P
+    what: "p = 1 equals trace_norm; p = 2 equals the Frobenius norm; the norm does not increase with p and is at least the operator norm; F(rho, rho) = (Tr rho)^2; F is symmetric; for a pure rho, F = Tr(rho sigma); 1 - sqrt(F) <= D <= sqrt(1 - F) with D half the trace norm of rho - sigma"
+    test: tests/fidelity.rs
+types: [f32, f64]

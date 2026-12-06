@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: norms
 module: norms
-status: planned
+status: implemented
 row: TRACE-AND-OPERATOR-NORMS
 functions: [trace_norm, operator_norm, helstrom_success]
 signatures: |

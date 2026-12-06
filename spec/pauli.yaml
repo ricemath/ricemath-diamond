@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: pauli
 module: pauli
-status: planned
+status: implemented
 row: PAULI-DIAGONAL-CHANNELS
 functions: [pauli_diagonal_diamond, pauli_channel_diamond, qubit_ptm_diamond, depolarizing_diamond]
 signatures: |
