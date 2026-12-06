@@ -16,7 +16,7 @@ static XLOPER12 *status(int32_t code) {
     int32_t kind = rm_diamond_error_kind(code);
     return error(kind == 1 || kind == 2 ? xlerrNum : xlerrValue);
 }
-static size_t dimension(double d) { return isfinite(d) && d >= 1 && d <= 16 && d == floor(d) ? (size_t)d : 0; }
+static size_t dimension(double d) { return d >= 1 && d <= 16 && d == floor(d) ? (size_t)d : 0; }
 static int input_complex(XLOPER12 *input, rm_diamond_complex *out, size_t *len) {
     XLOPER12 multi = {0}, type = {0}; type.xltype = xltypeInt; type.val.w = xltypeMulti;
     XLOPER12 *args[] = {input, &type};
@@ -28,7 +28,7 @@ static int input_complex(XLOPER12 *input, rm_diamond_complex *out, size_t *len) 
             ok = 1; *len = (size_t)n / 2;
             for (size_t i = 0; i < (size_t)n; ++i) {
                 const XLOPER12 *v = &multi.val.array.lparray[i];
-                if (v->xltype != xltypeNum || !isfinite(v->val.num)) { ok = 0; break; }
+                if (v->xltype != xltypeNum) { ok = 0; break; }
                 if (i % 2 == 0) { out[i / 2].re = v->val.num; } else { out[i / 2].im = v->val.num; }
             }
         }
