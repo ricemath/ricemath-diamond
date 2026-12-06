@@ -1,0 +1,288 @@
+//! SVERIF checks: replay of the fresh points of `tests/sverif/generated/fresh_points.tsv` (made by
+//! `tools/sverif/fresh_points.py`, route O in mpmath), and tests for statements of
+//! `docs/sverif/dod.md` that had no test. Tests with `#[ignore = "SVERIF F<n>: ..."]` name a
+//! finding of `docs/sverif/report.md` and must fail with today's code.
+
+#[cfg(test)]
+mod common;
+
+use common::{cm, flat, num, nums, ints, within, zeros};
+use ricemath_diamond::bounds::{diamond_bounds, diamond_distance_bounds};
+use ricemath_diamond::choi::{choi_from_kraus, choi_of_unitary, choi_output_trace};
+use ricemath_diamond::discrim::*;
+use ricemath_diamond::eigen::{hermitian_eigen, hermitian_eigenvalues, psd_sqrt};
+use ricemath_diamond::norms::{helstrom_success, operator_norm, schatten_norm, trace_norm};
+use ricemath_diamond::pauli::*;
+use ricemath_diamond::twirl::{average_gate_fidelity, pauli_twirl};
+use ricemath_diamond::unitary::{unitary_diamond_from_phases, unitary_diamond_qubit};
+use ricemath_diamond::witness::{diamond_lower_at, diamond_lower_product};
+use ricemath_diamond::{Complex, Error, Float};
+
+/// Calls `function` with the integers and float arguments of one fresh row.
+fn call<T: Float>(function: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
+    let m = |n: usize| &a[..n.min(a.len())];
+    let mut z = |n: usize| zeros::<T>(n);
+    match function {
+        "hermitian_eigenvalues" => {
+            let mut v = vec![T::ZERO; i[0]];
+            hermitian_eigenvalues(i[0], &cm(a), &mut v).map(|()| v)
+        }
+        "hermitian_eigen" => {
+            let (mut v, mut w) = (vec![T::ZERO; i[0]], z(i[0] * i[0]));
+            hermitian_eigen(i[0], &cm(a), &mut v, &mut w).map(|()| v)
+        }
+        "psd_sqrt" => {
+            let mut o = z(i[0] * i[0]);
+            psd_sqrt(i[0], &cm(a), &mut o).map(|()| flat(&o))
+        }
+        "trace_norm" => trace_norm(i[0], &cm(a)).map(|v| vec![v]),
+        "operator_norm" => operator_norm(i[0], &cm(a)).map(|v| vec![v]),
+        "helstrom_success" => {
+            let n = 2 * i[0] * i[0];
+            helstrom_success(i[0], a[0], &cm(&a[1..=n]), &cm(&a[n + 1..])).map(|v| vec![v])
+        }
+        "choi_from_kraus" => {
+            let n = i[0] * i[1];
+            let mut o = z(n * n);
+            choi_from_kraus(i[0], i[1], &cm(a), &mut o).map(|()| flat(&o))
+        }
+        "choi_of_unitary" => {
+            let mut o = z(i[0].pow(4));
+            choi_of_unitary(i[0], &cm(a), &mut o).map(|()| flat(&o))
+        }
+        "choi_output_trace" => {
+            let mut o = z(i[0] * i[0]);
+            choi_output_trace(i[0], i[1], &cm(a), &mut o).map(|()| flat(&o))
+        }
+        "diamond_bounds" => diamond_bounds(i[0], i[1], &cm(a)).map(|b| vec![b.lower, b.upper]),
+        "diamond_distance_bounds" => {
+            let n = 2 * (i[0] * i[1]).pow(2);
+            diamond_distance_bounds(i[0], i[1], &cm(m(n)), &cm(&a[n..]))
+                .map(|b| vec![b.lower, b.upper])
+        }
+        "diamond_lower_at" => {
+            let n = 2 * (i[0] * i[1]).pow(2);
+            diamond_lower_at(i[0], i[1], &cm(m(n)), &cm(&a[n..])).map(|v| vec![v])
+        }
+        "diamond_lower_product" => {
+            let n = 2 * (i[0] * i[1]).pow(2);
+            diamond_lower_product(i[0], i[1], &cm(m(n)), &cm(&a[n..])).map(|v| vec![v])
+        }
+        "pauli_diagonal_diamond" => pauli_diagonal_diamond(i[0], a).map(|v| vec![v]),
+        "pauli_channel_diamond" => {
+            pauli_channel_diamond(i[0], &a[..a.len() / 2], &a[a.len() / 2..]).map(|v| vec![v])
+        }
+        "qubit_ptm_diamond" => qubit_ptm_diamond(&a[..3], &a[3..]).map(|v| vec![v]),
+        "depolarizing_diamond" => depolarizing_diamond(i[0], a[0], a[1]).map(|v| vec![v]),
+        "unitary_diamond_from_phases" => unitary_diamond_from_phases(a).map(|v| vec![v]),
+        "unitary_diamond_qubit" => {
+            unitary_diamond_qubit(&cm(&a[..8]), &cm(&a[8..])).map(|v| vec![v])
+        }
+        "unitary_discrimination_from_phases" => {
+            unitary_discrimination_from_phases(a[0], &a[1..]).map(|v| vec![v])
+        }
+        "unitary_discrimination_qubit" => {
+            unitary_discrimination_qubit(a[0], &cm(&a[1..9]), &cm(&a[9..])).map(|v| vec![v])
+        }
+        "pauli_twirl" => {
+            let mut o = vec![T::ZERO; 4usize.pow(i[0] as u32)];
+            pauli_twirl(i[0], &cm(a), &mut o).map(|()| o)
+        }
+        "average_gate_fidelity" => average_gate_fidelity(i[0], &cm(a)).map(|v| vec![v]),
+        other => panic!("no dispatch for {other}"),
+    }
+}
+
+/// Route O (and X) of the fresh rows, with the route tolerance `k eps scale` of the fixtures.
+fn fresh<T: Float>() -> usize {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let text = std::fs::read_to_string(path).unwrap();
+    let mut lines = text.lines();
+    let head = lines.next().unwrap();
+    assert!(head.starts_with("# generator: tools/sverif/fresh_points.py "), "{head}");
+    assert!(head.contains(" mpmath "), "{head}");
+    let cols: Vec<&str> = lines.next().unwrap().split('\t').collect();
+    let at = |n: &str| cols.iter().position(|c| *c == n).unwrap();
+    let kcol = if T::MANTISSA_DIGITS == 53 { at("k64") } else { at("k32") };
+    let (mut fails, mut rows) = (Vec::new(), 0);
+    for line in lines {
+        let r: Vec<&str> = line.split('\t').collect();
+        let a: Vec<T> = nums(r[at("args")]).into_iter().map(T::from_f64).collect();
+        let o = nums(r[at("o")]);
+        let unit = common::eps::<T>() * num(r[at("scale")]);
+        let bound = num(r[kcol]) * unit;
+        rows += 1;
+        let name = format!("{} {} ints={}", r[at("function")], r[at("case")], r[at("ints")]);
+        let y: Vec<f64> = match call::<T>(r[at("function")], &ints(r[at("ints")]), &a) {
+            Ok(y) => y.iter().map(|v| v.to_f64()).collect(),
+            Err(e) => {
+                fails.push(format!("{name}: error {e:?}"));
+                continue;
+            }
+        };
+        let diff = |p: &[f64], q: &[f64]| {
+            if p.len() != q.len() {
+                return f64::INFINITY;
+            }
+            p.iter().zip(q).fold(0.0_f64, |m, (u, v)| m.max((u - v).abs()))
+        };
+        let err = diff(&y, &o);
+        if !within(err, bound) {
+            fails.push(format!("{name}: route O error {err:e} bound {bound:e}"));
+        }
+        if r[at("x")] != "-" {
+            let x = nums(r[at("x")]);
+            if !within(diff(&y, &x), bound + diff(&x, &o)) {
+                fails.push(format!("{name}: route X error {:e}", diff(&y, &x)));
+            }
+        }
+    }
+    common::finish("fresh_points.tsv", &fails);
+    rows
+}
+
+#[test]
+fn fresh_points_f64() {
+    assert!(fresh::<f64>() >= 80);
+}
+
+#[test]
+fn fresh_points_f32() {
+    assert!(fresh::<f32>() >= 80);
+}
+
+fn c<T: Float>(re: f64, im: f64) -> Complex<T> {
+    Complex::new(T::from_f64(re), T::from_f64(im))
+}
+
+fn name(e: Result<impl core::fmt::Debug, Error>) -> String {
+    match e {
+        Err(Error::InvalidInput { name, .. }) => name.to_string(),
+        Err(Error::NoValue { .. }) => "NoValue".to_string(),
+        Err(_) => "other".to_string(),
+        Ok(v) => format!("Ok({v:?})"),
+    }
+}
+
+/// D3.14: zero arc and a count beyond u32::MAX give NoValue, copies = 0 is rejected.
+#[test]
+fn copies_error_paths() {
+    assert_eq!(name(copies_for_perfect_discrimination(&[0.5_f64, 0.5])), "NoValue");
+    assert_eq!(name(copies_for_perfect_discrimination(&[0.5_f64])), "NoValue");
+    assert_eq!(name(copies_for_perfect_discrimination(&[0.0_f64, 1e-12])), "NoValue");
+    assert!(matches!(unitary_diamond_copies_from_phases(&[0.0_f64, 1.0], 0), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        unitary_discrimination_copies_from_phases(0.5_f64, &[0.0, 1.0], 0),
+        Err(Error::InvalidInput { .. })
+    ));
+}
+
+/// D3.15: the count is the least N with N a >= pi in the caller type (f32 and f64).
+#[test]
+fn copies_count_is_minimal() {
+    fn check<T: Float>(arc: f64) {
+        let a = T::from_f64(arc);
+        let n = copies_for_perfect_discrimination(&[T::ZERO, a]).unwrap();
+        let pi = T::from_f64(core::f64::consts::PI);
+        assert!(T::from_u32(n) * a >= pi, "{arc}: {n} too small");
+        assert!(n == 1 || T::from_u32(n - 1) * a < pi, "{arc}: {n} not minimal");
+    }
+    for arc in [0.001, 0.3, 1.0, 3.1, 3.2, 2.0_f64.powi(-20)] {
+        check::<f64>(arc);
+        check::<f32>(arc);
+    }
+}
+
+/// D3.13: schatten_norm accepts p = 1 (equals the trace norm) and rejects p < 1 and non-finite p.
+#[test]
+fn schatten_p_range() {
+    let a = [c(0.5, 0.0), c(0.25, 0.1), c(0.25, -0.1), c(-0.75, 0.0)];
+    let t = trace_norm(2, &a).unwrap();
+    assert!((schatten_norm(2, &a, 1.0_f64).unwrap() - t).abs() <= 64.0 * f64::EPSILON);
+    for p in [0.999_f64, 0.0, -1.0, f64::NAN, f64::INFINITY] {
+        assert_eq!(name(schatten_norm(2, &a, p)), "p", "p={p}");
+    }
+    assert!(schatten_norm(2, &a, 1e6_f64).unwrap().is_finite());
+}
+
+/// D3.11: prior endpoints 0 and 1 are accepted, adjacent outside values and NaN rejected.
+#[test]
+fn prior_range() {
+    let ph = [0.0_f64, 1.0];
+    for w in [0.0, 1.0] {
+        assert!(unitary_discrimination_from_phases(w, &ph).is_ok());
+        assert!(helstrom_success(1, w, &[c(1.0, 0.0)], &[c(1.0, 0.0)]).is_ok());
+    }
+    for w in [-f64::MIN_POSITIVE, 1.0 + f64::EPSILON, f64::NAN, f64::INFINITY] {
+        assert_eq!(name(unitary_discrimination_from_phases(w, &ph)), "prior", "w={w}");
+    }
+}
+
+/// D3.4: `weyl_channel_choi` writes a prefix only.
+#[test]
+fn weyl_choi_leaves_the_tail() {
+    let sentinel = Complex::new(f64::from_bits(0x7ff8_0000_dead_beef), 3.5);
+    let mut out = vec![sentinel; 20];
+    weyl_channel_choi(2, &[0.25, 0.25, 0.25, 0.25], &mut out).unwrap();
+    for z in &out[16..] {
+        assert!(z.re.to_bits() == sentinel.re.to_bits() && z.im == 3.5);
+    }
+    let mut short = vec![sentinel; 15];
+    assert_eq!(name(weyl_channel_choi(2, &[0.25; 4], &mut short)), "out");
+}
+
+/// D3.5: Hermitian acceptance (an upper entry off by 1 eps passes, off by 0.5 fails at the threshold).
+#[test]
+fn hermitian_threshold() {
+    let mut a = [c::<f64>(1.0, 0.0), c(0.5, 0.25), c(0.5, -0.25), c(2.0, 0.0)];
+    let mut v = [0.0; 2];
+    assert!(hermitian_eigenvalues(2, &a, &mut v).is_ok());
+    a[1] = c(0.5, 0.25 + 1e-3);
+    assert_eq!(name(hermitian_eigenvalues(2, &a, &mut v)), "a");
+    a[1] = c(0.5, 0.25 + 8.0 * f64::EPSILON);
+    assert!(hermitian_eigenvalues(2, &a, &mut v).is_ok());
+}
+
+/// D3.7: psd_sqrt zeroes eigenvalues within c = 8 d eps max|lambda| and rejects those below -c.
+#[test]
+fn psd_cutoff() {
+    let d = 2.0_f64;
+    let cut = 8.0 * d * f64::EPSILON;
+    let mk = |x: f64| [c::<f64>(1.0, 0.0), c(0.0, 0.0), c(0.0, 0.0), c(x, 0.0)];
+    let mut o = zeros::<f64>(4);
+    assert!(psd_sqrt(2, &mk(-0.5 * cut), &mut o).is_ok());
+    assert_eq!(o[3].re, 0.0);
+    assert_eq!(name(psd_sqrt(2, &mk(-2.0 * cut), &mut o)), "a");
+}
+
+/// D4.3 and D4.20-like identities: depolarizing_diamond equals the Pauli distance of the same weights.
+#[test]
+fn depolarizing_equals_pauli_distance() {
+    let (p, q) = (0.25_f64, 0.5_f64);
+    let d = depolarizing_diamond(2, p, q).unwrap();
+    let w = |x: f64| [1.0 - x + x / 4.0, x / 4.0, x / 4.0, x / 4.0];
+    let direct = pauli_channel_diamond(1, &w(p), &w(q)).unwrap();
+    assert!((d - direct).abs() <= 64.0 * f64::EPSILON, "{d} {direct}");
+    assert_eq!(pauli_channel_diamond(1, &w(p), &w(p)).unwrap(), 0.0);
+}
+
+/// D4.11: unitary discrimination at w = 1/2 equals (1 + distance / 2) / 2.
+#[test]
+fn discrimination_half_prior() {
+    let ph = [0.0_f64, 0.4, 1.1];
+    let dist = unitary_diamond_from_phases(&ph).unwrap();
+    let p = unitary_discrimination_from_phases(0.5, &ph).unwrap();
+    assert!((p - (1.0 + dist / 2.0) / 2.0).abs() <= 64.0 * f64::EPSILON);
+}
+
+/// D3.2: dimension endpoints and one beyond.
+#[test]
+fn dimension_endpoints() {
+    let mut v = vec![0.0_f64; 17];
+    assert!(hermitian_eigenvalues(0, &[], &mut v).is_err());
+    assert_eq!(name(hermitian_eigenvalues(17, &[], &mut v)), "d");
+    assert_eq!(name(trace_norm::<f64>(0, &[])), "d");
+    assert_eq!(name(operator_norm::<f64>(usize::MAX, &[])), "d");
+    assert_eq!(name(depolarizing_diamond(0, 0.5_f64, 0.5)), "d");
+    assert_eq!(name(average_gate_fidelity::<f64>(usize::MAX, &[])), "d");
+}
