@@ -1,0 +1,41 @@
+# Draft only; fixes target convention without requiring a solver.
+name: average_gate_fidelity_to_unitary
+module: twirl
+status: proposed
+row: EXPANSION-TARGET-GATE-FIDELITY
+functions: [average_gate_fidelity_to_unitary]
+signatures: |
+  pub fn average_gate_fidelity_to_unitary<T: Float>(d: usize, j: &[Complex<T>], u: &[Complex<T>]) -> Result<T, Error>
+summary: "average gate fidelity of a square channel relative to a stated target unitary"
+fixture: "proposed generator output average_gate_fidelity_to_unitary; oracle row decides path and tolerances"
+formula: |
+  v[i*d+a] = U[a,i], input-first vectorization.
+  F_pro = re(v^dagger J v)/d^2; F_avg = (d*F_pro+1)/(d+1).
+  For Kraus operators, F_pro = sum_m abs(Tr(U^dagger K_m))^2/d^2.
+  This compares U^dagger composed with Phi against identity.
+range_note: |
+  Check d in 1..=4, else InvalidInput d; j exactly d^4 finite Hermitian entries,
+  else InvalidInput j; u exactly d*d finite entries and unitary within 2^-12
+  entrywise in U^dagger U-I, else InvalidInput u. Checks in signature order.
+  Apply C6 lower-triangle semantics to j. Neither normalize accepted u nor check j for
+  complete positivity or trace preservation. Physical fidelity interpretation requires CPTP j.
+  Dimensionless; no clipping for unrestricted Hermitian j; no new solver or allocation.
+  Both types use caller-type arithmetic; this returns fidelity, not tiny infidelity.
+citations:
+  - source: "Repository definitions, MIT OR Apache-2.0"
+    locator: "spec/twirl.yaml formula; spec/choi.yaml formula; PLAN.md C5 and C6"
+    read: direct
+  - source: "Nielsen and Chuang, Quantum Computation and Quantum Information, as published (book; citation only)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Independent mpmath 1.4.1 BSD-3-Clause, 60-digit double index sum over J and target entries; generated f32/f64 cases, named errors and independent mirror-derived C9 tolerances"
+    test: tests/target_gate_fidelity.rs
+  - route: X
+    what: "Independent numpy 2.5.5 BSD-3-Clause, Kraus squared-trace formula; compare with O before crate output"
+    test: tests/target_gate_fidelity.rs
+  - route: P
+    what: "Given identity, complex target, noisy target and a globally phase-shifted target, when evaluated, then identity-target reduction, global-phase invariance and noiseless-target fidelity one hold; test d=1/4, target phase sign/conjugation, near-equal gates, Hermitian indefinite j, lengths, nonfinite values and unitary-tolerance/error precedence; both types, each test under one minute"
+    test: tests/target_gate_fidelity.rs
+types: [f32, f64]
