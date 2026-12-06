@@ -21,3 +21,4 @@ Gate monitoring continues after the frozen document; recording progress without 
 Gate monitoring continues after the frozen document; recording progress without reading logfiles or changing criteria.
 Gate monitoring continues after the frozen document; recording progress without reading logfiles or changing criteria.
 Gate monitoring continues after the frozen document; recording progress without reading logfiles or changing criteria.
+Gate monitoring continues after the frozen document; recording progress without reading logfiles or changing criteria.
