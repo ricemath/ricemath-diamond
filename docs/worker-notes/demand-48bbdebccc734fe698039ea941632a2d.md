@@ -1,0 +1,4 @@
+Preparing independent release definitions of done from scope, specs, provenance and filtered public signatures.
+Implementation bodies, test sources and oracle sources will not be read.
+Only the requested verification document and this required session record will be written.
+The required gate will run after document validation; no network is authorized for this session.
