@@ -1,7 +1,7 @@
 # SVERIF release assessment
 
 Assessment date: 2026-12-06. Base: 847e1447dc0b16200ecce535a71d913f99412b2c. Grade B, limited by the skipped checks below; this is not a claim that every release statement has been proved.
-The retained implementation supplied 88 fresh rows for B23. Both type replays pass (13 tests total, 0.06 s); no wrong numerical result was observed. Standard-library comparison against tests/fixtures/ and tests/data/ found zero input collisions after separate f32 and f64 rounding.
+The retained implementation supplied 88 fresh rows for B23. Both type replays pass (13 tests total, final focused run 0.20 s); no wrong numerical result was observed. Standard-library comparison against tests/fixtures/ and tests/data/ found zero input collisions after separate f32 and f64 rounding.
 
 Evidence commands: `cargo test --offline --locked -j 2 --test sverif` -> 13 passed; `cargo test --offline --test sverif -- --ignored` -> running 0 tests, 13 filtered out. No C/D/F defect has been demonstrated, so there are no ignored defect tests. `cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings` and Python generator lint pass.
 
@@ -109,9 +109,9 @@ Binding inspection: C replay lists B23, C smoke additionally calls fidelity/Weyl
 | D7.1 | yes | Fresh generator calls repository mpmath/numpy formulas; no Rust/native call. Header records mpmath 1.3.0; version-specific checks remain F1. |
 | D7.2 | no | F3: tests/common/mod.rs::max_diff uses f64::max, which can discard NaN residuals; fresh eigen dispatch checks eigenvalues only, not returned vectors. |
 | D7.3 | SKIPPED | Gate existing fixture/property tests plus fresh B23 replay; exhaustive B37 fresh O/X/P inventory not established (F1). |
-| D7.4 | SKIPPED | Full gate running; final outcome will replace this entry. |
+| D7.4 | yes | Run-local TMPDIR/XDG_CACHE_HOME gate exited 0; final line GATE GREEN. |
 | D7.5 | yes | Protected source/fixtures unchanged; no service/log access; focused tests finish in 0.06 seconds. |
 
-Gate outcome pending final run.
+Gate outcome: `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh` exited 0; last line `GATE GREEN`. Rust, no_std, docs, 90 Python tests, 573 C smoke checks, Go race/cross-builds, 1092 wasm replay rows, 403 Perl tests and 25 Excel Node tests passed. MATLAB checks emitted `have: command not found` and did not establish MATLAB validation; this is an additional F1 SKIPPED tool check. The gate script remains unchanged.
 
 SVERIF: B 2026-12-06 847e1447dc0b16200ecce535a71d913f99412b2c
