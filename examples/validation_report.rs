@@ -19,15 +19,11 @@ mod common {
     impl Table {
         /// Reads `tests/fixtures/values.tsv` (f64) or `values_f32.tsv` (f32).
         pub(crate) fn read<T: Float>() -> io::Result<Self> {
-            if T::MANTISSA_DIGITS == 53 {
-                Self::read_file("values.tsv")
+            let name = if T::MANTISSA_DIGITS == 53 {
+                "values.tsv"
             } else {
-                Self::read_file("values_f32.tsv")
-            }
-        }
-
-        /// Reads `tests/fixtures/<name>`.
-        pub(crate) fn read_file(name: &str) -> io::Result<Self> {
+                "values_f32.tsv"
+            };
             let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
                 .iter()
                 .collect();
@@ -109,11 +105,6 @@ mod common {
         err <= bound
     }
 
-    /// The machine epsilon of `T` as `f64`.
-    pub(crate) fn eps<T: Float>() -> f64 {
-        T::EPSILON.to_f64()
-    }
-
     /// Complex entries from re, im pairs (a last odd value is dropped).
     pub(crate) fn cm<T: Float>(a: &[T]) -> Vec<Complex<T>> {
         a.chunks_exact(2)
@@ -132,11 +123,6 @@ mod common {
     /// The first `n` values and the rest (`n` is cut to the length).
     pub(crate) fn split<T>(a: &[T], n: usize) -> (&[T], &[T]) {
         a.split_at(n.min(a.len()))
-    }
-
-    /// `n` complex zeros (an output slice).
-    pub(crate) fn zeros<T: Float>(n: usize) -> Vec<Complex<T>> {
-        vec![Complex::zero(); n]
     }
 
     /// What a replay did. A test compares the counts with the numbers of the fixture.
@@ -223,7 +209,7 @@ mod common {
                     continue;
                 }
             };
-            let unit = eps::<T>() * num(field(r, cs))?;
+            let unit = T::EPSILON.to_f64() * num(field(r, cs))?;
             let bound = num(field(r, ck))? * unit;
             let err = max_diff(&y, &o);
             report.worst = report.worst.max(err / unit);
@@ -260,12 +246,12 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, Write};
 
 use ricemath_diamond::{
-    Error, Float, average_gate_fidelity, choi_from_kraus, choi_of_unitary, choi_output_trace,
-    depolarizing_diamond, diamond_bounds, diamond_distance_bounds, diamond_lower_at,
-    diamond_lower_product, helstrom_success, hermitian_eigen, hermitian_eigenvalues, operator_norm,
-    pauli_channel_diamond, pauli_diagonal_diamond, pauli_twirl, psd_sqrt, qubit_ptm_diamond,
-    trace_norm, unitary_diamond_from_phases, unitary_diamond_qubit,
-    unitary_discrimination_from_phases, unitary_discrimination_qubit,
+    Complex, Error, Float, average_gate_fidelity, choi_from_kraus, choi_of_unitary,
+    choi_output_trace, depolarizing_diamond, diamond_bounds, diamond_distance_bounds,
+    diamond_lower_at, diamond_lower_product, helstrom_success, hermitian_eigen,
+    hermitian_eigenvalues, operator_norm, pauli_channel_diamond, pauli_diagonal_diamond,
+    pauli_twirl, psd_sqrt, qubit_ptm_diamond, trace_norm, unitary_diamond_from_phases,
+    unitary_diamond_qubit, unitary_discrimination_from_phases, unitary_discrimination_qubit,
 };
 
 fn scalar<T: Float>(a: &[T]) -> T {
@@ -340,7 +326,7 @@ fn matrix_result<T: Float>(name: &str, d: usize, e: usize, a: &[T]) -> Result<Ve
         "choi_of_unitary" => d.pow(4),
         _ => d * d,
     };
-    let mut out = common::zeros(size);
+    let mut out = vec![Complex::zero(); size];
     match name {
         "choi_from_kraus" => choi_from_kraus(d, e, &input, &mut out)?,
         "choi_of_unitary" => choi_of_unitary(d, &input, &mut out)?,
