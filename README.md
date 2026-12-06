@@ -1,5 +1,26 @@
 # ricemath-diamond
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-06 17:33:25 UTC
+Development branch: `dev-002`
+Commits main..dev-002: 1
+Commits to the 500 close: 499
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 74 | 4 | 0 | 1 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- `DIAMOND-XLL-1-ABI-HEADER-REGISTRATION-HARNESS-AND-GATE`
+
+Last cycle close: dev-001 → dev-002 at 2026-12-06 17:19:52 UTC
+<!-- factory-progress:end -->
+
 Compute quantum channel diamond-norm distances and Choi-matrix bounds in Rust for engineers and scientists, using unitary eigenphase closed forms, Pauli-diagonal formulas, Helstrom discrimination, and the cyclic complex Jacobi method.
 
 ## What you can compute
