@@ -12,3 +12,4 @@ Wine still selects a read-only server directory even with XDG_RUNTIME_DIR overri
 The Wine runtime workaround did not bypass the read-only /run/user/1000/wine server directory; no outside-checkout change was made. Continuing the full gate to verify all checks that can run in this sandbox.
 Full std-mode Rust tests and C API tests passed, along with fixture validation reports. The gate is now compiling no_std host tests; the only observed execution blocker remains Wine server-directory permissions.
 Full gate passed std/no_std Rust tests, doctests, documentation, embedded build, Python bindings (90 tests), and C smoke (573 checks); now validating Go.
+Go static analysis hit a read-only cache outside the checkout. Retrying the full gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE set inside target/xll/cache, preserving code and gate steps.
