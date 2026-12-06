@@ -2,3 +2,5 @@ I will inspect the plan and the merged XLL implementation, then complete the nam
 I will preserve the existing repository guardrails and avoid SDK files and unrelated paths.
 I will verify the focused XLL checks and run the declared tools/gate.sh gate, recording limits and timings here.
 Inspection found all XLL prerequisites installed and the existing XLL files present; reproduced the gate prerequisite skip-list mismatch before changing its regression test.
+Updated the authorized prerequisite regression test: all 55 tests pass, including missing XLL compiler, Rust target, and wine cases. Running the focused XLL build, lint, and harness next.
+The focused XLL run is building the Windows C library. Full gate started; the initial shell extraction attempt failed before any build, corrected by passing the gate section directly to bash through Python.
