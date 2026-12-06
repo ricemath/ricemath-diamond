@@ -6,3 +6,4 @@ Updated the authorized prerequisite regression test: all 55 tests pass, includin
 The focused XLL run is building the Windows C library. Full gate started; the initial shell extraction attempt failed before any build, corrected by passing the gate section directly to bash through Python.
 Focused Windows static-library build passed in 13 seconds; cross build is running. Full gate passed prerequisite regressions, fixture hashes, specs, and formatting and reached Rust checks.
 Full gate exposed pre-existing XLL NOLINT comments absent from the shrinking baseline. Removed umbrella-header suppressions and added a direct C API assertion so no new lint exception is needed; checking focused lint next.
+Focused lint completed, but Wine could not use the inherited read-only /run/user/1000 runtime directory. Retrying with checkout-local XDG_RUNTIME_DIR and TMPDIR; /tmp is also nearly full from unrelated host use.
