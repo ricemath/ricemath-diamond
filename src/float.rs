@@ -351,6 +351,10 @@ mod tests {
     fn check_rounding(b: u64) {
         let v = f64::from_bits(b);
         let got = <f32 as Float>::from_f64(v);
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "the cast is the expected hardware rounding result under test"
+        )]
         let expected = v as f32;
         if expected.is_nan() {
             assert!(got.is_nan(), "{b:#x}");
