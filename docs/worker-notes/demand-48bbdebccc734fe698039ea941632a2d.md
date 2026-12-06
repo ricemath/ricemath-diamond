@@ -2,3 +2,4 @@ Preparing independent release definitions of done from scope, specs, provenance 
 Implementation bodies, test sources and oracle sources will not be read.
 Only the requested verification document and this required session record will be written.
 The required gate will run after document validation; no network is authorized for this session.
+Read all 14 specs and filtered binding declarations; preparing criteria and recording unavailable upstream text.
