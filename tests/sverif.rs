@@ -136,7 +136,7 @@ fn fresh<T: Float>() -> usize {
             }
         };
         let diff = |p: &[f64], q: &[f64]| {
-            if p.len() != q.len() {
+            if p.len() != q.len() || p.iter().chain(q).any(|v| !v.is_finite()) {
                 return f64::INFINITY;
             }
             p.iter()
