@@ -35,6 +35,8 @@ require_target wasm32-unknown-unknown
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+# The wheel step needs both; a missing one fails here, so the wheel step always runs.
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
@@ -96,6 +98,60 @@ creators = zenodo.get("creators")
 require(isinstance(creators, list) and bool(creators), "Zenodo must have creators")
 for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", "Zenodo creator orcid must be empty")
+PY
+
+step "crates.io package: file list and size"
+python3 -I - <<'PY'
+import os
+from pathlib import Path
+import subprocess
+import tarfile
+import tempfile
+
+# Extra paths of the Cargo.toml include list that tests read (release checklist, crates.io package).
+EXTRA = (
+    "docs/guide/", "docs/sverif/report.md", "spec/", "tools/lint/check_fn_docs.py", "PLAN.md", "docs/c-api.md",
+    "docs/excel.md", "docs/go.md", "docs/matlab.md", "docs/python.md", "docs/validation-report.json", "docs/wasm.md",
+)
+ALLOWED = {
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md", "LICENSE-MIT",
+    "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+}
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"gate: ERROR: crates.io package: {message}")
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"], capture_output=True, text=True
+)
+require(run.returncode == 0, f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in paths:
+    allowed = (
+        path in ALLOWED
+        or path.startswith(("src/", "tests/", "examples/"))
+        or any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+    )
+    require(allowed, f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    require(path in paths, f"required path missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+require(size <= LIMIT, f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
@@ -172,6 +228,25 @@ step "Python bindings: pytest"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python RICEMATH_DIAMOND_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
+
+step "Python: wheel build, install and replay"
+rm -rf target/wheels target/wheel-venv
+CARGO_BUILD_JOBS=2 python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
+wheels=(target/wheels/pyrmdiamond-0.1.0-py3-none-*.whl)
+[ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmdiamond-0.1.0-py3-none-*.whl in target/wheels"
+[ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
+case "${wheels[0]}" in *-any.whl) fail "the wheel is -any, not a platform wheel: ${wheels[0]}" ;; esac
+python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(0 if any(n.startswith("pyrmdiamond/_lib/") and "ricemath_diamond_capi" in n for n in names) else 1)' "${wheels[0]}" \
+  || fail "the wheel holds no C library under pyrmdiamond/_lib/"
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
+(
+  cd target/wheel-venv
+  unset RICEMATH_DIAMOND_LIB PYTHONPATH
+  found="$(bin/python -I -c 'import pyrmdiamond; print(pyrmdiamond.__file__)')"
+  case "$found" in "$PWD"/*) ;; *) fail "pyrmdiamond is not imported from the wheel venv: $found" ;; esac
+  RICEMATH_DIAMOND_RESULTS="$OLDPWD/target/python/fixture_results.tsv" bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+)
 
 step "C library: header is valid C99 and C++11"
 printf '#include "ricemath_diamond.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -

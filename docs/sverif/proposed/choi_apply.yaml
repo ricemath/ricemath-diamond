@@ -1,0 +1,41 @@
+# Draft only; owner must resolve representation ownership with QUANTUM-2.
+name: choi_apply
+module: choi
+status: proposed
+row: EXPANSION-CHOI-APPLY
+functions: [choi_apply]
+signatures: |
+  pub fn choi_apply<T: Float>(d_in: usize, d_out: usize, j: &[Complex<T>], x: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>
+summary: "apply a Hermiticity-preserving Choi map to a Hermitian input matrix"
+fixture: "proposed generator output choi_apply; oracle row decides path and tolerances"
+formula: |
+  out[a,b] = sum_ij x[i,j] J[(i*d_out+a),(j*d_out+b)].
+  Equivalently Phi(X) = Tr_in[(X^T tensor I) J]; the transpose is essential.
+  Reconstruct Hermitian accepted inputs using C6, compute a Hermitian output prefix.
+range_note: |
+  Check d_in then d_out in 1..=MAX_DIM and product <=MAX_DIM without overflow.
+  j exactly (d_in*d_out)^2 finite Hermitian entries, else InvalidInput j;
+  x exactly d_in*d_in finite Hermitian entries, else InvalidInput x;
+  out at least d_out*d_out entries, else InvalidInput out. Check in signature order.
+  No PSD, trace, complete-positivity or trace-preservation checks or normalization.
+  On success write the row-major prefix only and preserve its tail; validate before writing.
+  No spectral solve is needed. Output units are input-matrix units times map coefficients.
+  Both types use caller-type arithmetic; finite-output accuracy follows independently set C9 bounds.
+citations:
+  - source: "Repository definitions, MIT OR Apache-2.0"
+    locator: "spec/witness.yaml formula and validation.O; spec/choi.yaml formula; PLAN.md C5 and C6"
+    read: direct
+  - source: "Watrous, The Theory of Quantum Information, as published (book; citation only)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Independent mpmath 1.4.1 BSD-3-Clause, 60-digit index contraction including signed Hermitian maps; generated both-type cases, errors and mirror-derived C9 tolerances"
+    test: tests/choi_apply.rs
+  - route: X
+    what: "Independent numpy 2.5.5 BSD-3-Clause Kraus action sum K X K^dagger (signed Kraus sums for nonpositive maps); compare with O before crate output"
+    test: tests/choi_apply.rs
+  - route: P
+    what: "Given identity, rectangular, trace-preserving and signed maps and complex Hermitian inputs, when applied, then linearity, Hermiticity, physical trace preservation and trace_norm(output)=diamond_lower_product for a pure input hold; test conjugation-sensitive off-diagonals, d_in/d_out=1, product limit, invalid lengths/nonfinite/precedence, output tails and validation before writes; both types, each test under one minute"
+    test: tests/choi_apply.rs
+types: [f32, f64]

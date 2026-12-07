@@ -171,7 +171,8 @@ pub(crate) struct Report {
 
 /// The largest `|a_i - b_i|` (infinite for different lengths).
 fn max_diff(a: &[f64], b: &[f64]) -> f64 {
-    if a.len() != b.len() {
+    // `f64::max` drops a NaN operand, so a NaN output would read as error 0: reject it here.
+    if a.len() != b.len() || a.iter().chain(b).any(|v| v.is_nan()) {
         return f64::INFINITY;
     }
     a.iter()

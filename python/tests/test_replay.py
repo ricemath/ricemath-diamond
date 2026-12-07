@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
-import ricemath_diamond as diamond
+import pyrmdiamond as diamond
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -259,3 +259,18 @@ def test_every_function_covered() -> None:
     for precision in ("f64", "f32"):
         seen = {row.name for row in rows if row.precision == precision}
         assert seen == set(FUNCTIONS), f"{precision} coverage differs: {seen ^ set(FUNCTIONS)}"
+
+
+def test_declared_functions_have_successful_replay() -> None:
+    """Given public exports, when replaying both precisions, then each has core bits."""
+    declared = {
+        name
+        for name in diamond.__all__
+        if name not in {"check", "__version__"} and name[0].islower()
+    }
+    expected = set(FUNCTIONS) | {name + "_f32" for name in FUNCTIONS}
+    assert declared == expected, f"public functions without replay: {declared ^ expected}"
+    rows, _ = read_rows()
+    for precision in ("f64", "f32"):
+        successful = {row.name for row in rows if row.precision == precision and row.status == 0}
+        assert successful == set(FUNCTIONS), f"{precision} missing core result bits"
