@@ -391,11 +391,8 @@ func TestNativeReplay(t *testing.T) {
 		t.Fatal(err)
 	}
 	names := regexp.MustCompile(`c"([a-z_]+)"`).FindAllStringSubmatch(strings.Split(string(source), "];\n")[0], -1)
-	path := os.Getenv("RICEMATH_DIAMOND_RESULTS")
-	if path == "" {
-		path = "../../target/python/fixture_results.tsv"
-	}
-	data, err := os.ReadFile(path)
+	// The gate generates this transcript before running the Go suite.
+	data, err := os.ReadFile("../../target/python/fixture_results.tsv")
 	if err != nil {
 		t.Fatal("native fixture_results transcript required:", err)
 	}
@@ -405,90 +402,7 @@ func TestNativeReplay(t *testing.T) {
 	}
 	seen := map[string]bool{}
 	for _, line := range lines[:len(lines)-1] {
-		fields := strings.Split(line, "\t")
-		if len(fields) != 8 || fields[0] != "R" {
-			t.Fatal("malformed native record")
-		}
-		number := integer(fields[2])
-		if number < 0 || number >= len(names) {
-			t.Fatal("unknown native function", number)
-		}
-		name := names[number][1]
-		fs, ok := covered[name]
-		if !ok {
-			continue // These functions are not declared by the cgo package.
-		}
-		f := fs.c64
-		if fields[1] == "f32" {
-			f = fs.c32
-		} else if fields[1] != "f64" {
-			t.Fatal("unknown precision", fields[1])
-		}
-		a := replayNumbers(t, fields[4])
-		d, e, prefix := 0, 0, 0
-		switch name {
-		case "pauli_diagonal_diamond", "pauli_channel_diamond", "depolarizing_diamond",
-			"hermitian_eigenvalues", "hermitian_eigen", "psd_sqrt", "trace_norm", "operator_norm",
-			"helstrom_success", "choi_of_unitary", "pauli_twirl", "average_gate_fidelity":
-			d, prefix = int(a[0]), 1
-		case "choi_from_kraus", "choi_output_trace", "diamond_bounds", "diamond_distance_bounds", "diamond_lower_at", "diamond_lower_product":
-			d, e, prefix = int(a[0]), int(a[1]), 2
-		}
-		a = a[prefix:]
-		// Remove the numbered call's length prefix on a nonfinal list.
-		switch name {
-		case "pauli_channel_diamond", "qubit_ptm_diamond", "unitary_diamond_qubit", "diamond_distance_bounds", "diamond_lower_at", "diamond_lower_product":
-			a = a[1:]
-		case "unitary_discrimination_qubit", "helstrom_success":
-			a = append(a[:1], a[2:]...)
-		}
-		in, output, n := inputs(name, d, e, a)
-		fn := reflect.ValueOf(f)
-		args := make([]reflect.Value, len(in))
-		for i, v := range in {
-			args[i] = convert(reflect.ValueOf(v), fn.Type().In(i))
-		}
-		out := fn.Call(args)
-		var gotErr error
-		if last := out[len(out)-1]; !last.IsNil() {
-			gotErr = last.Interface().(error)
-		}
-		code := integer(fields[6])
-		wantError := "-"
-		switch code & 255 {
-		case 1:
-			wantError = "InvalidInput:" + fields[7]
-		case 2:
-			wantError = "NoValue"
-		case 0:
-		default:
-			t.Fatal("unexpected native error class", code)
-		}
-		if errorKind(gotErr) != wantError {
-			t.Fatalf("%s %s %s: %v, native %s", fields[1], name, fields[3], gotErr, wantError)
-		}
-		if gotErr != nil {
-			continue
-		}
-		var got []float64
-		if output >= 0 {
-			got = flatten(args[output].Slice(0, n))
-			if name == "hermitian_eigen" {
-				got = append(got, flatten(args[3].Slice(0, n*n))...)
-			}
-		} else {
-			got = flatten(out[0])
-		}
-		want := replayNumbers(t, fields[5])
-		if len(got) != len(want) {
-			t.Fatalf("%s: output length %d, native %d", name, len(got), len(want))
-		}
-		for i := range got {
-			if math.Float64bits(got[i]) != math.Float64bits(want[i]) {
-				t.Fatalf("%s %s %s entry %d: bits %016x, native %016x", fields[1], name, fields[3], i, math.Float64bits(got[i]), math.Float64bits(want[i]))
-			}
-		}
-		seen[fields[1]+":"+name] = true
+		replayNativeRow(t, strings.Split(line, "\t"), names, seen)
 	}
 	for name := range covered {
 		for _, precision := range []string{"f64", "f32"} {
@@ -497,7 +411,103 @@ func TestNativeReplay(t *testing.T) {
 			}
 		}
 	}
-	// An exported wrapper added without a replay table entry must fail coverage.
+}
+
+func replayNativeRow(t *testing.T, fields []string, names [][]string, seen map[string]bool) {
+	t.Helper()
+	if len(fields) != 8 || fields[0] != "R" {
+		t.Fatal("malformed native record")
+	}
+	number := integer(fields[2])
+	if number < 0 || number >= len(names) {
+		t.Fatal("unknown native function", number)
+	}
+	name := names[number][1]
+	fs, ok := covered[name]
+	if !ok {
+		return
+	} // Not declared by the cgo package.
+	f := fs.c64
+	if fields[1] == "f32" {
+		f = fs.c32
+	} else if fields[1] != "f64" {
+		t.Fatal("unknown precision", fields[1])
+	}
+	d, e, a := nativeArguments(name, replayNumbers(t, fields[4]))
+	got, gotErr := nativeResult(name, f, d, e, a)
+	code := integer(fields[6])
+	wantError := "-"
+	switch code & 255 {
+	case 1:
+		wantError = "InvalidInput:" + fields[7]
+	case 2:
+		wantError = "NoValue"
+	case 0:
+	default:
+		t.Fatal("unexpected native error class", code)
+	}
+	if errorKind(gotErr) != wantError {
+		t.Fatalf("%s %s %s: %v, native %s", fields[1], name, fields[3], gotErr, wantError)
+	}
+	if gotErr != nil {
+		return
+	}
+	want := replayNumbers(t, fields[5])
+	if len(got) != len(want) {
+		t.Fatalf("%s: output length %d, native %d", name, len(got), len(want))
+	}
+	for i := range got {
+		if math.Float64bits(got[i]) != math.Float64bits(want[i]) {
+			t.Fatalf("%s %s %s entry %d: bits %016x, native %016x", fields[1], name, fields[3], i, math.Float64bits(got[i]), math.Float64bits(want[i]))
+		}
+	}
+	seen[fields[1]+":"+name] = true
+}
+
+func nativeArguments(name string, a []float64) (d, e int, values []float64) {
+	prefix := 0
+	switch name {
+	case "pauli_diagonal_diamond", "pauli_channel_diamond", "depolarizing_diamond",
+		"hermitian_eigenvalues", "hermitian_eigen", "psd_sqrt", "trace_norm", "operator_norm",
+		"helstrom_success", "choi_of_unitary", "pauli_twirl", "average_gate_fidelity":
+		d, prefix = int(a[0]), 1
+	case "choi_from_kraus", "choi_output_trace", "diamond_bounds", "diamond_distance_bounds", "diamond_lower_at", "diamond_lower_product":
+		d, e, prefix = int(a[0]), int(a[1]), 2
+	}
+	a = a[prefix:]
+	// Remove the numbered call's length prefix on a nonfinal list.
+	switch name {
+	case "pauli_channel_diamond", "qubit_ptm_diamond", "unitary_diamond_qubit", "diamond_distance_bounds", "diamond_lower_at", "diamond_lower_product":
+		a = a[1:]
+	case "unitary_discrimination_qubit", "helstrom_success":
+		a = append(a[:1], a[2:]...)
+	}
+	return d, e, a
+}
+
+func nativeResult(name string, f any, d, e int, a []float64) ([]float64, error) {
+	in, output, n := inputs(name, d, e, a)
+	fn := reflect.ValueOf(f)
+	args := make([]reflect.Value, len(in))
+	for i, v := range in {
+		args[i] = convert(reflect.ValueOf(v), fn.Type().In(i))
+	}
+	out := fn.Call(args)
+	if last := out[len(out)-1]; !last.IsNil() {
+		return nil, last.Interface().(error)
+	}
+	if output < 0 {
+		return flatten(out[0]), nil
+	}
+	got := flatten(args[output].Slice(0, n))
+	if name == "hermitian_eigen" {
+		got = append(got, flatten(args[3].Slice(0, n*n))...)
+	}
+	return got, nil
+}
+
+// Given cgo declarations, when the replay table is inspected, then no export is omitted.
+func TestCgoFunctionInventory(t *testing.T) {
 	file, err := parser.ParseFile(token.NewFileSet(), "diamondcgo.go", nil, 0)
 	if err != nil {
 		t.Fatal(err)
