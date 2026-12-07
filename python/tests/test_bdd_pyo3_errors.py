@@ -9,17 +9,6 @@ from types import ModuleType, SimpleNamespace
 import pyo3_build
 import pytest
 
-FIELDS = (
-    "status",
-    "kind",
-    "kind_name",
-    "name",
-    "reason",
-    "position",
-    "expected",
-    "found",
-)
-
 
 @pytest.fixture(scope="module")
 def native(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
@@ -47,24 +36,13 @@ def classes(module: ModuleType) -> dict[str, type]:
 
 def detail(field: bytes = b"", reason: bytes = b"", set_bits: int = 0) -> SimpleNamespace:
     """Build a detail object with the attributes of the ctypes struct `Detail`."""
-    numbers = {
-        "expected": 3,
-        "found": 4,
-        "index": 5,
-        "expected_value": 0.5,
-        "found_value": 1.5,
-    }
+    numbers = {"expected": 3, "found": 4, "index": 5, "expected_value": 0.5, "found_value": 1.5}
     return SimpleNamespace(field=field, reason=reason, set=set_bits, **numbers)
 
 
 def state(error: BaseException) -> tuple:
-    """Class name, message, arguments and the fields of an error."""
-    return (
-        type(error).__name__,
-        str(error),
-        error.args,
-        *(getattr(error, n) for n in FIELDS),
-    )
+    """Class name, message, arguments and every field of an error."""
+    return (type(error).__name__, str(error), error.args, vars(error))
 
 
 def test_error_classes_match_the_ctypes_layer(
@@ -85,9 +63,7 @@ def test_error_classes_match_the_ctypes_layer(
         given = detail(b"rho", b"must be Hermitian", set_bits)
         for name, cls in expected.items():
             if issubclass(cls, BaseException):
-                ours, theirs = found[name](513, given), cls(513, given)
-                assert vars(ours) == vars(theirs)
-                assert state(ours) == state(theirs)
+                assert state(found[name](513, given)) == state(cls(513, given))
 
 
 @pytest.mark.parametrize("status", [0, 1, 2, 3, 4, 5, 6, 255, 256, 257, 513, 1026, 0x7FFF_FF01])
