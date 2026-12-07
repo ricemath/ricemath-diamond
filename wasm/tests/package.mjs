@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { test, after } from 'node:test';
@@ -19,7 +19,9 @@ const WASM = 'ricemath_diamond_wasm.wasm';
 const work = mkdtempSync(join(tmpdir(), 'ricemath-diamond-npm-'));
 after(() => rmSync(work, { recursive: true }));
 
-const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+// The same tool folder as tools/gate.sh, for cargo.
+const env = { ...process.env, PATH: `${join(homedir(), '.cargo', 'bin')}:${process.env.PATH ?? ''}` };
+const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, env, encoding: 'utf8', maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'inherit'] });
 
 // Given the build script, when it runs, then the module and the licence files are in wasm/js/.
 run('bash', [join(root, 'wasm', 'build-npm.sh')], root);
