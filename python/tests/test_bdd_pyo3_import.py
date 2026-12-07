@@ -10,10 +10,14 @@ import sys
 from typing import TYPE_CHECKING
 
 import pyo3_build
+from pyrmdiamond import _native
 
 if TYPE_CHECKING:
     from pathlib import Path
 
+# The package copy in tmp_path has no _lib/ and no target/ beside it, so the ctypes layer is
+# given the C library of the checkout.
+LIBRARY = pyo3_build.ROOT / "target" / "release" / vars(_native)["_FILE"]
 # The folder goes into the script text, so the argument list of the subprocess call is literal
 # (ruff S603), as in pyo3_build.
 PROBE = (
@@ -32,7 +36,7 @@ def probe(folder: Path) -> list[str]:
         text=True,
         check=False,
         timeout=60,
-        env=os.environ.copy(),
+        env=os.environ | {_native.ENV_NAME: str(LIBRARY)},
     )
     assert result.returncode == 0, result.stderr
     return result.stdout.split(maxsplit=2)

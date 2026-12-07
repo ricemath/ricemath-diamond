@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import enum
 import importlib.machinery
 import importlib.util
 from types import ModuleType, SimpleNamespace
@@ -47,7 +48,13 @@ def test_error_classes_match_the_ctypes_layer(layers: tuple[ModuleType, ModuleTy
     """Given _errors.py, then each class has the same name, bases, fields and status number."""
     native, ctypes_errors = layers
     found, expected = (
-        {k: v for k, v in vars(m).items() if isinstance(v, type) and v.__module__ == m.__name__}
+        {
+            k: v
+            for k, v in vars(m).items()
+            if isinstance(v, type)
+            and v.__module__ == m.__name__
+            and issubclass(v, (BaseException, enum.Enum))
+        }
         for m in layers
     )
     assert "DiamondError" in expected
