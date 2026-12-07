@@ -46,7 +46,8 @@ if (members.length !== m.functionNames.length) {
 // D5.4: the raw entry points of the module are exactly the declared ABI, and each one is called.
 const ENTRY = ['args', 'call', 'call_f32', 'result_ptr', 'result_len', 'error_ptr', 'function_count',
   'function_name', 'status_name', 'version'].map((n) => `rm_diamond_wasm_${n}`);
-const exported = Object.keys(m.exports).filter((k) => k !== 'memory').sort();
+// The module also carries the linked C symbols (rm_diamond_* without `wasm_`); only the wasm ABI is compared.
+const exported = Object.keys(m.exports).filter((k) => k.startsWith('rm_diamond_wasm_')).sort();
 compare('wasm entry points', [...ENTRY].sort(), exported, 'the ABI list', 'the module');
 if (!(m.exports.memory instanceof WebAssembly.Memory)) faults.push('the module exports no memory');
 const x = /** @type {Record<string, Function>} */ (/** @type {unknown} */ (m.exports));
