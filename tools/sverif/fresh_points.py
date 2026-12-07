@@ -352,9 +352,12 @@ def _copies_routes(cp: dict, F: types.ModuleType, fn: str, ints: list[int], args
     return [o], mirrors, x, max(1, abs(float(o)), n * math.sqrt(sum(v * v for v in p)))
 
 
-def _extra_row(fx: types.ModuleType, ns: dict, fn: str, case: str, ints: list[int],
-               args: list[float]) -> list[str]:
-    """One table line of an extra function; k per type from its own mirror error."""
+def _extra_row(fx: types.ModuleType, ns: dict, item: tuple) -> list[str]:
+    """One table line of an extra function; k per type from its own mirror error.
+
+    item is the case tuple (fn, case, ints, args).
+    """
+    fn, case, ints, args = item
     o, mirrors, x, scale = _extra_routes(fx, ns, fn, ints, args)
     o = [mp.mpf(v) for v in o]
     errors = [
@@ -385,7 +388,7 @@ def _write_rows(fx: types.ModuleType, cases: list, ns: dict) -> list:
             sys.exit(f"input of {fn} {case} is in the fixtures or repeated")
         seen.add(key)
         if fn in EXTRA:
-            rows.append(_extra_row(fx, ns, fn, case, ints, args))
+            rows.append(_extra_row(fx, ns, (fn, case, ints, args)))
             continue
         c = fx.Case(fn, "-", case, ints, args)
         o = [mp.mpf(v) for v in F.ROUTES[fn][0]("-", ints, args)]
