@@ -29,6 +29,7 @@ static const char *const replay_table[][2] = {
 };
 enum { REPLAY_FUNCTIONS = sizeof(replay_table) / sizeof(replay_table[0]), REPLAY_VALUES = 4096, REPLAY_CELLS = 1024 };
 static char replay_line[1 << 17];
+static char replay_note[96];
 static double replay_args[REPLAY_VALUES];
 static uint64_t replay_want[REPLAY_VALUES];
 static XLOPER12 replay_cells[2][REPLAY_CELLS];
@@ -125,7 +126,10 @@ static int replay_row(HMODULE dll, char **field) {
     for (size_t i = 0; i < count; ++i) { memcpy(&replay_args[i], &raw[i], sizeof(double)); }
     XLOPER12 x[4]; char pattern[8] = {0}; memset(x, 0, sizeof(x));
     if (!replay_build(replay_table[number][1], count, x, pattern)) { return 0; }
-    return replay_same(replay_call(proc, pattern, x), (int32_t)strtol(field[6], NULL, 10), want);
+    const XLOPER12 *r = replay_call(proc, pattern, x);
+    int same = replay_same(r, (int32_t)strtol(field[6], NULL, 10), want);
+    if (!same && r != NULL) { (void)snprintf(replay_note, sizeof(replay_note), "type %u err %d num %.17g rows %d", r->xltype, r->val.err, r->val.num, r->xltype == xltypeMulti ? r->val.array.rows : 0); }
+    return same;
 }
 /* Returns the number of failures: differences, a missing file, or an END count that differs. */
 static int replay(HMODULE dll, const char *path) {
@@ -146,7 +150,7 @@ static int replay(HMODULE dll, const char *path) {
         unsigned long number = strtoul(field[2], NULL, 10);
         if (same < 0) { ++unregistered; ++skipped[number]; continue; }
         if (same) { ++equal; continue; }
-        if (++differ <= 10) { (void)fprintf(stderr, "replay difference: row %lu function %s case %s status %s\n", rows, number < REPLAY_FUNCTIONS ? replay_table[number][0] : "?", field[3], field[6]); }
+        if (++differ <= 10) { (void)fprintf(stderr, "replay difference: row %lu function %s case %s status %s: %s\n", rows, number < REPLAY_FUNCTIONS ? replay_table[number][0] : "?", field[3], field[6], replay_note); }
     }
     (void)fclose(f);
     for (size_t i = 0; i < REPLAY_FUNCTIONS; ++i) { if (skipped[i] != 0) { (void)printf("replay: %lu rows of %s not registered yet\n", skipped[i], replay_table[i][0]); } }
