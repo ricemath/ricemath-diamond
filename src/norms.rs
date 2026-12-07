@@ -103,7 +103,8 @@ pub fn trace_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
 /// - [`trace_norm`]: sums absolute eigenvalues.
 /// - [`crate::hermitian_eigenvalues`]: returns the signed spectrum.
 ///
-/// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `a` is `d * d` row-major entries; the result is in `[0, inf)` in the units of `a`.
+/// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `a` is `d * d` row-major entries; the
+/// result is in `[0, inf)` in the units of `a`.
 pub fn operator_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("a", d, a)?;
@@ -197,7 +198,8 @@ pub fn helstrom_success<T: Float>(
 /// - [`trace_norm`]: the case `p = 1`.
 /// - [`operator_norm`]: the limit of large `p`.
 ///
-/// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `a` is `d * d` row-major entries; `p` is dimensionless in `[1, inf)`; the result is in `[0, inf)` in the units of `a`.
+/// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `a` is `d * d` row-major entries; `p`
+/// is dimensionless in `[1, inf)`; the result is in `[0, inf)` in the units of `a`.
 pub fn schatten_norm<T: Float>(d: usize, a: &[Complex<T>], p: T) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("a", d, a)?;
