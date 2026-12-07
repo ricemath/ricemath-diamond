@@ -1154,6 +1154,12 @@ fn d3_01_float_positions<T: Float>() {
             "prior"
         );
     }
+    d3_01_finite::<T>();
+}
+
+/// D3.1, finite part: zero, negative, signed subnormal and largest finite values.
+fn d3_01_finite<T: Float>() {
+    let z = T::ZERO;
     let sub = T::MIN_POSITIVE * tf::<T>(0.25);
     assert!(sub > z && sub < T::MIN_POSITIVE);
     // Zero, negative, signed subnormal and largest finite diagonal entries.
@@ -1192,12 +1198,17 @@ both!(
     d3_01_float_positions_f64
 );
 
-/// D3.2: dimension endpoints are accepted; 0, one beyond and usize::MAX are rejected without panic.
+/// D3.2: dimension endpoints are accepted; 0, one beyond and `usize::MAX` are rejected without panic.
 fn d3_02_dimension_endpoints<T: Float>() {
     let mut v = vec![T::ZERO; 17];
     for d in [1usize, 16] {
         assert!(hermitian_eigenvalues(d, &ident::<T>(d), &mut v).is_ok());
-        assert!(rel(trace_norm(d, &ident::<T>(d)).unwrap(), d as f64) <= 64.0);
+        assert!(
+            rel(
+                trace_norm(d, &ident::<T>(d)).unwrap(),
+                f64::from(u32::try_from(d).unwrap())
+            ) <= 64.0
+        );
     }
     for d in [0usize, 17, usize::MAX] {
         assert_eq!(name(hermitian_eigenvalues::<T>(d, &[], &mut v)), "d");
@@ -1223,6 +1234,11 @@ fn d3_02_dimension_endpoints<T: Float>() {
         assert_eq!(name(diamond_lower_at::<T>(di, dout, &[], &[])), nm);
         assert!(diamond_bounds::<T>(di, dout, &[]).is_err());
     }
+    d3_02_channels::<T>();
+}
+
+/// D3.2, channel part: unitary/Weyl d, Pauli n, twirl/PTM n and fidelity d endpoints.
+fn d3_02_channels<T: Float>() {
     for d in [1usize, 4] {
         let mut out = zeros::<T>(d.pow(4));
         assert!(choi_of_unitary(d, &ident::<T>(d), &mut out).is_ok());
@@ -1235,7 +1251,7 @@ fn d3_02_dimension_endpoints<T: Float>() {
         assert_eq!(name(weyl_channel_choi::<T>(d, &[], &mut [])), "d");
     }
     for n in [1usize, 4] {
-        let mut p = vec![T::ZERO; 4usize.pow(n as u32)];
+        let mut p = vec![T::ZERO; 4usize.pow(u32::try_from(n).unwrap())];
         p[0] = T::ONE;
         assert_eq!(pauli_channel_diamond(n, &p, &p).unwrap().to_f64(), 0.0);
     }
@@ -1243,7 +1259,7 @@ fn d3_02_dimension_endpoints<T: Float>() {
         assert_eq!(name(pauli_channel_diamond::<T>(n, &[], &[])), "n");
     }
     for n in [1usize, 2] {
-        let dim = 4usize.pow(n as u32);
+        let dim = 4usize.pow(u32::try_from(n).unwrap());
         let mut out = vec![T::ZERO; dim * dim];
         assert!(pauli_transfer_matrix(n, &zeros::<T>(dim * dim), &mut out).is_ok());
     }
@@ -1285,12 +1301,20 @@ fn d3_03_slice_lengths<T: Float>() {
     assert_eq!(name(psd_sqrt(2, &a, &mut out[..3])), "out");
     assert!(psd_sqrt(2, &a, &mut out[..4]).is_ok());
     for (len, ok) in [(0usize, false), (1, true), (16, true), (17, false)] {
-        let ph: Vec<T> = (0..len).map(|k| tf::<T>(k as f64 * 0.01)).collect();
+        let ph: Vec<T> = (0..len)
+            .map(|k| tf::<T>(f64::from(u32::try_from(k).unwrap()) * 0.01))
+            .collect();
         assert_eq!(unitary_diamond_from_phases(&ph).is_ok(), ok, "len {len}");
         if !ok {
             assert_eq!(name(unitary_diamond_from_phases(&ph)), "phases");
         }
     }
+    d3_03_outputs::<T>();
+}
+
+/// D3.3, channel part: Kraus blocks, weights, Bloch vectors and output slices.
+fn d3_03_outputs<T: Float>() {
+    let z = T::ZERO;
     let mut j = zeros::<T>(17);
     for len in [0usize, 3, 5] {
         assert_eq!(
@@ -1316,7 +1340,7 @@ fn d3_03_slice_lengths<T: Float>() {
         name(choi_output_trace(2, 2, &zeros::<T>(16), &mut o[..3])),
         "out"
     );
-    let mut r = vec![z; 16];
+    let mut r = [z; 16];
     assert_eq!(name(pauli_twirl(1, &zeros::<T>(16), &mut r[..3])), "out");
     assert_eq!(
         name(pauli_transfer_matrix(1, &zeros::<T>(16), &mut r[..15])),
@@ -1428,7 +1452,7 @@ fn d3_06_physical_tolerance<T: Float>() {
     assert!(choi_of_unitary(2, &shear(tol), &mut j).is_ok());
     assert_eq!(name(choi_of_unitary(2, &shear(up), &mut j)), "u");
     // A rotation rounded to f32 passes in T.
-    let (cs, sn) = ((0.3_f32).cos() as f64, (0.3_f32).sin() as f64);
+    let (cs, sn) = (f64::from(0.3_f32.cos()), f64::from(0.3_f32.sin()));
     let rot = vec![c::<T>(cs, 0.0), c(-sn, 0.0), c(sn, 0.0), c(cs, 0.0)];
     assert!(unitary_diamond_qubit(&rot, &id).is_ok());
     // Trace one: sigma of the witness and rho/sigma of the fidelity.
@@ -1462,7 +1486,7 @@ both!(
     d3_06_physical_tolerance_f64
 );
 
-/// D3.7: psd_sqrt and diamond_lower_at zero eigenvalues in [-c, c] and reject those below -c.
+/// D3.7: `psd_sqrt` and `diamond_lower_at` zero eigenvalues in [-c, c] and reject those below -c.
 fn d3_07_psd_cutoff<T: Float>() {
     let cut = tf::<T>(16.0) * T::EPSILON;
     let mut o = zeros::<T>(4);
@@ -1498,7 +1522,7 @@ fn d3_07_psd_cutoff<T: Float>() {
 }
 both!(d3_07_psd_cutoff, d3_07_psd_cutoff_f32, d3_07_psd_cutoff_f64);
 
-/// D3.8: state_fidelity trace and cutoff rules for rho and for the sandwich spectrum.
+/// D3.8: `state_fidelity` trace and cutoff rules for rho and for the sandwich spectrum.
 fn d3_08_fidelity_rules<T: Float>() {
     let cut = tf::<T>(16.0) * T::EPSILON;
     let pure = diag::<T>(&[1.0, 0.0]);
@@ -1707,7 +1731,7 @@ both!(
     d3_12_weights_and_scalars_f64
 );
 
-/// D3.13: schatten_norm accepts every finite p >= 1 and rejects p < 1 and nonfinite p.
+/// D3.13: `schatten_norm` accepts every finite p >= 1 and rejects p < 1 and nonfinite p.
 fn d3_13_schatten_p<T: Float>() {
     let a = diag::<T>(&[2.0, -1.0]);
     assert!(rel(schatten_norm(2, &a, T::ONE).unwrap(), 3.0) <= 8.0);
@@ -1735,7 +1759,7 @@ fn d3_13_schatten_p<T: Float>() {
 }
 both!(d3_13_schatten_p, d3_13_schatten_p_f32, d3_13_schatten_p_f64);
 
-/// D3.14: copies = 0 is rejected; zero arc and a count beyond u32::MAX give NoValue.
+/// D3.14: copies = 0 is rejected; zero arc and a count beyond `u32::MAX` give `NoValue`.
 fn d3_14_copy_limits<T: Float>() {
     let (z, h) = (T::ZERO, T::HALF);
     assert_eq!(name(copies_for_perfect_discrimination(&[h])), "NoValue");
@@ -1753,7 +1777,7 @@ fn d3_14_copy_limits<T: Float>() {
         "copies"
     );
     let pi = tf::<T>(core::f64::consts::PI);
-    let edge = core::f64::consts::PI / u32::MAX as f64;
+    let edge = core::f64::consts::PI / f64::from(u32::MAX);
     for f in [0.5, 0.99, 0.999_999, 1.000_001, 1.01, 2.0] {
         let a = tf::<T>(edge * f);
         let reachable = T::from_u32(u32::MAX) * a >= pi;
@@ -1777,7 +1801,7 @@ both!(
     d3_14_copy_limits_f64
 );
 
-/// D3.15: the count is the least N with from_u32(N) a >= pi in T, also for f32 counts above 2^24.
+/// D3.15: the count is the least N with `from_u32(N) a >= pi` in `T`, also for f32 counts above 2^24.
 fn d3_15_minimal_count<T: Float>() {
     let pi = tf::<T>(core::f64::consts::PI);
     let minimal = |a: T, what: &str| {
@@ -1812,7 +1836,7 @@ both!(
     d3_15_minimal_count_f64
 );
 
-/// D3.16: d_in = 1 and d_out = 1 bounds, and norms and bounds at 2^60 and 2^-60.
+/// D3.16: `d_in = 1` and `d_out = 1` bounds, and norms and bounds at 2^60 and 2^-60.
 fn d3_16_bounds_extremes<T: Float>() {
     for e in [0, 60, -60] {
         let s = 2.0_f64.powi(e);
@@ -1839,7 +1863,7 @@ both!(
     d3_16_bounds_extremes_f64
 );
 
-/// D3.17: each InvalidInput field is reachable from a public call, NoValue has a witness, and
+/// D3.17: each `InvalidInput` field is reachable from a public call, `NoValue` has a witness, and
 /// the first bad argument in signature order is reported.
 fn d3_17_error_fields<T: Float>() {
     let n = T::NAN;
@@ -1849,7 +1873,7 @@ fn d3_17_error_fields<T: Float>() {
     let jw = diag::<T>(&[1.0, -1.0]);
     let pure = diag::<T>(&[1.0, 0.0]);
     let mut o = zeros::<T>(16);
-    let mut r = vec![z; 16];
+    let mut r = [z; 16];
     let table: Vec<(&str, String)> = vec![
         ("d", name(trace_norm::<T>(0, &[]))),
         ("a", name(trace_norm(2, &bad2))),
