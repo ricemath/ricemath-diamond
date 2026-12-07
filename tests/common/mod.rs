@@ -177,7 +177,7 @@ fn max_diff(a: &[f64], b: &[f64]) -> f64 {
     }
     a.iter()
         .zip(b)
-        .fold(0.0,|m: f64, (x, y)| m.max((x - y).abs()))
+        .fold(0.0, |m: f64, (x, y)| m.max((x - y).abs()))
 }
 
 /// Replays every row of `function` through `f(variant, ints, args)`.
