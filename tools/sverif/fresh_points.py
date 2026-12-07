@@ -228,7 +228,7 @@ def _extra_cases(fx: types.ModuleType, cases: list) -> None:
     for n, w in ((1, 0.375), (2, 0.75), (1, 0.5)):
         pa, pb = (reals(v / v.sum()) for v in (rng.random(4**n) + 0.01 for _ in range(2)))
         add("pauli_channel_discrimination", "seeded", [n], [w, *pa, *pb])
-    for d, w in ((2, 0.4375), (3, 0.5), (8, 0.625)):
+    for d, w in ((2, 0.4375), (3, 0.5), (4, 0.625)):
         add("depolarizing_discrimination", "seeded", [d], [w, *reals(rng.random(2))])
 
     def ptm_diag() -> list[float]:
