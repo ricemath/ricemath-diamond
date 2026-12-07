@@ -83,7 +83,8 @@ fn complex_zero_has_positive_zero_components() {
 #[test]
 fn phase_searches_terminate() {
     use std::process::{Command, Stdio};
-    use std::time::{Duration, Instant};
+    use core::time::Duration;
+    use std::time::Instant;
 
     const CHILD: &str = "DIAMOND_MUTANTS_5_PHASE_CHILD";
     if std::env::var_os(CHILD).is_some() {
