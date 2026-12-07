@@ -1476,7 +1476,7 @@ fn eigphases2(w: &[Z]) -> Vec<f64> {
     let disc = (t2.0 - 4.0 * det.0, t2.1 - 4.0 * det.1);
     let r = disc.0.hypot(disc.1);
     let s = (
-        (0.5 * (r + disc.0)).max(0.0).sqrt(),
+        r.midpoint(disc.0).max(0.0).sqrt(),
         ((r - disc.0) / 2.0).max(0.0).sqrt().copysign(disc.1),
     );
     vec![(t.1 + s.1).atan2(t.0 + s.0), (t.1 - s.1).atan2(t.0 - s.0)]
