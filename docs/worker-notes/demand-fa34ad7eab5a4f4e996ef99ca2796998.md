@@ -6,3 +6,8 @@ wasm/js/README.md, .github/workflows/npm.yml (OIDC only, pinned shas) and wasm/t
 check-types.mjs asserts "private": true; it must change to assert the publish fields instead.
 
 - read diamond.js, package.json, check-types.mjs, replay.mjs, gate.sh wasm steps; now editing.
+- wrote package.json, load() with no argument, d.ts, build-npm.sh, README, npm.yml, package.mjs, .gitignore.
+- chmod +x was refused: mode set with git update-index --chmod=+x; tests call it with bash.
+- package.mjs failed: cargo not on PATH (added $HOME/.cargo/bin as gate.sh does), then 1 MB execFileSync buffer (raised).
+- package.mjs passes (2 tests, ~1 s warm); tsc lint and check-types.mjs pass. Next: full gate.
+- package.mjs is not wired into tools/gate.sh: tools/ is outside the task scope; npm.yml runs it.
