@@ -13,7 +13,7 @@ First release, prepared and not yet published. Diamond-norm math for `f32` and `
 solver; `no_std`, no allocation, no unsafe code; the only dependency is `libm`.
 
 Shared API: the sealed `Float` trait, `Complex`, `Error`, `DiamondBounds`, `MAX_DIM` and `VERSION`. All
-23 functions are exported at the crate root and from their modules.
+23 of the 37 functions are exported at the crate root; all 37 are exported from their modules.
 
 Functions by module:
 
