@@ -18,15 +18,11 @@ ROOT_TOML = (pyo3_build.ROOT / "Cargo.toml").read_text(encoding="utf-8")
 
 
 def test_pyo3_package_builds_clean() -> None:
-    """Given the head, when cargo build and cargo clippy run, then both exit 0 with no warning."""
+    """Given the head and the root lint tables, when cargo build and clippy run, then no warning."""
     for command in ("build", "clippy"):
         result = pyo3_build.cargo(command, "--all-targets", "--offline", "--locked", "-j", "2")
         assert result.returncode == 0, result.stderr
         assert "warning" not in result.stderr
-
-
-def test_pyo3_package_has_the_root_lint_tables() -> None:
-    """Given both manifests, then the package lint tables equal the root workspace tables."""
     package = pyo3_build.MANIFEST.read_text(encoding="utf-8")
     assert package.endswith(ROOT_TOML[ROOT_TOML.index("[workspace.lints.rust]") :])
     assert 'crate-type = ["cdylib"]' in package
