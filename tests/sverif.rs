@@ -92,6 +92,13 @@ fn call<T: Float>(function: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error>
             pauli_twirl(i[0], &cm(a), &mut o).map(|()| o)
         }
         "average_gate_fidelity" => average_gate_fidelity(i[0], &cm(a)).map(|v| vec![v]),
+        other => call_extra(other, i, a),
+    }
+}
+
+fn call_extra<T: Float>(function: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
+    let z = |n: usize| zeros::<T>(n);
+    match function {
         "schatten_norm" => schatten_norm(i[0], &cm(&a[1..]), a[0]).map(|v| vec![v]),
         "state_fidelity" => {
             let n = 2 * i[0] * i[0];
@@ -583,7 +590,9 @@ fn eigenvectors_reconstruct_f32() {
 }
 
 /// Analytic constructions, not reference fixtures: identity channels and normalized scalars.
-fn example_cases() -> Vec<(&'static str, Vec<usize>, Vec<f64>, Vec<f64>)> {
+type Example = (&'static str, Vec<usize>, Vec<f64>, Vec<f64>);
+
+fn example_cases() -> Vec<Example> {
     let mut cases = Vec::new();
     let one = vec![1.0, 0.0];
     let pair = [one.clone(), one.clone()].concat();
@@ -627,6 +636,16 @@ fn example_cases() -> Vec<(&'static str, Vec<usize>, Vec<f64>, Vec<f64>)> {
         [vec![2.0], one.clone()].concat(),
         vec![1.0],
     );
+    cases.extend(channel_examples());
+    cases
+}
+
+fn channel_examples() -> Vec<Example> {
+    let mut cases = Vec::new();
+    let one = vec![1.0, 0.0];
+    let mut add = |f, i: &[usize], a: Vec<f64>, o: Vec<f64>| {
+        cases.push((f, i.to_vec(), a, o));
+    };
     add(
         "pauli_diagonal_diamond",
         &[1],
@@ -662,6 +681,15 @@ fn example_cases() -> Vec<(&'static str, Vec<usize>, Vec<f64>, Vec<f64>)> {
     for f in ["average_gate_fidelity", "process_fidelity"] {
         add(f, &[1], one.clone(), vec![1.0]);
     }
+    cases.extend(unitary_examples());
+    cases
+}
+
+fn unitary_examples() -> Vec<Example> {
+    let mut cases = Vec::new();
+    let mut add = |f, i: &[usize], a: Vec<f64>, o: Vec<f64>| {
+        cases.push((f, i.to_vec(), a, o));
+    };
     add("unitary_diamond_from_phases", &[], vec![0.0], vec![0.0]);
     add(
         "unitary_discrimination_from_phases",
@@ -753,7 +781,7 @@ fn examples_and_nonfinite_edges_f64() {
 fn structural_examples<T: Float>() {
     use ricemath_diamond::{DiamondBounds, MAX_DIM, VERSION};
     let (z, o, t, h) = (T::ZERO, T::ONE, T::TWO, T::HALF);
-    let exact = |a: T, b: T| assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
+    let exact = |a: T, b: T| assert!(within((a - b).to_f64().abs(), 0.0));
     for (a, b) in [
         (T::from_f64(1.0), o),
         (T::from_u32(2), t),
@@ -915,7 +943,7 @@ fn public_inventory_has_checked_example_or_skipped_reason() {
             let src =
                 std::fs::read_to_string(format!("{}/src/{module}.rs", env!("CARGO_MANIFEST_DIR")))
                     .unwrap();
-            let before = src.split(&format!("pub fn {name}")).next().unwrap();
+            let before = src.split(&format!("\npub fn {name}")).next().unwrap();
             let docs = before.rsplit("\n}\n").next().unwrap();
             assert!(
                 docs.contains("# Examples") && docs.contains("/// ```"),
@@ -929,11 +957,15 @@ fn public_inventory_has_checked_example_or_skipped_reason() {
     }
 }
 
+fn assert_error_field(field: &str, result: Result<impl core::fmt::Debug, Error>) {
+    assert_eq!(name(result), field);
+}
+
 fn invalid_dimensions_and_parameters<T: Float>() {
     let (z, o, h) = (T::ZERO, T::ONE, T::HALF);
     macro_rules! bad {
         ($field:expr, $value:expr) => {
-            assert_eq!(name($value), $field, stringify!($value));
+            assert_error_field($field, $value);
         };
     }
     for d in [0, ricemath_diamond::MAX_DIM + 1, usize::MAX] {
@@ -977,6 +1009,16 @@ fn invalid_dimensions_and_parameters<T: Float>() {
         bad!("d", average_gate_fidelity::<T>(d, &[]));
         bad!("d", process_fidelity::<T>(d, &[]));
         bad!("d", weyl_channel_choi::<T>(d, &[], &mut []));
+    }
+    invalid_parameters::<T>();
+}
+
+fn invalid_parameters<T: Float>() {
+    let (z, o, h) = (T::ZERO, T::ONE, T::HALF);
+    macro_rules! bad {
+        ($field:expr, $value:expr) => {
+            assert_error_field($field, $value);
+        };
     }
     bad!("phases", unitary_diamond_from_phases::<T>(&[]));
     bad!("phases", unitary_discrimination_from_phases(h, &[]));
