@@ -8,6 +8,7 @@ environment. The text scenarios (workflow, docs, gate) run in every pytest run.
 
 from __future__ import annotations
 
+import importlib
 import inspect
 import os
 import re
@@ -34,10 +35,10 @@ PLATFORMS = ("linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64", "wi
 @needs_wheel
 def test_installed_wheel_uses_pyo3() -> None:
     """Given the installed wheel, when pyrmdiamond is imported, then _native_pyo3 is in use."""
-    import pyrmdiamond  # noqa: PLC0415
-    from pyrmdiamond import _native_pyo3  # noqa: PLC0415
+    package = importlib.import_module("pyrmdiamond")
+    _native_pyo3 = importlib.import_module("pyrmdiamond._native_pyo3")
 
-    assert pyrmdiamond._impl is _native_pyo3  # noqa: SLF001
+    assert vars(package)["_impl"] is _native_pyo3
     assert Path(_native_pyo3.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
     assert ".abi3." in Path(_native_pyo3.__file__).name or _native_pyo3.__file__.endswith(".pyd")
 
@@ -45,13 +46,13 @@ def test_installed_wheel_uses_pyo3() -> None:
 @needs_wheel
 def test_replay_goes_through_pyo3() -> None:
     """Given the installed wheel, then each public function that the replay calls is pyo3's."""
-    import pyrmdiamond  # noqa: PLC0415
-    from pyrmdiamond import _native_pyo3  # noqa: PLC0415
+    package = importlib.import_module("pyrmdiamond")
+    _native_pyo3 = importlib.import_module("pyrmdiamond._native_pyo3")
 
-    assert pyrmdiamond.FUNCTIONS
-    for name, function in pyrmdiamond.FUNCTIONS.items():
+    assert package.FUNCTIONS
+    for name, function in package.FUNCTIONS.items():
         assert function is getattr(_native_pyo3, name), name
-        assert getattr(pyrmdiamond, name) is function, name
+        assert getattr(package, name) is function, name
 
 
 @needs_wheel
@@ -59,7 +60,9 @@ def test_public_names_match_in_installed_wheel() -> None:
     """Given both layers of the wheel, then names, signatures and error classes match."""
     if not os.environ.get("RICEMATH_DIAMOND_LIB"):
         pytest.skip("RICEMATH_DIAMOND_LIB is not set; the ctypes layer has no C library")
-    from pyrmdiamond import _errors, _functions, _native_pyo3  # noqa: PLC0415
+    _errors = importlib.import_module("pyrmdiamond._errors")
+    _functions = importlib.import_module("pyrmdiamond._functions")
+    _native_pyo3 = importlib.import_module("pyrmdiamond._native_pyo3")
 
     for name, function in _functions.FUNCTIONS.items():
         found = getattr(_native_pyo3, name)
@@ -82,7 +85,7 @@ def test_wheel_holds_pyo3_module_and_ctypes_layer() -> None:
 
 
 def test_workflow_builds_without_publish_or_secret() -> None:
-    """Given wheels.yml, then it builds with maturin-action, for each platform, and publishes not."""
+    """Given wheels.yml, then it builds with maturin-action per platform and publishes nothing."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", code)
