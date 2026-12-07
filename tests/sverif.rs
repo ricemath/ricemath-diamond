@@ -1230,7 +1230,7 @@ fn wrap(x: f64) -> f64 {
     x - TAU * (x / TAU).round()
 }
 
-/// Seeded input source: SplitMix64, inputs rounded to f32 first when `r32` (common inputs).
+/// Seeded input source: `SplitMix64`, inputs rounded to f32 first when `r32` (common inputs).
 struct Sw {
     state: u64,
     r32: bool,
@@ -1476,7 +1476,7 @@ fn eigphases2(w: &[Z]) -> Vec<f64> {
     let disc = (t2.0 - 4.0 * det.0, t2.1 - 4.0 * det.1);
     let r = disc.0.hypot(disc.1);
     let s = (
-        ((r + disc.0) / 2.0).max(0.0).sqrt(),
+        (0.5 * (r + disc.0)).max(0.0).sqrt(),
         ((r - disc.0) / 2.0).max(0.0).sqrt().copysign(disc.1),
     );
     vec![(t.1 + s.1).atan2(t.0 + s.0), (t.1 - s.1).atan2(t.0 - s.0)]
@@ -1904,7 +1904,7 @@ fn d4_11<T: Float>(s: &mut Sw) {
         let half = unitary_discrimination_from_phases(T::from_f64(0.5), &pt)
             .unwrap()
             .to_f64();
-        near("D4.11 half prior", half, (1.0 + dist / 2.0) / 2.0, t);
+        near("D4.11 half prior", half, 0.5 + dist / 4.0, t);
         let (u, v) = (tz::<T>(&s.unitary(2)), tz::<T>(&s.unitary(2)));
         let dq = unitary_diamond_qubit(&u, &v).unwrap().to_f64();
         let pq = unitary_discrimination_qubit(T::from_f64(w), &u, &v)
@@ -1917,7 +1917,7 @@ fn d4_11<T: Float>(s: &mut Sw) {
         let hq = unitary_discrimination_qubit(T::from_f64(0.5), &u, &v)
             .unwrap()
             .to_f64();
-        near("D4.11 qubit half prior", hq, (1.0 + dq / 2.0) / 2.0, t);
+        near("D4.11 qubit half prior", hq, 0.5 + dq / 4.0, t);
         near(
             "D4.11 qubit endpoint",
             unitary_discrimination_qubit(T::ONE, &u, &v)
@@ -2197,6 +2197,11 @@ fn d4_18<T: Float>(s: &mut Sw) {
         );
         s.obs.push(w);
     }
+    d4_18_choi::<T>(s, t);
+}
+
+/// D4.18, second part: Weyl Choi bounds meet, trace preservation and the Kraus construction.
+fn d4_18_choi<T: Float>(s: &mut Sw, t: f64) {
     for d in [2, 3, 4] {
         let q = d * d;
         let (p, r) = (s.probs(q), s.probs(q));
@@ -2267,7 +2272,7 @@ fn d4_19<T: Float>(s: &mut Sw) {
             let half = unitary_discrimination_copies_from_phases(T::from_f64(0.5), &pt, k)
                 .unwrap()
                 .to_f64();
-            near("D4.19 half prior", half, (1.0 + dk / 2.0) / 2.0, t);
+            near("D4.19 half prior", half, 0.5 + dk / 4.0, t);
             if k >= n {
                 near("D4.19 saturated", dk, 2.0, t);
             }
@@ -2304,7 +2309,7 @@ fn check_discrimination(what: &str, f: &dyn Fn(f64, bool) -> f64, dist: f64, t: 
     near(
         &format!("{what} half prior"),
         f(0.5, false),
-        (1.0 + dist / 2.0) / 2.0,
+        0.5 + dist / 4.0,
         t,
     );
     near(&format!("{what} prior 0"), f(0.0, false), 1.0, t);
