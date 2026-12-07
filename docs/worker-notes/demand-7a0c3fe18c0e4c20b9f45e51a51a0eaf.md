@@ -1,3 +1,4 @@
 - Plan: replace factory-progress block in README.md only; add test + feature in named paths; run gate.
 - Replaced README progress block body (markers kept). Next: feature + unittest check file, then gate.
 - 2026-12-07T19:53:04Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7a0c3fe18c0e4c20b9f45e51a51a0eaf.md, tests/test_bdd_project_progress.py.
+- 2026-12-07T19:54:05Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7a0c3fe18c0e4c20b9f45e51a51a0eaf.md, tests/test_bdd_project_progress.py.
