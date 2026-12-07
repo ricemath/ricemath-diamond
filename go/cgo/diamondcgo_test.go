@@ -5,6 +5,12 @@ package diamondcgo
 import (
 	"errors"
 	"fmt"
+ "go/ast"
+ "go/parser"
+ "go/token"
+ "os"
+ "regexp"
+ "runtime"
 	"math"
 	"reflect"
 	"strconv"
@@ -376,3 +382,178 @@ func BenchmarkUnitaryDiscriminationFromPhasesCgo(b *testing.B) {
 }
 func BenchmarkChoiFromKrausGo(b *testing.B)  { benchChoi(b, diamond.ChoiFromKraus[float64]) }
 func BenchmarkChoiFromKrausCgo(b *testing.B) { benchChoi(b, ChoiFromKraus) }
+
+// Given every declared cgo function, when replaying native core rows in both
+// precisions, then every output bit (including eigenvectors) and error field agrees.
+func TestNativeReplay(t *testing.T) {
+	source, err := os.ReadFile("../../wasm/src/lib.rs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := regexp.MustCompile(`c"([a-z_]+)"`).FindAllStringSubmatch(strings.Split(string(source), "];\n")[0], -1)
+	path := os.Getenv("RICEMATH_DIAMOND_RESULTS")
+	if path == "" {
+		path = "../../target/python/fixture_results.tsv"
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal("native fixture_results transcript required:", err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
+	if lines[len(lines)-1] != fmt.Sprintf("END %d", len(lines)-1) {
+		t.Fatal("missing or incorrect END count")
+	}
+	seen := map[string]bool{}
+	for _, line := range lines[:len(lines)-1] {
+		fields := strings.Split(line, "\t")
+		if len(fields) != 8 || fields[0] != "R" {
+			t.Fatal("malformed native record")
+		}
+		number := integer(fields[2])
+		if number < 0 || number >= len(names) {
+			t.Fatal("unknown native function", number)
+		}
+		name := names[number][1]
+		fs, ok := covered[name]
+		if !ok {
+			continue // These functions are not declared by the cgo package.
+		}
+		f := fs.c64
+		if fields[1] == "f32" {
+			f = fs.c32
+		} else if fields[1] != "f64" {
+			t.Fatal("unknown precision", fields[1])
+		}
+		a := replayNumbers(t, fields[4])
+		d, e, prefix := 0, 0, 0
+		switch name {
+		case "pauli_diagonal_diamond", "pauli_channel_diamond", "depolarizing_diamond",
+			"hermitian_eigenvalues", "hermitian_eigen", "psd_sqrt", "trace_norm", "operator_norm",
+			"helstrom_success", "choi_of_unitary", "pauli_twirl", "average_gate_fidelity":
+			d, prefix = int(a[0]), 1
+		case "choi_from_kraus", "choi_output_trace", "diamond_bounds", "diamond_distance_bounds", "diamond_lower_at", "diamond_lower_product":
+			d, e, prefix = int(a[0]), int(a[1]), 2
+		}
+		a = a[prefix:]
+		// Remove the numbered call's length prefix on a nonfinal list.
+		switch name {
+		case "pauli_channel_diamond", "qubit_ptm_diamond", "unitary_diamond_qubit", "diamond_distance_bounds", "diamond_lower_at", "diamond_lower_product":
+			a = a[1:]
+		case "unitary_discrimination_qubit", "helstrom_success":
+			a = append(a[:1], a[2:]...)
+		}
+		in, output, n := inputs(name, d, e, a)
+		fn := reflect.ValueOf(f)
+		args := make([]reflect.Value, len(in))
+		for i, v := range in {
+			args[i] = convert(reflect.ValueOf(v), fn.Type().In(i))
+		}
+		out := fn.Call(args)
+		var gotErr error
+		if last := out[len(out)-1]; !last.IsNil() {
+			gotErr = last.Interface().(error)
+		}
+		code := integer(fields[6])
+		wantError := "-"
+		switch code & 255 {
+		case 1:
+			wantError = "InvalidInput:" + fields[7]
+		case 2:
+			wantError = "NoValue"
+		case 0:
+		default:
+			t.Fatal("unexpected native error class", code)
+		}
+		if errorKind(gotErr) != wantError {
+			t.Fatalf("%s %s %s: %v, native %s", fields[1], name, fields[3], gotErr, wantError)
+		}
+		if gotErr != nil {
+			continue
+		}
+		var got []float64
+		if output >= 0 {
+			got = flatten(args[output].Slice(0, n))
+			if name == "hermitian_eigen" {
+				got = append(got, flatten(args[3].Slice(0, n*n))...)
+			}
+		} else {
+			got = flatten(out[0])
+		}
+		want := replayNumbers(t, fields[5])
+		if len(got) != len(want) {
+			t.Fatalf("%s: output length %d, native %d", name, len(got), len(want))
+		}
+		for i := range got {
+			if math.Float64bits(got[i]) != math.Float64bits(want[i]) {
+				t.Fatalf("%s %s %s entry %d: bits %016x, native %016x", fields[1], name, fields[3], i, math.Float64bits(got[i]), math.Float64bits(want[i]))
+			}
+		}
+		seen[fields[1]+":"+name] = true
+	}
+	for name := range covered {
+		for _, precision := range []string{"f64", "f32"} {
+			if !seen[precision+":"+name] {
+				t.Error("no successful native replay", precision, name)
+			}
+		}
+	}
+	// An exported wrapper added without a replay table entry must fail coverage.
+	file, err := parser.ParseFile(token.NewFileSet(), "diamondcgo.go", nil, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	declared := map[string]bool{}
+	for _, decl := range file.Decls {
+		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.IsExported() && fn.Recv == nil {
+			declared[fn.Name.Name] = true
+		}
+	}
+	for _, fs := range covered {
+		for _, f := range []any{fs.c64, fs.c32} {
+			full := runtime.FuncForPC(reflect.ValueOf(f).Pointer()).Name()
+			name := full[strings.LastIndex(full, ".")+1:]
+			if !declared[name] {
+				t.Error("replay entry has no declaration", name)
+			}
+			delete(declared, name)
+		}
+	}
+	if len(declared) != 0 {
+		t.Error("declared functions without replay", declared)
+	}
+}
+
+func replayNumbers(t *testing.T, text string) []float64 {
+	t.Helper()
+	if text == "-" {
+		return nil
+	}
+	var values []float64
+	for _, word := range strings.Split(text, ",") {
+		bits, err := strconv.ParseUint(word, 16, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		values = append(values, math.Float64frombits(bits))
+	}
+	return values
+}
+
+// Given invalid dimensions and slices together, when both precisions cross the
+// C boundary, then validation follows argument order and empty slices are nonnull.
+func TestBoundaryErrorOrder(t *testing.T) {
+	for _, fs := range []functions{covered["pauli_channel_diamond"]} {
+		for _, f := range []any{fs.c64, fs.c32} {
+			for _, tc := range []struct {
+				n    int
+				p, q []float64
+				name string
+			}{{0, nil, nil, "n"}, {1, nil, nil, "p"}, {1, []float64{1, 0, 0, 0}, nil, "q"}} {
+				_, err := call("pauli_channel_diamond", f, fmt.Sprint(tc.n), append(append([]float64{}, tc.p...), tc.q...))
+				if errorKind(err) != "InvalidInput:"+tc.name {
+					t.Fatalf("want InvalidInput:%s, got %v", tc.name, err)
+				}
+			}
+		}
+	}
+}
