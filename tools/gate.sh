@@ -227,6 +227,29 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python RICEMATH_DIAMOND_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  rm -rf target/wheels target/wheel-venv
+  CARGO_BUILD_JOBS=2 python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  wheels=(target/wheels/pyrmdiamond-0.1.0-py3-none-*.whl)
+  [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmdiamond-0.1.0-py3-none-*.whl in target/wheels"
+  [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
+  case "${wheels[0]}" in *-any.whl) fail "the wheel is -any, not a platform wheel: ${wheels[0]}" ;; esac
+  python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(0 if any(n.startswith("pyrmdiamond/_lib/") and "ricemath_diamond_capi" in n for n in names) else 1)' "${wheels[0]}" \
+    || fail "the wheel holds no C library under pyrmdiamond/_lib/"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
+  (
+    cd target/wheel-venv
+    unset RICEMATH_DIAMOND_LIB PYTHONPATH
+    found="$(bin/python -I -c 'import pyrmdiamond; print(pyrmdiamond.__file__)')"
+    case "$found" in "$PWD"/*) ;; *) fail "pyrmdiamond is not imported from the wheel venv: $found" ;; esac
+    RICEMATH_DIAMOND_RESULTS="$OLDPWD/target/python/fixture_results.tsv" bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
 step "C library: header is valid C99 and C++11"
 printf '#include "ricemath_diamond.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
 printf '#include "ricemath_diamond.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -x c++ -
