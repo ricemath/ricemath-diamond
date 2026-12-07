@@ -4,3 +4,4 @@ I will first demonstrate the new tests fail, then regenerate data and run focuse
 I will preserve the existing plan, public implementation, and fixture rules.
 The new k-provenance replay failed on the old table as intended; replaced fixture maxima with independent per-row mirror errors and regenerated the table using the permitted oracle environment.
 - 2026-12-07T02:54:36Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-a25f451bdfea4b148bce55dce8d40cd3.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+All 37 numerical functions now have analytic examples and every-coordinate nonfinite probes in both types. Added structural API examples and an inventory test; next record per-item doc/edge evidence and run full verification.
