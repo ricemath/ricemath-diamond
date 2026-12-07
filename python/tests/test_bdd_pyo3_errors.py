@@ -9,7 +9,16 @@ from types import ModuleType, SimpleNamespace
 import pyo3_build
 import pytest
 
-FIELDS = ("status", "kind", "kind_name", "name", "reason", "position", "expected", "found")
+FIELDS = (
+    "status",
+    "kind",
+    "kind_name",
+    "name",
+    "reason",
+    "position",
+    "expected",
+    "found",
+)
 
 
 @pytest.fixture(scope="module")
@@ -38,16 +47,29 @@ def classes(module: ModuleType) -> dict[str, type]:
 
 def detail(field: bytes = b"", reason: bytes = b"", set_bits: int = 0) -> SimpleNamespace:
     """Build a detail object with the attributes of the ctypes struct `Detail`."""
-    numbers = {"expected": 3, "found": 4, "index": 5, "expected_value": 0.5, "found_value": 1.5}
+    numbers = {
+        "expected": 3,
+        "found": 4,
+        "index": 5,
+        "expected_value": 0.5,
+        "found_value": 1.5,
+    }
     return SimpleNamespace(field=field, reason=reason, set=set_bits, **numbers)
 
 
 def state(error: BaseException) -> tuple:
     """Class name, message, arguments and the fields of an error."""
-    return (type(error).__name__, str(error), error.args, *(getattr(error, n) for n in FIELDS))
+    return (
+        type(error).__name__,
+        str(error),
+        error.args,
+        *(getattr(error, n) for n in FIELDS),
+    )
 
 
-def test_error_classes_match_the_ctypes_layer(native: ModuleType, ctypes_errors: ModuleType) -> None:
+def test_error_classes_match_the_ctypes_layer(
+    native: ModuleType, ctypes_errors: ModuleType
+) -> None:
     """Given _errors.py, then each class has the same name, bases, fields and status number."""
     expected, found = classes(ctypes_errors), classes(native)
     assert "DiamondError" in expected
@@ -86,10 +108,18 @@ def test_each_status_maps_to_the_same_class(
 
 @pytest.mark.parametrize(
     ("kind", "status", "field", "reason"),
-    [(1, 513, b"d", b"must be in 1 ..= MAX_DIM"), (2, 2, b"", b"the Jacobi iteration did not converge")],
+    [
+        (1, 513, b"d", b"must be in 1 ..= MAX_DIM"),
+        (2, 2, b"", b"the Jacobi iteration did not converge"),
+    ],
 )
 def test_each_rust_error_maps_to_the_same_class(
-    native: ModuleType, ctypes_errors: ModuleType, kind: int, status: int, field: bytes, reason: bytes
+    native: ModuleType,
+    ctypes_errors: ModuleType,
+    kind: int,
+    status: int,
+    field: bytes,
+    reason: bytes,
 ) -> None:
     """Given a core Rust error, when it is raised, then it is the ctypes class of its C status."""
     with pytest.raises(native.DiamondError) as ours:

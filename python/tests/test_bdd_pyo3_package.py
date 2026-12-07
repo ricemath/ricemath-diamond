@@ -55,7 +55,11 @@ def test_compiled_module_imports(tmp_path: Path) -> None:
         "import pyrmdiamond._native_pyo3 as m; print(m.__name__)"
     )
     result = subprocess.run(
-        [sys.executable, "-I", "-"], input=code, capture_output=True, text=True, check=False
+        [sys.executable, "-I", "-"],
+        input=code,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "pyrmdiamond._native_pyo3"

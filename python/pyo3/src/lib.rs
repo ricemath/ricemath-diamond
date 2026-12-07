@@ -45,7 +45,10 @@ fn error_of_status(py: Python<'_>, status: i64, field: &str, reason: &str) -> Py
         values.set_item("field", field.as_bytes())?;
         values.set_item("reason", reason.as_bytes())?;
         values.set_item("set", 0_u32)?;
-        let detail = py.import("types")?.getattr("SimpleNamespace")?.call((), Some(&values))?;
+        let detail = py
+            .import("types")?
+            .getattr("SimpleNamespace")?
+            .call((), Some(&values))?;
         let check = CHECK
             .get(py)
             .ok_or_else(|| PyRuntimeError::new_err("the module is not initialized"))?;
@@ -73,8 +76,13 @@ pub(crate) fn error_of(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
 #[pyo3(name = "_raise_core_error")]
 fn raise_core_error(py: Python<'_>, kind: i64) -> PyResult<()> {
     let e = match kind {
-        INVALID_INPUT => Error::InvalidInput { name: "d", reason: "must be in 1 ..= MAX_DIM" },
-        NO_VALUE => Error::NoValue { reason: "the Jacobi iteration did not converge" },
+        INVALID_INPUT => Error::InvalidInput {
+            name: "d",
+            reason: "must be in 1 ..= MAX_DIM",
+        },
+        NO_VALUE => Error::NoValue {
+            reason: "the Jacobi iteration did not converge",
+        },
         _ => return Err(PyValueError::new_err("kind must be 1 or 2")),
     };
     Err(error_of(py, &e, &["rho", "d"]))
@@ -91,7 +99,9 @@ fn raise_status(py: Python<'_>, status: i64, field: &str, reason: &str) -> PyRes
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let builtins = m.py().import("builtins")?;
-    let code = builtins.getattr("compile")?.call1((ERRORS_PY, "pyrmdiamond/_errors.py", "exec"))?;
+    let code = builtins
+        .getattr("compile")?
+        .call1((ERRORS_PY, "pyrmdiamond/_errors.py", "exec"))?;
     builtins.getattr("exec")?.call1((code, m.dict()))?;
     // A second init (a subinterpreter or a reload) keeps the first function.
     let _ = CHECK.set(m.py(), m.getattr("check")?.unbind());
