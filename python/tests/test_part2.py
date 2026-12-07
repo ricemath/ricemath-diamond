@@ -2,11 +2,14 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given the built C library, verify part 2 against captured Rust core bits."""
 
+import ctypes
 import inspect
 import struct
+from unittest.mock import patch
 
 import pyrmdiamond as diamond
 import pytest
+from pyrmdiamond._native import Detail, load
 
 IDENTITY = [1.0, 0.0, 0.0, 1.0]
 P = [1.0, 0.0, 0.0, 0.0]
@@ -155,6 +158,100 @@ def test_copy_range(copies: int, suffix: str) -> None:
     """Given an out-of-range count, reject it before ctypes can wrap it."""
     with pytest.raises(OverflowError, match="copies must fit uint32_t"):
         getattr(diamond, "unitary_diamond_copies_from_phases" + suffix)([0.0, 0.5], copies)
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_null_pointer_boundary_order(suffix: str) -> None:
+    """Given null C pointers, when checked, then pointer order precedes core validation."""
+    lib = load()
+    function = getattr(lib, "rm_diamond_trace_norm" + suffix)
+    real = ctypes.c_float if suffix else ctypes.c_double
+    complex_type = function.argtypes[1]._type_
+    matrix = (complex_type * 1)(complex_type(1, 0))
+    output = real(99)
+    for dimension, source, target, position, field in [
+        (0, None, None, 1, "a"),
+        (0, matrix, None, 3, "out"),
+        (0, matrix, ctypes.byref(output), 0, "d"),
+    ]:
+        detail = Detail()
+        status = function(dimension, source, 1, target, ctypes.byref(detail))
+        kind = 1 if field == "d" else 3
+        expected = kind + 256 * (position + 1)
+        assert (status, detail.code, detail.field.decode()) == (expected, expected, field)
+        error_class = diamond.InvalidInputError if kind == 1 else diamond.NullPointerError
+        with pytest.raises(error_class) as caught:
+            diamond.check(status, detail)
+        assert (caught.value.kind, caught.value.position, caught.value.name) == (
+            kind,
+            position,
+            field,
+        )
+        assert caught.value.reason
+        assert struct.pack(">d", output.value) == struct.pack(">d", 99)
+    # A null optional detail is accepted, and a subsequent call succeeds.
+    assert function(1, matrix, 1, ctypes.byref(output), None) == 0
+    assert struct.pack(">d", output.value) == struct.pack(">d", 1)
+
+
+@pytest.mark.parametrize(
+    ("kind", "error_class"),
+    [
+        (1, diamond.InvalidInputError),
+        (2, diamond.NoValueError),
+        (3, diamond.NullPointerError),
+        (4, diamond.PanicError),
+        (5, diamond.UnknownError),
+        (127, diamond.UnknownError),
+    ],
+)
+def test_error_translation_boundary(kind: int, error_class: type) -> None:
+    """Given an ABI status, when translated, then class and marked details survive."""
+    # Panic needs an internal library defect; Unknown needs a future core variant.
+    # Injecting statuses tests the public translator without claiming a native trigger.
+    status = kind + 512
+    detail = Detail(
+        code=status,
+        set=31,
+        expected=4,
+        found=2,
+        index=1,
+        expected_value=1.5,
+        found_value=0.5,
+        field=b"p",
+        reason=b"boundary",
+    )
+    with pytest.raises(error_class) as caught:
+        diamond.check(status, detail)
+    error = caught.value
+    assert (error.status, error.kind, error.position, error.name, error.reason) == (
+        status,
+        kind,
+        1,
+        "p",
+        "boundary",
+    )
+    assert (error.expected, error.found, error.index) == (4, 2, 1)
+    assert struct.pack(">dd", error.expected_value, error.found_value) == struct.pack(
+        ">dd", 1.5, 0.5
+    )
+    detail.set = 0
+    with pytest.raises(error_class) as unmarked:
+        diamond.check(status, detail)
+    assert all(
+        getattr(unmarked.value, name) is None
+        for name in ("expected", "found", "index", "expected_value", "found_value")
+    )
+    diamond.check(0, detail)
+
+
+def test_missing_library_boundary() -> None:
+    """Given an absent library, when loaded, then the binding names its search inputs."""
+    with (
+        patch("pyrmdiamond._native.Path.is_file", return_value=False),
+        pytest.raises(diamond.LibraryNotFoundError, match=r"RICEMATH_DIAMOND_LIB=.*default"),
+    ):
+        load()
 
 
 if __name__ == "__main__":
