@@ -115,7 +115,8 @@ for (const type of ['f64', 'f32']) {
       assert.equal(error.status, status);
       assert.equal(error.input, field);
       assert.equal(error.code, code);
-      assert.ok(error.reason.length > 0);
+      if (status === 100 && name !== 'not_a_function') assert.equal(error.reason, '');
+      else assert.ok(error.reason.length > 0);
       return true;
     });
   }
