@@ -134,10 +134,21 @@ fn given_public_functions_when_docs_checked_then_precision_rule_and_read_status_
         let text = read(&format!("spec/{f}"));
         let sources = text.matches("  - source:").count();
         assert!(sources > 0, "{f}: no citation");
-        assert_eq!(sources, text.matches("    locator:").count(), "{f}: locator");
-        assert_eq!(sources, text.matches("    read:").count(), "{f}: read status");
+        assert_eq!(
+            sources,
+            text.matches("    locator:").count(),
+            "{f}: locator"
+        );
+        assert_eq!(
+            sources,
+            text.matches("    read:").count(),
+            "{f}: read status"
+        );
         // No spec claims a source was read: the seed read none of them.
-        assert!(!text.contains("read: full") && !text.contains("read: yes"), "{f}");
+        assert!(
+            !text.contains("read: full") && !text.contains("read: yes"),
+            "{f}"
+        );
     }
     let src: String = [
         "bounds", "choi", "discrim", "eigen", "norms", "pauli", "twirl", "unitary", "witness",
@@ -146,7 +157,10 @@ fn given_public_functions_when_docs_checked_then_precision_rule_and_read_status_
     .map(|m| read(&format!("src/{m}.rs")))
     .collect();
     for name in spec_functions() {
-        assert!(src.contains(&format!("pub fn {name}")), "{name}: no public function");
+        assert!(
+            src.contains(&format!("pub fn {name}")),
+            "{name}: no public function"
+        );
     }
 }
 
@@ -163,7 +177,11 @@ fn given_spec_inventory_when_release_wording_checked_then_counts_agree() {
     let block = &lib[start..end];
     let root = spec_functions()
         .iter()
-        .filter(|f| block.split(|c: char| !(c.is_alphanumeric() || c == '_')).any(|w| w == f.as_str()))
+        .filter(|f| {
+            block
+                .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+                .any(|w| w == f.as_str())
+        })
         .count();
     assert_eq!(root, 23, "root re-exports");
     let log = read("CHANGELOG.md");
