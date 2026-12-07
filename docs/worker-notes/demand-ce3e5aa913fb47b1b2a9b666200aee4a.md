@@ -5,3 +5,4 @@ Then run tools/gate.sh to GATE GREEN and commit.
 - 2026-12-07T21:19:02Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-ce3e5aa913fb47b1b2a9b666200aee4a.md, python/pyo3/src/functions.rs, python/tests/test_bdd_pyo3_parity.py.
 - 2026-12-07T21:20:06Z launcher: no commit for 61 s; 184 s elapsed. Files changed so far: docs/worker-notes/demand-ce3e5aa913fb47b1b2a9b666200aee4a.md, python/pyo3/src/functions.rs, python/tests/test_bdd_pyo3_parity.py.
 - fixed ruff D401, S603 (script-text pattern as pyo3_build), I001; rerunning gate
+- 2026-12-07T21:22:07Z launcher: no commit for 60 s; 305 s elapsed. Files changed so far: docs/worker-notes/demand-ce3e5aa913fb47b1b2a9b666200aee4a.md, python/pyo3/src/functions.rs, python/pyrmdiamond/__init__.py, python/tests/test_bdd_pyo3_import.py, python/tests/test_bdd_pyo3_parity.py.
