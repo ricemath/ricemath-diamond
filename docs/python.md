@@ -4,7 +4,8 @@
 
 `python/pyrmdiamond/` is a pure-Python package over the C library. Its PyPI
 name and import name are `pyrmdiamond`. The platform wheels hold the C library in
-`pyrmdiamond/_lib/`. The package uses only the Python standard library; the checkout tests use pytest. It exposes all 37 numerical
+`pyrmdiamond/_lib/`. The package uses only the Python standard library; the
+checkout tests use pytest. It exposes all 37 numerical
 functions in both f64 and f32 forms.
 
 ## Why ctypes
