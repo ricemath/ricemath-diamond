@@ -345,10 +345,8 @@ mod direct {
     }
     #[test]
     fn scalar_functions_match_core() {
-        let (cj, rj) = choi_id();
         let (c1, r1) = state(1.0);
         let (c2, r2) = state(0.5);
-        let ph = [0.0_f64, 0.5, 1.0];
         let mut o = 0.0_f64;
         // state_fidelity (d, rho, sigma)
         // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
@@ -370,6 +368,11 @@ mod direct {
         // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
         let k = unsafe { c::rm_diamond_schatten_norm(2, c2.as_ptr(), 4, 0.5, &raw mut o, dt()) };
         assert!(pos(k, 3), "schatten_norm p: {k}");
+    }
+    #[test]
+    fn transfer_functions_match_core() {
+        let (cj, rj) = choi_id();
+        let mut o = 0.0_f64;
         // process_fidelity, unitarity, pauli_transfer_matrix on the identity Choi matrix
         // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
         let k = unsafe { c::rm_diamond_process_fidelity(2, cj.as_ptr(), 16, &raw mut o, dt()) };
@@ -398,6 +401,11 @@ mod direct {
             c::rm_diamond_pauli_transfer_matrix(3, cj.as_ptr(), 16, m.as_mut_ptr(), 16, dt())
         };
         assert!(pos(k, 0), "pauli_transfer_matrix n: {k}");
+    }
+    #[test]
+    fn discrimination_functions_match_core() {
+        let ph = [0.0_f64, 0.5, 1.0];
+        let mut o = 0.0_f64;
         // dephasing_diamond (d, p, q) and depolarizing_discrimination (prior, d, p, q)
         // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
         let k = unsafe { c::rm_diamond_dephasing_diamond(2, 0.25, 0.75, &raw mut o, dt()) };
@@ -498,14 +506,22 @@ mod direct {
             k != 0 && c::rm_diamond_error_kind(k) == 1,
             "weyl p length: {k}"
         );
+    }
+    #[test]
+    fn weyl_choi_and_pauli_discrimination_match_core() {
+        let p = [0.5_f64, 0.25, 0.125, 0.125];
+        let q = [0.25_f64, 0.25, 0.25, 0.25];
+        let mut o = 0.0_f64;
         // weyl_channel_choi (d, p, out)
         let mut co = [z(0.0, 0.0); 16];
         let mut wo = [zc(0.0, 0.0); 16];
+        // SAFETY: every pointer is valid for its stated length; `detail` is null.
         let k =
             unsafe { c::rm_diamond_weyl_channel_choi(2, p.as_ptr(), 4, co.as_mut_ptr(), 16, dt()) };
         let want = ricemath_diamond::pauli::weyl_channel_choi(2, &p, &mut wo).map_err(|_| ());
         let back: Vec<_> = co.iter().map(c::complex).collect();
         assert!(k == 0 && want.is_ok() && bits(&[], &back, [0.0; 2]) == bits(&[], &wo, [0.0; 2]));
+        // SAFETY: every pointer is valid for its stated length; `detail` is null.
         let k =
             unsafe { c::rm_diamond_weyl_channel_choi(2, p.as_ptr(), 4, co.as_mut_ptr(), 15, dt()) };
         assert!(
