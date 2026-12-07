@@ -385,8 +385,9 @@ fn fresh_points_cover_every_public_function() {
     }
 }
 
-fn arg_key(a: &[f64], f32_rounding: bool) -> Vec<u64> {
-    a.iter()
+fn arg_key(function: &str, ints: &str, a: &[f64], f32_rounding: bool) -> String {
+    let bits: Vec<u64> = a
+        .iter()
         .map(|x| {
             if f32_rounding {
                 u64::from((*x as f32).to_bits())
@@ -394,41 +395,39 @@ fn arg_key(a: &[f64], f32_rounding: bool) -> Vec<u64> {
                 x.to_bits()
             }
         })
-        .collect()
+        .collect();
+    format!("{function}|{ints}|{f32_rounding}|{bits:?}")
 }
 
 #[test]
 fn fresh_inputs_do_not_repeat_fixtures_or_data() {
-    let mut known: std::collections::HashSet<(Vec<u64>, bool)> = Default::default();
-    let mut add = |a: Vec<f64>| {
-        if a.len() >= 2 {
-            known.insert((arg_key(&a, false), false));
-            known.insert((arg_key(&a, true), true));
-        }
+    let mut known: std::collections::HashSet<String> = Default::default();
+    let mut add = |f: &str, i: &str, a: Vec<f64>| {
+        known.insert(arg_key(f, i, &a, false));
+        known.insert(arg_key(f, i, &a, true));
     };
     for f in ["values.tsv", "values_f32.tsv"] {
         let t = common::Table::read_file(f);
-        let c = t.col("args");
+        let (cf, ci, ca) = (t.col("function"), t.col("ints"), t.col("args"));
         for r in &t.rows {
-            add(nums(&r[c]));
+            add(&r[cf], &r[ci], nums(&r[ca]));
         }
     }
     for f in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data")).unwrap() {
         let text = std::fs::read_to_string(f.unwrap().path()).unwrap();
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let cols: Vec<&str> = lines.next().unwrap().split('\t').collect();
-        if let Some(c) = cols.iter().position(|c| *c == "args") {
+        let at = |n: &str| cols.iter().position(|c| *c == n);
+        if let (Some(cf), Some(ci), Some(ca)) = (at("function"), at("ints"), at("args")) {
             for l in lines {
-                add(nums(l.split('\t').nth(c).unwrap()));
+                let r: Vec<&str> = l.split('\t').collect();
+                add(r[cf], r[ci], nums(r[ca]));
             }
         }
     }
     for (f, i, a) in fresh_rows() {
-        if a.len() < 2 {
-            continue;
-        }
-        assert!(!known.contains(&(arg_key(&a, false), false)), "{f} {i}: repeats f64");
-        assert!(!known.contains(&(arg_key(&a, true), true)), "{f} {i}: repeats f32");
+        assert!(!known.contains(&arg_key(&f, &i, &a, false)), "{f} {i}: repeats f64");
+        assert!(!known.contains(&arg_key(&f, &i, &a, true)), "{f} {i}: repeats f32");
     }
 }
 
