@@ -1,23 +1,44 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Pure-Python ctypes bindings over the ricemath-diamond C library."""
+"""Python bindings over ricemath-diamond: the pyo3 module when present, else the ctypes layer."""
 
 from __future__ import annotations
 
-from ._errors import (
-    DiamondError,
-    ErrorKind,
-    InvalidInputError,
-    NoValueError,
-    NullPointerError,
-    PanicError,
-    UnknownError,
-    check,
-)
-from ._functions import FUNCTIONS, LIB, DiamondBounds
-from ._native import LibraryNotFoundError
+from ._native import PROTOTYPES, TYPES, LibraryNotFoundError
 
+try:
+    from . import _native_pyo3 as _impl
+except ImportError:
+    from . import _functions as _impl  # the ctypes layer over the C library
+
+    from ._errors import (
+        DiamondError,
+        ErrorKind,
+        InvalidInputError,
+        NoValueError,
+        NullPointerError,
+        PanicError,
+        UnknownError,
+        check,
+    )
+    from ._functions import DiamondBounds
+
+    __version__ = _impl.LIB.rm_diamond_version().decode("ascii")
+else:
+    from ._native_pyo3 import (
+        DiamondBounds,
+        DiamondError,
+        ErrorKind,
+        InvalidInputError,
+        NoValueError,
+        NullPointerError,
+        PanicError,
+        UnknownError,
+        __version__,
+        check,
+    )
+
+FUNCTIONS = {name + suffix: getattr(_impl, name + suffix) for name, _ in PROTOTYPES for suffix in TYPES}
 globals().update(FUNCTIONS)
-__version__ = LIB.rm_diamond_version().decode("ascii")
 __all__ = [
     "DiamondBounds",
     "DiamondError",
