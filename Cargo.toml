@@ -15,6 +15,8 @@ include = [
     "/CITATION.cff", "/Cargo.toml",
     # Extra paths read by tests (docs/release-checklist-0.1.md, section crates.io package).
     "/docs/guide/*.md", "/docs/sverif/report.md", "/spec/*.yaml", "/tools/lint/check_fn_docs.py",
+    "/PLAN.md", "/docs/c-api.md", "/docs/excel.md", "/docs/go.md", "/docs/matlab.md", "/docs/python.md",
+    "/docs/validation-report.json", "/docs/wasm.md",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
