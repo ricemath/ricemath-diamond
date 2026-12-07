@@ -426,8 +426,14 @@ fn fresh_inputs_do_not_repeat_fixtures_or_data() {
         }
     }
     for (f, i, a) in fresh_rows() {
-        assert!(!known.contains(&arg_key(&f, &i, &a, false)), "{f} {i}: repeats f64");
-        assert!(!known.contains(&arg_key(&f, &i, &a, true)), "{f} {i}: repeats f32");
+        assert!(
+            !known.contains(&arg_key(&f, &i, &a, false)),
+            "{f} {i}: repeats f64"
+        );
+        assert!(
+            !known.contains(&arg_key(&f, &i, &a, true)),
+            "{f} {i}: repeats f32"
+        );
     }
 }
 
@@ -464,7 +470,10 @@ fn reconstruction_residual(d: usize, a: &[f64], w: &[f64], v: &[f64]) -> f64 {
 
 fn eigenvectors_reconstruct<T: Float>() {
     let mut checked = 0;
-    for (f, i, a) in fresh_rows().into_iter().filter(|r| r.0 == "hermitian_eigen") {
+    for (f, i, a) in fresh_rows()
+        .into_iter()
+        .filter(|r| r.0 == "hermitian_eigen")
+    {
         let d = ints(&i)[0];
         let at: Vec<T> = a.iter().map(|x| T::from_f64(*x)).collect();
         let (mut w, mut v) = (vec![T::ZERO; d], zeros::<T>(d * d));
@@ -475,21 +484,33 @@ fn eigenvectors_reconstruct<T: Float>() {
         let scale = a64.iter().fold(1.0_f64, |m, x| m.max(x.abs()));
         let bound = 32.0 * common::eps::<T>() * d as f64 * scale;
         let good = reconstruction_residual(d, &a64, &w, &v);
-        assert!(within(good, bound), "{f} d={d}: residual {good:e} bound {bound:e}");
+        assert!(
+            within(good, bound),
+            "{f} d={d}: residual {good:e} bound {bound:e}"
+        );
         // Mutations judged by the same bound: a NaN entry and a scaled column.
         let mut nan = v.clone();
         nan[0] = f64::NAN;
-        assert!(!within(reconstruction_residual(d, &a64, &w, &nan), bound), "NaN accepted");
+        assert!(
+            !within(reconstruction_residual(d, &a64, &w, &nan), bound),
+            "NaN accepted"
+        );
         let mut scaled = v.clone();
         for r in 0..d {
             scaled[2 * (r * d)] *= 1.01;
             scaled[2 * (r * d) + 1] *= 1.01;
         }
-        assert!(!within(reconstruction_residual(d, &a64, &w, &scaled), bound), "scaling accepted");
+        assert!(
+            !within(reconstruction_residual(d, &a64, &w, &scaled), bound),
+            "scaling accepted"
+        );
         // A wrong pairing of values and columns (reversed values) when the spectrum is not flat.
         if d >= 2 && (w[d - 1] - w[0]).abs() > 1e-3 {
             let rev: Vec<f64> = w.iter().rev().copied().collect();
-            assert!(!within(reconstruction_residual(d, &a64, &rev, &v), bound), "pairing accepted");
+            assert!(
+                !within(reconstruction_residual(d, &a64, &rev, &v), bound),
+                "pairing accepted"
+            );
         }
         checked += 1;
     }
