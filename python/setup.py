@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -40,8 +39,9 @@ class BuildPyWithLibrary(build_py):
         if cargo is None:
             message = "cargo is not on PATH; it builds the C library of the wheel"
             raise RuntimeError(message)
-        command = [cargo, "build", "--release", "--locked", "-p", CRATE]
-        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603
+        # The manifest of the repository root makes cargo build in the root's `target/`.
+        manifest = str(ROOT / "Cargo.toml")
+        self.spawn([cargo, "build", "--release", "--locked", "--manifest-path", manifest, "-p", CRATE])
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         source = release / library_name()
