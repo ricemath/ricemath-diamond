@@ -52,4 +52,18 @@ if a mutation stalls. This limits the regression test, without changing producti
 
 ## Verification
 
-Verification results are recorded below after running the mutation tool and project gate.
+Cargo-mutants 27.1.0 completed the exact 24 supplied candidates against
+`phase_searches_terminate`: **17 MISSED (all equivalent above), seven caught, zero timeouts**.
+The seven caught candidates are precisely the original timeout list; the parent kills and reaps
+a nonterminating child within two seconds. The command uses `--cargo-arg=--test=mutants_5_discrim_unitary`
+and `--cargo-test-arg=phase_searches_terminate` so unrelated direct calls cannot hang the run.
+A separate scan exercises all new integration tests against the 17 equivalent candidates.
+
+The unrestricted six-file command enumerates 731 candidates. The initial sweep was stopped
+after 25 completed outcomes (24 caught, Complex::zero missed); repeated unrestricted attempts
+were stopped before completing their baselines. This is not a completed 731-candidate sweep.
+All MISSED candidates actually reported by these runs have a row in the table above.
+
+The complete focused integration file passes in 0.01 seconds (eight tests including the shared
+helper check); production sources, fixtures, dependencies and specifications are unchanged.
+Project gate result is pending.
