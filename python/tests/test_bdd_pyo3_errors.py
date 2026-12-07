@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import importlib.machinery
 import importlib.util
 from types import ModuleType, SimpleNamespace
 
@@ -11,27 +12,23 @@ import pytest
 
 
 @pytest.fixture(scope="module")
-def native(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
-    """Load the built pyo3 module under its full name."""
-    return pyo3_build.load(pyo3_build.build_and_stage(tmp_path_factory.mktemp("pyo3")))
-
-
-@pytest.fixture(scope="module")
-def ctypes_errors() -> ModuleType:
-    """`python/pyrmdiamond/_errors.py`, loaded alone (it needs no C library)."""
-    path = pyo3_build.ROOT / "python" / "pyrmdiamond" / "_errors.py"
-    spec = importlib.util.spec_from_file_location("pyo3_test_ctypes_errors", path)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-def classes(module: ModuleType) -> dict[str, type]:
-    """Return the exception classes defined in a module, by name."""
-    items = vars(module).items()
-    return {k: v for k, v in items if isinstance(v, type) and v.__module__ == module.__name__}
+def layers(tmp_path_factory: pytest.TempPathFactory) -> tuple[ModuleType, ModuleType]:
+    """The built pyo3 module under its full name, and `_errors.py` loaded alone (no C library)."""
+    path = pyo3_build.build_and_stage(tmp_path_factory.mktemp("pyo3"))
+    errors = pyo3_build.ROOT / "python" / "pyrmdiamond" / "_errors.py"
+    loaders = (
+        (pyo3_build.NAME, path, importlib.machinery.ExtensionFileLoader(pyo3_build.NAME, str(path))),
+        ("pyo3_test_ctypes_errors", errors, None),
+    )
+    modules = []
+    for name, location, loader in loaders:
+        spec = importlib.util.spec_from_file_location(name, location, loader=loader)
+        assert spec is not None
+        assert spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        modules.append(module)
+    return modules[0], modules[1]
 
 
 def detail(field: bytes = b"", reason: bytes = b"", set_bits: int = 0) -> SimpleNamespace:
@@ -45,11 +42,13 @@ def state(error: BaseException) -> tuple:
     return (type(error).__name__, str(error), error.args, vars(error))
 
 
-def test_error_classes_match_the_ctypes_layer(
-    native: ModuleType, ctypes_errors: ModuleType
-) -> None:
+def test_error_classes_match_the_ctypes_layer(layers: tuple[ModuleType, ModuleType]) -> None:
     """Given _errors.py, then each class has the same name, bases, fields and status number."""
-    expected, found = classes(ctypes_errors), classes(native)
+    native, ctypes_errors = layers
+    found, expected = (
+        {k: v for k, v in vars(m).items() if isinstance(v, type) and v.__module__ == m.__name__}
+        for m in layers
+    )
     assert "DiamondError" in expected
     assert sorted(found) == sorted(expected)
     for name, cls in expected.items():
@@ -64,37 +63,25 @@ def test_error_classes_match_the_ctypes_layer(
         for name, cls in expected.items():
             if issubclass(cls, BaseException):
                 assert state(found[name](513, given)) == state(cls(513, given))
+    assert native.check(0, detail()) is None
 
 
-@pytest.mark.parametrize("status", [0, 1, 2, 3, 4, 5, 6, 255, 256, 257, 513, 1026, 0x7FFF_FF01])
-def test_each_status_maps_to_the_same_class(
-    native: ModuleType, ctypes_errors: ModuleType, status: int
-) -> None:
-    """Given a C status, when the pyo3 module raises it, then the class and message match."""
-    given = detail(b"d", b"must be in 1 ..= MAX_DIM")
-    if status == 0:
-        assert native.check(0, given) is None
-        return
-    with pytest.raises(native.DiamondError) as ours:
-        vars(native)["_raise_status"](status, "d", "must be in 1 ..= MAX_DIM")
-    with pytest.raises(ctypes_errors.DiamondError) as theirs:
-        ctypes_errors.check(status, given)
-    assert state(ours.value) == state(theirs.value)
+DIM = (b"d", b"must be in 1 ..= MAX_DIM")
+STATUSES = [1, 2, 3, 4, 5, 6, 255, 256, 257, 513, 1026, 0x7FFF_FF01]
 
 
 @pytest.mark.parametrize(
-    ("kind", "status", "given"),
-    [
-        (1, 513, detail(b"d", b"must be in 1 ..= MAX_DIM")),
-        (2, 2, detail(b"", b"the Jacobi iteration did not converge")),
-    ],
+    ("code", "status", "given"),
+    [(s, s, detail(*DIM)) for s in STATUSES]
+    + [(-1, 513, detail(*DIM)), (-2, 2, detail(b"", b"the Jacobi iteration did not converge"))],
 )
-def test_each_rust_error_maps_to_the_same_class(
-    native: ModuleType, ctypes_errors: ModuleType, kind: int, status: int, given: SimpleNamespace
+def test_each_status_maps_to_the_same_class(
+    layers: tuple[ModuleType, ModuleType], code: int, status: int, given: SimpleNamespace
 ) -> None:
-    """Given a core Rust error, when it is raised, then it is the ctypes class of its C status."""
+    """Given a C status or a core Rust error, when it is raised, then class and message match."""
+    native, ctypes_errors = layers
     with pytest.raises(native.DiamondError) as ours:
-        vars(native)["_raise_core_error"](kind)
+        vars(native)["_raise"](code, *(text.decode() for text in DIM))
     with pytest.raises(ctypes_errors.DiamondError) as theirs:
         ctypes_errors.check(status, given)
     assert state(ours.value) == state(theirs.value)

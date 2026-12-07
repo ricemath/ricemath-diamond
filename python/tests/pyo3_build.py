@@ -3,17 +3,11 @@
 
 from __future__ import annotations
 
-import importlib.machinery
-import importlib.util
 import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "python" / "pyo3" / "Cargo.toml"
@@ -54,14 +48,4 @@ def build_and_stage(folder: Path) -> Path:
     (package / "__init__.py").write_text("", encoding="utf-8")
     module = package / ("_native_pyo3.pyd" if windows else "_native_pyo3.abi3.so")
     shutil.copyfile(MANIFEST.parent / "target" / "debug" / f"{stem}.{suffix}", module)
-    return module
-
-
-def load(path: Path) -> ModuleType:
-    """Load the staged module under its full name without importing the ctypes package."""
-    loader = importlib.machinery.ExtensionFileLoader(NAME, str(path))
-    spec = importlib.util.spec_from_file_location(NAME, path, loader=loader)
-    assert spec is not None
-    module = importlib.util.module_from_spec(spec)
-    loader.exec_module(module)
     return module

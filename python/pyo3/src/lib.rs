@@ -4,7 +4,7 @@
 //! so its classes have the same names, bases, fields and status numbers as the ctypes layer, and
 //! a core [`Error`] raises the class that the ctypes layer raises for the same C status.
 
-use pyo3::exceptions::{PyRuntimeError, PyValueError};
+use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
 use pyo3::sync::PyOnceLock;
 use pyo3::types::PyDict;
@@ -24,58 +24,50 @@ const UNKNOWN_ERROR: i64 = 5;
 /// The function `check` of the module, set once by the module init.
 static CHECK: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
 
-/// The C status of a core error, as `error_code` of the C library encodes it: the kind in the
-/// low byte and, when the input is named, its 1-based position above it.
-fn status_of(e: &Error, inputs: &[&str]) -> i64 {
-    match e {
-        Error::InvalidInput { name, .. } => inputs
-            .iter()
-            .position(|s| s == name)
-            .and_then(|i| i64::try_from(i + 1).ok())
-            .map_or(INVALID_INPUT, |i| INVALID_INPUT + FIRST_POSITION * i),
-        Error::NoValue { .. } => NO_VALUE,
-        _ => UNKNOWN_ERROR,
-    }
-}
-
 /// Builds the exception that the ctypes layer raises for a status and a field and reason.
-fn error_of_status(py: Python<'_>, status: i64, field: &str, reason: &str) -> PyErr {
-    let raise = || -> PyResult<PyErr> {
-        let values = PyDict::new(py);
-        values.set_item("field", field.as_bytes())?;
-        values.set_item("reason", reason.as_bytes())?;
-        values.set_item("set", 0_u32)?;
-        let detail = py
-            .import("types")?
-            .getattr("SimpleNamespace")?
-            .call((), Some(&values))?;
-        let check = CHECK
-            .get(py)
-            .ok_or_else(|| PyRuntimeError::new_err("the module is not initialized"))?;
-        Ok(check
-            .bind(py)
-            .call1((status, detail))
-            .err()
-            .unwrap_or_else(|| PyRuntimeError::new_err("status 0 is no error")))
-    };
-    raise().unwrap_or_else(|err| err)
+fn error_of_status(py: Python<'_>, status: i64, field: &str, reason: &str) -> PyResult<PyErr> {
+    let values = PyDict::new(py);
+    values.set_item("field", field.as_bytes())?;
+    values.set_item("reason", reason.as_bytes())?;
+    values.set_item("set", 0_u32)?;
+    let detail = py
+        .import("types")?
+        .getattr("SimpleNamespace")?
+        .call((), Some(&values))?;
+    let check = CHECK
+        .get(py)
+        .ok_or_else(|| PyRuntimeError::new_err("the module is not initialized"))?;
+    Ok(check
+        .bind(py)
+        .call1((status, detail))
+        .err()
+        .unwrap_or_else(|| PyRuntimeError::new_err("status 0 is no error")))
 }
 
-/// Builds the exception of a core error; `inputs` names the arguments in C order.
+/// Builds the exception of a core error; `inputs` names the arguments in C order. The C status
+/// is the one `error_code` of the C library makes: the kind in the low byte and, when the input
+/// is named, its 1-based position above it.
 pub(crate) fn error_of(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
-    let (field, reason) = match e {
-        Error::InvalidInput { name, reason } => (*name, *reason),
-        Error::NoValue { reason } => ("", *reason),
-        _ => ("", ""),
+    let (status, field, reason) = match e {
+        Error::InvalidInput { name, reason } => {
+            let position = inputs.iter().position(|s| s == name);
+            let status = position
+                .and_then(|i| i64::try_from(i + 1).ok())
+                .map_or(INVALID_INPUT, |i| INVALID_INPUT + FIRST_POSITION * i);
+            (status, *name, *reason)
+        }
+        Error::NoValue { reason } => (NO_VALUE, "", *reason),
+        _ => (UNKNOWN_ERROR, "", ""),
     };
-    error_of_status(py, status_of(e, inputs), field, reason)
+    error_of_status(py, status, field, reason).unwrap_or_else(|err| err)
 }
 
-/// Test hook: raises the error of one core error kind (1 or 2) through [`error_of`].
+/// Test hook: a negative `code` raises the core error of kind `-code` (1 or 2) through
+/// [`error_of`]; any other `code` raises the class of that C status with `field` and `reason`.
 #[pyfunction]
-#[pyo3(name = "_raise_core_error")]
-fn raise_core_error(py: Python<'_>, kind: i64) -> PyResult<()> {
-    let e = match kind {
+#[pyo3(name = "_raise")]
+fn raise(py: Python<'_>, code: i64, field: &str, reason: &str) -> PyResult<()> {
+    let e = match -code {
         INVALID_INPUT => Error::InvalidInput {
             name: "d",
             reason: "must be in 1 ..= MAX_DIM",
@@ -83,16 +75,9 @@ fn raise_core_error(py: Python<'_>, kind: i64) -> PyResult<()> {
         NO_VALUE => Error::NoValue {
             reason: "the Jacobi iteration did not converge",
         },
-        _ => return Err(PyValueError::new_err("kind must be 1 or 2")),
+        _ => return Err(error_of_status(py, code, field, reason)?),
     };
     Err(error_of(py, &e, &["rho", "d"]))
-}
-
-/// Test hook: raises the class of a C status with a field and a reason.
-#[pyfunction]
-#[pyo3(name = "_raise_status")]
-fn raise_status(py: Python<'_>, status: i64, field: &str, reason: &str) -> PyResult<()> {
-    Err(error_of_status(py, status, field, reason))
 }
 
 /// The module `pyrmdiamond._native_pyo3`.
@@ -105,7 +90,6 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     builtins.getattr("exec")?.call1((code, m.dict()))?;
     // A second init (a subinterpreter or a reload) keeps the first function.
     let _ = CHECK.set(m.py(), m.getattr("check")?.unbind());
-    m.add_function(wrap_pyfunction!(raise_core_error, m)?)?;
-    m.add_function(wrap_pyfunction!(raise_status, m)?)?;
+    m.add_function(wrap_pyfunction!(raise, m)?)?;
     Ok(())
 }
