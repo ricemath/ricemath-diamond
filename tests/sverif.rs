@@ -927,7 +927,10 @@ fn public_inventory_has_checked_example_or_skipped_reason() {
         .filter(|l| l.starts_with("| `") && l.contains("::"))
     {
         let cols: Vec<_> = line.split('|').map(str::trim).collect();
-        assert!(cols[3].starts_with("CHECKED: "), "units/range/layout: {line}");
+        assert!(
+            cols[3].starts_with("CHECKED: "),
+            "units/range/layout: {line}"
+        );
         units.insert(cols[1].trim_matches('`').to_string(), cols[3].to_string());
     }
     let items = public_items();
@@ -969,8 +972,8 @@ fn public_inventory_has_checked_example_or_skipped_reason() {
 /// The rustdoc and attribute lines directly above the declaration of `module::name`.
 fn item_docs(item: &str) -> String {
     let (module, name) = item.split_once("::").unwrap();
-    let src = std::fs::read_to_string(format!("{}/src/{module}.rs", env!("CARGO_MANIFEST_DIR")))
-        .unwrap();
+    let src =
+        std::fs::read_to_string(format!("{}/src/{module}.rs", env!("CARGO_MANIFEST_DIR"))).unwrap();
     let src = if module == "float" {
         src.split("macro_rules!").next().unwrap().to_string()
     } else {
@@ -1081,7 +1084,10 @@ fn binding_inventory_names_usage_example_per_function() {
             }
         }
     }
-    assert_eq!(seen, core, "binding inventory must list every function in order");
+    assert_eq!(
+        seen, core,
+        "binding inventory must list every function in order"
+    );
 }
 
 fn assert_error_field(field: &str, result: Result<impl core::fmt::Debug, Error>) {
