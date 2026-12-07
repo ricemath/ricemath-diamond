@@ -39,8 +39,10 @@ def test_installed_wheel_uses_pyo3() -> None:
     _native_pyo3 = importlib.import_module("pyrmdiamond._native_pyo3")
 
     assert vars(package)["_impl"] is _native_pyo3
-    assert Path(_native_pyo3.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
-    assert ".abi3." in Path(_native_pyo3.__file__).name or _native_pyo3.__file__.endswith(".pyd")
+    module_file = _native_pyo3.__file__
+    assert module_file is not None
+    assert Path(module_file).resolve().is_relative_to(Path(sys.prefix).resolve())
+    assert ".abi3." in Path(module_file).name or module_file.endswith(".pyd")
 
 
 @needs_wheel
