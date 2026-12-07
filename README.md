@@ -188,3 +188,4 @@ shared seed files from ricemath-qinfo (MIT OR Apache-2.0, same copyright holder)
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
 Development cycle dev-002 starts from main commit da1b381a274a64adb923eb51f3d9e846646dcd81.
+Development cycle dev-003 starts from main commit 5519dbb6c53deadb26755876d12919d4653d6949.
