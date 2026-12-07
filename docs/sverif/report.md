@@ -135,7 +135,7 @@ Route X remains independently compared to O before replay. The original fixture 
 
 Given each core public constant, error, function, trait and type, when
 `tests/sverif.rs::public_inventory_has_checked_example_or_skipped_reason` reads declarations,
-then exactly one row below records checked example evidence or a nonempty SKIPPED reason,
+then exactly one of the 90 rows below records checked example evidence or a nonempty SKIPPED reason,
 and records the doc and edge assessment separately. All 37 numerical functions also have
 analytic scalar, identity-channel or completely depolarizing-channel examples in both types.
 `examples_and_nonfinite_edges_f32/f64` probes NaN and both infinities at every input coordinate.
@@ -195,7 +195,6 @@ is outside this core finding; C/wasm/Go/Python/Perl/MATLAB/Excel exhaustive maps
 | `float::MIN_POSITIVE` | CHECKED: public_structural_examples (both float types) | SKIPPED: structural units/layout not applicable; exhaustive per-item range wording review remains open | CHECKED: constants/flags/conversions/arithmetic and both error variants in public_structural_examples |
 | `float::NAN` | CHECKED: public_structural_examples (both float types) | SKIPPED: structural units/layout not applicable; exhaustive per-item range wording review remains open | CHECKED: constants/flags/conversions/arithmetic and both error variants in public_structural_examples |
 | `float::ONE` | CHECKED: public_structural_examples (both float types) | SKIPPED: structural units/layout not applicable; exhaustive per-item range wording review remains open | CHECKED: constants/flags/conversions/arithmetic and both error variants in public_structural_examples |
-| `float::Sealed` | CHECKED: public_structural_examples (both float types) | SKIPPED: structural units/layout not applicable; exhaustive per-item range wording review remains open | CHECKED: constants/flags/conversions/arithmetic and both error variants in public_structural_examples |
 | `float::TWO` | CHECKED: public_structural_examples (both float types) | SKIPPED: structural units/layout not applicable; exhaustive per-item range wording review remains open | CHECKED: constants/flags/conversions/arithmetic and both error variants in public_structural_examples |
 | `float::ZERO` | CHECKED: public_structural_examples (both float types) | SKIPPED: structural units/layout not applicable; exhaustive per-item range wording review remains open | CHECKED: constants/flags/conversions/arithmetic and both error variants in public_structural_examples |
 | `float::abs` | CHECKED: public_structural_examples (both float types) | SKIPPED: structural units/layout not applicable; exhaustive per-item range wording review remains open | CHECKED: constants/flags/conversions/arithmetic and both error variants in public_structural_examples |

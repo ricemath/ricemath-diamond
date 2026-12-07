@@ -874,6 +874,10 @@ fn public_items() -> Vec<String> {
         let module = path.file_stem().unwrap().to_str().unwrap();
         let source = std::fs::read_to_string(&path).unwrap();
         for line in source.lines() {
+            // A pub trait inside a private module is not part of the public surface.
+            if line.trim_start().starts_with("pub trait ") && !line.starts_with("pub trait ") {
+                continue;
+            }
             let line = line.trim();
             let rest = line
                 .strip_prefix("pub fn ")
