@@ -672,3 +672,118 @@ fn examples_and_nonfinite_edges_f32() { examples_and_nonfinite_edges::<f32>(); }
 
 #[test]
 fn examples_and_nonfinite_edges_f64() { examples_and_nonfinite_edges::<f64>(); }
+
+fn structural_examples<T: Float>() {
+    use ricemath_diamond::{DiamondBounds, MAX_DIM, VERSION};
+    let (z, o, t, h) = (T::ZERO, T::ONE, T::TWO, T::HALF);
+    let exact = |a: T, b: T| assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
+    for (a, b) in [
+        (T::from_f64(1.0), o), (T::from_u32(2), t), (T::from_usize(2), t),
+        ((-o).abs(), o), (o.min(t), o), (o.max(t), t), (o.sqrt(), o),
+        (z.hypot(o), o), (z.exp(), o), (o.ln(), z), (o.log2(), z),
+        (o.powf(t), o), (z.sin(), z), (z.cos(), o), (h.floor(), z),
+        (h.scale_pow2(1), o),
+    ] { exact(a, b); }
+    assert_eq!(o.exponent(), 1);
+    assert!(T::NAN.is_nan() && !T::NAN.is_finite());
+    assert!(!T::INFINITY.is_finite() && T::MAX.is_finite());
+    assert!(T::MIN_POSITIVE > z && T::EPSILON > z);
+    assert!(T::MANTISSA_DIGITS == 24 || T::MANTISSA_DIGITS == 53);
+    exact(h + h, o);
+    let a = Complex::new(o, z);
+    let b = Complex::real(o);
+    let zero = Complex::zero();
+    let one = Complex::one();
+    for v in [a, b, one, a.conj(), a.scale(o), a + zero, a - zero, a * one, -(-a)] {
+        exact(v.re, o); exact(v.im, z); assert!(v.is_finite());
+    }
+    exact(a.norm_sqr(), o); exact(a.abs(), o);
+    let bounds = DiamondBounds { lower: z, upper: o };
+    exact(bounds.lower, z); exact(bounds.upper, o);
+    assert_eq!(MAX_DIM, 16);
+    assert_eq!(VERSION, env!("CARGO_PKG_VERSION"));
+    let errors = [
+        Error::InvalidInput { name: "a", reason: "example" },
+        Error::NoValue { reason: "example" },
+    ];
+    for e in errors {
+        let trait_object: &dyn core::error::Error = &e;
+        assert!(trait_object.source().is_none());
+        assert!(e.to_string().contains("example"));
+        match e {
+            Error::InvalidInput { name, reason } => { assert_eq!(name, "a"); assert_eq!(reason, "example"); }
+            Error::NoValue { reason } => assert_eq!(reason, "example"),
+            _ => panic!("unlisted error variant"),
+        }
+    }
+}
+
+#[test]
+fn public_structural_examples() {
+    structural_examples::<f32>();
+    structural_examples::<f64>();
+}
+
+/// Inventory comes from declarations, not from the list of functions already replayed.
+fn public_items() -> Vec<String> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut items = Vec::new();
+    for entry in std::fs::read_dir(root).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "rs") { continue; }
+        let module = path.file_stem().unwrap().to_str().unwrap();
+        let source = std::fs::read_to_string(&path).unwrap();
+        for line in source.lines() {
+            let line = line.trim();
+            let rest = line.strip_prefix("pub fn ")
+                .or_else(|| line.strip_prefix("pub const fn "))
+                .or_else(|| line.strip_prefix("pub const "))
+                .or_else(|| line.strip_prefix("pub enum "))
+                .or_else(|| line.strip_prefix("pub struct "))
+                .or_else(|| line.strip_prefix("pub trait "));
+            let rest = rest.or_else(|| {
+                if module == "float" {
+                    line.strip_prefix("fn ").or_else(|| line.strip_prefix("const "))
+                } else { None }
+            });
+            if let Some(rest) = rest {
+                let name = rest.split(|c: char| !(c.is_alphanumeric() || c == '_')).next().unwrap();
+                items.push(format!("{module}::{name}"));
+            }
+        }
+    }
+    items.extend(["error::InvalidInput".to_string(), "error::NoValue".to_string()]);
+    items.sort();
+    items.dedup();
+    items
+}
+
+#[test]
+fn public_inventory_has_checked_example_or_skipped_reason() {
+    let report = include_str!("../docs/sverif/report.md");
+    let mut inventory = std::collections::HashMap::new();
+    for line in report.lines().filter(|l| l.starts_with("| `") && l.contains("::")) {
+        let cols: Vec<_> = line.split('|').map(str::trim).collect();
+        let item = cols[1].trim_matches('`');
+        assert!(inventory.insert(item, cols[2]).is_none(), "duplicate {item}");
+        assert!(cols.len() >= 6, "missing doc/edge assessment: {line}");
+        for cell in &cols[2..5] {
+            assert!(cell.starts_with("CHECKED: ") || cell.starts_with("SKIPPED: "), "{line}");
+            assert!(cell.len() > 20, "missing evidence/reason: {line}");
+        }
+    }
+    let items = public_items();
+    assert!(items.len() > 80);
+    assert_eq!(items.len(), inventory.len(), "stale inventory entry");
+    for item in items {
+        let example = inventory.get(item.as_str()).unwrap_or_else(|| panic!("no inventory of {item}"));
+        if example.starts_with("CHECKED: rustdoc") {
+            let (module, name) = item.split_once("::").unwrap();
+            let src = std::fs::read_to_string(format!("{}/src/{module}.rs", env!("CARGO_MANIFEST_DIR"))).unwrap();
+            let before = src.split(&format!("pub fn {name}")).next().unwrap();
+            let docs = before.rsplit("\n}\n").next().unwrap();
+            assert!(docs.contains("# Examples") && docs.contains("/// ```"), "{item}");
+            assert!(example_cases().iter().any(|r| r.0 == name), "{item}: no executed example");
+        }
+    }
+}
