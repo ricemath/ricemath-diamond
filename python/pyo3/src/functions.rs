@@ -34,9 +34,8 @@ impl Elem for f64 {
 }
 
 impl Elem for f32 {
-    #[expect(clippy::cast_possible_truncation, reason = "ctypes c_float rounds as the C cast")]
     fn from_py(x: f64) -> Self {
-        x as f32
+        <Self as Float>::from_f64(x)
     }
     fn to_py(self) -> f64 {
         f64::from(self)

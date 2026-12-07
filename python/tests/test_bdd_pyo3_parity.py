@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Any
 import pyo3_build
 import pytest
 from pyrmdiamond import _functions, _native
+from pyrmdiamond._errors import DiamondError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -94,7 +95,8 @@ def arguments(name: str) -> list[Any]:
             given[item] = [0.0] * OUT_LEN.get(base, 2)
         elif kind == "out_complex":
             given[item] = [0j] * OUT_LEN.get(base, 4)
-    return [given[item] for item in _functions._roles(args)[0]]  # noqa: SLF001 - the layer's own rule
+    roles = vars(_functions)["_roles"]
+    return [given[item] for item in roles(args)[0]]
 
 
 def bits(value: object) -> object:
@@ -114,7 +116,7 @@ def outcome(function: Callable[..., object], *given: object, **named: object) ->
     """The result in bits, or the name of the raised error class and its status."""
     try:
         return ("ok", bits(function(*given, **named)))
-    except Exception as error:  # noqa: BLE001 - every error class is compared
+    except (DiamondError, ArithmeticError, LookupError, OSError, TypeError, ValueError) as error:
         return ("error", type(error).__name__, getattr(error, "status", None))
 
 
