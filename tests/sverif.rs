@@ -10,7 +10,9 @@ use ricemath_diamond::bounds::{diamond_bounds, diamond_distance_bounds};
 use ricemath_diamond::choi::{choi_from_kraus, choi_of_unitary, choi_output_trace};
 use ricemath_diamond::discrim::*;
 use ricemath_diamond::eigen::{hermitian_eigen, hermitian_eigenvalues, psd_sqrt};
-use ricemath_diamond::norms::{helstrom_success, operator_norm, schatten_norm, state_fidelity, trace_norm};
+use ricemath_diamond::norms::{
+    helstrom_success, operator_norm, schatten_norm, state_fidelity, trace_norm,
+};
 use ricemath_diamond::pauli::*;
 use ricemath_diamond::twirl::{
     average_gate_fidelity, pauli_transfer_matrix, pauli_twirl, process_fidelity, unitarity,
@@ -107,8 +109,7 @@ fn call<T: Float>(function: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error>
         }
         "pauli_channel_discrimination" => {
             let n = (a.len() - 1) / 2;
-            pauli_channel_discrimination(a[0], i[0], &a[1..=n], &a[n + 1..])
-                .map(|v| vec![v])
+            pauli_channel_discrimination(a[0], i[0], &a[1..=n], &a[n + 1..]).map(|v| vec![v])
         }
         "depolarizing_discrimination" => {
             depolarizing_discrimination(a[0], i[0], a[1], a[2]).map(|v| vec![v])
@@ -123,8 +124,7 @@ fn call<T: Float>(function: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error>
         "process_fidelity" => process_fidelity(i[0], &cm(a)).map(|v| vec![v]),
         "unitarity" => unitarity(i[0], &cm(a)).map(|v| vec![v]),
         "weyl_channel_diamond" => {
-            weyl_channel_diamond(i[0], &a[..a.len() / 2], &a[a.len() / 2..])
-                .map(|v| vec![v])
+            weyl_channel_diamond(i[0], &a[..a.len() / 2], &a[a.len() / 2..]).map(|v| vec![v])
         }
         "dephasing_diamond" => dephasing_diamond(i[0], a[0], a[1]).map(|v| vec![v]),
         "weyl_channel_choi" => {
@@ -590,7 +590,12 @@ fn example_cases() -> Vec<(&'static str, Vec<usize>, Vec<f64>, Vec<f64>)> {
     let mut add = |f, i: &[usize], a: Vec<f64>, o: Vec<f64>| {
         cases.push((f, i.to_vec(), a, o));
     };
-    for f in ["hermitian_eigenvalues", "hermitian_eigen", "trace_norm", "operator_norm"] {
+    for f in [
+        "hermitian_eigenvalues",
+        "hermitian_eigen",
+        "trace_norm",
+        "operator_norm",
+    ] {
         add(f, &[1], one.clone(), vec![1.0]);
     }
     for f in ["psd_sqrt", "choi_of_unitary"] {
@@ -600,41 +605,103 @@ fn example_cases() -> Vec<(&'static str, Vec<usize>, Vec<f64>, Vec<f64>)> {
         add(f, &[1, 1], one.clone(), one.clone());
     }
     add("diamond_bounds", &[1, 1], one.clone(), vec![1.0, 1.0]);
-    add("diamond_distance_bounds", &[1, 1], pair.clone(), vec![0.0, 0.0]);
+    add(
+        "diamond_distance_bounds",
+        &[1, 1],
+        pair.clone(),
+        vec![0.0, 0.0],
+    );
     for f in ["diamond_lower_at", "diamond_lower_product"] {
         add(f, &[1, 1], pair.clone(), vec![1.0]);
     }
-    add("helstrom_success", &[1], [vec![0.5], pair.clone()].concat(), vec![0.5]);
+    add(
+        "helstrom_success",
+        &[1],
+        [vec![0.5], pair.clone()].concat(),
+        vec![0.5],
+    );
     add("state_fidelity", &[1], pair, vec![1.0]);
-    add("schatten_norm", &[1], [vec![2.0], one.clone()].concat(), vec![1.0]);
-    add("pauli_diagonal_diamond", &[1], vec![1.0, 0.0, 0.0, 0.0], vec![1.0]);
+    add(
+        "schatten_norm",
+        &[1],
+        [vec![2.0], one.clone()].concat(),
+        vec![1.0],
+    );
+    add(
+        "pauli_diagonal_diamond",
+        &[1],
+        vec![1.0, 0.0, 0.0, 0.0],
+        vec![1.0],
+    );
     let weights = vec![0.25; 8];
     add("pauli_channel_diamond", &[1], weights.clone(), vec![0.0]);
-    add("pauli_channel_discrimination", &[1], [vec![0.5], weights].concat(), vec![0.5]);
+    add(
+        "pauli_channel_discrimination",
+        &[1],
+        [vec![0.5], weights].concat(),
+        vec![0.5],
+    );
     add("qubit_ptm_diamond", &[], vec![1.0; 6], vec![0.0]);
-    add("qubit_ptm_discrimination", &[], [vec![0.5], vec![1.0; 6]].concat(), vec![0.5]);
+    add(
+        "qubit_ptm_discrimination",
+        &[],
+        [vec![0.5], vec![1.0; 6]].concat(),
+        vec![0.5],
+    );
     for f in ["depolarizing_diamond", "dephasing_diamond"] {
         add(f, &[1], vec![0.0, 1.0], vec![0.0]);
     }
-    add("depolarizing_discrimination", &[1], vec![0.5, 0.0, 1.0], vec![0.5]);
+    add(
+        "depolarizing_discrimination",
+        &[1],
+        vec![0.5, 0.0, 1.0],
+        vec![0.5],
+    );
     add("weyl_channel_diamond", &[1], vec![1.0, 1.0], vec![0.0]);
     add("weyl_channel_choi", &[1], vec![1.0], one.clone());
     for f in ["average_gate_fidelity", "process_fidelity"] {
         add(f, &[1], one.clone(), vec![1.0]);
     }
     add("unitary_diamond_from_phases", &[], vec![0.0], vec![0.0]);
-    add("unitary_discrimination_from_phases", &[], vec![0.5, 0.0], vec![0.5]);
+    add(
+        "unitary_discrimination_from_phases",
+        &[],
+        vec![0.5, 0.0],
+        vec![0.5],
+    );
     let u = vec![1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0];
     let uu = [u.clone(), u].concat();
     add("unitary_diamond_qubit", &[], uu.clone(), vec![0.0]);
-    add("unitary_discrimination_qubit", &[], [vec![0.5], uu].concat(), vec![0.5]);
-    add("unitary_diamond_copies_from_phases", &[1], vec![0.0], vec![0.0]);
-    add("unitary_discrimination_copies_from_phases", &[1], vec![0.5, 0.0], vec![0.5]);
+    add(
+        "unitary_discrimination_qubit",
+        &[],
+        [vec![0.5], uu].concat(),
+        vec![0.5],
+    );
+    add(
+        "unitary_diamond_copies_from_phases",
+        &[1],
+        vec![0.0],
+        vec![0.0],
+    );
+    add(
+        "unitary_discrimination_copies_from_phases",
+        &[1],
+        vec![0.5, 0.0],
+        vec![0.5],
+    );
     // Antipodal phases have a convex hull containing the origin: one copy is sufficient.
-    add("copies_for_perfect_discrimination", &[], vec![0.0, core::f64::consts::PI], vec![1.0]);
+    add(
+        "copies_for_perfect_discrimination",
+        &[],
+        vec![0.0, core::f64::consts::PI],
+        vec![1.0],
+    );
     // Completely depolarizing qubit channel: J = I/2, R = diag(1,0,0,0).
     let mut j = vec![0.0; 32];
-    for k in 0..4 { j[2 * (4 * k + k)] = 0.5; }
+    for k in 0..4 {
+        j[2 * (4 * k + k)] = 0.5;
+    }
     add("pauli_twirl", &[1], j.clone(), vec![0.25; 4]);
     let mut r = vec![0.0; 16];
     r[0] = 1.0;
@@ -653,14 +720,20 @@ fn examples_and_nonfinite_edges<T: Float>() {
         let y = call(f, &i, &a).unwrap();
         assert_eq!(y.len(), expected.len(), "{f}: output length");
         for (v, o) in y.iter().zip(expected) {
-            assert!(within((v.to_f64() - o).abs(), 32.0 * common::eps::<T>()), "{f}: {v} != {o}");
+            assert!(
+                within((v.to_f64() - o).abs(), 32.0 * common::eps::<T>()),
+                "{f}: {v} != {o}"
+            );
         }
         // Probe every coordinate, including imaginary/upper entries, rather than one NaN per API.
         for k in 0..a.len() {
             let saved = a[k];
             for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
                 a[k] = bad;
-                assert!(matches!(call(f, &i, &a), Err(Error::InvalidInput { .. })), "{f}: coordinate {k} accepted {bad}");
+                assert!(
+                    matches!(call(f, &i, &a), Err(Error::InvalidInput { .. })),
+                    "{f}: coordinate {k} accepted {bad}"
+                );
             }
             a[k] = saved;
         }
@@ -668,22 +741,39 @@ fn examples_and_nonfinite_edges<T: Float>() {
 }
 
 #[test]
-fn examples_and_nonfinite_edges_f32() { examples_and_nonfinite_edges::<f32>(); }
+fn examples_and_nonfinite_edges_f32() {
+    examples_and_nonfinite_edges::<f32>();
+}
 
 #[test]
-fn examples_and_nonfinite_edges_f64() { examples_and_nonfinite_edges::<f64>(); }
+fn examples_and_nonfinite_edges_f64() {
+    examples_and_nonfinite_edges::<f64>();
+}
 
 fn structural_examples<T: Float>() {
     use ricemath_diamond::{DiamondBounds, MAX_DIM, VERSION};
     let (z, o, t, h) = (T::ZERO, T::ONE, T::TWO, T::HALF);
     let exact = |a: T, b: T| assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
     for (a, b) in [
-        (T::from_f64(1.0), o), (T::from_u32(2), t), (T::from_usize(2), t),
-        ((-o).abs(), o), (o.min(t), o), (o.max(t), t), (o.sqrt(), o),
-        (z.hypot(o), o), (z.exp(), o), (o.ln(), z), (o.log2(), z),
-        (o.powf(t), o), (z.sin(), z), (z.cos(), o), (h.floor(), z),
+        (T::from_f64(1.0), o),
+        (T::from_u32(2), t),
+        (T::from_usize(2), t),
+        ((-o).abs(), o),
+        (o.min(t), o),
+        (o.max(t), t),
+        (o.sqrt(), o),
+        (z.hypot(o), o),
+        (z.exp(), o),
+        (o.ln(), z),
+        (o.log2(), z),
+        (o.powf(t), o),
+        (z.sin(), z),
+        (z.cos(), o),
+        (h.floor(), z),
         (h.scale_pow2(1), o),
-    ] { exact(a, b); }
+    ] {
+        exact(a, b);
+    }
     assert_eq!(o.exponent(), 1);
     assert!(T::NAN.is_nan() && !T::NAN.is_finite());
     assert!(!T::INFINITY.is_finite() && T::MAX.is_finite());
@@ -694,16 +784,33 @@ fn structural_examples<T: Float>() {
     let b = Complex::real(o);
     let zero = Complex::zero();
     let one = Complex::one();
-    for v in [a, b, one, a.conj(), a.scale(o), a + zero, a - zero, a * one, -(-a)] {
-        exact(v.re, o); exact(v.im, z); assert!(v.is_finite());
+    for v in [
+        a,
+        b,
+        one,
+        a.conj(),
+        a.scale(o),
+        a + zero,
+        a - zero,
+        a * one,
+        -(-a),
+    ] {
+        exact(v.re, o);
+        exact(v.im, z);
+        assert!(v.is_finite());
     }
-    exact(a.norm_sqr(), o); exact(a.abs(), o);
+    exact(a.norm_sqr(), o);
+    exact(a.abs(), o);
     let bounds = DiamondBounds { lower: z, upper: o };
-    exact(bounds.lower, z); exact(bounds.upper, o);
+    exact(bounds.lower, z);
+    exact(bounds.upper, o);
     assert_eq!(MAX_DIM, 16);
     assert_eq!(VERSION, env!("CARGO_PKG_VERSION"));
     let errors = [
-        Error::InvalidInput { name: "a", reason: "example" },
+        Error::InvalidInput {
+            name: "a",
+            reason: "example",
+        },
         Error::NoValue { reason: "example" },
     ];
     for e in errors {
@@ -711,7 +818,10 @@ fn structural_examples<T: Float>() {
         assert!(trait_object.source().is_none());
         assert!(e.to_string().contains("example"));
         match e {
-            Error::InvalidInput { name, reason } => { assert_eq!(name, "a"); assert_eq!(reason, "example"); }
+            Error::InvalidInput { name, reason } => {
+                assert_eq!(name, "a");
+                assert_eq!(reason, "example");
+            }
             Error::NoValue { reason } => assert_eq!(reason, "example"),
             _ => panic!("unlisted error variant"),
         }
@@ -730,12 +840,15 @@ fn public_items() -> Vec<String> {
     let mut items = Vec::new();
     for entry in std::fs::read_dir(root).unwrap() {
         let path = entry.unwrap().path();
-        if path.extension().is_none_or(|ext| ext != "rs") { continue; }
+        if path.extension().is_none_or(|ext| ext != "rs") {
+            continue;
+        }
         let module = path.file_stem().unwrap().to_str().unwrap();
         let source = std::fs::read_to_string(&path).unwrap();
         for line in source.lines() {
             let line = line.trim();
-            let rest = line.strip_prefix("pub fn ")
+            let rest = line
+                .strip_prefix("pub fn ")
                 .or_else(|| line.strip_prefix("pub const fn "))
                 .or_else(|| line.strip_prefix("pub const "))
                 .or_else(|| line.strip_prefix("pub enum "))
@@ -743,16 +856,25 @@ fn public_items() -> Vec<String> {
                 .or_else(|| line.strip_prefix("pub trait "));
             let rest = rest.or_else(|| {
                 if module == "float" {
-                    line.strip_prefix("fn ").or_else(|| line.strip_prefix("const "))
-                } else { None }
+                    line.strip_prefix("fn ")
+                        .or_else(|| line.strip_prefix("const "))
+                } else {
+                    None
+                }
             });
             if let Some(rest) = rest {
-                let name = rest.split(|c: char| !(c.is_alphanumeric() || c == '_')).next().unwrap();
+                let name = rest
+                    .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+                    .next()
+                    .unwrap();
                 items.push(format!("{module}::{name}"));
             }
         }
     }
-    items.extend(["error::InvalidInput".to_string(), "error::NoValue".to_string()]);
+    items.extend([
+        "error::InvalidInput".to_string(),
+        "error::NoValue".to_string(),
+    ]);
     items.sort();
     items.dedup();
     items
@@ -762,13 +884,22 @@ fn public_items() -> Vec<String> {
 fn public_inventory_has_checked_example_or_skipped_reason() {
     let report = include_str!("../docs/sverif/report.md");
     let mut inventory = std::collections::HashMap::new();
-    for line in report.lines().filter(|l| l.starts_with("| `") && l.contains("::")) {
+    for line in report
+        .lines()
+        .filter(|l| l.starts_with("| `") && l.contains("::"))
+    {
         let cols: Vec<_> = line.split('|').map(str::trim).collect();
         let item = cols[1].trim_matches('`');
-        assert!(inventory.insert(item, cols[2]).is_none(), "duplicate {item}");
+        assert!(
+            inventory.insert(item, cols[2]).is_none(),
+            "duplicate {item}"
+        );
         assert!(cols.len() >= 6, "missing doc/edge assessment: {line}");
         for cell in &cols[2..5] {
-            assert!(cell.starts_with("CHECKED: ") || cell.starts_with("SKIPPED: "), "{line}");
+            assert!(
+                cell.starts_with("CHECKED: ") || cell.starts_with("SKIPPED: "),
+                "{line}"
+            );
             assert!(cell.len() > 20, "missing evidence/reason: {line}");
         }
     }
@@ -776,14 +907,24 @@ fn public_inventory_has_checked_example_or_skipped_reason() {
     assert!(items.len() > 80);
     assert_eq!(items.len(), inventory.len(), "stale inventory entry");
     for item in items {
-        let example = inventory.get(item.as_str()).unwrap_or_else(|| panic!("no inventory of {item}"));
+        let example = inventory
+            .get(item.as_str())
+            .unwrap_or_else(|| panic!("no inventory of {item}"));
         if example.starts_with("CHECKED: rustdoc") {
             let (module, name) = item.split_once("::").unwrap();
-            let src = std::fs::read_to_string(format!("{}/src/{module}.rs", env!("CARGO_MANIFEST_DIR"))).unwrap();
+            let src =
+                std::fs::read_to_string(format!("{}/src/{module}.rs", env!("CARGO_MANIFEST_DIR")))
+                    .unwrap();
             let before = src.split(&format!("pub fn {name}")).next().unwrap();
             let docs = before.rsplit("\n}\n").next().unwrap();
-            assert!(docs.contains("# Examples") && docs.contains("/// ```"), "{item}");
-            assert!(example_cases().iter().any(|r| r.0 == name), "{item}: no executed example");
+            assert!(
+                docs.contains("# Examples") && docs.contains("/// ```"),
+                "{item}"
+            );
+            assert!(
+                example_cases().iter().any(|r| r.0 == name),
+                "{item}: no executed example"
+            );
         }
     }
 }
@@ -791,7 +932,9 @@ fn public_inventory_has_checked_example_or_skipped_reason() {
 fn invalid_dimensions_and_parameters<T: Float>() {
     let (z, o, h) = (T::ZERO, T::ONE, T::HALF);
     macro_rules! bad {
-        ($field:expr, $value:expr) => { assert_eq!(name($value), $field, stringify!($value)); };
+        ($field:expr, $value:expr) => {
+            assert_eq!(name($value), $field, stringify!($value));
+        };
     }
     for d in [0, ricemath_diamond::MAX_DIM + 1, usize::MAX] {
         bad!("d", hermitian_eigenvalues::<T>(d, &[], &mut []));
@@ -838,7 +981,10 @@ fn invalid_dimensions_and_parameters<T: Float>() {
     bad!("phases", unitary_diamond_from_phases::<T>(&[]));
     bad!("phases", unitary_discrimination_from_phases(h, &[]));
     bad!("phases", unitary_diamond_copies_from_phases::<T>(&[], 1));
-    bad!("phases", unitary_discrimination_copies_from_phases(h, &[], 1));
+    bad!(
+        "phases",
+        unitary_discrimination_copies_from_phases(h, &[], 1)
+    );
     bad!("phases", copies_for_perfect_discrimination::<T>(&[]));
     bad!("u", unitary_diamond_qubit::<T>(&[], &[]));
     bad!("u", unitary_discrimination_qubit(h, &[], &[]));
@@ -847,25 +993,38 @@ fn invalid_dimensions_and_parameters<T: Float>() {
     for prior in [-T::EPSILON, o + T::EPSILON, T::NAN, T::INFINITY] {
         bad!("prior", unitary_discrimination_from_phases(prior, &[z]));
         bad!("prior", unitary_discrimination_qubit(prior, &[], &[]));
-        bad!("prior", unitary_discrimination_copies_from_phases(prior, &[z], 1));
+        bad!(
+            "prior",
+            unitary_discrimination_copies_from_phases(prior, &[z], 1)
+        );
         bad!("prior", helstrom_success(1, prior, &[], &[]));
         bad!("prior", pauli_channel_discrimination(prior, 1, &[], &[]));
         bad!("prior", depolarizing_discrimination(prior, 1, z, o));
         bad!("prior", qubit_ptm_discrimination(prior, &[], &[]));
     }
     // Test endpoints on all seven prior APIs through the same analytic examples.
-    for (f, i, a, _) in example_cases().into_iter().filter(|r| r.0.contains("discrimination") && r.0 != "copies_for_perfect_discrimination" || r.0 == "helstrom_success") {
+    for (f, i, a, _) in example_cases().into_iter().filter(|r| {
+        r.0.contains("discrimination") && r.0 != "copies_for_perfect_discrimination"
+            || r.0 == "helstrom_success"
+    }) {
         let mut a: Vec<T> = a.into_iter().map(T::from_f64).collect();
         for prior in [z, o] {
             a[0] = prior;
             let y = call(f, &i, &a).unwrap();
-            assert!(within((y[0].to_f64() - 1.0).abs(), 32.0 * common::eps::<T>()), "{f}: endpoint");
+            assert!(
+                within((y[0].to_f64() - 1.0).abs(), 32.0 * common::eps::<T>()),
+                "{f}: endpoint"
+            );
         }
     }
 }
 
 #[test]
-fn invalid_dimensions_and_parameters_f32() { invalid_dimensions_and_parameters::<f32>(); }
+fn invalid_dimensions_and_parameters_f32() {
+    invalid_dimensions_and_parameters::<f32>();
+}
 
 #[test]
-fn invalid_dimensions_and_parameters_f64() { invalid_dimensions_and_parameters::<f64>(); }
+fn invalid_dimensions_and_parameters_f64() {
+    invalid_dimensions_and_parameters::<f64>();
+}
