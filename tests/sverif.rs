@@ -700,14 +700,12 @@ fn unitary_examples() -> Vec<Example> {
         vec![0.5, 0.0],
         vec![0.5],
     );
-    // Antipodal phases have a convex hull containing the origin: one copy is sufficient.
     add(
         "copies_for_perfect_discrimination",
         &[],
         vec![0.0, core::f64::consts::PI],
         vec![1.0],
     );
-    // Completely depolarizing qubit channel: J = I/2, R = diag(1,0,0,0).
     let mut j = vec![0.0; 32];
     for k in 0..4 {
         j[2 * (4 * k + k)] = 0.5;
@@ -1035,7 +1033,6 @@ fn invalid_parameters<T: Float>() {
         bad!("prior", depolarizing_discrimination(prior, 1, z, o));
         bad!("prior", qubit_ptm_discrimination(prior, &[], &[]));
     }
-    // Test endpoints on all seven prior APIs through the same analytic examples.
     for (f, i, a, _) in example_cases().into_iter().filter(|r| {
         r.0.contains("discrimination") && r.0 != "copies_for_perfect_discrimination"
             || r.0 == "helstrom_success"
