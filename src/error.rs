@@ -12,6 +12,8 @@ use crate::matrix::get;
 use crate::types::MAX_DIM;
 
 /// Why a function gave no value.
+///
+/// Units, range and layout: no units; an enum of two variants, compared by value, that carries only static text.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {
@@ -19,6 +21,8 @@ pub enum Error {
     /// of the wrong length, a NaN or infinite entry, a matrix that is not Hermitian or not
     /// unitary, a state with a negative eigenvalue or a wrong trace, or a parameter outside its
     /// range.
+    ///
+    /// Units, range and layout: no units; `name` is the argument name of the signature and `reason` is static English text.
     InvalidInput {
         /// The name of the argument, as in the signature of the function.
         name: &'static str,
@@ -27,6 +31,8 @@ pub enum Error {
     },
     /// The inputs are valid, but the method gives no value: the Jacobi iteration did not
     /// converge.
+    ///
+    /// Units, range and layout: no units; `reason` is static English text, no numeric field.
     NoValue {
         /// Why.
         reason: &'static str,

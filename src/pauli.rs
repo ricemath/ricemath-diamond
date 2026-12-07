@@ -244,6 +244,8 @@ pub fn depolarizing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> 
 /// ```
 /// # See also
 /// [`weyl_channel_choi`], [`pauli_channel_diamond`].
+///
+/// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `p` and `q` are `d^2` dimensionless probabilities in `[0, 1]` at index `x d + z`; the result is dimensionless in `[0, 2]`.
 pub fn weyl_channel_diamond<T: Float>(d: usize, p: &[T], q: &[T]) -> Result<T, Error> {
     check_dim("d", d)?;
     channel_distance(d * d, p, q)
@@ -261,6 +263,8 @@ pub fn weyl_channel_diamond<T: Float>(d: usize, p: &[T], q: &[T]) -> Result<T, E
 /// ```
 /// # See also
 /// [`weyl_channel_diamond`], [`depolarizing_diamond`].
+///
+/// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `p` and `q` are dimensionless finite parameters; the result is dimensionless, `2 |p - q| (d - 1) / d`.
 pub fn dephasing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
     check_dim("d", d)?;
     check_reals("p", &[p], 1)?;
@@ -285,6 +289,8 @@ pub fn dephasing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`weyl_channel_diamond`], [`crate::choi_output_trace`].
+///
+/// Units, range and layout: `d` is a count in `1..=4`; `p` is `d^2` dimensionless probabilities in `[0, 1]` at index `x d + z`; `out[..d^4]` is the row-major, input-first Choi matrix (dimensionless).
 pub fn weyl_channel_choi<T: Float>(d: usize, p: &[T], out: &mut [Complex<T>]) -> Result<(), Error> {
     if !(1..=4).contains(&d) {
         return Err(invalid("d", "must be in 1..=4"));

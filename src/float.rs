@@ -16,6 +16,8 @@ mod private {
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
+///
+/// Units, range and layout: the trait has no units; it is implemented only for `f32` and `f64` (IEEE 754 binary32 and binary64), and every function computes in the caller type.
 pub trait Float:
     Copy
     + Debug
@@ -30,76 +32,118 @@ pub trait Float:
     + private::Sealed
 {
     /// 0.
+    ///
+    /// Units, range and layout: dimensionless, exactly 0.
     const ZERO: Self;
     /// 1.
     const ONE: Self;
     /// 2.
+    ///
+    /// Units, range and layout: dimensionless, exactly 2.
     const TWO: Self;
     /// 1/2.
     const HALF: Self;
     /// A quiet NaN.
+    ///
+    /// Units, range and layout: dimensionless, a quiet NaN.
     const NAN: Self;
     /// Positive infinity.
     const INFINITY: Self;
     /// The machine epsilon (the distance from 1 to the next larger value).
+    ///
+    /// Units, range and layout: dimensionless, `2^-23` for `f32` and `2^-52` for `f64`.
     const EPSILON: Self;
     /// The largest finite value.
     const MAX: Self;
     /// The smallest positive normal value.
+    ///
+    /// Units, range and layout: dimensionless, `2^-126` for `f32` and `2^-1022` for `f64`.
     const MIN_POSITIVE: Self;
     /// The number of significand bits, the hidden bit included (24 or 53).
     const MANTISSA_DIGITS: u32;
 
     /// The value nearest to `v`.
+    ///
+    /// Units, range and layout: any `f64`; the result has the units of `v`, rounded to nearest; out-of-range values give infinity.
     fn from_f64(v: f64) -> Self;
     /// The value of an unsigned integer (exact for `f64`; nearest for `f32` when `v > 2^24`).
     fn from_u32(v: u32) -> Self;
     /// The value of a count (exact up to `2^24` for `f32`); infinity when `v > u32::MAX`.
+    ///
+    /// Units, range and layout: a count of any `usize`; the result is dimensionless, infinity above `u32::MAX`.
     fn from_usize(v: usize) -> Self;
     /// The value as `f64` (exact).
     fn to_f64(self) -> f64;
     /// The absolute value.
+    ///
+    /// Units, range and layout: any value; the result has the units of `self`, in `[0, inf]` or NaN.
     #[must_use]
     fn abs(self) -> Self;
     /// The smaller of two values (`other` when `self` is NaN).
+    ///
+    /// Units, range and layout: two values in the same units; the result has those units.
     #[must_use]
     fn min(self, other: Self) -> Self;
     /// The larger of two values (`other` when `self` is NaN).
+    ///
+    /// Units, range and layout: two values in the same units; the result has those units.
     #[must_use]
     fn max(self, other: Self) -> Self;
     /// The square root (libm).
+    ///
+    /// Units, range and layout: `self` in `[0, inf]`; the result has the square root of its units; a negative input gives NaN.
     #[must_use]
     fn sqrt(self) -> Self;
     /// `sqrt(self^2 + other^2)` without overflow or underflow of the squares (libm).
+    ///
+    /// Units, range and layout: two values in the same units; the result has those units, in `[0, inf]` or NaN.
     #[must_use]
     fn hypot(self, other: Self) -> Self;
     /// `e` raised to the power `self` (libm).
+    ///
+    /// Units, range and layout: `self` is dimensionless, any value; the result is in `[0, inf]`.
     #[must_use]
     fn exp(self) -> Self;
     /// The natural logarithm (libm).
+    ///
+    /// Units, range and layout: `self` is dimensionless in `[0, inf]`; the result is in `[-inf, inf]`; a negative input gives NaN.
     #[must_use]
     fn ln(self) -> Self;
     /// The base-2 logarithm (libm).
+    ///
+    /// Units, range and layout: `self` is dimensionless in `[0, inf]`; the result is in `[-inf, inf]`; a negative input gives NaN.
     #[must_use]
     fn log2(self) -> Self;
     /// `self` raised to the power `y` (libm).
+    ///
+    /// Units, range and layout: `self` and `y` are dimensionless; a negative `self` with a non-integer `y` gives NaN.
     #[must_use]
     fn powf(self, y: Self) -> Self;
     /// The sine of `self` in radians (libm).
+    ///
+    /// Units, range and layout: `self` is an angle in radians, any finite value; the result is dimensionless in `[-1, 1]`.
     #[must_use]
     fn sin(self) -> Self;
     /// The cosine of `self` in radians (libm).
+    ///
+    /// Units, range and layout: `self` is an angle in radians, any finite value; the result is dimensionless in `[-1, 1]`.
     #[must_use]
     fn cos(self) -> Self;
     /// The largest integer value at most `self` (libm).
+    ///
+    /// Units, range and layout: any value; the result has the units of `self` and an integer value.
     #[must_use]
     fn floor(self) -> Self;
     /// The exponent `e` with `self = f 2^e` and `|f|` in `[1/2, 1)` (libm `frexp`); 0 for 0.
+    ///
+    /// Units, range and layout: any finite value; the result is a binary exponent (no units), 0 for 0.
     fn exponent(self) -> i32;
     /// `self 2^n`, exact unless the result overflows or is subnormal (libm `scalbn`).
     #[must_use]
     fn scale_pow2(self, n: i32) -> Self;
     /// True for NaN.
+    ///
+    /// Units, range and layout: any value; the result is a flag.
     fn is_nan(self) -> bool;
     /// True when the value is neither infinite nor NaN.
     fn is_finite(self) -> bool;
