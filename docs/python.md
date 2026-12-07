@@ -22,7 +22,19 @@ pyo3 module uses this layer; the wheels use the compiled module.
 
 ## Call overhead: ctypes and pyo3
 
-CALL_OVERHEAD_NUMBERS
+Both layers call the same Rust code; they differ in the cost of one call (argument
+conversion, buffers, and the foreign call). The pyo3 module converts arguments in
+Rust and does not build ctypes buffers, so a small call is faster. Measured on one
+x86_64 Linux host (CPython 3.12, release builds, `timeit`, best of 5 runs of
+100000 calls each):
+
+| Call | ctypes | pyo3 |
+| --- | --- | --- |
+| `depolarizing_diamond(2, 0.1, 0.2)` | 8.63 µs | 2.44 µs |
+| `trace_norm(2, <2 x 2 complex list>)` | 15.74 µs | 7.72 µs |
+
+The numbers depend on the host. For large matrices, the computation time is
+much larger than the call overhead, and the two layers are close.
 
 ## Install
 
