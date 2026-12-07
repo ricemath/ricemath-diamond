@@ -76,8 +76,6 @@ func complexes(a []float64) []diamond.Complex[float64] {
 func cut(a []float64, n int) (head, tail []float64) { n = min(n, len(a)); return a[:n], a[n:] }
 func flatten(v reflect.Value) []float64 {
 	switch {
-	case v.Kind() == reflect.Uint32:
-		return []float64{float64(v.Uint())}
 	case v.Kind() == reflect.Float32 || v.Kind() == reflect.Float64:
 		return []float64{v.Float()}
 	case v.Kind() == reflect.Struct:
