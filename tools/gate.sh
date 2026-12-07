@@ -98,6 +98,60 @@ for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", "Zenodo creator orcid must be empty")
 PY
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY'
+import os
+from pathlib import Path
+import subprocess
+import tarfile
+import tempfile
+
+# Extra paths of the Cargo.toml include list that tests read (release checklist, crates.io package).
+EXTRA = (
+    "docs/guide/", "docs/sverif/report.md", "spec/", "tools/lint/check_fn_docs.py", "PLAN.md", "docs/c-api.md",
+    "docs/excel.md", "docs/go.md", "docs/matlab.md", "docs/python.md", "docs/validation-report.json", "docs/wasm.md",
+)
+ALLOWED = {
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md", "LICENSE-MIT",
+    "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+}
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"gate: ERROR: crates.io package: {message}")
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"], capture_output=True, text=True
+)
+require(run.returncode == 0, f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in paths:
+    allowed = (
+        path in ALLOWED
+        or path.startswith(("src/", "tests/", "examples/"))
+        or any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+    )
+    require(allowed, f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    require(path in paths, f"required path missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+require(size <= LIMIT, f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
