@@ -1146,11 +1146,7 @@ fn maxdiff(a: &[Z], b: &[Z]) -> f64 {
     }
     a.iter().zip(b).fold(0.0_f64, |m, (p, q)| {
         let e = (p.0 - q.0).hypot(p.1 - q.1);
-        if e.is_nan() {
-            f64::INFINITY
-        } else {
-            m.max(e)
-        }
+        if e.is_nan() { f64::INFINITY } else { m.max(e) }
     })
 }
 
@@ -1220,7 +1216,10 @@ fn tol<T: Float>(scale: f64) -> f64 {
 }
 
 fn near(what: &str, x: f64, y: f64, t: f64) {
-    assert!((x - y).abs() <= t, "{what}: {x:e} vs {y:e}, tolerance {t:e}");
+    assert!(
+        (x - y).abs() <= t,
+        "{what}: {x:e} vs {y:e}, tolerance {t:e}"
+    );
 }
 
 fn below(what: &str, x: f64, y: f64, t: f64) {
@@ -1436,9 +1435,7 @@ fn pauli_kraus(n: usize, p: &[f64]) -> Vec<Z> {
         .enumerate()
         .flat_map(|(m, w)| {
             let r = w.max(0.0).sqrt();
-            pauli_op(n, m)
-                .into_iter()
-                .map(move |z| (r * z.0, r * z.1))
+            pauli_op(n, m).into_iter().map(move |z| (r * z.0, r * z.1))
         })
         .collect()
 }
@@ -1482,10 +1479,7 @@ fn eigphases2(w: &[Z]) -> Vec<f64> {
         ((r + disc.0) / 2.0).max(0.0).sqrt(),
         ((r - disc.0) / 2.0).max(0.0).sqrt().copysign(disc.1),
     );
-    vec![
-        (t.1 + s.1).atan2(t.0 + s.0),
-        (t.1 - s.1).atan2(t.0 - s.0),
-    ]
+    vec![(t.1 + s.1).atan2(t.0 + s.0), (t.1 - s.1).atan2(t.0 - s.0)]
 }
 
 fn d4_01<T: Float>(s: &mut Sw) {
@@ -1520,7 +1514,12 @@ fn d4_01<T: Float>(s: &mut Sw) {
             let mut out = zeros::<T>(d * d);
             psd_sqrt(d, &tz::<T>(&rho), &mut out).unwrap();
             let root = fz(&out);
-            below("D4.1 root Hermitian", maxdiff(&root, &adj(d, &root)), 0.0, t);
+            below(
+                "D4.1 root Hermitian",
+                maxdiff(&root, &adj(d, &root)),
+                0.0,
+                t,
+            );
             let sq = mm(d, &root, &root);
             below("D4.1 root squares", maxdiff(&sq, &rho), 0.0, t);
             s.obs.push(trace_re(d, &root));
@@ -1543,19 +1542,28 @@ fn d4_02<T: Float>(s: &mut Sw) {
         }
         s.obs.push(d);
         let (u, v) = (s.unitary(2), s.unitary(2));
-        let q = unitary_diamond_qubit(&tz::<T>(&u), &tz::<T>(&v)).unwrap().to_f64();
+        let q = unitary_diamond_qubit(&tz::<T>(&u), &tz::<T>(&v))
+            .unwrap()
+            .to_f64();
         // Rounded inputs are unitary only up to their defect; the forms may differ by it.
-        let defect = maxdiff(&mm(2, &adj(2, &u), &u), &eye(2)) + maxdiff(&mm(2, &adj(2, &v), &v), &eye(2));
+        let defect =
+            maxdiff(&mm(2, &adj(2, &u), &u), &eye(2)) + maxdiff(&mm(2, &adj(2, &v), &v), &eye(2));
         let t = t + 64.0 * defect.sqrt() * defect.sqrt().max(f64::EPSILON);
         assert!((-t..=2.0 + t).contains(&q), "D4.2 qubit range {q}");
-        let back = unitary_diamond_qubit(&tz::<T>(&v), &tz::<T>(&u)).unwrap().to_f64();
+        let back = unitary_diamond_qubit(&tz::<T>(&v), &tz::<T>(&u))
+            .unwrap()
+            .to_f64();
         near("D4.2 qubit symmetric", back, q, t);
         let g = (0.7_f64.cos(), 0.7_f64.sin());
         let ug: Vec<Z> = u.iter().map(|z| zm(g, *z)).collect();
-        let pg = unitary_diamond_qubit(&tz::<T>(&ug), &tz::<T>(&v)).unwrap().to_f64();
+        let pg = unitary_diamond_qubit(&tz::<T>(&ug), &tz::<T>(&v))
+            .unwrap()
+            .to_f64();
         near("D4.2 qubit common phase", pg, q, t);
         let w = mm(2, &adj(2, &u), &v);
-        let e = unitary_diamond_from_phases(&tr::<T>(&eigphases2(&w))).unwrap().to_f64();
+        let e = unitary_diamond_from_phases(&tr::<T>(&eigphases2(&w)))
+            .unwrap()
+            .to_f64();
         near("D4.2 qubit vs eigenphases", e, q, t);
         s.obs.push(q);
     }
@@ -1569,30 +1577,55 @@ fn d4_03<T: Float>(s: &mut Sw) {
             let (p, q) = (s.probs(k), s.probs(k));
             let (pt, qt) = (tr::<T>(&p), tr::<T>(&q));
             let d = pauli_channel_diamond(n, &pt, &qt).unwrap().to_f64();
-            below("D4.3 zero", pauli_channel_diamond(n, &pt, &pt).unwrap().to_f64(), 0.0, t);
-            near("D4.3 symmetric", pauli_channel_diamond(n, &qt, &pt).unwrap().to_f64(), d, t);
+            below(
+                "D4.3 zero",
+                pauli_channel_diamond(n, &pt, &pt).unwrap().to_f64(),
+                0.0,
+                t,
+            );
+            near(
+                "D4.3 symmetric",
+                pauli_channel_diamond(n, &qt, &pt).unwrap().to_f64(),
+                d,
+                t,
+            );
             let c: Vec<f64> = p.iter().zip(&q).map(|(x, y)| x - y).collect();
-            near("D4.3 diagonal", pauli_diagonal_diamond(n, &tr::<T>(&c)).unwrap().to_f64(), d, t);
+            near(
+                "D4.3 diagonal",
+                pauli_diagonal_diamond(n, &tr::<T>(&c)).unwrap().to_f64(),
+                d,
+                t,
+            );
             s.obs.push(d);
         }
     }
     for (d, n) in [(2, 1), (4, 2)] {
         let (p, q) = (s.scalar(0.0, 1.0), s.scalar(0.0, 1.0));
-        let direct = depolarizing_diamond(d, T::from_f64(p), T::from_f64(q)).unwrap().to_f64();
+        let direct = depolarizing_diamond(d, T::from_f64(p), T::from_f64(q))
+            .unwrap()
+            .to_f64();
         let (wp, wq) = (dep_weights(d * d, p), dep_weights(d * d, q));
-        let viaw = pauli_channel_diamond(n, &tr::<T>(&wp), &tr::<T>(&wq)).unwrap().to_f64();
+        let viaw = pauli_channel_diamond(n, &tr::<T>(&wp), &tr::<T>(&wq))
+            .unwrap()
+            .to_f64();
         near("D4.3 depolarizing weights", viaw, direct, t);
         if d == 2 {
             let (a, b) = ([1.0 - p; 3], [1.0 - q; 3]);
-            let ptm = qubit_ptm_diamond(&tr::<T>(&a), &tr::<T>(&b)).unwrap().to_f64();
+            let ptm = qubit_ptm_diamond(&tr::<T>(&a), &tr::<T>(&b))
+                .unwrap()
+                .to_f64();
             near("D4.3 depolarizing PTM", ptm, direct, t);
         }
         s.obs.push(direct);
     }
     for _ in 0..4 {
         let (p, q) = (s.probs(4), s.probs(4));
-        let ptm = qubit_ptm_diamond(&tr::<T>(&lvec(&p)), &tr::<T>(&lvec(&q))).unwrap().to_f64();
-        let pc = pauli_channel_diamond(1, &tr::<T>(&p), &tr::<T>(&q)).unwrap().to_f64();
+        let ptm = qubit_ptm_diamond(&tr::<T>(&lvec(&p)), &tr::<T>(&lvec(&q)))
+            .unwrap()
+            .to_f64();
+        let pc = pauli_channel_diamond(1, &tr::<T>(&p), &tr::<T>(&q))
+            .unwrap()
+            .to_f64();
         near("D4.3 PTM vs Pauli", ptm, pc, t);
         s.obs.push(ptm);
     }
@@ -1612,8 +1645,18 @@ fn d4_04<T: Float>(s: &mut Sw) {
             let ca: Vec<Z> = a.iter().map(|z| (c * z.0, c * z.1)).collect();
             let cat = tz::<T>(&ca);
             let tc = tol::<T>(scale * f64::abs(c));
-            near("D4.4 trace homogeneous", trace_norm(d, &cat).unwrap().to_f64(), f64::abs(c) * tn, tc);
-            near("D4.4 operator homogeneous", operator_norm(d, &cat).unwrap().to_f64(), f64::abs(c) * on, tc);
+            near(
+                "D4.4 trace homogeneous",
+                trace_norm(d, &cat).unwrap().to_f64(),
+                f64::abs(c) * tn,
+                tc,
+            );
+            near(
+                "D4.4 operator homogeneous",
+                operator_norm(d, &cat).unwrap().to_f64(),
+                f64::abs(c) * on,
+                tc,
+            );
         }
         s.obs.push(tn);
         s.obs.push(on);
@@ -1625,8 +1668,18 @@ fn d4_04<T: Float>(s: &mut Sw) {
             let small = s.finz(&lin(&proj(d, &first), 1.0, &proj(d, &second), -delta));
             let st = tz::<T>(&small);
             let t = tol::<T>(fu(d));
-            near("D4.4 small negative kept", trace_norm(d, &st).unwrap().to_f64(), 1.0 + delta, t);
-            near("D4.4 small negative operator", operator_norm(d, &st).unwrap().to_f64(), 1.0, t);
+            near(
+                "D4.4 small negative kept",
+                trace_norm(d, &st).unwrap().to_f64(),
+                1.0 + delta,
+                t,
+            );
+            near(
+                "D4.4 small negative operator",
+                operator_norm(d, &st).unwrap().to_f64(),
+                1.0,
+                t,
+            );
         }
     }
 }
@@ -1644,12 +1697,24 @@ fn d4_05<T: Float>(s: &mut Sw) {
             assert!(h >= floor - t && h <= 1.0 + t, "D4.5 range {h} prior {w}");
             let sw = helstrom_success(d, T::ONE - wt, &st, &rt).unwrap().to_f64();
             near("D4.5 swap", sw, h, t);
-            near("D4.5 equal", helstrom_success(d, wt, &rt, &rt).unwrap().to_f64(), floor, t);
+            near(
+                "D4.5 equal",
+                helstrom_success(d, wt, &rt, &rt).unwrap().to_f64(),
+                floor,
+                t,
+            );
             for e in [T::ZERO, T::ONE] {
-                near("D4.5 endpoint", helstrom_success(d, e, &rt, &st).unwrap().to_f64(), 1.0, t);
+                near(
+                    "D4.5 endpoint",
+                    helstrom_success(d, e, &rt, &st).unwrap().to_f64(),
+                    1.0,
+                    t,
+                );
             }
             let (a, b) = s.pure_pair(d);
-            let o = helstrom_success(d, wt, &tz::<T>(&a), &tz::<T>(&b)).unwrap().to_f64();
+            let o = helstrom_success(d, wt, &tz::<T>(&a), &tz::<T>(&b))
+                .unwrap()
+                .to_f64();
             near("D4.5 orthogonal", o, 1.0, t);
             s.obs.push(h);
         }
@@ -1679,7 +1744,12 @@ fn d4_06<T: Float>(s: &mut Sw) {
         let u = s.unitary(d);
         let a = choi_k::<T>(d, d, &u);
         let b = choi_u::<T>(d, &u);
-        below("D4.6 one Kraus = choi_of_unitary", maxdiff(&a, &b), 0.0, tol::<T>(fu(d)));
+        below(
+            "D4.6 one Kraus = choi_of_unitary",
+            maxdiff(&a, &b),
+            0.0,
+            tol::<T>(fu(d)),
+        );
         s.obs.push(b[1].0);
     }
 }
@@ -1693,27 +1763,47 @@ fn d4_07<T: Float>(s: &mut Sw) {
     let t = tol::<T>(16.0);
     for (di, dout) in [(2, 2), (2, 3)] {
         let (k1, k2) = (s.channel(di, dout, 2), s.channel(di, dout, 2));
-        let (lo, up) = bounds_of::<T>(di, dout, &choi_k::<T>(di, dout, &k1), &choi_k::<T>(di, dout, &k2));
-        assert!(lo >= -t && lo <= up + t && up <= 2.0 + t, "D4.7 order {lo} {up}");
+        let (lo, up) = bounds_of::<T>(
+            di,
+            dout,
+            &choi_k::<T>(di, dout, &k1),
+            &choi_k::<T>(di, dout, &k2),
+        );
+        assert!(
+            lo >= -t && lo <= up + t && up <= 2.0 + t,
+            "D4.7 order {lo} {up}"
+        );
         s.obs.push(lo);
         s.obs.push(up);
     }
     for _ in 0..3 {
         let (p, q) = (s.probs(4), s.probs(4));
-        let (jp, jq) = (choi_k::<T>(2, 2, &pauli_kraus(1, &p)), choi_k::<T>(2, 2, &pauli_kraus(1, &q)));
+        let (jp, jq) = (
+            choi_k::<T>(2, 2, &pauli_kraus(1, &p)),
+            choi_k::<T>(2, 2, &pauli_kraus(1, &q)),
+        );
         let (lo, up) = bounds_of::<T>(2, 2, &jp, &jq);
-        let exact = pauli_channel_diamond(1, &tr::<T>(&p), &tr::<T>(&q)).unwrap().to_f64();
+        let exact = pauli_channel_diamond(1, &tr::<T>(&p), &tr::<T>(&q))
+            .unwrap()
+            .to_f64();
         near("D4.7 Pauli lower", lo, exact, t);
         near("D4.7 Pauli upper", up, exact, t);
         let (r1, r2) = (s.state(3, 3), s.state(3, 2));
         let (lo, up) = bounds_of::<T>(1, 3, &r1, &r2);
-        let diff = trace_norm(3, &tz::<T>(&lin(&r1, 1.0, &r2, -1.0))).unwrap().to_f64();
+        let diff = trace_norm(3, &tz::<T>(&lin(&r1, 1.0, &r2, -1.0)))
+            .unwrap()
+            .to_f64();
         near("D4.7 d_in=1 lower", lo, diff, t);
         near("D4.7 d_in=1 upper", up, diff, t);
         let (u, v) = (s.unitary(2), s.unitary(2));
         let (lo, up) = bounds_of::<T>(2, 2, &choi_u::<T>(2, &u), &choi_u::<T>(2, &v));
-        let exact = unitary_diamond_qubit(&tz::<T>(&u), &tz::<T>(&v)).unwrap().to_f64();
-        assert!(lo <= exact + t && exact <= up + t, "D4.7 unitary {lo} {exact} {up}");
+        let exact = unitary_diamond_qubit(&tz::<T>(&u), &tz::<T>(&v))
+            .unwrap()
+            .to_f64();
+        assert!(
+            lo <= exact + t && exact <= up + t,
+            "D4.7 unitary {lo} {exact} {up}"
+        );
         s.obs.push(exact);
     }
 }
@@ -1747,12 +1837,18 @@ fn d4_09<T: Float>(s: &mut Sw) {
         let t = tol::<T>(fu(big) * maxabs(&j));
         let b = diamond_bounds(di, dout, &jt).unwrap();
         let mixed: Vec<Z> = eye(di).iter().map(|z| (z.0 / fu(di), 0.0)).collect();
-        let at = diamond_lower_at(di, dout, &jt, &tz::<T>(&mixed)).unwrap().to_f64();
+        let at = diamond_lower_at(di, dout, &jt, &tz::<T>(&mixed))
+            .unwrap()
+            .to_f64();
         near("D4.9 lower_at(I/d_in) = lower", at, b.lower.to_f64(), t);
         let sigma = s.state(di, di);
-        let ws = diamond_lower_at(di, dout, &jt, &tz::<T>(&sigma)).unwrap().to_f64();
+        let ws = diamond_lower_at(di, dout, &jt, &tz::<T>(&sigma))
+            .unwrap()
+            .to_f64();
         let ket = s.ket(di);
-        let wk = diamond_lower_product(di, dout, &jt, &tz::<T>(&ket)).unwrap().to_f64();
+        let wk = diamond_lower_product(di, dout, &jt, &tz::<T>(&ket))
+            .unwrap()
+            .to_f64();
         for w in [ws, wk] {
             assert!(w >= -t, "D4.9 nonnegative {w}");
             below("D4.9 witness <= upper", w, b.upper.to_f64(), t);
@@ -1770,9 +1866,18 @@ fn d4_10<T: Float>(s: &mut Sw) {
         let psi = s.ket(di);
         let sigma = proj(di, &psi);
         let conj: Vec<Z> = psi.iter().map(|z| zc(*z)).collect();
-        let a = diamond_lower_at(di, dout, &jt, &tz::<T>(&sigma)).unwrap().to_f64();
-        let b = diamond_lower_product(di, dout, &jt, &tz::<T>(&conj)).unwrap().to_f64();
-        near("D4.10 pure sigma vs conj(psi)", a, b, tol::<T>(fu(big) * maxabs(&j)));
+        let a = diamond_lower_at(di, dout, &jt, &tz::<T>(&sigma))
+            .unwrap()
+            .to_f64();
+        let b = diamond_lower_product(di, dout, &jt, &tz::<T>(&conj))
+            .unwrap()
+            .to_f64();
+        near(
+            "D4.10 pure sigma vs conj(psi)",
+            a,
+            b,
+            tol::<T>(fu(big) * maxabs(&j)),
+        );
         s.obs.push(a);
     }
 }
@@ -1784,21 +1889,51 @@ fn d4_11<T: Float>(s: &mut Sw) {
         let pt = tr::<T>(&ph);
         let w = s.scalar(0.0, 1.0);
         let dist = unitary_diamond_from_phases(&pt).unwrap().to_f64();
-        let p = unitary_discrimination_from_phases(T::from_f64(w), &pt).unwrap().to_f64();
+        let p = unitary_discrimination_from_phases(T::from_f64(w), &pt)
+            .unwrap()
+            .to_f64();
         assert!(p >= w.max(1.0 - w) - t && p <= 1.0 + t, "D4.11 range {p}");
         for e in [T::ZERO, T::ONE] {
-            near("D4.11 endpoint", unitary_discrimination_from_phases(e, &pt).unwrap().to_f64(), 1.0, t);
+            near(
+                "D4.11 endpoint",
+                unitary_discrimination_from_phases(e, &pt).unwrap().to_f64(),
+                1.0,
+                t,
+            );
         }
-        let half = unitary_discrimination_from_phases(T::from_f64(0.5), &pt).unwrap().to_f64();
+        let half = unitary_discrimination_from_phases(T::from_f64(0.5), &pt)
+            .unwrap()
+            .to_f64();
         near("D4.11 half prior", half, (1.0 + dist / 2.0) / 2.0, t);
         let (u, v) = (tz::<T>(&s.unitary(2)), tz::<T>(&s.unitary(2)));
         let dq = unitary_diamond_qubit(&u, &v).unwrap().to_f64();
-        let pq = unitary_discrimination_qubit(T::from_f64(w), &u, &v).unwrap().to_f64();
-        assert!(pq >= w.max(1.0 - w) - t && pq <= 1.0 + t, "D4.11 qubit range {pq}");
-        let hq = unitary_discrimination_qubit(T::from_f64(0.5), &u, &v).unwrap().to_f64();
+        let pq = unitary_discrimination_qubit(T::from_f64(w), &u, &v)
+            .unwrap()
+            .to_f64();
+        assert!(
+            pq >= w.max(1.0 - w) - t && pq <= 1.0 + t,
+            "D4.11 qubit range {pq}"
+        );
+        let hq = unitary_discrimination_qubit(T::from_f64(0.5), &u, &v)
+            .unwrap()
+            .to_f64();
         near("D4.11 qubit half prior", hq, (1.0 + dq / 2.0) / 2.0, t);
-        near("D4.11 qubit endpoint", unitary_discrimination_qubit(T::ONE, &u, &v).unwrap().to_f64(), 1.0, t);
-        near("D4.11 equal", unitary_discrimination_qubit(T::from_f64(w), &u, &u).unwrap().to_f64(), w.max(1.0 - w), t);
+        near(
+            "D4.11 qubit endpoint",
+            unitary_discrimination_qubit(T::ONE, &u, &v)
+                .unwrap()
+                .to_f64(),
+            1.0,
+            t,
+        );
+        near(
+            "D4.11 equal",
+            unitary_discrimination_qubit(T::from_f64(w), &u, &u)
+                .unwrap()
+                .to_f64(),
+            w.max(1.0 - w),
+            t,
+        );
         s.obs.push(p);
         s.obs.push(pq);
     }
@@ -1834,12 +1969,22 @@ fn d4_13<T: Float>(s: &mut Sw) {
         let d = 1 << n;
         let t = tol::<T>(fu(d * d));
         let id = tz::<T>(&choi_u::<T>(d, &eye(d)));
-        near("D4.13 identity", average_gate_fidelity(d, &id).unwrap().to_f64(), 1.0, t);
+        near(
+            "D4.13 identity",
+            average_gate_fidelity(d, &id).unwrap().to_f64(),
+            1.0,
+            t,
+        );
         for m in [1, 2] {
             let j = choi_k::<T>(d, d, &s.channel(d, d, m));
             let pi = twirl_of::<T>(n, &j)[0];
             let f = average_gate_fidelity(d, &tz::<T>(&j)).unwrap().to_f64();
-            near("D4.13 (d p_I + 1)/(d + 1)", f, (fu(d) * pi + 1.0) / (fu(d) + 1.0), t);
+            near(
+                "D4.13 (d p_I + 1)/(d + 1)",
+                f,
+                (fu(d) * pi + 1.0) / (fu(d) + 1.0),
+                t,
+            );
             assert!(f >= -t && f <= 1.0 + t, "D4.13 range {f}");
             s.obs.push(f);
         }
@@ -1878,17 +2023,35 @@ fn d4_15<T: Float>(s: &mut Sw) {
             let (rho, sigma) = (s.state(d, rank), s.state(d, d));
             let (rt, st) = (tz::<T>(&rho), tz::<T>(&sigma));
             let f = state_fidelity(d, &rt, &st).unwrap().to_f64();
-            near("D4.15 symmetric", state_fidelity(d, &st, &rt).unwrap().to_f64(), f, tf);
+            near(
+                "D4.15 symmetric",
+                state_fidelity(d, &st, &rt).unwrap().to_f64(),
+                f,
+                tf,
+            );
             // state_fidelity requires Tr rho = 1 (InvalidInput otherwise), so (Tr rho)^2 = Tr(rho)^2 of the input.
             let tr2 = trace_re(d, &rho) * trace_re(d, &rho);
-            near("D4.15 equal (Tr rho)^2", state_fidelity(d, &rt, &rt).unwrap().to_f64(), tr2, tf);
+            near(
+                "D4.15 equal (Tr rho)^2",
+                state_fidelity(d, &rt, &rt).unwrap().to_f64(),
+                tr2,
+                tf,
+            );
             if rank == 1 {
                 let overlap = trace_re(d, &mm(d, &rho, &sigma));
                 near("D4.15 pure Tr(rho sigma)", f, overlap, tf);
             }
-            let dist = trace_norm(d, &tz::<T>(&lin(&rho, 1.0, &sigma, -1.0))).unwrap().to_f64() / 2.0;
+            let dist = trace_norm(d, &tz::<T>(&lin(&rho, 1.0, &sigma, -1.0)))
+                .unwrap()
+                .to_f64()
+                / 2.0;
             below("D4.15 1 - sqrt F <= D", 1.0 - f.max(0.0).sqrt(), dist, tf);
-            below("D4.15 D <= sqrt(1 - F)", dist, (1.0 - f).max(0.0).sqrt(), tf.sqrt());
+            below(
+                "D4.15 D <= sqrt(1 - F)",
+                dist,
+                (1.0 - f).max(0.0).sqrt(),
+                tf.sqrt(),
+            );
             s.obs.push(f);
         }
     }
@@ -1917,17 +2080,36 @@ fn d4_16<T: Float>(s: &mut Sw) {
         let u = s.unitary(d);
         let ju = choi_u::<T>(d, &u);
         let ru: Vec<Z> = ptm_of::<T>(n, &ju).iter().map(|x| (*x, 0.0)).collect();
-        below("D4.16 R R^T = I", maxdiff(&mm(q, &ru, &adj(q, &ru)), &id), 0.0, t);
+        below(
+            "D4.16 R R^T = I",
+            maxdiff(&mm(q, &ru, &adj(q, &ru)), &id),
+            0.0,
+            t,
+        );
         near("D4.16 unitary unitarity", unitarity_of::<T>(n, &ju), 1.0, t);
         let p = s.scalar(0.0, 1.0);
         let full: Vec<Z> = eye(q).iter().map(|z| (z.0 / fu(d), 0.0)).collect();
         let jd = lin(&jid, 1.0 - p, &full, p);
-        near("D4.16 depolarizing unitarity", unitarity_of::<T>(n, &jd), (1.0 - p) * (1.0 - p), t);
+        near(
+            "D4.16 depolarizing unitarity",
+            unitarity_of::<T>(n, &jd),
+            (1.0 - p) * (1.0 - p),
+            t,
+        );
         s.obs.push(unitarity_of::<T>(n, &ju));
     }
     let t = tol::<T>(16.0);
     let g = s.scalar(0.05, 0.95);
-    let k = vec![(1.0, 0.0), (0.0, 0.0), (0.0, 0.0), ((1.0 - g).sqrt(), 0.0), (0.0, 0.0), (g.sqrt(), 0.0), (0.0, 0.0), (0.0, 0.0)];
+    let k = vec![
+        (1.0, 0.0),
+        (0.0, 0.0),
+        (0.0, 0.0),
+        ((1.0 - g).sqrt(), 0.0),
+        (0.0, 0.0),
+        (g.sqrt(), 0.0),
+        (0.0, 0.0),
+        (0.0, 0.0),
+    ];
     let j = choi_k::<T>(2, 2, &k);
     let r = ptm_of::<T>(1, &j);
     near("D4.16 nonunital column", r[12], g, t);
@@ -1948,10 +2130,19 @@ fn d4_17<T: Float>(s: &mut Sw) {
         let fp = process_fidelity(d, &tz::<T>(&j)).unwrap().to_f64();
         near("D4.17 process = sum R_pp / d^2", fp, diag / fu(q), t);
         let fa = average_gate_fidelity(d, &tz::<T>(&j)).unwrap().to_f64();
-        near("D4.17 average = (dF+1)/(d+1)", fa, (fu(d) * fp + 1.0) / (fu(d) + 1.0), t);
+        near(
+            "D4.17 average = (dF+1)/(d+1)",
+            fa,
+            (fu(d) * fp + 1.0) / (fu(d) + 1.0),
+            t,
+        );
         let w = twirl_of::<T>(n, &j);
         for qq in 0..q {
-            let x: f64 = w.iter().enumerate().map(|(p, v)| v * commute(n, p, qq)).sum();
+            let x: f64 = w
+                .iter()
+                .enumerate()
+                .map(|(p, v)| v * commute(n, p, qq))
+                .sum();
             near("D4.17 twirl vs PTM diagonal", x, r[qq * q + qq], t);
         }
         s.obs.push(fp);
@@ -1962,15 +2153,28 @@ fn d4_18<T: Float>(s: &mut Sw) {
     let t = tol::<T>(64.0);
     let (p, q) = (s.probs(4), s.probs(4));
     let perm = |w: &[f64]| vec![w[0], w[2], w[3], w[1]];
-    let wd = weyl_channel_diamond(2, &tr::<T>(&p), &tr::<T>(&q)).unwrap().to_f64();
-    let pd = pauli_channel_diamond(1, &tr::<T>(&perm(&p)), &tr::<T>(&perm(&q))).unwrap().to_f64();
+    let wd = weyl_channel_diamond(2, &tr::<T>(&p), &tr::<T>(&q))
+        .unwrap()
+        .to_f64();
+    let pd = pauli_channel_diamond(1, &tr::<T>(&perm(&p)), &tr::<T>(&perm(&q)))
+        .unwrap()
+        .to_f64();
     near("D4.18 Weyl = Pauli at d=2", wd, pd, t);
     s.obs.push(wd);
     for d in [2, 3, 5, 7] {
         let (a, b) = (s.scalar(0.0, 1.0), s.scalar(0.0, 1.0));
         let (pa, pb) = (dep_weights(d * d, a), dep_weights(d * d, b));
-        let w = weyl_channel_diamond(d, &tr::<T>(&pa), &tr::<T>(&pb)).unwrap().to_f64();
-        near("D4.18 depolarizing", w, depolarizing_diamond(d, T::from_f64(a), T::from_f64(b)).unwrap().to_f64(), t);
+        let w = weyl_channel_diamond(d, &tr::<T>(&pa), &tr::<T>(&pb))
+            .unwrap()
+            .to_f64();
+        near(
+            "D4.18 depolarizing",
+            w,
+            depolarizing_diamond(d, T::from_f64(a), T::from_f64(b))
+                .unwrap()
+                .to_f64(),
+            t,
+        );
         let deph = |x: f64| -> Vec<f64> {
             (0..d * d)
                 .map(|k| match k {
@@ -1980,8 +2184,17 @@ fn d4_18<T: Float>(s: &mut Sw) {
                 })
                 .collect()
         };
-        let w = weyl_channel_diamond(d, &tr::<T>(&deph(a)), &tr::<T>(&deph(b))).unwrap().to_f64();
-        near("D4.18 dephasing", w, dephasing_diamond(d, T::from_f64(a), T::from_f64(b)).unwrap().to_f64(), t);
+        let w = weyl_channel_diamond(d, &tr::<T>(&deph(a)), &tr::<T>(&deph(b)))
+            .unwrap()
+            .to_f64();
+        near(
+            "D4.18 dephasing",
+            w,
+            dephasing_diamond(d, T::from_f64(a), T::from_f64(b))
+                .unwrap()
+                .to_f64(),
+            t,
+        );
         s.obs.push(w);
     }
     for d in [2, 3, 4] {
@@ -1993,20 +2206,34 @@ fn d4_18<T: Float>(s: &mut Sw) {
             fz(&out)
         };
         let (jp, jr) = (choi(&p), choi(&r));
-        let exact = weyl_channel_diamond(d, &tr::<T>(&p), &tr::<T>(&r)).unwrap().to_f64();
+        let exact = weyl_channel_diamond(d, &tr::<T>(&p), &tr::<T>(&r))
+            .unwrap()
+            .to_f64();
         let (lo, up) = bounds_of::<T>(d, d, &jp, &jr);
         near("D4.18 bounds meet lower", lo, exact, t);
         near("D4.18 bounds meet upper", up, exact, t);
         let mut tro = zeros::<T>(q);
         choi_output_trace(d, d, &tz::<T>(&jp), &mut tro).unwrap();
-        below("D4.18 trace preserving", maxdiff(&fz(&tro), &eye(d)), 0.0, t);
+        below(
+            "D4.18 trace preserving",
+            maxdiff(&fz(&tro), &eye(d)),
+            0.0,
+            t,
+        );
         let kraus: Vec<Z> = (0..q)
             .flat_map(|k| {
                 let c = p[k].sqrt();
-                weyl_op(d, k / d, k % d).into_iter().map(move |z| (c * z.0, c * z.1))
+                weyl_op(d, k / d, k % d)
+                    .into_iter()
+                    .map(move |z| (c * z.0, c * z.1))
             })
             .collect();
-        below("D4.18 Kraus Choi", maxdiff(&choi_k::<T>(d, d, &kraus), &jp), 0.0, t);
+        below(
+            "D4.18 Kraus Choi",
+            maxdiff(&choi_k::<T>(d, d, &kraus), &jp),
+            0.0,
+            t,
+        );
         s.obs.push(exact);
     }
 }
@@ -2017,15 +2244,29 @@ fn d4_19<T: Float>(s: &mut Sw) {
         let ph = s.phases(2 + i % 2, 0.6);
         let pt = tr::<T>(&ph);
         let w = T::from_f64(s.scalar(0.0, 1.0));
-        near("D4.19 one copy distance", unitary_diamond_copies_from_phases(&pt, 1).unwrap().to_f64(), unitary_diamond_from_phases(&pt).unwrap().to_f64(), t);
-        near("D4.19 one copy probability", unitary_discrimination_copies_from_phases(w, &pt, 1).unwrap().to_f64(), unitary_discrimination_from_phases(w, &pt).unwrap().to_f64(), t);
+        near(
+            "D4.19 one copy distance",
+            unitary_diamond_copies_from_phases(&pt, 1).unwrap().to_f64(),
+            unitary_diamond_from_phases(&pt).unwrap().to_f64(),
+            t,
+        );
+        near(
+            "D4.19 one copy probability",
+            unitary_discrimination_copies_from_phases(w, &pt, 1)
+                .unwrap()
+                .to_f64(),
+            unitary_discrimination_from_phases(w, &pt).unwrap().to_f64(),
+            t,
+        );
         let n = copies_for_perfect_discrimination(&pt).unwrap();
         let top = n.saturating_add(3).min(64);
         let mut last = 0.0;
         for k in 1..=top {
             let dk = unitary_diamond_copies_from_phases(&pt, k).unwrap().to_f64();
             below("D4.19 monotone", last, dk, t);
-            let half = unitary_discrimination_copies_from_phases(T::from_f64(0.5), &pt, k).unwrap().to_f64();
+            let half = unitary_discrimination_copies_from_phases(T::from_f64(0.5), &pt, k)
+                .unwrap()
+                .to_f64();
             near("D4.19 half prior", half, (1.0 + dk / 2.0) / 2.0, t);
             if k >= n {
                 near("D4.19 saturated", dk, 2.0, t);
@@ -2035,21 +2276,37 @@ fn d4_19<T: Float>(s: &mut Sw) {
         for k in 2..=3_u32 {
             let mut sums = vec![0.0];
             for _ in 0..k {
-                sums = sums.iter().flat_map(|a| ph.iter().map(move |b| wrap(a + b))).collect();
+                sums = sums
+                    .iter()
+                    .flat_map(|a| ph.iter().map(move |b| wrap(a + b)))
+                    .collect();
             }
             if sums.len() <= 16 {
-                let tensor = unitary_diamond_from_phases(&tr::<T>(&sums)).unwrap().to_f64();
-                near("D4.19 tensor phases", unitary_diamond_copies_from_phases(&pt, k).unwrap().to_f64(), tensor, t);
+                let tensor = unitary_diamond_from_phases(&tr::<T>(&sums))
+                    .unwrap()
+                    .to_f64();
+                near(
+                    "D4.19 tensor phases",
+                    unitary_diamond_copies_from_phases(&pt, k).unwrap().to_f64(),
+                    tensor,
+                    t,
+                );
             }
         }
         for k in 1..=5 {
-            s.obs.push(unitary_diamond_copies_from_phases(&pt, k).unwrap().to_f64());
+            s.obs
+                .push(unitary_diamond_copies_from_phases(&pt, k).unwrap().to_f64());
         }
     }
 }
 
 fn check_discrimination(what: &str, f: &dyn Fn(f64, bool) -> f64, dist: f64, t: f64) {
-    near(&format!("{what} half prior"), f(0.5, false), (1.0 + dist / 2.0) / 2.0, t);
+    near(
+        &format!("{what} half prior"),
+        f(0.5, false),
+        (1.0 + dist / 2.0) / 2.0,
+        t,
+    );
     near(&format!("{what} prior 0"), f(0.0, false), 1.0, t);
     near(&format!("{what} prior 1"), f(1.0, false), 1.0, t);
     for w in [0.125, 0.3, 0.875] {
@@ -2065,22 +2322,38 @@ fn d4_20<T: Float>(s: &mut Sw) {
         let dist = pauli_channel_diamond(n, &p, &q).unwrap().to_f64();
         let f = |w: f64, swap: bool| {
             let (a, b) = if swap { (&q, &p) } else { (&p, &q) };
-            pauli_channel_discrimination(T::from_f64(w), n, a, b).unwrap().to_f64()
+            pauli_channel_discrimination(T::from_f64(w), n, a, b)
+                .unwrap()
+                .to_f64()
         };
         check_discrimination("D4.20 Pauli", &f, dist, t);
-        let eq = pauli_channel_discrimination(T::from_f64(0.3), n, &p, &p).unwrap().to_f64();
+        let eq = pauli_channel_discrimination(T::from_f64(0.3), n, &p, &p)
+            .unwrap()
+            .to_f64();
         near("D4.20 Pauli equal", eq, 0.7, t);
         s.obs.push(f(0.3, false));
     }
     for d in [2, 3, 4] {
-        let (a, b) = (T::from_f64(s.scalar(0.0, 1.0)), T::from_f64(s.scalar(0.0, 1.0)));
+        let (a, b) = (
+            T::from_f64(s.scalar(0.0, 1.0)),
+            T::from_f64(s.scalar(0.0, 1.0)),
+        );
         let dist = depolarizing_diamond(d, a, b).unwrap().to_f64();
         let f = |w: f64, swap: bool| {
             let (x, y) = if swap { (b, a) } else { (a, b) };
-            depolarizing_discrimination(T::from_f64(w), d, x, y).unwrap().to_f64()
+            depolarizing_discrimination(T::from_f64(w), d, x, y)
+                .unwrap()
+                .to_f64()
         };
         check_discrimination("D4.20 depolarizing", &f, dist, t);
-        near("D4.20 depolarizing equal", depolarizing_discrimination(T::from_f64(0.3), d, a, a).unwrap().to_f64(), 0.7, t);
+        near(
+            "D4.20 depolarizing equal",
+            depolarizing_discrimination(T::from_f64(0.3), d, a, a)
+                .unwrap()
+                .to_f64(),
+            0.7,
+            t,
+        );
         s.obs.push(f(0.3, false));
     }
     for _ in 0..3 {
@@ -2089,10 +2362,19 @@ fn d4_20<T: Float>(s: &mut Sw) {
         let dist = qubit_ptm_diamond(&a, &b).unwrap().to_f64();
         let f = |w: f64, swap: bool| {
             let (x, y) = if swap { (&b, &a) } else { (&a, &b) };
-            qubit_ptm_discrimination(T::from_f64(w), x, y).unwrap().to_f64()
+            qubit_ptm_discrimination(T::from_f64(w), x, y)
+                .unwrap()
+                .to_f64()
         };
         check_discrimination("D4.20 PTM", &f, dist, t);
-        near("D4.20 PTM equal", qubit_ptm_discrimination(T::from_f64(0.3), &a, &a).unwrap().to_f64(), 0.7, t);
+        near(
+            "D4.20 PTM equal",
+            qubit_ptm_discrimination(T::from_f64(0.3), &a, &a)
+                .unwrap()
+                .to_f64(),
+            0.7,
+            t,
+        );
         s.obs.push(f(0.3, false));
     }
 }
@@ -2179,7 +2461,12 @@ fn d4_21_f32_f64_agree() {
         assert_eq!(a.log, b.log, "sweep {i}: inputs differ");
         assert_eq!(a.obs.len(), b.obs.len(), "sweep {i}");
         for (x, y) in a.obs.iter().zip(&b.obs) {
-            near(&format!("D4.21 sweep {i}"), *x, *y, 4.0 * tol::<f32>(y.abs()));
+            near(
+                &format!("D4.21 sweep {i}"),
+                *x,
+                *y,
+                4.0 * tol::<f32>(y.abs()),
+            );
         }
     }
 }
