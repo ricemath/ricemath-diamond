@@ -25,47 +25,14 @@ RUN_CARGO = (
 )
 
 
-def cargo_env() -> dict[str, str]:
-    """Return the environment of a cargo run: offline, with the user cargo folder on the path."""
-    env = dict(os.environ, CARGO_NET_OFFLINE="true")
+def cargo(*args: str, cwd: Path = MANIFEST.parent) -> subprocess.CompletedProcess[str]:
+    """Run cargo offline in `cwd`; the root cargo config applies, as cargo reads each parent."""
+    env = os.environ | {"CARGO_NET_OFFLINE": "true"}
     env["PATH"] = f"{Path.home() / '.cargo' / 'bin'}{os.pathsep}{env.get('PATH', '')}"
-    return env
-
-
-def cargo(command: str) -> subprocess.CompletedProcess[str]:
-    """Run `cargo build` or `cargo clippy` offline and locked in the package folder.
-
-    Cargo reads its configuration from the folder and each parent, so the root cargo config
-    applies. The argument lists are literal, so no untrusted text reaches the process.
-    """
-    env = cargo_env()
-    folder = MANIFEST.parent
-    if command == "build":
-        return subprocess.run(
-            [sys.executable, "-I", "-", "build", "--offline", "--locked", "-j", "2"],
-            input=RUN_CARGO,
-            cwd=folder,
-            env=env,
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=300,
-        )
-    assert command == "clippy", command
     return subprocess.run(
-        [
-            sys.executable,
-            "-I",
-            "-",
-            "clippy",
-            "--all-targets",
-            "--offline",
-            "--locked",
-            "-j",
-            "2",
-        ],
+        [sys.executable, "-I", "-", *args],
         input=RUN_CARGO,
-        cwd=folder,
+        cwd=cwd,
         env=env,
         capture_output=True,
         text=True,
@@ -74,28 +41,23 @@ def cargo(command: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def build() -> Path:
-    """Build the package and return the path of the shared library."""
-    result = cargo("build")
+def build_and_stage(folder: Path) -> Path:
+    """Build the package, copy the library to `folder/pyrmdiamond/` as the module; return it."""
+    result = cargo("build", "--offline", "--locked", "-j", "2")
     assert result.returncode == 0, result.stderr
+    windows = sys.platform == "win32"
     suffix = {"darwin": "dylib", "win32": "dll"}.get(sys.platform, "so")
-    stem = "_native_pyo3" if sys.platform == "win32" else "lib_native_pyo3"
-    return MANIFEST.parent / "target" / "debug" / f"{stem}.{suffix}"
-
-
-def stage(library: Path, folder: Path) -> Path:
-    """Copy the library into `folder/pyrmdiamond/` as the module file; return `folder`."""
+    stem = "_native_pyo3" if windows else "lib_native_pyo3"
     package = folder / "pyrmdiamond"
     package.mkdir(parents=True, exist_ok=True)
     (package / "__init__.py").write_text("", encoding="utf-8")
-    suffix = ".pyd" if sys.platform == "win32" else ".abi3.so"
-    shutil.copyfile(library, package / f"_native_pyo3{suffix}")
-    return folder
+    module = package / ("_native_pyo3.pyd" if windows else "_native_pyo3.abi3.so")
+    shutil.copyfile(MANIFEST.parent / "target" / "debug" / f"{stem}.{suffix}", module)
+    return module
 
 
-def load(folder: Path) -> ModuleType:
+def load(path: Path) -> ModuleType:
     """Load the staged module under its full name without importing the ctypes package."""
-    path = next((folder / "pyrmdiamond").glob("_native_pyo3*"))
     loader = importlib.machinery.ExtensionFileLoader(NAME, str(path))
     spec = importlib.util.spec_from_file_location(NAME, path, loader=loader)
     assert spec is not None
