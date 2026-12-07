@@ -615,39 +615,41 @@ mod direct {
         let k = unsafe { c::rm_diamond_dephasing_diamond_f32(2, f32::NAN, 0.75, &raw mut o, dt()) };
         assert!(pos(k, 1), "dephasing_f32 p: {k}");
     }
-    /// D5.1: the `_f32` forms of the B37 functions with no fixture row equal the core bit for bit.
+    /// Returns a C complex `f32` with real part `re`.
+    fn z32(re: f32) -> RmDiamondComplex<f32> {
+        RmDiamondComplex { re, im: 0.0 }
+    }
+    /// Returns a core complex `f32` with real part `re`.
+    fn c32(re: f32) -> Complex<f32> {
+        Complex::new(re, 0.0_f32)
+    }
+    /// Returns true when the call succeeded and `o` has the bits of `want`.
+    fn eq(k: i32, want: Result<f32, Error>, o: f32) -> bool {
+        k == 0 && want.map(f32::to_bits).ok() == Some(o.to_bits())
+    }
+    /// Returns the C and core forms of the identity-channel Choi matrix of one qubit.
+    fn choi32() -> ([RmDiamondComplex<f32>; 16], [Complex<f32>; 16]) {
+        let mut cj = [z32(0.0); 16];
+        let mut rj = [c32(0.0); 16];
+        for k in [0, 3, 12, 15] {
+            cj[k] = z32(1.0);
+            rj[k] = c32(1.0);
+        }
+        (cj, rj)
+    }
+    /// D5.1: the `_f32` state fidelity and Schatten norm equal the core bit for bit.
     #[test]
-    #[expect(
-        clippy::too_many_lines,
-        reason = "one call group per remaining B37 function"
-    )]
-    fn remaining_f32_functions_match_core() {
-        type Z = RmDiamondComplex<f32>;
-        let zz = |re: f32| Z { re, im: 0.0 };
-        let cz = |re: f32| Complex::new(re, 0.0_f32);
+    fn remaining_f32_state_functions_match_core() {
+        let mut o = 0.0_f32;
         let st = |p: f32| {
             (
-                [zz(p), zz(0.0), zz(0.0), zz(1.0 - p)],
-                [cz(p), cz(0.0), cz(0.0), cz(1.0 - p)],
+                [z32(p), z32(0.0), z32(0.0), z32(1.0 - p)],
+                [c32(p), c32(0.0), c32(0.0), c32(1.0 - p)],
             )
         };
         let (s1, r1) = st(1.0);
         let (s2, r2) = st(0.5);
-        let mut cj = [zz(0.0); 16];
-        let mut rj = [cz(0.0); 16];
-        for k in [0, 3, 12, 15] {
-            cj[k] = zz(1.0);
-            rj[k] = cz(1.0);
-        }
-        let p = [0.5_f32, 0.25, 0.125, 0.125];
-        let q = [0.25_f32; 4];
-        let ph = [0.0_f32, 0.5, 1.0];
-        let (a, b) = ([0.5_f32; 3], [0.25_f32; 3]);
-        let mut o = 0.0_f32;
-        let eq = |k: i32, want: Result<f32, Error>, o: f32| {
-            k == 0 && want.map(f32::to_bits).ok() == Some(o.to_bits())
-        };
-        // SAFETY: every pointer is valid for its stated length; `detail` is null (all blocks below).
+        // SAFETY: every pointer is valid for its stated length; `detail` is null.
         let k = unsafe {
             c::rm_diamond_state_fidelity_f32(
                 2,
@@ -671,7 +673,13 @@ mod direct {
             eq(k, ricemath_diamond::norms::schatten_norm(2, &r2, 2.0), o),
             "schatten_norm_f32"
         );
-        // SAFETY: as above.
+    }
+    /// D5.1: the `_f32` process fidelity, unitarity and Pauli transfer matrix equal the core bit for bit.
+    #[test]
+    fn remaining_f32_channel_functions_match_core() {
+        let mut o = 0.0_f32;
+        let (cj, rj) = choi32();
+        // SAFETY: every pointer is valid for its stated length; `detail` is null.
         let k = unsafe {
             c::rm_diamond_process_fidelity_f32(2, cj.as_ptr(), 16, &raw mut o, null_mut())
         };
@@ -702,7 +710,13 @@ mod direct {
             k == 0 && want.is_ok() && m.map(f32::to_bits) == wm.map(f32::to_bits),
             "pauli_transfer_matrix_f32"
         );
-        // SAFETY: as above.
+    }
+    /// D5.1: the `_f32` discrimination and copy functions equal the core bit for bit.
+    #[test]
+    fn remaining_f32_discrimination_functions_match_core() {
+        let mut o = 0.0_f32;
+        let ph = [0.0_f32, 0.5, 1.0];
+        // SAFETY: every pointer is valid for its stated length; `detail` is null.
         let k = unsafe {
             c::rm_diamond_depolarizing_discrimination_f32(
                 0.5,
@@ -754,7 +768,14 @@ mod direct {
                     == Some(n),
             "copies_f32"
         );
-        // SAFETY: as above.
+    }
+    /// D5.1: the `_f32` Weyl and Pauli channel functions equal the core bit for bit.
+    #[test]
+    fn remaining_f32_weyl_functions_match_core() {
+        let mut o = 0.0_f32;
+        let p = [0.5_f32, 0.25, 0.125, 0.125];
+        let q = [0.25_f32; 4];
+        // SAFETY: every pointer is valid for its stated length; `detail` is null.
         let k = unsafe {
             c::rm_diamond_weyl_channel_diamond_f32(
                 2,
@@ -774,7 +795,7 @@ mod direct {
             ),
             "weyl_channel_diamond_f32"
         );
-        let (mut co, mut wo) = ([zz(0.0); 16], [cz(0.0); 16]);
+        let (mut co, mut wo) = ([z32(0.0); 16], [c32(0.0); 16]);
         // SAFETY: as above.
         let k = unsafe {
             c::rm_diamond_weyl_channel_choi_f32(2, p.as_ptr(), 4, co.as_mut_ptr(), 16, null_mut())
@@ -806,7 +827,13 @@ mod direct {
             ),
             "pauli_channel_discrimination_f32"
         );
-        // SAFETY: as above.
+    }
+    /// D5.1: the `_f32` qubit PTM discrimination equals the core bit for bit and checks its prior.
+    #[test]
+    fn remaining_f32_qubit_ptm_matches_core() {
+        let mut o = 0.0_f32;
+        let (a, b) = ([0.5_f32; 3], [0.25_f32; 3]);
+        // SAFETY: every pointer is valid for its stated length; `detail` is null.
         let k = unsafe {
             c::rm_diamond_qubit_ptm_discrimination_f32(
                 0.5,
