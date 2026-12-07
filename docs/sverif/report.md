@@ -52,24 +52,24 @@ Binding inspection: C replay/smoke evidence is unchanged by this recheck. See th
 | D2.13 | SKIPPED | F1 (recheck 2): analytic examples and nonfinite/parameter edges pass (R2-2); tools/sverif/fresh_points.py has no oracle route for this function, so fresh general O/X replay is not established. |
 | D2.14 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
 | D2.15 | yes | tools/oracle/formulas.py bounds_o/bounds_s use spectral formulas; no solver iterate. |
-| D3.1 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D3.2 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D3.3 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D3.4 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D3.5 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D3.6 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D3.7 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D3.8 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D3.9 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D3.10 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D3.11 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D3.12 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D3.13 | yes | tests/sverif.rs::schatten_p_range passes finite p=1 and large p, rejects p<1/NaN/infinity; exhaustive extreme spectra remain F1. |
-| D3.14 | yes | tests/sverif.rs::copies_error_paths passes singleton/equal phases, tiny arc and zero copies. |
-| D3.15 | SKIPPED | copies_count_is_minimal passes both types at five arcs; counts beyond exact f32 integers not established (F1). |
-| D3.16 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D3.17 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D3.18 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D3.1 | yes | tests/sverif.rs::d3_01_float_positions_f32/_f64 (F1 fix R3-2): NaN and both infinities in every real and imaginary matrix part, scalar, phase, p, weight, Bloch and prior position give the named error; zero, negative, signed subnormal and largest finite values obey the formula. Overflow beyond range is graded in D3.18. |
+| D3.2 | yes | tests/sverif.rs::d3_02_dimension_endpoints_f32/_f64: d=1,16 accepted, 0/17/usize::MAX give d; Choi products 1x16, 16x1, 4x4 accepted, 4x5 and 16x16 give d_out; unitary/Weyl d=1,4 vs 0,5; Pauli n=1,4 vs 0,5; twirl/PTM/unitarity n=1,2 vs 0,3; no panic or wrap. |
+| D3.3 | yes | tests/sverif.rs::d3_03_slice_lengths_f32/_f64: length -1/+1 inputs give the input name; short values/vectors/out slices give their names; phases 0,1,16,17; empty and nonmultiple Kraus blocks. |
+| D3.4 | yes | tests/sverif.rs::d3_04_output_tails_f32/_f64: sentinel tails keep their bits for eigenvalues, eigenvectors, psd_sqrt, choi_from_kraus, choi_of_unitary, choi_output_trace, weyl_channel_choi, pauli_twirl and pauli_transfer_matrix. |
+| D3.5 | yes | tests/sverif.rs::d3_05_hermitian_threshold_f32/_f64: an upper entry off by exactly 64 eps m is accepted with bit-identical (lower-triangle) eigenvalues, 1.0625 times that is rejected; a diagonal imaginary part at the threshold is ignored, twice it is rejected. |
+| D3.6 | yes | tests/sverif.rs::d3_06_physical_tolerance_f32/_f64: a unitary deviation of exactly 2^-12 is accepted and the next float rejected (u, v, choi_of_unitary); trace-one sigma/rho at 2^-12 vs 2^-11; unit ket inside/outside; an f32-rounded rotation is accepted in both types. |
+| D3.7 | yes | tests/sverif.rs::d3_07_psd_cutoff_f32/_f64: eigenvalues -c, -c/2, 0, c are zeroed, 4c is kept as its square root, -2c gives a; diamond_lower_at sigma at -c/2 accepted, -2c gives sigma. |
+| D3.8 | yes | tests/sverif.rs::d3_08_fidelity_rules_f32/_f64: rho with a negative eigenvalue gives rho, inside the cutoff accepted; a non-PSD sigma is accepted when the sandwich is nonnegative; a negative sandwich eigenvalue beyond the cutoff gives sigma, inside is accepted. |
+| D3.9 | yes | tests/sverif.rs::d3_09_eigen_spectra_f32/_f64: zero, repeated and 1/1+eps spectra exact and ascending; rotated matrices at 2^+-100 (f64) and 2^+-60 (f32) within 64 eps with unit eigenvector rows. |
+| D3.10 | yes | tests/sverif.rs::d3_10_phase_arcs_f32/_f64: arcs 2^-20, 1e-4, pi -/+ 1e-3, wraparound 0.1/tau-0.1, three phases beyond pi and phases near 1000 against f64 2 sin(a/2) of the rounded inputs; the qubit matrix form equals the phase form at 0.3 and 1e-3. |
+| D3.11 | yes | tests/sverif.rs::d3_11_prior_endpoints_f32/_f64: all seven prior-taking functions give 1 at w=0 and w=1 and report prior first for -min, 1+eps, NaN and both infinities with later invalid inputs. |
+| D3.12 | yes | tests/sverif.rs::d3_12_weights_and_scalars_f32/_f64: unnormalized Pauli/Weyl weights accepted, entries outside [0,1] give p/q; depolarizing/dephasing distances accept finite scalars outside [0,1] and scale linearly; discrimination scalars outside [0,1] are rejected. |
+| D3.13 | yes | tests/sverif.rs::d3_13_schatten_p_f32/_f64 (and schatten_p_range): p=1 equals the trace norm, 1+eps, 1e6 and MAX accepted; 1-eps, 0, -1, NaN and both infinities give p; spectra at 2^+-100 (f64) and 2^+-60 (f32) give the finite expected value. |
+| D3.14 | yes | tests/sverif.rs::d3_14_copy_limits_f32/_f64 (and copies_error_paths): copies=0 gives copies; singleton/equal phases give NoValue; arcs straddling pi/u32::MAX give NoValue exactly when from_u32(u32::MAX) a < pi in the caller type. |
+| D3.15 | yes | tests/sverif.rs::d3_15_minimal_count_f32/_f64: arcs down to 1e-9 (f32 counts above 2^24) and pi/k up to k=2^30 satisfy from_u32(N) a >= pi and from_u32(N-1) a < pi in the caller type. |
+| D3.16 | yes | tests/sverif.rs::d3_16_bounds_extremes_f32/_f64: diamond_bounds with d_in=1 and with d_out=1, distance bounds, trace and operator norm at 1, 2^60 and 2^-60 within 64 eps. |
+| D3.17 | yes | tests/sverif.rs::d3_17_error_fields_f32/_f64: a table of public calls reaches every InvalidInput name (d, d_in, d_out, a, b, c, j, j1, j2, rho, sigma, ket, values, vectors, out, kraus, u, v, phases, prior, copies, n, p, q) in signature order; the NoValue witness is zero-arc certainty. The 64-sweep solver NoValue path has no natural public witness and is not claimed. |
+| D3.18 | yes | tests/sverif.rs::d3_18_range_against_f64_f32/_f64: trace_norm at 2^-160 to 2^160 equals the f64 value within 64 eps where it is in the caller-type range, and is never NaN or a wrong finite value outside it; phases that collapse in f32 equal f64 on the same rounded input (representation loss, not instability). |
 | D4.1 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
 | D4.2 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
 | D4.3 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |

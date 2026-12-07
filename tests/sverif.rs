@@ -1157,7 +1157,10 @@ fn d3_01_float_positions<T: Float>() {
     let sub = T::MIN_POSITIVE * tf::<T>(0.25);
     assert!(sub > z && sub < T::MIN_POSITIVE);
     // Zero, negative, signed subnormal and largest finite diagonal entries.
-    assert_eq!(trace_norm(2, &diag::<T>(&[0.0, 0.0])).unwrap().to_f64(), 0.0);
+    assert_eq!(
+        trace_norm(2, &diag::<T>(&[0.0, 0.0])).unwrap().to_f64(),
+        0.0
+    );
     assert!(rel(trace_norm(2, &diag::<T>(&[-1.0, 0.5])).unwrap(), 1.5) <= 8.0);
     let s = trace_norm(2, &diag_t(&[sub, -sub])).unwrap();
     assert!(s > z && rel(s, 2.0 * sub.to_f64()) <= 8.0, "subnormal: {s}");
@@ -1168,7 +1171,11 @@ fn d3_01_float_positions<T: Float>() {
     // Scalars: zero, negative, subnormal, largest finite.
     assert_eq!(depolarizing_diamond(2, z, z).unwrap().to_f64(), 0.0);
     for p in [-T::ONE, sub, -sub, T::MAX] {
-        assert_eq!(depolarizing_diamond(2, p, p).unwrap().to_f64(), 0.0, "p={p}");
+        assert_eq!(
+            depolarizing_diamond(2, p, p).unwrap().to_f64(),
+            0.0,
+            "p={p}"
+        );
     }
     // Phases: a negative phase equals the shifted arc, a subnormal arc gives distance = arc.
     let neg = unitary_diamond_from_phases(&[-T::ONE, z]).unwrap();
@@ -1480,7 +1487,12 @@ fn d3_07_psd_cutoff<T: Float>() {
     let jw = diag::<T>(&[1.0, -1.0]);
     assert!(diamond_lower_at(2, 1, &jw, &diag_t(&[T::ONE, -cut * T::HALF])).is_ok());
     assert_eq!(
-        name(diamond_lower_at(2, 1, &jw, &diag_t(&[T::ONE, -cut * T::TWO]))),
+        name(diamond_lower_at(
+            2,
+            1,
+            &jw,
+            &diag_t(&[T::ONE, -cut * T::TWO])
+        )),
         "sigma"
     );
 }
@@ -1639,28 +1651,55 @@ both!(
 fn d3_12_weights_and_scalars<T: Float>() {
     let z = T::ZERO;
     let one = T::ONE;
-    assert!(pauli_channel_diamond(1, &[one, z, z, z], &[T::HALF, z, z, z])
-        .unwrap()
-        .is_finite());
-    assert!(pauli_channel_diamond(1, &[one; 4], &[z; 4]).unwrap().is_finite());
-    assert!(weyl_channel_diamond(2, &[one; 4], &[z; 4]).unwrap().is_finite());
+    assert!(
+        pauli_channel_diamond(1, &[one, z, z, z], &[T::HALF, z, z, z])
+            .unwrap()
+            .is_finite()
+    );
+    assert!(
+        pauli_channel_diamond(1, &[one; 4], &[z; 4])
+            .unwrap()
+            .is_finite()
+    );
+    assert!(
+        weyl_channel_diamond(2, &[one; 4], &[z; 4])
+            .unwrap()
+            .is_finite()
+    );
     for bad in [-T::MIN_POSITIVE, one + T::EPSILON] {
-        assert_eq!(name(pauli_channel_diamond(1, &[bad, z, z, z], &[z; 4])), "p");
-        assert_eq!(name(pauli_channel_diamond(1, &[z; 4], &[z, z, z, bad])), "q");
+        assert_eq!(
+            name(pauli_channel_diamond(1, &[bad, z, z, z], &[z; 4])),
+            "p"
+        );
+        assert_eq!(
+            name(pauli_channel_diamond(1, &[z; 4], &[z, z, z, bad])),
+            "q"
+        );
         assert_eq!(name(weyl_channel_diamond(2, &[bad, z, z, z], &[z; 4])), "p");
         assert_eq!(name(depolarizing_discrimination(T::HALF, 2, bad, z)), "p");
         assert_eq!(name(depolarizing_discrimination(T::HALF, 2, z, bad)), "q");
         assert_eq!(
-            name(pauli_channel_discrimination(T::HALF, 1, &[bad, z, z, z], &[z; 4])),
+            name(pauli_channel_discrimination(
+                T::HALF,
+                1,
+                &[bad, z, z, z],
+                &[z; 4]
+            )),
             "p"
         );
     }
     let unit = depolarizing_diamond(2, tf::<T>(0.25), T::HALF).unwrap();
     let wide = depolarizing_diamond(2, T::TWO, -one).unwrap();
-    assert!(rel(wide, 12.0 * unit.to_f64()) <= 64.0, "{wide} vs 12*{unit}");
+    assert!(
+        rel(wide, 12.0 * unit.to_f64()) <= 64.0,
+        "{wide} vs 12*{unit}"
+    );
     let unit = dephasing_diamond(2, tf::<T>(0.25), T::HALF).unwrap();
     let wide = dephasing_diamond(2, -tf::<T>(3.0), tf::<T>(5.0)).unwrap();
-    assert!(rel(wide, 32.0 * unit.to_f64()) <= 64.0, "{wide} vs 32*{unit}");
+    assert!(
+        rel(wide, 32.0 * unit.to_f64()) <= 64.0,
+        "{wide} vs 32*{unit}"
+    );
 }
 both!(
     d3_12_weights_and_scalars,
@@ -1706,7 +1745,11 @@ fn d3_14_copy_limits<T: Float>() {
         "copies"
     );
     assert_eq!(
-        name(unitary_discrimination_copies_from_phases(h, &[z, T::ONE], 0)),
+        name(unitary_discrimination_copies_from_phases(
+            h,
+            &[z, T::ONE],
+            0
+        )),
         "copies"
     );
     let pi = tf::<T>(core::f64::consts::PI);
@@ -1728,7 +1771,11 @@ fn d3_14_copy_limits<T: Float>() {
         "NoValue"
     );
 }
-both!(d3_14_copy_limits, d3_14_copy_limits_f32, d3_14_copy_limits_f64);
+both!(
+    d3_14_copy_limits,
+    d3_14_copy_limits_f32,
+    d3_14_copy_limits_f64
+);
 
 /// D3.15: the count is the least N with from_u32(N) a >= pi in T, also for f32 counts above 2^24.
 fn d3_15_minimal_count<T: Float>() {
@@ -1741,7 +1788,17 @@ fn d3_15_minimal_count<T: Float>() {
             "{what}: {n} not minimal"
         );
     };
-    for arc in [3.1, 1.0, 0.3, 1e-3, 2.0_f64.powi(-20), 1e-7, 1e-8, 3e-9, 1e-9] {
+    for arc in [
+        3.1,
+        1.0,
+        0.3,
+        1e-3,
+        2.0_f64.powi(-20),
+        1e-7,
+        1e-8,
+        3e-9,
+        1e-9,
+    ] {
         minimal(tf::<T>(arc), &format!("arc {arc}"));
     }
     // Arcs pi / k: the product reaches pi exactly or by rounding near N = k.
@@ -1808,7 +1865,10 @@ fn d3_17_error_fields<T: Float>() {
         ("rho", name(helstrom_success(2, T::HALF, &bad2, &bad2))),
         ("sigma", name(helstrom_success(2, T::HALF, &pure, &bad2))),
         ("values", name(hermitian_eigenvalues(2, &id, &mut r[..1]))),
-        ("vectors", name(hermitian_eigen(2, &id, &mut r[..2], &mut o[..1]))),
+        (
+            "vectors",
+            name(hermitian_eigen(2, &id, &mut r[..2], &mut o[..1])),
+        ),
         ("out", name(psd_sqrt(2, &id, &mut o[..1]))),
         ("kraus", name(choi_from_kraus::<T>(2, 2, &[], &mut []))),
         ("u", name(unitary_diamond_qubit(&bad2, &bad2))),
@@ -1825,10 +1885,7 @@ fn d3_17_error_fields<T: Float>() {
         ("d", name(depolarizing_diamond(0, n, n))),
         ("d", name(average_gate_fidelity::<T>(0, &[]))),
         ("j", name(average_gate_fidelity(1, &bad2[..1]))),
-        (
-            "NoValue",
-            name(copies_for_perfect_discrimination(&[z, z])),
-        ),
+        ("NoValue", name(copies_for_perfect_discrimination(&[z, z]))),
     ];
     for (want, got) in &table {
         assert_eq!(want, got);
@@ -1847,9 +1904,8 @@ fn d3_18_range_against_f64<T: Float>() {
         let s = 2.0_f64.powi(e);
         let want = trace_norm(2, &diag::<f64>(&[3.0 * s, -s])).unwrap();
         let at = diag::<T>(&[3.0 * s, -s]);
-        let in_range = at[0].re.is_finite()
-            && tf::<T>(want).is_finite()
-            && tf::<T>(s) >= T::MIN_POSITIVE;
+        let in_range =
+            at[0].re.is_finite() && tf::<T>(want).is_finite() && tf::<T>(s) >= T::MIN_POSITIVE;
         match trace_norm(2, &at) {
             Ok(v) if in_range => assert!(rel(v, want) <= 64.0, "2^{e}: {v} vs {want}"),
             Ok(v) => assert!(
