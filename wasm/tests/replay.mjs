@@ -107,6 +107,8 @@ for (const type of ['f64', 'f32']) {
     ['depolarizing_diamond', [2, 0, NaN], 769, 'q', 'invalid_input'],
     ['copies_for_perfect_discrimination', [0, 0], 2, '', 'no_value'],
     ['not_a_function', [], 100, '', 'bad_call'],
+    ['trace_norm', [], 100, '', 'bad_call'],
+    ['depolarizing_diamond', [2, 0, 0, 1], 100, '', 'bad_call'],
   ]) {
     assert.throws(() => precision.call(name, args), (error) => {
       assert.ok(error instanceof DiamondError);

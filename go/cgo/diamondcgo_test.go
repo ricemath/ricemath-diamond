@@ -76,6 +76,8 @@ func complexes(a []float64) []diamond.Complex[float64] {
 func cut(a []float64, n int) (head, tail []float64) { n = min(n, len(a)); return a[:n], a[n:] }
 func flatten(v reflect.Value) []float64 {
 	switch {
+	case v.Kind() == reflect.Uint32:
+		return []float64{float64(v.Uint())}
 	case v.Kind() == reflect.Float32 || v.Kind() == reflect.Float64:
 		return []float64{v.Float()}
 	case v.Kind() == reflect.Struct:
@@ -543,7 +545,7 @@ func replayNumbers(t *testing.T, text string) []float64 {
 // C boundary, then validation follows argument order and empty slices are nonnull.
 func TestBoundaryErrorOrder(t *testing.T) {
 	for _, fs := range []functions{covered["pauli_channel_diamond"]} {
-		for _, f := range []any{fs.c64, fs.c32} {
+		for _, f := range []any{fs.go64, fs.go32, fs.c64, fs.c32} {
 			for _, tc := range []struct {
 				n    int
 				p, q []float64
@@ -586,14 +588,14 @@ func TestStatusClasses(t *testing.T) {
 		}
 		if tc.code&255 <= 2 {
 			if tc.code == 0 && err != nil {
-                t.Fatal(err)
-            }
-            if tc.code == 513 {
-                var input *diamond.InvalidInputError
-                if !errors.As(err, &input) || input.Name != "p" {
-                    t.Fatalf("status %d: got %v", tc.code, err)
-                }
-            }
+				t.Fatal(err)
+			}
+			if tc.code == 513 {
+				var input *diamond.InvalidInputError
+				if !errors.As(err, &input) || input.Name != "p" {
+					t.Fatalf("status %d: got %v", tc.code, err)
+				}
+			}
 			if tc.code == 513 && !errors.Is(err, diamond.ErrInvalidInput) {
 				t.Fatal("InvalidInput sentinel lost")
 			}
@@ -602,6 +604,50 @@ func TestStatusClasses(t *testing.T) {
 			}
 		} else if err == nil || !strings.Contains(err.Error(), fmt.Sprintf("status %d (%s)", tc.code, tc.want)) {
 			t.Fatalf("status %d: got %v, want %s", tc.code, err, tc.want)
+		}
+	}
+}
+
+// Given the pure Go B37 surface, when both generic instantiations compile, then
+// every numerical declaration has replay evidence in the module's existing tests.
+func TestPureFunctionInventory(t *testing.T) {
+	later := map[string][2]any{
+		"schatten_norm":                             {diamond.SchattenNorm[float64], diamond.SchattenNorm[float32]},
+		"state_fidelity":                            {diamond.StateFidelity[float64], diamond.StateFidelity[float32]},
+		"weyl_channel_diamond":                      {diamond.WeylChannelDiamond[float64], diamond.WeylChannelDiamond[float32]},
+		"dephasing_diamond":                         {diamond.DephasingDiamond[float64], diamond.DephasingDiamond[float32]},
+		"weyl_channel_choi":                         {diamond.WeylChannelChoi[float64], diamond.WeylChannelChoi[float32]},
+		"pauli_transfer_matrix":                     {diamond.PauliTransferMatrix[float64], diamond.PauliTransferMatrix[float32]},
+		"process_fidelity":                          {diamond.ProcessFidelity[float64], diamond.ProcessFidelity[float32]},
+		"unitarity":                                 {diamond.Unitarity[float64], diamond.Unitarity[float32]},
+		"unitary_diamond_copies_from_phases":        {diamond.UnitaryDiamondCopiesFromPhases[float64], diamond.UnitaryDiamondCopiesFromPhases[float32]},
+		"unitary_discrimination_copies_from_phases": {diamond.UnitaryDiscriminationCopiesFromPhases[float64], diamond.UnitaryDiscriminationCopiesFromPhases[float32]},
+		"copies_for_perfect_discrimination":         {diamond.CopiesForPerfectDiscrimination[float64], diamond.CopiesForPerfectDiscrimination[float32]},
+		"pauli_channel_discrimination":              {diamond.PauliChannelDiscrimination[float64], diamond.PauliChannelDiscrimination[float32]},
+		"depolarizing_discrimination":               {diamond.DepolarizingDiscrimination[float64], diamond.DepolarizingDiscrimination[float32]},
+		"qubit_ptm_discrimination":                  {diamond.QubitPtmDiscrimination[float64], diamond.QubitPtmDiscrimination[float32]},
+	}
+	for name, fs := range covered {
+		later[name] = [2]any{fs.go64, fs.go32}
+	}
+	if len(later) != 37 || diamond.MaxDim != 16 || diamond.Version == "" {
+		t.Fatal("B37 inventory or constants changed")
+	}
+	for name, pair := range later {
+		for _, f := range pair {
+			if reflect.TypeOf(f).Kind() != reflect.Func {
+				t.Error("missing generic function", name)
+			}
+		}
+	}
+	// Public NoValue is deterministic here, unlike forcing Jacobi nonconvergence.
+	for _, f := range later["copies_for_perfect_discrimination"] {
+		fn := reflect.ValueOf(f)
+		out := fn.Call([]reflect.Value{convert(reflect.ValueOf([]float64{0, 0}), fn.Type().In(0))})
+		err, ok := out[1].Interface().(error)
+		var noValue *diamond.NoValueError
+		if !ok || !errors.As(err, &noValue) || !errors.Is(err, diamond.ErrNoValue) || noValue.Reason != "no perfect discrimination within u32 copies" {
+			t.Fatalf("NoValue class/reason lost: %v", out[1])
 		}
 	}
 }
