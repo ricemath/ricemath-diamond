@@ -70,4 +70,5 @@ export interface Diamond {
   readonly f64: Precision;
   readonly f32: Precision;
 }
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Diamond>;
+/** With no argument, loads the module `ricemath_diamond_wasm.wasm` packaged next to diamond.js. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Diamond>;
