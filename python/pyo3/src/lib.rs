@@ -3,6 +3,9 @@
 //! Part (a): the error classes. The module runs the source of `python/pyrmdiamond/_errors.py`,
 //! so its classes have the same names, bases, fields and status numbers as the ctypes layer, and
 //! a core [`Error`] raises the class that the ctypes layer raises for the same C status.
+//! Part (b): the public functions, in the module `functions`.
+
+mod functions;
 
 use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
@@ -12,6 +15,8 @@ use ricemath_diamond::Error;
 
 /// The source of the error classes of the ctypes layer.
 const ERRORS_PY: &str = include_str!("../../pyrmdiamond/_errors.py");
+/// The source of the class `DiamondBounds` of the ctypes layer.
+const BOUNDS_PY: &str = include_str!("../../pyrmdiamond/_bounds.py");
 /// The first status that holds a parameter position (`_FIRST_POSITION` of the ctypes layer).
 const FIRST_POSITION: i64 = 256;
 /// The status kind of [`Error::InvalidInput`].
@@ -88,6 +93,13 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
         .getattr("compile")?
         .call1((ERRORS_PY, "pyrmdiamond/_errors.py", "exec"))?;
     builtins.getattr("exec")?.call1((code, m.dict()))?;
+    let code = builtins
+        .getattr("compile")?
+        .call1((BOUNDS_PY, "pyrmdiamond/_bounds.py", "exec"))?;
+    builtins.getattr("exec")?.call1((code, m.dict()))?;
+    let _ = functions::BOUNDS.set(m.py(), m.getattr("DiamondBounds")?.unbind());
+    m.add("__version__", ricemath_diamond::VERSION)?;
+    functions::add_all(m)?;
     // A second init (a subinterpreter or a reload) keeps the first function.
     let _ = CHECK.set(m.py(), m.getattr("check")?.unbind());
     m.add_function(wrap_pyfunction!(raise, m)?)?;
