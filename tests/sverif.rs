@@ -390,7 +390,7 @@ fn arg_key(function: &str, ints: &str, a: &[f64], f32_rounding: bool) -> String 
         .iter()
         .map(|x| {
             if f32_rounding {
-                u64::from((*x as f32).to_bits())
+                <f32 as Float>::from_f64(*x).to_f64().to_bits()
             } else {
                 x.to_bits()
             }
@@ -401,7 +401,7 @@ fn arg_key(function: &str, ints: &str, a: &[f64], f32_rounding: bool) -> String 
 
 #[test]
 fn fresh_inputs_do_not_repeat_fixtures_or_data() {
-    let mut known: std::collections::HashSet<String> = Default::default();
+    let mut known: std::collections::HashSet<String> = std::collections::HashSet::default();
     let mut add = |f: &str, i: &str, a: Vec<f64>| {
         known.insert(arg_key(f, i, &a, false));
         known.insert(arg_key(f, i, &a, true));
@@ -445,11 +445,11 @@ fn reconstruction_residual(d: usize, a: &[f64], w: &[f64], v: &[f64]) -> f64 {
     for r in 0..d {
         for c in 0..d {
             let (mut sr, mut si, mut gr, mut gi) = (0.0, 0.0, 0.0, 0.0);
-            for k in 0..d {
+            for (k, wk) in w.iter().enumerate() {
                 let (xr, xi) = z(v, r, k);
                 let (yr, yi) = z(v, c, k);
-                sr += w[k] * (xr * yr + xi * yi);
-                si += w[k] * (xi * yr - xr * yi);
+                sr += wk * (xr * yr + xi * yi);
+                si += wk * (xi * yr - xr * yi);
                 let (pr, pi) = z(v, k, r);
                 let (qr, qi) = z(v, k, c);
                 gr += pr * qr + pi * qi;
@@ -482,7 +482,7 @@ fn eigenvectors_reconstruct<T: Float>() {
         let v: Vec<f64> = flat(&v).iter().map(|x| x.to_f64()).collect();
         let a64: Vec<f64> = at.iter().map(|x| x.to_f64()).collect();
         let scale = a64.iter().fold(1.0_f64, |m, x| m.max(x.abs()));
-        let bound = 32.0 * common::eps::<T>() * d as f64 * scale;
+        let bound = 32.0 * common::eps::<T>() * f64::from(u32::try_from(d).unwrap()) * scale;
         let good = reconstruction_residual(d, &a64, &w, &v);
         assert!(
             within(good, bound),
