@@ -86,7 +86,7 @@ static void result_is(const XLOPER12 *v, const double *expected, size_t n) {
 #define TEST_unitary(c) Two f = NULL; memcpy((void *)&f, (const void *)&proc, sizeof(f)); check(rm_diamond_##c(2, a, 4, output, 16, NULL) == 0); VERIFY_COMPLEX(16) result_is(f(2, &input), expected, 32); check(f(0, &input)->val.err == xlerrNum)
 #define TEST_eigen(c) Two f = NULL; memcpy((void *)&f, (const void *)&proc, sizeof(f)); check(rm_diamond_##c(2, a, 4, expected, 2, NULL) == 0); result_is(f(2, &input), expected, 2); check(f(0, &input)->val.err == xlerrNum); reject_coerce = 1; check(f(2, &input)->val.err == xlerrValue); reject_coerce = 0; check(f(1.5, &input)->val.err == xlerrNum); input.val.array.columns = 3; check(f(2, &input)->val.err == xlerrNum); input.val.array.columns = 4; cells[0].xltype = xltypeStr; check(f(2, &input)->val.err == xlerrValue); input.val.array.rows = 1048576; check(f(2, &input)->val.err == xlerrNum)
 
-#define NONE(c) (void)proc
+#define NONE(c) (void)expected; (void)input; (void)a
 #define TEST_R NONE
 #define TEST_RR NONE
 #define TEST_CC NONE
@@ -135,7 +135,7 @@ static void coverage(void) {
         if (!found) { ++failures; (void)fprintf(stderr, "coverage: C export rm_diamond_%s has no UDF row\n", name); }
     }
     (void)fclose(f);
-    (void)printf("XLL coverage: %zu C exports in scope, %d UDF rows\n", exports, (int)UDF_COUNT);
+    (void)printf("XLL coverage: %lu C exports in scope, %d UDF rows\n", (unsigned long)exports, (int)UDF_COUNT);
 }
 int main(int argc, char **argv) {
     check(rm_diamond_error_kind(0) == 0);
