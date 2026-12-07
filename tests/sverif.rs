@@ -1810,7 +1810,7 @@ fn d3_17_error_fields<T: Float>() {
         ("values", name(hermitian_eigenvalues(2, &id, &mut r[..1]))),
         ("vectors", name(hermitian_eigen(2, &id, &mut r[..2], &mut o[..1]))),
         ("out", name(psd_sqrt(2, &id, &mut o[..1]))),
-        ("kraus", name(choi_from_kraus(2, 2, &[], &mut []))),
+        ("kraus", name(choi_from_kraus::<T>(2, 2, &[], &mut []))),
         ("u", name(unitary_diamond_qubit(&bad2, &bad2))),
         ("v", name(unitary_diamond_qubit(&id, &bad2))),
         ("phases", name(unitary_diamond_from_phases::<T>(&[]))),
