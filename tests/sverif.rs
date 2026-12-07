@@ -10,9 +10,11 @@ use ricemath_diamond::bounds::{diamond_bounds, diamond_distance_bounds};
 use ricemath_diamond::choi::{choi_from_kraus, choi_of_unitary, choi_output_trace};
 use ricemath_diamond::discrim::*;
 use ricemath_diamond::eigen::{hermitian_eigen, hermitian_eigenvalues, psd_sqrt};
-use ricemath_diamond::norms::{helstrom_success, operator_norm, schatten_norm, trace_norm};
+use ricemath_diamond::norms::{helstrom_success, operator_norm, schatten_norm, state_fidelity, trace_norm};
 use ricemath_diamond::pauli::*;
-use ricemath_diamond::twirl::{average_gate_fidelity, pauli_twirl};
+use ricemath_diamond::twirl::{
+    average_gate_fidelity, pauli_transfer_matrix, pauli_twirl, process_fidelity, unitarity,
+};
 use ricemath_diamond::unitary::{unitary_diamond_from_phases, unitary_diamond_qubit};
 use ricemath_diamond::witness::{diamond_lower_at, diamond_lower_product};
 use ricemath_diamond::{Complex, Error, Float};
@@ -88,6 +90,47 @@ fn call<T: Float>(function: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error>
             pauli_twirl(i[0], &cm(a), &mut o).map(|()| o)
         }
         "average_gate_fidelity" => average_gate_fidelity(i[0], &cm(a)).map(|v| vec![v]),
+        "schatten_norm" => schatten_norm(i[0], &cm(&a[1..]), a[0]).map(|v| vec![v]),
+        "state_fidelity" => {
+            let n = 2 * i[0] * i[0];
+            state_fidelity(i[0], &cm(&a[..n]), &cm(&a[n..])).map(|v| vec![v])
+        }
+        "unitary_diamond_copies_from_phases" => {
+            unitary_diamond_copies_from_phases(a, u32::try_from(i[0]).unwrap()).map(|v| vec![v])
+        }
+        "unitary_discrimination_copies_from_phases" => {
+            unitary_discrimination_copies_from_phases(a[0], &a[1..], u32::try_from(i[0]).unwrap())
+                .map(|v| vec![v])
+        }
+        "copies_for_perfect_discrimination" => {
+            copies_for_perfect_discrimination(a).map(|v| vec![T::from_u32(v)])
+        }
+        "pauli_channel_discrimination" => {
+            let n = (a.len() - 1) / 2;
+            pauli_channel_discrimination(a[0], i[0], &a[1..=n], &a[n + 1..])
+                .map(|v| vec![v])
+        }
+        "depolarizing_discrimination" => {
+            depolarizing_discrimination(a[0], i[0], a[1], a[2]).map(|v| vec![v])
+        }
+        "qubit_ptm_discrimination" => {
+            qubit_ptm_discrimination(a[0], &a[1..4], &a[4..]).map(|v| vec![v])
+        }
+        "pauli_transfer_matrix" => {
+            let mut o = vec![T::ZERO; 16usize.pow(u32::try_from(i[0]).unwrap())];
+            pauli_transfer_matrix(i[0], &cm(a), &mut o).map(|()| o)
+        }
+        "process_fidelity" => process_fidelity(i[0], &cm(a)).map(|v| vec![v]),
+        "unitarity" => unitarity(i[0], &cm(a)).map(|v| vec![v]),
+        "weyl_channel_diamond" => {
+            weyl_channel_diamond(i[0], &a[..a.len() / 2], &a[a.len() / 2..])
+                .map(|v| vec![v])
+        }
+        "dephasing_diamond" => dephasing_diamond(i[0], a[0], a[1]).map(|v| vec![v]),
+        "weyl_channel_choi" => {
+            let mut o = z(i[0].pow(4));
+            weyl_channel_choi(i[0], a, &mut o).map(|()| flat(&o))
+        }
         other => panic!("no dispatch for {other}"),
     }
 }
@@ -364,7 +407,7 @@ fn fresh_rows() -> Vec<(String, String, Vec<f64>)> {
 }
 
 #[test]
-fn fresh_points_cover_every_public_function() {
+fn fresh_points_cover_b23_functions() {
     let rows = fresh_rows();
     let src = include_str!("sverif.rs");
     for f in [
@@ -538,3 +581,94 @@ fn eigenvectors_reconstruct_f64() {
 fn eigenvectors_reconstruct_f32() {
     eigenvectors_reconstruct::<f32>();
 }
+
+/// Analytic constructions, not reference fixtures: identity channels and normalized scalars.
+fn example_cases() -> Vec<(&'static str, Vec<usize>, Vec<f64>, Vec<f64>)> {
+    let mut cases = Vec::new();
+    let one = vec![1.0, 0.0];
+    let pair = [one.clone(), one.clone()].concat();
+    let mut add = |f, i: &[usize], a: Vec<f64>, o: Vec<f64>| {
+        cases.push((f, i.to_vec(), a, o));
+    };
+    for f in ["hermitian_eigenvalues", "hermitian_eigen", "trace_norm", "operator_norm"] {
+        add(f, &[1], one.clone(), vec![1.0]);
+    }
+    for f in ["psd_sqrt", "choi_of_unitary"] {
+        add(f, &[1], one.clone(), one.clone());
+    }
+    for f in ["choi_from_kraus", "choi_output_trace"] {
+        add(f, &[1, 1], one.clone(), one.clone());
+    }
+    add("diamond_bounds", &[1, 1], one.clone(), vec![1.0, 1.0]);
+    add("diamond_distance_bounds", &[1, 1], pair.clone(), vec![0.0, 0.0]);
+    for f in ["diamond_lower_at", "diamond_lower_product"] {
+        add(f, &[1, 1], pair.clone(), vec![1.0]);
+    }
+    add("helstrom_success", &[1], [vec![0.5], pair.clone()].concat(), vec![0.5]);
+    add("state_fidelity", &[1], pair, vec![1.0]);
+    add("schatten_norm", &[1], [vec![2.0], one.clone()].concat(), vec![1.0]);
+    add("pauli_diagonal_diamond", &[1], vec![1.0, 0.0, 0.0, 0.0], vec![1.0]);
+    let weights = vec![0.25; 8];
+    add("pauli_channel_diamond", &[1], weights.clone(), vec![0.0]);
+    add("pauli_channel_discrimination", &[1], [vec![0.5], weights].concat(), vec![0.5]);
+    add("qubit_ptm_diamond", &[], vec![1.0; 6], vec![0.0]);
+    add("qubit_ptm_discrimination", &[], [vec![0.5], vec![1.0; 6]].concat(), vec![0.5]);
+    for f in ["depolarizing_diamond", "dephasing_diamond"] {
+        add(f, &[1], vec![0.0, 1.0], vec![0.0]);
+    }
+    add("depolarizing_discrimination", &[1], vec![0.5, 0.0, 1.0], vec![0.5]);
+    add("weyl_channel_diamond", &[1], vec![1.0, 1.0], vec![0.0]);
+    add("weyl_channel_choi", &[1], vec![1.0], one.clone());
+    for f in ["average_gate_fidelity", "process_fidelity"] {
+        add(f, &[1], one.clone(), vec![1.0]);
+    }
+    add("unitary_diamond_from_phases", &[], vec![0.0], vec![0.0]);
+    add("unitary_discrimination_from_phases", &[], vec![0.5, 0.0], vec![0.5]);
+    let u = vec![1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0];
+    let uu = [u.clone(), u].concat();
+    add("unitary_diamond_qubit", &[], uu.clone(), vec![0.0]);
+    add("unitary_discrimination_qubit", &[], [vec![0.5], uu].concat(), vec![0.5]);
+    add("unitary_diamond_copies_from_phases", &[1], vec![0.0], vec![0.0]);
+    add("unitary_discrimination_copies_from_phases", &[1], vec![0.5, 0.0], vec![0.5]);
+    // Antipodal phases have a convex hull containing the origin: one copy is sufficient.
+    add("copies_for_perfect_discrimination", &[], vec![0.0, core::f64::consts::PI], vec![1.0]);
+    // Completely depolarizing qubit channel: J = I/2, R = diag(1,0,0,0).
+    let mut j = vec![0.0; 32];
+    for k in 0..4 { j[2 * (4 * k + k)] = 0.5; }
+    add("pauli_twirl", &[1], j.clone(), vec![0.25; 4]);
+    let mut r = vec![0.0; 16];
+    r[0] = 1.0;
+    add("pauli_transfer_matrix", &[1], j.clone(), r);
+    add("unitarity", &[1], j, vec![0.0]);
+    cases
+}
+
+fn examples_and_nonfinite_edges<T: Float>() {
+    let cases = example_cases();
+    assert_eq!(cases.len(), 37);
+    let unique: std::collections::HashSet<_> = cases.iter().map(|r| r.0).collect();
+    assert_eq!(unique.len(), 37);
+    for (f, i, a, expected) in cases {
+        let mut a: Vec<T> = a.into_iter().map(T::from_f64).collect();
+        let y = call(f, &i, &a).unwrap();
+        assert_eq!(y.len(), expected.len(), "{f}: output length");
+        for (v, o) in y.iter().zip(expected) {
+            assert!(within((v.to_f64() - o).abs(), 32.0 * common::eps::<T>()), "{f}: {v} != {o}");
+        }
+        // Probe every coordinate, including imaginary/upper entries, rather than one NaN per API.
+        for k in 0..a.len() {
+            let saved = a[k];
+            for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
+                a[k] = bad;
+                assert!(matches!(call(f, &i, &a), Err(Error::InvalidInput { .. })), "{f}: coordinate {k} accepted {bad}");
+            }
+            a[k] = saved;
+        }
+    }
+}
+
+#[test]
+fn examples_and_nonfinite_edges_f32() { examples_and_nonfinite_edges::<f32>(); }
+
+#[test]
+fn examples_and_nonfinite_edges_f64() { examples_and_nonfinite_edges::<f64>(); }
