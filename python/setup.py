@@ -71,7 +71,7 @@ class BinaryDistribution(Distribution):
     """A distribution with a native part, so that no `-any` wheel is made."""
 
     def has_ext_modules(self) -> bool:
-        """The C library is a native part."""
+        """Report a native part: the C library."""
         return True
 
 
