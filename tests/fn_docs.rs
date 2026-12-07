@@ -101,7 +101,11 @@ fn spec_files() -> Vec<String> {
     let mut v: Vec<String> = std::fs::read_dir(format!("{}/spec", env!("CARGO_MANIFEST_DIR")))
         .expect("spec dir")
         .map(|e| e.expect("entry").file_name().to_string_lossy().into_owned())
-        .filter(|n| n.ends_with(".yaml"))
+        .filter(|n| {
+            std::path::Path::new(n)
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("yaml"))
+        })
         .collect();
     v.sort();
     v
