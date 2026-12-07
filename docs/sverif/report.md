@@ -124,7 +124,6 @@ F2 closed, F3 closed (evidence in the table). F1 stays open: wasm, Go and Python
 
 SVERIF: B 2026-12-06 b3f671c
 
-<<<<<<< HEAD
 ## Binding replay and error evidence (R2-1)
 
 Given each declared numerical binding function, when the replay runs in both precisions, then wasm and Python match native core bits for all B37; Go cgo matches native bits for every declared B23 function. The transcript is produced by the existing `fixture_results` example from generated fixture/data inputs, never hand-entered results. Coverage requires successful rows, so an error-only row cannot satisfy value coverage. `TestCgoFunctionInventory` checks cgo declarations against the replay table. Python checks its public exports against its replay layouts; wasm checks all named members as well as numbered `call`. Pure Go is an independent standard-library implementation: its existing per-module tests use oracle bounds rather than universal Rust bit equality.
@@ -184,7 +183,7 @@ Given each error kind, when boundary/error tests run, then the class and argumen
 Focused evidence: Python replay/part2, 97 passed (1.19 s); full Python gate suite, 100 passed (2.37 s); wasm, 1,092 native rows with equal bits; five focused Go replay/inventory/error tests passed (0.092 s), and golangci-lint reported zero issues. Go native replay checks all B23 pairs, including every eigenvector component. All added test cases complete well below one minute; no ignored tests or implementation changes were added.
 
 Final gate evidence: `XDG_CACHE_HOME=/tmp/diamond-binding-cache GOLANGCI_LINT_CACHE=/tmp/diamond-binding-golangci nice -n 10 tools/gate.sh` exited 0 and its final line was `GATE GREEN`. Cache environment variables only redirect writable tool caches. Go race suites passed (pure 2.403 s, cgo 2.351 s); wasm replay matched 1,092 rows. The existing MATLAB optional checks printed `have: command not found` and were not executed; this task does not claim MATLAB validation.
-=======
+
 ## Core edge and example inventory (R2-2)
 
 Given a fresh row, when `tests/sverif.rs::fresh_points_f32/f64` replays it, then k is the smallest power of two at least max(32, 8 times its own mirror error in eps*scale units). The generator uses `tools/oracle/mirror.py`, independently of Rust and fixture maxima; both errors are retained so replay checks the derivation. mpmath 1.4.1 at 60 digits and numpy 2.5.5 generated 88 rows. Original fixture files and oracle sources are unchanged; no reference value was typed. Route X is compared to O before replay.
@@ -279,4 +278,3 @@ D2.1/2/4/5/7/8/11/12/14 have fresh O/X replay with per-case k. D2.3/6/9/10/13 ha
 | `unitary::unitary_diamond_qubit` | CHECKED: rustdoc; examples_and_nonfinite_edges_f32/f64 | CHECKED: Usage/Errors/Examples sections; explicit units and input representation in src/unitary.rs | CHECKED: all-coordinate nonfinite probes; dimension/empty/prior boundary probes in invalid_dimensions_and_parameters_f32/f64 |
 | `witness::diamond_lower_at` | CHECKED: rustdoc; examples_and_nonfinite_edges_f32/f64 | CHECKED: Usage/Errors/Examples sections; explicit units and input representation in src/witness.rs | CHECKED: all-coordinate nonfinite probes; dimension/empty/prior boundary probes in invalid_dimensions_and_parameters_f32/f64 |
 | `witness::diamond_lower_product` | CHECKED: rustdoc; examples_and_nonfinite_edges_f32/f64 | CHECKED: Usage/Errors/Examples sections; explicit units and input representation in src/witness.rs | CHECKED: all-coordinate nonfinite probes; dimension/empty/prior boundary probes in invalid_dimensions_and_parameters_f32/f64 |
->>>>>>> origin/dev-002
