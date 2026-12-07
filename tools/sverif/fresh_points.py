@@ -253,7 +253,10 @@ def main() -> None:
         f"numpy {np.__version__} precision 60 seed {SEED} "
         f"k=pow2(max(32,8*mirror_error)) per-row upstream {up}"
     )
-    cols = ["function", "case", "ints", "args", "o", "scale", "k64", "k32", "mirror_error64", "mirror_error32", "x", "upstream"]
+    cols = [
+        "function", "case", "ints", "args", "o", "scale", "k64", "k32",
+        "mirror_error64", "mirror_error32", "x", "upstream",
+    ]
     OUT.write_text("\n".join([head, "\t".join(cols), *("\t".join(r) for r in rows)]) + "\n")
     print(f"{len(rows)} rows written to {OUT.relative_to(ROOT)}")
 
