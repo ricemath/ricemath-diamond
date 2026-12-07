@@ -14,7 +14,7 @@ _FILE = ("" if sys.platform == "win32" else "lib") + "ricemath_diamond_capi" + _
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in none of the two searched places."""
+    """The C library is in none of the three searched places."""
 
 
 class Detail(ctypes.Structure):
@@ -186,12 +186,15 @@ def bind(lib: ctypes.CDLL) -> None:
 
 def load() -> ctypes.CDLL:
     """Find, open and bind the library."""
-    root = Path(__file__).resolve().parents[2]
-    default = root / "target" / "release" / _FILE
+    bundled = Path(__file__).resolve().parent / "_lib" / _FILE
+    default = Path(__file__).resolve().parents[2] / "target" / "release" / _FILE
     given = os.environ.get(ENV_NAME)
-    path = Path(given) if given else default
+    if given:
+        path = Path(given)
+    else:
+        path = bundled if bundled.is_file() else default
     if not path.is_file():
-        message = f"library not found: {ENV_NAME}={given!r}; default {default}"
+        message = f"library not found: {ENV_NAME}={given!r}; wheel {bundled}; default {default}"
         raise LibraryNotFoundError(message)
     lib = ctypes.CDLL(str(path))
     bind(lib)
