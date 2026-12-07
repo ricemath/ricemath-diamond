@@ -120,7 +120,7 @@ Gate outcome: `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sveri
 
 Base: b3f671c. Fix rows 1 to 3 merged. No test in tests/sverif.rs is ignored, so no `#[ignore]` was removed. `cargo test --offline --test sverif` -> 17 passed, 0 ignored; `cargo test --offline --test fn_docs` -> 10 passed.
 Tools: `python3 -I -c 'import mpmath'` fails; `~/.venvs/sverif/bin/python -I tools/sverif/fresh_points.py` runs (mpmath 1.4.1), rewrote 88 rows, header now records 1.4.1, and sverif tests still pass on the regenerated file.
-F2 closed, F3 closed (evidence in the table). F1 stays open: wasm, Go and Python replay tests show no change since the base (only capi/tests/replay.rs changed), D2.x per-case k, D5.x and D6.1/D6.4 exhaustive probes remain SKIPPED. No code defect found.
+F2 closed, F3 closed (evidence in the table). F1 stays open: wasm, Go and Python replay tests show no change since the base (only capi/tests/replay.rs changed), D2.x per-case k, D5.x exhaustive probes remain SKIPPED (D6.1/D6.4 closed by R3-5). No code defect found.
 
 SVERIF: B 2026-12-06 b3f671c
 
@@ -234,7 +234,7 @@ Given a fresh row, when `tests/sverif.rs::fresh_points_f32/f64` replays it, then
 
 Given each core public item, when `tests/sverif.rs::public_inventory_has_checked_example_or_skipped_reason` reads declarations, then exactly one of the 84 rows below records checked example evidence or a nonempty SKIPPED reason, with separate doc/edge assessments. All 37 numerical functions have analytic scalar, identity-channel or completely depolarizing-channel examples in both types. `examples_and_nonfinite_edges_f32/f64` probes NaN and both infinities at every coordinate. `invalid_dimensions_and_parameters_f32/f64` covers zero, above-limit and usize::MAX dimensions, empty phase/qubit/PTM inputs, and all seven prior APIs at endpoints and just outside the range. `public_structural_examples` exercises every Float method/constant, Complex constructor/method, arithmetic operator, structural field, and both Error variants and their Display/Error traits. Rustdoc examples compile in the gate. CHECKED edge cells describe the listed probes. SKIPPED: the full finite boundary, length, output-tail and physical-threshold cross-product remains unproved; existing focused tests cover additional cases but are not upgraded to an exhaustive claim.
 
-D2.1/2/4/5/7/8/11/12/14 have fresh O/X replay with per-case k. D2.3/6/9/10/13 have checked analytic examples and nonfinite/parameter edges; fresh general O/X for these extra functions remains SKIPPED because the generator has only B23 oracle routes. D6.1 is assessed per core item below; missing explicit units/layout wording remains SKIPPED. D6.4 is checked for all core items. SKIPPED: per-item binding example/doc inventories are outside this core finding; exhaustive C/wasm/Go/Python/Perl/MATLAB/Excel maps remain open in F1.
+D2.1/2/4/5/7/8/11/12/14 have fresh O/X replay with per-case k. D2.3/6/9/10/13 have checked analytic examples and nonfinite/parameter edges; fresh general O/X for these extra functions remains SKIPPED because the generator has only B23 oracle routes. D6.1 is assessed per core item below; since R3-5 every units/range/layout cell is CHECKED. D6.4 is checked for all core items and, per function, for each binding in the R3-5 binding example inventory above.
 
 | Core item | Example evidence | Units/range/layout assessment | Edge evidence |
 |---|---|---|---|
@@ -333,7 +333,7 @@ Tools: `python3 -I -c 'import mpmath'` now succeeds, but the default interpreter
 |---|---|---|
 | F1, binding replay and error subset (D5.5 to D5.7, D5.9, D5.11) | closed | R2-1 section above; gate wasm replay 1,092 rows equal bits, Go `TestNativeReplay`/`TestBoundaryErrorOrder`/`TestStatusClasses`, Python `test_replay.py`/`test_part2.py`. |
 | F1, core per-case k and inventory subset (D2.1, D2.2, D2.4, D2.5, D2.7, D2.8, D2.11, D2.12, D2.14) | closed | R2-2 section above; `fresh_points_f32/f64` and `public_inventory_has_checked_example_or_skipped_reason` pass. |
-| F1, remaining SKIPPED statements (D2.3, D2.6, D2.9, D2.10, D2.13, D3.1 to D3.14, D3.16 to D3.18, D3.15, D4.1 to D4.21, D5.1 to D5.4, D6.1, D6.4 binding part, D7.3) | open, grade B | No new proof in this row. Fresh O/X routes exist only for B23; exhaustive edge, property and C/wasm inventories and per-item units/range wording are not established. No wrong result was observed, so no failing test is ignored. |
+| F1, remaining SKIPPED statements (D2.3, D2.6, D2.9, D2.10, D2.13, D3.1 to D3.14, D3.16 to D3.18, D3.15, D4.1 to D4.21, D5.1 to D5.4, D7.3; D6.1 and D6.4 binding part closed by R3-5) | open, grade B | No new proof in this row. Fresh O/X routes exist only for B23; exhaustive edge, property and C/wasm inventories and per-item units/range wording are not established. No wrong result was observed, so no failing test is ignored. |
 | F2, F3 | closed | Recheck 1. |
 
 Grade: B, the grade of the only open finding (F1). No code defect found; follow-up rows are in docs/sverif/followups.md.

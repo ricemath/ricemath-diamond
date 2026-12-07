@@ -921,8 +921,28 @@ fn public_inventory_has_checked_example_or_skipped_reason() {
             assert!(cell.len() > 20, "missing evidence/reason: {line}");
         }
     }
+    let mut units = std::collections::HashMap::new();
+    for line in report
+        .lines()
+        .filter(|l| l.starts_with("| `") && l.contains("::"))
+    {
+        let cols: Vec<_> = line.split('|').map(str::trim).collect();
+        assert!(cols[3].starts_with("CHECKED: "), "units/range/layout: {line}");
+        units.insert(cols[1].trim_matches('`').to_string(), cols[3].to_string());
+    }
     let items = public_items();
     assert!(items.len() > 80);
+    for item in &items {
+        if units
+            .get(item.as_str())
+            .is_some_and(|c| c.contains("Units, range and layout line"))
+        {
+            assert!(
+                item_docs(item).contains("Units, range and layout: "),
+                "{item}: no units/range/layout rustdoc line"
+            );
+        }
+    }
     assert_eq!(items.len(), inventory.len(), "stale inventory entry");
     for item in items {
         let example = inventory
@@ -944,6 +964,124 @@ fn public_inventory_has_checked_example_or_skipped_reason() {
             );
         }
     }
+}
+
+/// The rustdoc and attribute lines directly above the declaration of `module::name`.
+fn item_docs(item: &str) -> String {
+    let (module, name) = item.split_once("::").unwrap();
+    let src = std::fs::read_to_string(format!("{}/src/{module}.rs", env!("CARGO_MANIFEST_DIR")))
+        .unwrap();
+    let src = if module == "float" {
+        src.split("macro_rules!").next().unwrap().to_string()
+    } else {
+        src
+    };
+    let lines: Vec<&str> = src.lines().collect();
+    let is_decl = |line: &str| {
+        let t = line.trim();
+        let rest = [
+            "pub const fn ",
+            "pub fn ",
+            "pub const ",
+            "pub enum ",
+            "pub struct ",
+            "pub trait ",
+            "fn ",
+            "const ",
+            "",
+        ]
+        .iter()
+        .find_map(|p| t.strip_prefix(p).filter(|r| r.starts_with(name)));
+        rest.is_some_and(|r| {
+            r[name.len()..]
+                .chars()
+                .next()
+                .is_some_and(|c| !(c.is_alphanumeric() || c == '_'))
+        }) && (t.starts_with("pub ")
+            || module == "float"
+            || (module == "error" && t.ends_with('{')))
+    };
+    let at = lines
+        .iter()
+        .position(|l| is_decl(l))
+        .unwrap_or_else(|| panic!("no declaration of {item}"));
+    let mut docs = Vec::new();
+    for line in lines[..at].iter().rev() {
+        let t = line.trim();
+        if !(t.starts_with("///") || t.starts_with("#[")) {
+            break;
+        }
+        docs.push(t.trim_start_matches('/').trim());
+    }
+    docs.reverse();
+    docs.join(" ")
+}
+
+/// Turns `snake_case` into `lowerCamelCase`.
+fn lower_camel(name: &str) -> String {
+    let mut out = String::new();
+    let mut up = false;
+    for c in name.chars() {
+        if c == '_' {
+            up = true;
+        } else if up {
+            out.extend(c.to_uppercase());
+            up = false;
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+#[test]
+fn binding_inventory_names_usage_example_per_function() {
+    let report = include_str!("../docs/sverif/report.md");
+    let section = report
+        .split_once("## Binding example inventory (R3-5)")
+        .expect("binding example inventory section")
+        .1
+        .split("\n## ")
+        .next()
+        .unwrap();
+    let core: Vec<&str> = report
+        .split_once("| Core function | Go cgo | Pure Go replay suite |")
+        .unwrap()
+        .1
+        .split("\n\n")
+        .next()
+        .unwrap()
+        .lines()
+        .filter_map(|l| l.strip_prefix("| `")?.split('`').next())
+        .collect();
+    assert_eq!(core.len(), 37);
+    let root = env!("CARGO_MANIFEST_DIR");
+    let mut seen = Vec::new();
+    for line in section.lines().filter(|l| l.starts_with("| `")) {
+        let cols: Vec<_> = line.split('|').map(str::trim).collect();
+        assert_eq!(cols.len(), 10, "{line}");
+        let name = cols[1].trim_matches('`');
+        seen.push(name);
+        let names = [name.to_string(), lower_camel(name)];
+        for cell in &cols[2..9] {
+            for path in cell.split(" / ").map(|p| p.trim_matches('`')) {
+                if path == "absent" {
+                    continue;
+                }
+                let text = std::fs::read_to_string(format!("{root}/{path}"))
+                    .unwrap_or_else(|_| panic!("{name}: missing example file {path}"));
+                // The wasm replay calls functions by number, so only its presence is checked.
+                if path.starts_with("wasm/") || path.starts_with("go/") && !path.contains("cgo") {
+                    continue;
+                }
+                assert!(
+                    names.iter().any(|n| text.contains(n.as_str())),
+                    "{name}: not used in {path}"
+                );
+            }
+        }
+    }
+    assert_eq!(seen, core, "binding inventory must list every function in order");
 }
 
 fn assert_error_field(field: &str, result: Result<impl core::fmt::Debug, Error>) {
