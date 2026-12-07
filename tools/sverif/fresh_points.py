@@ -8,6 +8,7 @@ Usage: python3 tools/sverif/fresh_points.py [--upstream-src PATH]
 """
 
 import argparse
+import importlib.abc
 import importlib.util
 import itertools
 import math
@@ -189,10 +190,21 @@ def _unitary_cases(fx: types.ModuleType, cases: list) -> None:
 def load_prefix(name: str) -> dict:
     """Run tools/oracle/<name>.py up to its command-line part (read only; writes no file)."""
     path = ORACLE / f"{name}.py"
-    src = path.read_text()
-    ns = {"__name__": f"fresh_{name}", "__file__": str(path)}
-    exec(compile(src[: src.index("\nparser = argparse")], str(path), "exec"), ns)  # noqa: S102
-    return ns
+
+    class PrefixLoader(importlib.abc.SourceLoader):
+        """Source loader that stops before the command-line part; it keeps no bytecode cache."""
+
+        def get_filename(self, _fullname: str) -> str:
+            return str(path)
+
+        def get_data(self, _path: str) -> bytes:
+            src = path.read_bytes()
+            return src[: src.index(b"\nparser = argparse")]
+
+    spec = importlib.util.spec_from_loader(f"fresh_{name}", PrefixLoader(), origin=str(path))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return vars(module)
 
 
 EXTRA = (
@@ -230,6 +242,15 @@ def _extra_cases(fx: types.ModuleType, cases: list) -> None:
         add("pauli_channel_discrimination", "seeded", [n], [w, *pa, *pb])
     for d, w in ((2, 0.4375), (3, 0.5), (4, 0.625)):
         add("depolarizing_discrimination", "seeded", [d], [w, *reals(rng.random(2))])
+    _extra_channel_cases(fx, rng, cases)
+
+
+def _extra_channel_cases(fx: types.ModuleType, rng: np.random.Generator, cases: list) -> None:
+    """Fresh inputs of the PTM discrimination, transfer-matrix and Weyl functions."""
+    reals, hargs = fx.reals, fx.hargs
+
+    def add(fn: str, case: str, ints: list[int], args: list[float]) -> None:
+        cases.append((fn, case, ints, args))
 
     def ptm_diag() -> list[float]:
         q = rng.random(4) + 0.05
@@ -296,7 +317,7 @@ def _extra_routes(fx: types.ModuleType, ns: dict, fn: str, ints: list[int], args
 
 def _copies_routes(cp: dict, F: types.ModuleType, fn: str, ints: list[int], args: list[float]
                    ) -> tuple[list, dict, list | None, float]:
-    """The method of tools/oracle/gen_copies.py for one fresh row."""
+    """Run the method of tools/oracle/gen_copies.py on one fresh row."""
     arc, M = cp["arc"], cp["M"]
     n = ints[0]
     p = args[1:] if fn == "unitary_discrimination_copies_from_phases" else args
