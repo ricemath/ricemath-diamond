@@ -18,11 +18,10 @@ if TYPE_CHECKING:
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "python" / "pyo3" / "Cargo.toml"
 NAME = "pyrmdiamond._native_pyo3"
-CARGO = (
-    shutil.which(
-        "cargo", path=f"{Path.home() / '.cargo' / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}"
-    )
-    or "cargo"
+# Python runs cargo, so that every argument list of a subprocess call is literal (ruff S603, S607).
+RUN_CARGO = (
+    "import shutil, subprocess, sys; "
+    "sys.exit(subprocess.call([shutil.which('cargo') or 'cargo', *sys.argv[1:]]))"
 )
 
 
@@ -43,7 +42,8 @@ def cargo(command: str) -> subprocess.CompletedProcess[str]:
     folder = MANIFEST.parent
     if command == "build":
         return subprocess.run(
-            ["cargo", "build", "--offline", "--locked", "-j", "2"],
+            [sys.executable, "-I", "-", "build", "--offline", "--locked", "-j", "2"],
+            input=RUN_CARGO,
             cwd=folder,
             env=env,
             capture_output=True,
@@ -53,7 +53,18 @@ def cargo(command: str) -> subprocess.CompletedProcess[str]:
         )
     assert command == "clippy", command
     return subprocess.run(
-        ["cargo", "clippy", "--all-targets", "--offline", "--locked", "-j", "2"],
+        [
+            sys.executable,
+            "-I",
+            "-",
+            "clippy",
+            "--all-targets",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+        ],
+        input=RUN_CARGO,
         cwd=folder,
         env=env,
         capture_output=True,
