@@ -69,8 +69,10 @@ def test_error_classes_match_the_ctypes_layer(layers: tuple[ModuleType, ModuleTy
     for set_bits in (0, 31, 5):
         given = detail(b"rho", b"must be Hermitian", set_bits)
         for name, cls in expected.items():
+            ours = found[name]
             if issubclass(cls, BaseException):
-                assert state(found[name](513, given)) == state(cls(513, given))
+                assert issubclass(ours, BaseException)
+                assert state(ours(513, given)) == state(cls(513, given))
     assert native.check(0, detail()) is None
 
 
