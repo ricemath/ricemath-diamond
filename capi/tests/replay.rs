@@ -351,63 +351,132 @@ mod direct {
         let ph = [0.0_f64, 0.5, 1.0];
         let mut o = 0.0_f64;
         // state_fidelity (d, rho, sigma)
-        let k = unsafe { c::rm_diamond_state_fidelity(2, c1.as_ptr(), 4, c2.as_ptr(), 4, &raw mut o, dt()) };
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_state_fidelity(2, c1.as_ptr(), 4, c2.as_ptr(), 4, &raw mut o, dt())
+        };
         let want = ricemath_diamond::norms::state_fidelity(2, &r1, &r2).map_err(|_| ());
         assert!(k == 0 && want.map(f64::to_bits) == Ok(o.to_bits()));
-        let k = unsafe { c::rm_diamond_state_fidelity(2, c1.as_ptr(), 3, c2.as_ptr(), 4, &raw mut o, dt()) };
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_state_fidelity(2, c1.as_ptr(), 3, c2.as_ptr(), 4, &raw mut o, dt())
+        };
         assert!(pos(k, 1), "state_fidelity rho length: {k}");
         // schatten_norm (d, a, p)
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
         let k = unsafe { c::rm_diamond_schatten_norm(2, c2.as_ptr(), 4, 2.0, &raw mut o, dt()) };
         let want = ricemath_diamond::norms::schatten_norm(2, &r2, 2.0).map_err(|_| ());
         assert!(k == 0 && want.map(f64::to_bits) == Ok(o.to_bits()));
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
         let k = unsafe { c::rm_diamond_schatten_norm(2, c2.as_ptr(), 4, 0.5, &raw mut o, dt()) };
         assert!(pos(k, 3), "schatten_norm p: {k}");
         // process_fidelity, unitarity, pauli_transfer_matrix on the identity Choi matrix
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
         let k = unsafe { c::rm_diamond_process_fidelity(2, cj.as_ptr(), 16, &raw mut o, dt()) };
         let want = ricemath_diamond::twirl::process_fidelity(2, &rj).map_err(|_| ());
         assert!(k == 0 && want.map(f64::to_bits) == Ok(o.to_bits()));
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
         let k = unsafe { c::rm_diamond_process_fidelity(2, cj.as_ptr(), 15, &raw mut o, dt()) };
         assert!(pos(k, 1), "process_fidelity j length: {k}");
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
         let k = unsafe { c::rm_diamond_unitarity(1, cj.as_ptr(), 16, &raw mut o, dt()) };
         let want = ricemath_diamond::twirl::unitarity(1, &rj).map_err(|_| ());
         assert!(k == 0 && want.map(f64::to_bits) == Ok(o.to_bits()));
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
         let k = unsafe { c::rm_diamond_unitarity(3, cj.as_ptr(), 16, &raw mut o, dt()) };
         assert!(pos(k, 0), "unitarity n: {k}");
         let mut m = [0.0_f64; 16];
         let mut wm = [0.0_f64; 16];
-        let k = unsafe { c::rm_diamond_pauli_transfer_matrix(1, cj.as_ptr(), 16, m.as_mut_ptr(), 16, dt()) };
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_pauli_transfer_matrix(1, cj.as_ptr(), 16, m.as_mut_ptr(), 16, dt())
+        };
         let want = ricemath_diamond::twirl::pauli_transfer_matrix(1, &rj, &mut wm).map_err(|_| ());
         assert!(k == 0 && want.is_ok() && m.map(f64::to_bits) == wm.map(f64::to_bits));
-        let k = unsafe { c::rm_diamond_pauli_transfer_matrix(3, cj.as_ptr(), 16, m.as_mut_ptr(), 16, dt()) };
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_pauli_transfer_matrix(3, cj.as_ptr(), 16, m.as_mut_ptr(), 16, dt())
+        };
         assert!(pos(k, 0), "pauli_transfer_matrix n: {k}");
         // dephasing_diamond (d, p, q) and depolarizing_discrimination (prior, d, p, q)
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
         let k = unsafe { c::rm_diamond_dephasing_diamond(2, 0.25, 0.75, &raw mut o, dt()) };
         let want = ricemath_diamond::pauli::dephasing_diamond(2, 0.25, 0.75).map_err(|_| ());
         assert!(k == 0 && want.map(f64::to_bits) == Ok(o.to_bits()));
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
         let k = unsafe { c::rm_diamond_dephasing_diamond(2, f64::NAN, 0.75, &raw mut o, dt()) };
         assert!(pos(k, 1), "dephasing p: {k}");
-        let k = unsafe { c::rm_diamond_depolarizing_discrimination(0.5, 2, 0.25, 0.75, &raw mut o, dt()) };
-        let want = ricemath_diamond::discrim::depolarizing_discrimination(0.5, 2, 0.25, 0.75).map_err(|_| ());
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_depolarizing_discrimination(0.5, 2, 0.25, 0.75, &raw mut o, dt())
+        };
+        let want = ricemath_diamond::discrim::depolarizing_discrimination(0.5, 2, 0.25, 0.75)
+            .map_err(|_| ());
         assert!(k == 0 && want.map(f64::to_bits) == Ok(o.to_bits()));
-        let k = unsafe { c::rm_diamond_depolarizing_discrimination(2.0, 2, 0.25, 0.75, &raw mut o, dt()) };
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_depolarizing_discrimination(2.0, 2, 0.25, 0.75, &raw mut o, dt())
+        };
         assert!(pos(k, 0), "depolarizing_discrimination prior: {k}");
         // phase-based copies functions
-        let k = unsafe { c::rm_diamond_unitary_diamond_copies_from_phases(ph.as_ptr(), 3, 2, &raw mut o, dt()) };
-        let want = ricemath_diamond::discrim::unitary_diamond_copies_from_phases(&ph, 2).map_err(|_| ());
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_unitary_diamond_copies_from_phases(ph.as_ptr(), 3, 2, &raw mut o, dt())
+        };
+        let want =
+            ricemath_diamond::discrim::unitary_diamond_copies_from_phases(&ph, 2).map_err(|_| ());
         assert!(k == 0 && want.map(f64::to_bits) == Ok(o.to_bits()));
-        let k = unsafe { c::rm_diamond_unitary_diamond_copies_from_phases(ph.as_ptr(), 3, 0, &raw mut o, dt()) };
-        assert!(k != 0 && c::rm_diamond_error_kind(k) == 1, "copies zero: {k}");
-        let k = unsafe { c::rm_diamond_unitary_discrimination_copies_from_phases(0.5, ph.as_ptr(), 3, 2, &raw mut o, dt()) };
-        let want = ricemath_diamond::discrim::unitary_discrimination_copies_from_phases(0.5, &ph, 2).map_err(|_| ());
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_unitary_diamond_copies_from_phases(ph.as_ptr(), 3, 0, &raw mut o, dt())
+        };
+        assert!(
+            k != 0 && c::rm_diamond_error_kind(k) == 1,
+            "copies zero: {k}"
+        );
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_unitary_discrimination_copies_from_phases(
+                0.5,
+                ph.as_ptr(),
+                3,
+                2,
+                &raw mut o,
+                dt(),
+            )
+        };
+        let want =
+            ricemath_diamond::discrim::unitary_discrimination_copies_from_phases(0.5, &ph, 2)
+                .map_err(|_| ());
         assert!(k == 0 && want.map(f64::to_bits) == Ok(o.to_bits()));
-        let k = unsafe { c::rm_diamond_unitary_discrimination_copies_from_phases(-1.0, ph.as_ptr(), 3, 2, &raw mut o, dt()) };
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_unitary_discrimination_copies_from_phases(
+                -1.0,
+                ph.as_ptr(),
+                3,
+                2,
+                &raw mut o,
+                dt(),
+            )
+        };
         assert!(pos(k, 0), "unitary_discrimination_copies prior: {k}");
         let mut n = 0_u32;
-        let k = unsafe { c::rm_diamond_copies_for_perfect_discrimination(ph.as_ptr(), 3, &raw mut n, dt()) };
-        let want = ricemath_diamond::discrim::copies_for_perfect_discrimination(&ph).map_err(|_| ());
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_copies_for_perfect_discrimination(ph.as_ptr(), 3, &raw mut n, dt())
+        };
+        let want =
+            ricemath_diamond::discrim::copies_for_perfect_discrimination(&ph).map_err(|_| ());
         assert!(k == 0 && want == Ok(n));
-        let k = unsafe { c::rm_diamond_copies_for_perfect_discrimination(core::ptr::null(), 3, &raw mut n, dt()) };
-        assert!(k != 0 && c::rm_diamond_error_kind(k) != 0, "null phases: {k}");
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_copies_for_perfect_discrimination(core::ptr::null(), 3, &raw mut n, dt())
+        };
+        assert!(
+            k != 0 && c::rm_diamond_error_kind(k) != 0,
+            "null phases: {k}"
+        );
     }
     #[test]
     fn vector_functions_match_core() {
@@ -415,45 +484,118 @@ mod direct {
         let q = [0.25_f64, 0.25, 0.25, 0.25];
         let mut o = 0.0_f64;
         // weyl_channel_diamond (d, p, q)
-        let k = unsafe { c::rm_diamond_weyl_channel_diamond(2, p.as_ptr(), 4, q.as_ptr(), 4, &raw mut o, dt()) };
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_weyl_channel_diamond(2, p.as_ptr(), 4, q.as_ptr(), 4, &raw mut o, dt())
+        };
         let want = ricemath_diamond::pauli::weyl_channel_diamond(2, &p, &q).map_err(|_| ());
         assert!(k == 0 && want.map(f64::to_bits) == Ok(o.to_bits()));
-        let k = unsafe { c::rm_diamond_weyl_channel_diamond(2, p.as_ptr(), 3, q.as_ptr(), 4, &raw mut o, dt()) };
-        assert!(k != 0 && c::rm_diamond_error_kind(k) == 1, "weyl p length: {k}");
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_weyl_channel_diamond(2, p.as_ptr(), 3, q.as_ptr(), 4, &raw mut o, dt())
+        };
+        assert!(
+            k != 0 && c::rm_diamond_error_kind(k) == 1,
+            "weyl p length: {k}"
+        );
         // weyl_channel_choi (d, p, out)
         let mut co = [z(0.0, 0.0); 16];
         let mut wo = [zc(0.0, 0.0); 16];
-        let k = unsafe { c::rm_diamond_weyl_channel_choi(2, p.as_ptr(), 4, co.as_mut_ptr(), 16, dt()) };
+        let k =
+            unsafe { c::rm_diamond_weyl_channel_choi(2, p.as_ptr(), 4, co.as_mut_ptr(), 16, dt()) };
         let want = ricemath_diamond::pauli::weyl_channel_choi(2, &p, &mut wo).map_err(|_| ());
         let back: Vec<_> = co.iter().map(c::complex).collect();
         assert!(k == 0 && want.is_ok() && bits(&[], &back, [0.0; 2]) == bits(&[], &wo, [0.0; 2]));
-        let k = unsafe { c::rm_diamond_weyl_channel_choi(2, p.as_ptr(), 4, co.as_mut_ptr(), 15, dt()) };
-        assert!(k != 0 && c::rm_diamond_error_kind(k) == 1, "weyl choi out length: {k}");
+        let k =
+            unsafe { c::rm_diamond_weyl_channel_choi(2, p.as_ptr(), 4, co.as_mut_ptr(), 15, dt()) };
+        assert!(
+            k != 0 && c::rm_diamond_error_kind(k) == 1,
+            "weyl choi out length: {k}"
+        );
         // pauli_channel_discrimination (prior, n, p, q)
-        let k = unsafe { c::rm_diamond_pauli_channel_discrimination(0.5, 1, p.as_ptr(), 4, q.as_ptr(), 4, &raw mut o, dt()) };
-        let want = ricemath_diamond::discrim::pauli_channel_discrimination(0.5, 1, &p, &q).map_err(|_| ());
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_pauli_channel_discrimination(
+                0.5,
+                1,
+                p.as_ptr(),
+                4,
+                q.as_ptr(),
+                4,
+                &raw mut o,
+                dt(),
+            )
+        };
+        let want =
+            ricemath_diamond::discrim::pauli_channel_discrimination(0.5, 1, &p, &q).map_err(|_| ());
         assert!(k == 0 && want.map(f64::to_bits) == Ok(o.to_bits()));
-        let k = unsafe { c::rm_diamond_pauli_channel_discrimination(0.5, 9, p.as_ptr(), 4, q.as_ptr(), 4, &raw mut o, dt()) };
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_pauli_channel_discrimination(
+                0.5,
+                9,
+                p.as_ptr(),
+                4,
+                q.as_ptr(),
+                4,
+                &raw mut o,
+                dt(),
+            )
+        };
         assert!(pos(k, 1), "pauli_channel_discrimination n: {k}");
         // qubit_ptm_discrimination (prior, a, b)
         let a = [0.5_f64, 0.5, 0.5];
         let b = [0.25_f64, 0.25, 0.25];
-        let k = unsafe { c::rm_diamond_qubit_ptm_discrimination(0.5, a.as_ptr(), 3, b.as_ptr(), 3, &raw mut o, dt()) };
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_qubit_ptm_discrimination(
+                0.5,
+                a.as_ptr(),
+                3,
+                b.as_ptr(),
+                3,
+                &raw mut o,
+                dt(),
+            )
+        };
         let want = ricemath_diamond::discrim::qubit_ptm_discrimination(0.5, &a, &b).map_err(|_| ());
         assert!(k == 0 && want.map(f64::to_bits) == Ok(o.to_bits()));
-        let k = unsafe { c::rm_diamond_qubit_ptm_discrimination(f64::NAN, a.as_ptr(), 3, b.as_ptr(), 3, &raw mut o, dt()) };
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_qubit_ptm_discrimination(
+                f64::NAN,
+                a.as_ptr(),
+                3,
+                b.as_ptr(),
+                3,
+                &raw mut o,
+                dt(),
+            )
+        };
         assert!(pos(k, 0), "qubit_ptm_discrimination prior: {k}");
     }
     #[test]
     fn f32_variant_matches_core() {
         let ph = [0.0_f32, 0.5, 1.0];
         let mut o = 0.0_f32;
-        let k = unsafe { c::rm_diamond_unitary_diamond_copies_from_phases_f32(ph.as_ptr(), 3, 2, &raw mut o, dt()) };
-        let want = ricemath_diamond::discrim::unitary_diamond_copies_from_phases(&ph, 2).map_err(|_| ());
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_unitary_diamond_copies_from_phases_f32(
+                ph.as_ptr(),
+                3,
+                2,
+                &raw mut o,
+                dt(),
+            )
+        };
+        let want =
+            ricemath_diamond::discrim::unitary_diamond_copies_from_phases(&ph, 2).map_err(|_| ());
         assert!(k == 0 && want.map(f32::to_bits) == Ok(o.to_bits()));
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
         let k = unsafe { c::rm_diamond_dephasing_diamond_f32(2, 0.25, 0.75, &raw mut o, dt()) };
         let want = ricemath_diamond::pauli::dephasing_diamond(2, 0.25_f32, 0.75).map_err(|_| ());
         assert!(k == 0 && want.map(f32::to_bits) == Ok(o.to_bits()));
+        // SAFETY: every pointer is valid for its stated length, or null on purpose; `detail` is null.
         let k = unsafe { c::rm_diamond_dephasing_diamond_f32(2, f32::NAN, 0.75, &raw mut o, dt()) };
         assert!(pos(k, 1), "dephasing_f32 p: {k}");
     }
