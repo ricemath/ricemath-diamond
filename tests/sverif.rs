@@ -327,3 +327,202 @@ fn dimension_endpoints() {
     assert_eq!(name(depolarizing_diamond(0, 0.5_f64, 0.5)), "d");
     assert_eq!(name(average_gate_fidelity::<f64>(usize::MAX, &[])), "d");
 }
+
+/// Rows of the fresh table: (function, ints, args) of each row.
+fn fresh_rows() -> Vec<(String, String, Vec<f64>)> {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
+    let text = std::fs::read_to_string(path).unwrap();
+    let mut lines = text.lines();
+    lines.next().unwrap();
+    let cols: Vec<&str> = lines.next().unwrap().split('\t').collect();
+    let at = |n: &str| cols.iter().position(|c| *c == n).unwrap();
+    lines
+        .map(|l| {
+            let r: Vec<&str> = l.split('\t').collect();
+            (
+                r[at("function")].to_string(),
+                r[at("ints")].to_string(),
+                nums(r[at("args")]),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn fresh_points_cover_every_public_function() {
+    let rows = fresh_rows();
+    let src = include_str!("sverif.rs");
+    for f in [
+        "hermitian_eigenvalues",
+        "hermitian_eigen",
+        "psd_sqrt",
+        "trace_norm",
+        "operator_norm",
+        "helstrom_success",
+        "choi_from_kraus",
+        "choi_of_unitary",
+        "choi_output_trace",
+        "diamond_bounds",
+        "diamond_distance_bounds",
+        "diamond_lower_at",
+        "diamond_lower_product",
+        "pauli_diagonal_diamond",
+        "pauli_channel_diamond",
+        "qubit_ptm_diamond",
+        "depolarizing_diamond",
+        "unitary_diamond_from_phases",
+        "unitary_diamond_qubit",
+        "unitary_discrimination_from_phases",
+        "unitary_discrimination_qubit",
+        "pauli_twirl",
+        "average_gate_fidelity",
+    ] {
+        assert!(rows.iter().any(|r| r.0 == f), "no fresh row of {f}");
+        assert!(src.contains(&format!("\"{f}\" =>")), "no dispatch of {f}");
+    }
+}
+
+fn arg_key(function: &str, ints: &str, a: &[f64], f32_rounding: bool) -> String {
+    let bits: Vec<u64> = a
+        .iter()
+        .map(|x| {
+            if f32_rounding {
+                <f32 as Float>::from_f64(*x).to_f64().to_bits()
+            } else {
+                x.to_bits()
+            }
+        })
+        .collect();
+    format!("{function}|{ints}|{f32_rounding}|{bits:?}")
+}
+
+#[test]
+fn fresh_inputs_do_not_repeat_fixtures_or_data() {
+    let mut known: std::collections::HashSet<String> = std::collections::HashSet::default();
+    let mut add = |f: &str, i: &str, a: Vec<f64>| {
+        known.insert(arg_key(f, i, &a, false));
+        known.insert(arg_key(f, i, &a, true));
+    };
+    for f in ["values.tsv", "values_f32.tsv"] {
+        let t = common::Table::read_file(f);
+        let (cf, ci, ca) = (t.col("function"), t.col("ints"), t.col("args"));
+        for r in &t.rows {
+            add(&r[cf], &r[ci], nums(&r[ca]));
+        }
+    }
+    for f in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data")).unwrap() {
+        let text = std::fs::read_to_string(f.unwrap().path()).unwrap();
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        let cols: Vec<&str> = lines.next().unwrap().split('\t').collect();
+        let at = |n: &str| cols.iter().position(|c| *c == n);
+        if let (Some(cf), Some(ci), Some(ca)) = (at("function"), at("ints"), at("args")) {
+            for l in lines {
+                let r: Vec<&str> = l.split('\t').collect();
+                add(r[cf], r[ci], nums(r[ca]));
+            }
+        }
+    }
+    for (f, i, a) in fresh_rows() {
+        assert!(
+            !known.contains(&arg_key(&f, &i, &a, false)),
+            "{f} {i}: repeats f64"
+        );
+        assert!(
+            !known.contains(&arg_key(&f, &i, &a, true)),
+            "{f} {i}: repeats f32"
+        );
+    }
+}
+
+/// Max of |V diag(w) V^H - A| and |V^H V - I| for row-major `d x d` complex data (re, im pairs),
+/// computed in f64 without the crate; column `k` of `v` belongs to `w[k]`.
+fn reconstruction_residual(d: usize, a: &[f64], w: &[f64], v: &[f64]) -> f64 {
+    let z = |m: &[f64], r: usize, c: usize| (m[2 * (r * d + c)], m[2 * (r * d + c) + 1]);
+    let mut worst = 0.0_f64;
+    for r in 0..d {
+        for c in 0..d {
+            let (mut sr, mut si, mut gr, mut gi) = (0.0, 0.0, 0.0, 0.0);
+            for (k, wk) in w.iter().enumerate() {
+                let (xr, xi) = z(v, r, k);
+                let (yr, yi) = z(v, c, k);
+                sr += wk * (xr * yr + xi * yi);
+                si += wk * (xi * yr - xr * yi);
+                let (pr, pi) = z(v, k, r);
+                let (qr, qi) = z(v, k, c);
+                gr += pr * qr + pi * qi;
+                gi += pr * qi - pi * qr;
+            }
+            let (ar, ai) = z(a, r, c);
+            let id = if r == c { 1.0 } else { 0.0 };
+            for e in [sr - ar, si - ai, gr - id, gi] {
+                if e.is_nan() {
+                    return f64::INFINITY;
+                }
+                worst = worst.max(e.abs());
+            }
+        }
+    }
+    worst
+}
+
+fn eigenvectors_reconstruct<T: Float>() {
+    let mut checked = 0;
+    for (f, i, a) in fresh_rows()
+        .into_iter()
+        .filter(|r| r.0 == "hermitian_eigen")
+    {
+        let d = ints(&i)[0];
+        let at: Vec<T> = a.iter().map(|x| T::from_f64(*x)).collect();
+        let (mut w, mut v) = (vec![T::ZERO; d], zeros::<T>(d * d));
+        hermitian_eigen(d, &cm(&at), &mut w, &mut v).unwrap();
+        let w: Vec<f64> = w.iter().map(|x| x.to_f64()).collect();
+        let v: Vec<f64> = flat(&v).iter().map(|x| x.to_f64()).collect();
+        let a64: Vec<f64> = at.iter().map(|x| x.to_f64()).collect();
+        let scale = a64.iter().fold(1.0_f64, |m, x| m.max(x.abs()));
+        let bound = 32.0 * common::eps::<T>() * f64::from(u32::try_from(d).unwrap()) * scale;
+        let good = reconstruction_residual(d, &a64, &w, &v);
+        assert!(
+            within(good, bound),
+            "{f} d={d}: residual {good:e} bound {bound:e}"
+        );
+        // Mutations judged by the same bound: a NaN entry and a scaled column.
+        let mut nan = v.clone();
+        nan[0] = f64::NAN;
+        assert!(
+            !within(reconstruction_residual(d, &a64, &w, &nan), bound),
+            "NaN accepted"
+        );
+        let mut scaled = v.clone();
+        for r in 0..d {
+            scaled[2 * (r * d)] *= 1.01;
+            scaled[2 * (r * d) + 1] *= 1.01;
+        }
+        assert!(
+            !within(reconstruction_residual(d, &a64, &w, &scaled), bound),
+            "scaling accepted"
+        );
+        // A wrong pairing of values and columns (reversed values) when the spectrum is not flat.
+        if d >= 2 && (w[d - 1] - w[0]).abs() > 1e-3 {
+            let rev: Vec<f64> = w.iter().rev().copied().collect();
+            assert!(
+                !within(reconstruction_residual(d, &a64, &rev, &v), bound),
+                "pairing accepted"
+            );
+        }
+        checked += 1;
+    }
+    assert!(checked >= 3);
+}
+
+#[test]
+fn eigenvectors_reconstruct_f64() {
+    eigenvectors_reconstruct::<f64>();
+}
+
+#[test]
+fn eigenvectors_reconstruct_f32() {
+    eigenvectors_reconstruct::<f32>();
+}
