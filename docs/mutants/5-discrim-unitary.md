@@ -67,4 +67,7 @@ All MISSED candidates actually reported by these runs have a row in the table ab
 
 The complete focused integration file passes in 0.01 seconds (eight tests including the shared
 helper check); production sources, fixtures, dependencies and specifications are unchanged.
-Project gate result is pending.
+`tools/gate.sh` exited zero and ended with **GATE GREEN**. It passed workspace Clippy,
+Rust std/no_std tests, and the configured binding checks. The successful invocation set
+`TMPDIR` and `XDG_CACHE_HOME` to writable directories under `target/`; an earlier invocation
+stopped when staticcheck tried to write to its default read-only cache. No configuration changed.
