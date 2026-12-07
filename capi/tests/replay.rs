@@ -436,12 +436,12 @@ mod direct {
         let k = unsafe { c::rm_diamond_pauli_channel_discrimination(0.5, 9, p.as_ptr(), 4, q.as_ptr(), 4, &raw mut o, dt()) };
         assert!(pos(k, 1), "pauli_channel_discrimination n: {k}");
         // qubit_ptm_discrimination (prior, a, b)
-        let a = [1.0_f64, 0.5, 0.5, 0.5];
-        let b = [1.0_f64, 0.25, 0.25, 0.25];
-        let k = unsafe { c::rm_diamond_qubit_ptm_discrimination(0.5, a.as_ptr(), 4, b.as_ptr(), 4, &raw mut o, dt()) };
+        let a = [0.5_f64, 0.5, 0.5];
+        let b = [0.25_f64, 0.25, 0.25];
+        let k = unsafe { c::rm_diamond_qubit_ptm_discrimination(0.5, a.as_ptr(), 3, b.as_ptr(), 3, &raw mut o, dt()) };
         let want = ricemath_diamond::discrim::qubit_ptm_discrimination(0.5, &a, &b).map_err(|_| ());
         assert!(k == 0 && want.map(f64::to_bits) == Ok(o.to_bits()));
-        let k = unsafe { c::rm_diamond_qubit_ptm_discrimination(f64::NAN, a.as_ptr(), 4, b.as_ptr(), 4, &raw mut o, dt()) };
+        let k = unsafe { c::rm_diamond_qubit_ptm_discrimination(f64::NAN, a.as_ptr(), 3, b.as_ptr(), 3, &raw mut o, dt()) };
         assert!(pos(k, 0), "qubit_ptm_discrimination prior: {k}");
     }
     #[test]
