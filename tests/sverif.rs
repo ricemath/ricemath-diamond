@@ -787,3 +787,85 @@ fn public_inventory_has_checked_example_or_skipped_reason() {
         }
     }
 }
+
+fn invalid_dimensions_and_parameters<T: Float>() {
+    let (z, o, h) = (T::ZERO, T::ONE, T::HALF);
+    macro_rules! bad {
+        ($field:expr, $value:expr) => { assert_eq!(name($value), $field, stringify!($value)); };
+    }
+    for d in [0, ricemath_diamond::MAX_DIM + 1, usize::MAX] {
+        bad!("d", hermitian_eigenvalues::<T>(d, &[], &mut []));
+        bad!("d", hermitian_eigen::<T>(d, &[], &mut [], &mut []));
+        bad!("d", psd_sqrt::<T>(d, &[], &mut []));
+        bad!("d", trace_norm::<T>(d, &[]));
+        bad!("d", operator_norm::<T>(d, &[]));
+        bad!("d", schatten_norm(d, &[], o));
+        bad!("d", state_fidelity::<T>(d, &[], &[]));
+        bad!("d", helstrom_success(d, h, &[], &[]));
+        bad!("d", choi_of_unitary::<T>(d, &[], &mut []));
+        bad!("d_in", choi_from_kraus::<T>(d, 1, &[], &mut []));
+        bad!("d_out", choi_from_kraus::<T>(1, d, &[], &mut []));
+        bad!("d_in", choi_output_trace::<T>(d, 1, &[], &mut []));
+        bad!("d_out", choi_output_trace::<T>(1, d, &[], &mut []));
+        bad!("d_in", diamond_bounds::<T>(d, 1, &[]));
+        bad!("d_out", diamond_bounds::<T>(1, d, &[]));
+        bad!("d_in", diamond_distance_bounds::<T>(d, 1, &[], &[]));
+        bad!("d_out", diamond_distance_bounds::<T>(1, d, &[], &[]));
+        bad!("d_in", diamond_lower_at::<T>(d, 1, &[], &[]));
+        bad!("d_out", diamond_lower_at::<T>(1, d, &[], &[]));
+        bad!("d_in", diamond_lower_product::<T>(d, 1, &[], &[]));
+        bad!("d_out", diamond_lower_product::<T>(1, d, &[], &[]));
+        bad!("d", depolarizing_diamond(d, z, o));
+        bad!("d", depolarizing_discrimination(h, d, z, o));
+        bad!("d", weyl_channel_diamond::<T>(d, &[], &[]));
+        bad!("d", dephasing_diamond(d, z, o));
+    }
+    for n in [0, 5, usize::MAX] {
+        bad!("n", pauli_diagonal_diamond::<T>(n, &[]));
+        bad!("n", pauli_channel_diamond::<T>(n, &[], &[]));
+        bad!("n", pauli_channel_discrimination(h, n, &[], &[]));
+    }
+    for n in [0, 3, usize::MAX] {
+        bad!("n", pauli_twirl::<T>(n, &[], &mut []));
+        bad!("n", pauli_transfer_matrix::<T>(n, &[], &mut []));
+        bad!("n", unitarity::<T>(n, &[]));
+    }
+    for d in [0, 5, usize::MAX] {
+        bad!("d", average_gate_fidelity::<T>(d, &[]));
+        bad!("d", process_fidelity::<T>(d, &[]));
+        bad!("d", weyl_channel_choi::<T>(d, &[], &mut []));
+    }
+    bad!("phases", unitary_diamond_from_phases::<T>(&[]));
+    bad!("phases", unitary_discrimination_from_phases(h, &[]));
+    bad!("phases", unitary_diamond_copies_from_phases::<T>(&[], 1));
+    bad!("phases", unitary_discrimination_copies_from_phases(h, &[], 1));
+    bad!("phases", copies_for_perfect_discrimination::<T>(&[]));
+    bad!("u", unitary_diamond_qubit::<T>(&[], &[]));
+    bad!("u", unitary_discrimination_qubit(h, &[], &[]));
+    bad!("a", qubit_ptm_diamond::<T>(&[], &[]));
+    bad!("a", qubit_ptm_discrimination(h, &[], &[]));
+    for prior in [-T::EPSILON, o + T::EPSILON, T::NAN, T::INFINITY] {
+        bad!("prior", unitary_discrimination_from_phases(prior, &[z]));
+        bad!("prior", unitary_discrimination_qubit(prior, &[], &[]));
+        bad!("prior", unitary_discrimination_copies_from_phases(prior, &[z], 1));
+        bad!("prior", helstrom_success(1, prior, &[], &[]));
+        bad!("prior", pauli_channel_discrimination(prior, 1, &[], &[]));
+        bad!("prior", depolarizing_discrimination(prior, 1, z, o));
+        bad!("prior", qubit_ptm_discrimination(prior, &[], &[]));
+    }
+    // Test endpoints on all seven prior APIs through the same analytic examples.
+    for (f, i, a, _) in example_cases().into_iter().filter(|r| r.0.contains("discrimination") && r.0 != "copies_for_perfect_discrimination" || r.0 == "helstrom_success") {
+        let mut a: Vec<T> = a.into_iter().map(T::from_f64).collect();
+        for prior in [z, o] {
+            a[0] = prior;
+            let y = call(f, &i, &a).unwrap();
+            assert!(within((y[0].to_f64() - 1.0).abs(), 32.0 * common::eps::<T>()), "{f}: endpoint");
+        }
+    }
+}
+
+#[test]
+fn invalid_dimensions_and_parameters_f32() { invalid_dimensions_and_parameters::<f32>(); }
+
+#[test]
+fn invalid_dimensions_and_parameters_f64() { invalid_dimensions_and_parameters::<f64>(); }
