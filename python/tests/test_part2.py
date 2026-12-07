@@ -5,8 +5,8 @@
 import inspect
 import struct
 
+import pyrmdiamond as diamond
 import pytest
-import ricemath_diamond as diamond
 
 IDENTITY = [1.0, 0.0, 0.0, 1.0]
 P = [1.0, 0.0, 0.0, 0.0]

@@ -167,8 +167,8 @@ Both give the results of the Rust crate. They are not published; see [docs/wasm.
 
 ## Python
 
-The package `python/ricemath_diamond/` calls the C library through standard-library `ctypes`.
-It is not published and has no wheel; see [docs/python.md](docs/python.md).
+The package `python/pyrmdiamond/` calls the C library through standard-library `ctypes`.
+The PyPI package is `pyrmdiamond` (`pip install pyrmdiamond`); see [docs/python.md](docs/python.md).
 
 ## Citations and licence
 
