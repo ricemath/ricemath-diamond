@@ -1204,8 +1204,19 @@ fn zflat(m: &[Z]) -> Vec<f64> {
     m.iter().flat_map(|p| [p.0, p.1]).collect()
 }
 
+std::thread_local! {
+    /// Set while a sweep runs on f32-rounded common inputs (D4.21): normalization, unitarity and
+    /// trace then hold only to f32 rounding, so the in-sweep checks use the f32 epsilon.
+    static COMMON32: core::cell::Cell<bool> = const { core::cell::Cell::new(false) };
+}
+
 fn tol<T: Float>(scale: f64) -> f64 {
-    D4_K * common::eps::<T>() * scale.max(1.0)
+    let e = if COMMON32.with(core::cell::Cell::get) {
+        common::eps::<f32>()
+    } else {
+        common::eps::<T>()
+    };
+    D4_K * e * scale.max(1.0)
 }
 
 fn near(what: &str, x: f64, y: f64, t: f64) {
@@ -1533,6 +1544,9 @@ fn d4_02<T: Float>(s: &mut Sw) {
         s.obs.push(d);
         let (u, v) = (s.unitary(2), s.unitary(2));
         let q = unitary_diamond_qubit(&tz::<T>(&u), &tz::<T>(&v)).unwrap().to_f64();
+        // Rounded inputs are unitary only up to their defect; the forms may differ by it.
+        let defect = maxdiff(&mm(2, &adj(2, &u), &u), &eye(2)) + maxdiff(&mm(2, &adj(2, &v), &v), &eye(2));
+        let t = t + 64.0 * defect.sqrt() * defect.sqrt().max(f64::EPSILON);
         assert!((-t..=2.0 + t).contains(&q), "D4.2 qubit range {q}");
         let back = unitary_diamond_qubit(&tz::<T>(&v), &tz::<T>(&u)).unwrap().to_f64();
         near("D4.2 qubit symmetric", back, q, t);
@@ -1857,7 +1871,10 @@ fn d4_14<T: Float>(s: &mut Sw) {
 fn d4_15<T: Float>(s: &mut Sw) {
     for d in [2, 3, 4] {
         let tf = tol::<T>(fu(d)) + 16.0 * common::eps::<T>().sqrt();
-        for rank in [1, d - 1, d] {
+        // f32-rounded rank-deficient states can have an eigenvalue below the f64 cutoff (rejected
+        // as negative), so the common-input run of D4.21 uses full-rank states only.
+        let ranks = if s.r32 { vec![d] } else { vec![1, d - 1, d] };
+        for rank in ranks {
             let (rho, sigma) = (s.state(d, rank), s.state(d, d));
             let (rt, st) = (tz::<T>(&rho), tz::<T>(&sigma));
             let f = state_fidelity(d, &rt, &st).unwrap().to_f64();
@@ -2083,6 +2100,7 @@ fn d4_20<T: Float>(s: &mut Sw) {
 const D4_SEED: u64 = 0x5EED_D400_0000_0000;
 
 fn d4_run<T: Float>(i: usize, s: &mut Sw) {
+    COMMON32.with(|c| c.set(s.r32));
     match i {
         1 => d4_01::<T>(s),
         2 => d4_02::<T>(s),
