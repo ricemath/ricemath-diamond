@@ -96,9 +96,9 @@ static int whole(double x, double max, size_t *out) {
     if (!(x >= 0 && x <= max && x == floor(x))) { return 0; }
     *out = (size_t)x; return 1;
 }
-static XLOPER12 *number(int32_t code, double x) {
+static XLOPER12 *number(int32_t code, const double *x) {
     if (code != 0) { return status(code); }
-    result.xltype = xltypeNum; result.val.num = x; return &result;
+    result.xltype = xltypeNum; result.val.num = *x; return &result;
 }
 static XLOPER12 *fill(int32_t code, size_t nv, size_t nw, int32_t rows) {
     if (code != 0) { return status(code); }
@@ -161,35 +161,35 @@ static XLOPER12 *go(int id, const char *shape, const double *s, XLOPER12 *q0, XL
     case ID_psd_sqrt: return sqrt2(z[0], c0, cn[0]);
     case ID_diamond_bounds: return pair(rm_diamond_diamond_bounds(z[0], z[1], c0, cn[0], &bd, NULL), bd);
     case ID_diamond_distance_bounds: return pair(rm_diamond_diamond_distance_bounds(z[0], z[1], c0, cn[0], c1, cn[1], &bd, NULL), bd);
-    case ID_trace_norm: return number(rm_diamond_trace_norm(z[0], c0, cn[0], &x, NULL), x);
-    case ID_operator_norm: return number(rm_diamond_operator_norm(z[0], c0, cn[0], &x, NULL), x);
-    case ID_helstrom_success: return number(rm_diamond_helstrom_success(z[0], s[1], c0, cn[0], c1, cn[1], &x, NULL), x);
-    case ID_schatten_norm: return number(rm_diamond_schatten_norm(z[0], c0, cn[0], s[1], &x, NULL), x);
-    case ID_state_fidelity: return number(rm_diamond_state_fidelity(z[0], c0, cn[0], c1, cn[1], &x, NULL), x);
-    case ID_pauli_diagonal_diamond: return number(rm_diamond_pauli_diagonal_diamond(z[0], r0, rn[0], &x, NULL), x);
-    case ID_pauli_channel_diamond: return number(rm_diamond_pauli_channel_diamond(z[0], r0, rn[0], r1, rn[1], &x, NULL), x);
-    case ID_qubit_ptm_diamond: return number(rm_diamond_qubit_ptm_diamond(r0, rn[0], r1, rn[1], &x, NULL), x);
-    case ID_depolarizing_diamond: return number(rm_diamond_depolarizing_diamond(z[0], s[1], s[2], &x, NULL), x);
-    case ID_weyl_channel_diamond: return number(rm_diamond_weyl_channel_diamond(z[0], r0, rn[0], r1, rn[1], &x, NULL), x);
-    case ID_dephasing_diamond: return number(rm_diamond_dephasing_diamond(z[0], s[1], s[2], &x, NULL), x);
+    case ID_trace_norm: return number(rm_diamond_trace_norm(z[0], c0, cn[0], &x, NULL), &x);
+    case ID_operator_norm: return number(rm_diamond_operator_norm(z[0], c0, cn[0], &x, NULL), &x);
+    case ID_helstrom_success: return number(rm_diamond_helstrom_success(z[0], s[1], c0, cn[0], c1, cn[1], &x, NULL), &x);
+    case ID_schatten_norm: return number(rm_diamond_schatten_norm(z[0], c0, cn[0], s[1], &x, NULL), &x);
+    case ID_state_fidelity: return number(rm_diamond_state_fidelity(z[0], c0, cn[0], c1, cn[1], &x, NULL), &x);
+    case ID_pauli_diagonal_diamond: return number(rm_diamond_pauli_diagonal_diamond(z[0], r0, rn[0], &x, NULL), &x);
+    case ID_pauli_channel_diamond: return number(rm_diamond_pauli_channel_diamond(z[0], r0, rn[0], r1, rn[1], &x, NULL), &x);
+    case ID_qubit_ptm_diamond: return number(rm_diamond_qubit_ptm_diamond(r0, rn[0], r1, rn[1], &x, NULL), &x);
+    case ID_depolarizing_diamond: return number(rm_diamond_depolarizing_diamond(z[0], s[1], s[2], &x, NULL), &x);
+    case ID_weyl_channel_diamond: return number(rm_diamond_weyl_channel_diamond(z[0], r0, rn[0], r1, rn[1], &x, NULL), &x);
+    case ID_dephasing_diamond: return number(rm_diamond_dephasing_diamond(z[0], s[1], s[2], &x, NULL), &x);
     case ID_weyl_channel_choi: return weyl2(z[0], r0, rn[0]);
     case ID_pauli_twirl: return pauli2(0, z[0], c0, cn[0]);
-    case ID_average_gate_fidelity: return number(rm_diamond_average_gate_fidelity(z[0], c0, cn[0], &x, NULL), x);
+    case ID_average_gate_fidelity: return number(rm_diamond_average_gate_fidelity(z[0], c0, cn[0], &x, NULL), &x);
     case ID_pauli_transfer_matrix: return pauli2(1, z[0], c0, cn[0]);
-    case ID_process_fidelity: return number(rm_diamond_process_fidelity(z[0], c0, cn[0], &x, NULL), x);
-    case ID_unitarity: return number(rm_diamond_unitarity(z[0], c0, cn[0], &x, NULL), x);
-    case ID_unitary_diamond_from_phases: return number(rm_diamond_unitary_diamond_from_phases(r0, rn[0], &x, NULL), x);
-    case ID_unitary_diamond_qubit: return number(rm_diamond_unitary_diamond_qubit(c0, cn[0], c1, cn[1], &x, NULL), x);
-    case ID_unitary_discrimination_from_phases: return number(rm_diamond_unitary_discrimination_from_phases(s[0], r0, rn[0], &x, NULL), x);
-    case ID_unitary_discrimination_qubit: return number(rm_diamond_unitary_discrimination_qubit(s[0], c0, cn[0], c1, cn[1], &x, NULL), x);
-    case ID_unitary_diamond_copies_from_phases: return number(rm_diamond_unitary_diamond_copies_from_phases(r0, rn[0], (uint32_t)z[0], &x, NULL), x);
-    case ID_unitary_discrimination_copies_from_phases: return number(rm_diamond_unitary_discrimination_copies_from_phases(s[0], r0, rn[0], (uint32_t)z[1], &x, NULL), x);
-    case ID_copies_for_perfect_discrimination: { int32_t code = rm_diamond_copies_for_perfect_discrimination(r0, rn[0], &u, NULL); return number(code, (double)u); }
-    case ID_pauli_channel_discrimination: return number(rm_diamond_pauli_channel_discrimination(s[0], z[1], r0, rn[0], r1, rn[1], &x, NULL), x);
-    case ID_depolarizing_discrimination: return number(rm_diamond_depolarizing_discrimination(s[0], z[1], s[2], s[3], &x, NULL), x);
-    case ID_qubit_ptm_discrimination: return number(rm_diamond_qubit_ptm_discrimination(s[0], r0, rn[0], r1, rn[1], &x, NULL), x);
-    case ID_diamond_lower_at: return number(rm_diamond_diamond_lower_at(z[0], z[1], c0, cn[0], c1, cn[1], &x, NULL), x);
-    case ID_diamond_lower_product: return number(rm_diamond_diamond_lower_product(z[0], z[1], c0, cn[0], c1, cn[1], &x, NULL), x);
+    case ID_process_fidelity: return number(rm_diamond_process_fidelity(z[0], c0, cn[0], &x, NULL), &x);
+    case ID_unitarity: return number(rm_diamond_unitarity(z[0], c0, cn[0], &x, NULL), &x);
+    case ID_unitary_diamond_from_phases: return number(rm_diamond_unitary_diamond_from_phases(r0, rn[0], &x, NULL), &x);
+    case ID_unitary_diamond_qubit: return number(rm_diamond_unitary_diamond_qubit(c0, cn[0], c1, cn[1], &x, NULL), &x);
+    case ID_unitary_discrimination_from_phases: return number(rm_diamond_unitary_discrimination_from_phases(s[0], r0, rn[0], &x, NULL), &x);
+    case ID_unitary_discrimination_qubit: return number(rm_diamond_unitary_discrimination_qubit(s[0], c0, cn[0], c1, cn[1], &x, NULL), &x);
+    case ID_unitary_diamond_copies_from_phases: return number(rm_diamond_unitary_diamond_copies_from_phases(r0, rn[0], (uint32_t)z[0], &x, NULL), &x);
+    case ID_unitary_discrimination_copies_from_phases: return number(rm_diamond_unitary_discrimination_copies_from_phases(s[0], r0, rn[0], (uint32_t)z[1], &x, NULL), &x);
+    case ID_copies_for_perfect_discrimination: { int32_t code = rm_diamond_copies_for_perfect_discrimination(r0, rn[0], &u, NULL); x = (double)u; return number(code, &x); }
+    case ID_pauli_channel_discrimination: return number(rm_diamond_pauli_channel_discrimination(s[0], z[1], r0, rn[0], r1, rn[1], &x, NULL), &x);
+    case ID_depolarizing_discrimination: return number(rm_diamond_depolarizing_discrimination(s[0], z[1], s[2], s[3], &x, NULL), &x);
+    case ID_qubit_ptm_discrimination: return number(rm_diamond_qubit_ptm_discrimination(s[0], r0, rn[0], r1, rn[1], &x, NULL), &x);
+    case ID_diamond_lower_at: return number(rm_diamond_diamond_lower_at(z[0], z[1], c0, cn[0], c1, cn[1], &x, NULL), &x);
+    case ID_diamond_lower_product: return number(rm_diamond_diamond_lower_product(z[0], z[1], c0, cn[0], c1, cn[1], &x, NULL), &x);
     default: return error(xlerrValue);
     }
 }

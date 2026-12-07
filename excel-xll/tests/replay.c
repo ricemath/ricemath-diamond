@@ -150,7 +150,7 @@ static int replay(HMODULE dll, const char *path) {
         unsigned long number = strtoul(field[2], NULL, 10);
         if (same < 0) { ++unregistered; ++skipped[number]; continue; }
         if (same) { ++equal; continue; }
-        if (++differ <= 400) { (void)fprintf(stderr, "replay difference: row %lu function %s case %s status %s: %s\n", rows, number < REPLAY_FUNCTIONS ? replay_table[number][0] : "?", field[3], field[6], replay_note); }
+        if (++differ <= 10) { (void)fprintf(stderr, "replay difference: row %lu function %s case %s status %s: %s\n", rows, number < REPLAY_FUNCTIONS ? replay_table[number][0] : "?", field[3], field[6], replay_note); }
     }
     (void)fclose(f);
     for (size_t i = 0; i < REPLAY_FUNCTIONS; ++i) { if (skipped[i] != 0) { (void)printf("replay: %lu rows of %s not registered yet\n", skipped[i], replay_table[i][0]); } }
