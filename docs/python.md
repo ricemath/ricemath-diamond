@@ -2,9 +2,9 @@
 
 ## Status
 
-`python/ricemath_diamond/` is a pure-Python package over the C library.
-It is not published. No wheel is provided. The package uses only the Python
-standard library; the checkout tests use pytest. It exposes all 37 numerical
+`python/pyrmdiamond/` is a pure-Python package over the C library. Its PyPI
+name and import name are `pyrmdiamond`. The platform wheels hold the C library in
+`pyrmdiamond/_lib/`. The package uses only the Python standard library; the checkout tests use pytest. It exposes all 37 numerical
 functions in both f64 and f32 forms.
 
 ## Why ctypes
@@ -13,6 +13,22 @@ functions in both f64 and f32 forms.
 runtime dependency. The Rust crate supplies every numerical calculation.
 The Python layer converts sequences, owns call buffers, copies outputs back, and
 raises exceptions from the C status and error detail.
+
+## Install
+
+```sh
+pip install pyrmdiamond
+```
+
+```python
+import pyrmdiamond
+```
+
+Each wheel is `py3-none-<platform>` and holds the C library of its platform.
+`python/setup.py` runs `cargo build --release --locked -p ricemath-diamond-capi`
+and copies the library into the wheel; `CARGO_BUILD_TARGET` selects
+`target/<triple>/release/`. `.github/workflows/wheels.yml` builds the wheels for
+Linux, macOS and Windows and runs the replay test on each; it publishes nothing.
 
 ## Setup
 
@@ -28,7 +44,8 @@ library from this checkout's `target/release/`: `libricemath_diamond_capi.so` on
 Linux, `libricemath_diamond_capi.dylib` on macOS, or
 `ricemath_diamond_capi.dll` on Windows. To select a different library, also set
 `RICEMATH_DIAMOND_LIB` to its full path before importing the package. The loader
-tries that path first, then the checkout release path. The environment variable
+tries that path first, then `_lib/` next to `_native.py` (an installed wheel),
+then the checkout release path. The environment variable
 selects the native library; it does not replace `PYTHONPATH`.
 
 ## API
