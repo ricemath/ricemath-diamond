@@ -10,18 +10,26 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from types import ModuleType
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "python" / "pyo3" / "Cargo.toml"
 NAME = "pyrmdiamond._native_pyo3"
 
 
+def cargo_env() -> dict[str, str]:
+    """Return the environment of a cargo run: offline, with the user cargo folder on the path."""
+    env = dict(os.environ, CARGO_NET_OFFLINE="true")
+    env["PATH"] = f"{Path.home() / '.cargo' / 'bin'}{os.pathsep}{env.get('PATH', '')}"
+    return env
+
+
 def cargo(*args: str) -> subprocess.CompletedProcess[str]:
     """Run cargo offline and locked at the repository root, so the root cargo config applies."""
-    env = dict(os.environ, CARGO_NET_OFFLINE="true")
-    home = Path.home()
-    env["PATH"] = f"{home / '.cargo' / 'bin'}{os.pathsep}{env.get('PATH', '')}"
+    env = cargo_env()
     command = ["nice", "-n", "10", "cargo", *args, "--offline", "--locked", "-j", "2"]
     command += ["--manifest-path", str(MANIFEST)]
     return subprocess.run(  # noqa: S603

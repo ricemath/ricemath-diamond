@@ -39,9 +39,10 @@ def test_pyo3_package_has_the_root_lint_tables() -> None:
 
 def test_root_workspace_excludes_python_pyo3() -> None:
     """Given the root Cargo.toml, when cargo metadata runs, then python/pyo3 is no member."""
-    result = subprocess.run(  # noqa: S603
+    result = subprocess.run(
         ["cargo", "metadata", "--offline", "--format-version", "1", "--no-deps"],  # noqa: S607
         cwd=pyo3_build.ROOT,
+        env=pyo3_build.cargo_env(),
         capture_output=True,
         text=True,
         check=True,
