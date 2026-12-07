@@ -29,7 +29,7 @@ def test_pyo3_package_has_the_root_lint_tables() -> None:
     """Given both manifests, then the package lint tables equal the root workspace tables."""
     root = (pyo3_build.ROOT / "Cargo.toml").read_text(encoding="utf-8")
     package = pyo3_build.MANIFEST.read_text(encoding="utf-8")
-    tables = root[root.index("[workspace.lints.rust]") :].replace("[workspace.lints.", "[lints.")
+    tables = root[root.index("[workspace.lints.rust]") :]
     assert package.endswith(tables)
     assert 'crate-type = ["cdylib"]' in package
     assert re.search(r'pyo3 = \{ version = "=[0-9.]+", features = \["abi3-py311", ', package)
@@ -40,7 +40,7 @@ def test_pyo3_package_has_the_root_lint_tables() -> None:
 def test_root_workspace_excludes_python_pyo3() -> None:
     """Given the root Cargo.toml, when cargo metadata runs, then python/pyo3 is no member."""
     result = subprocess.run(
-        ["cargo", "metadata", "--offline", "--format-version", "1", "--no-deps"],  # noqa: S607
+        [pyo3_build.CARGO, "metadata", "--offline", "--format-version", "1", "--no-deps"],
         cwd=pyo3_build.ROOT,
         env=pyo3_build.cargo_env(),
         capture_output=True,
@@ -65,7 +65,7 @@ def test_compiled_module_imports(tmp_path: Path) -> None:
         "import sys; sys.path.insert(0, sys.argv[1]); import pyrmdiamond._native_pyo3 as m; "
         "print(m.__name__)"
     )
-    result = subprocess.run(  # noqa: S603
+    result = subprocess.run(
         [sys.executable, "-I", "-c", code, str(folder)],
         capture_output=True,
         text=True,

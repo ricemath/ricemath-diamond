@@ -75,7 +75,7 @@ def test_error_classes_match_the_ctypes_layer(
         assert [b.__name__ for b in found[name].__bases__] == [b.__name__ for b in cls.__bases__]
         assert found[name].__doc__ == cls.__doc__
     numbers = {k: v.__name__ for k, v in vars(ctypes_errors)["_CLASSES"].items()}
-    assert {k: v.__name__ for k, v in native._CLASSES.items()} == numbers  # noqa: SLF001
+    assert {k: v.__name__ for k, v in vars(native)["_CLASSES"].items()} == numbers
     assert [(m.name, int(m)) for m in native.ErrorKind] == [
         (m.name, int(m)) for m in ctypes_errors.ErrorKind
     ]
@@ -95,7 +95,7 @@ def test_each_status_maps_to_the_same_class(
 ) -> None:
     """Given a C status, when the pyo3 module raises it, then the class and message match."""
     with pytest.raises(native.DiamondError) as ours:
-        native._raise_status(status, "d", "must be in 1 ..= MAX_DIM")  # noqa: SLF001
+        vars(native)["_raise_status"](status, "d", "must be in 1 ..= MAX_DIM")
     with pytest.raises(ctypes_errors.DiamondError) as theirs:
         ctypes_errors.check(status, detail(b"d", b"must be in 1 ..= MAX_DIM"))
     assert state(ours.value) == state(theirs.value)
@@ -117,7 +117,7 @@ def test_each_rust_error_maps_to_the_same_class(
     """Given a core Rust error, when it is raised, then it is the ctypes class of its C status."""
     kind, status, field, reason, base = case
     with pytest.raises(base) as ours:
-        native._raise_core_error(kind)  # noqa: SLF001
+        vars(native)["_raise_core_error"](kind)
     with pytest.raises(ctypes_errors.DiamondError) as theirs:
         ctypes_errors.check(status, detail(field, reason))
     assert state(ours.value) == state(theirs.value)

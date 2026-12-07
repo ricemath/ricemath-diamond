@@ -18,6 +18,12 @@ if TYPE_CHECKING:
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "python" / "pyo3" / "Cargo.toml"
 NAME = "pyrmdiamond._native_pyo3"
+CARGO = (
+    shutil.which(
+        "cargo", path=f"{Path.home() / '.cargo' / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}"
+    )
+    or "cargo"
+)
 
 
 def cargo_env() -> dict[str, str]:
@@ -30,10 +36,14 @@ def cargo_env() -> dict[str, str]:
 def cargo(*args: str) -> subprocess.CompletedProcess[str]:
     """Run cargo offline and locked at the repository root, so the root cargo config applies."""
     env = cargo_env()
-    command = ["nice", "-n", "10", "cargo", *args, "--offline", "--locked", "-j", "2"]
-    command += ["--manifest-path", str(MANIFEST)]
-    return subprocess.run(  # noqa: S603
-        command, cwd=ROOT, env=env, capture_output=True, text=True, check=False, timeout=300
+    return subprocess.run(
+        [CARGO, *args, "--offline", "--locked", "-j", "2", "--manifest-path", str(MANIFEST)],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=300,
     )
 
 
