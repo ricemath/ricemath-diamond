@@ -57,7 +57,8 @@ Cargo-mutants 27.1.0 completed the exact 24 supplied candidates against
 The seven caught candidates are precisely the original timeout list; the parent kills and reaps
 a nonterminating child within two seconds. The command uses `--cargo-arg=--test=mutants_5_discrim_unitary`
 and `--cargo-test-arg=phase_searches_terminate` so unrelated direct calls cannot hang the run.
-A separate scan exercises all new integration tests against the 17 equivalent candidates.
+A separate 71-second scan ran all new integration tests against the 17 equivalent candidates:
+**17 MISSED, zero caught, zero timeouts**, confirming every classification with the full new file.
 
 The unrestricted six-file command enumerates 731 candidates. The initial sweep was stopped
 after 25 completed outcomes (24 caught, Complex::zero missed); repeated unrestricted attempts
