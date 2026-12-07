@@ -1,7 +1,6 @@
 //! SVERIF checks: replay of the fresh points of `tests/sverif/generated/fresh_points.tsv` (made by
 //! `tools/sverif/fresh_points.py`, route O in mpmath), and tests for statements of
-//! `docs/sverif/dod.md` that had no test. Tests with `#[ignore = "SVERIF F<n>: ..."]` name a
-//! finding of `docs/sverif/report.md` and must fail with today's code.
+//! `docs/sverif/dod.md` that had no test. Coverage limitations are recorded in the report.
 
 #[cfg(test)]
 mod common;
@@ -114,12 +113,25 @@ fn fresh<T: Float>() -> usize {
     } else {
         at("k32")
     };
+    let mirror_col = if T::MANTISSA_DIGITS == 53 {
+        at("mirror_error64")
+    } else {
+        at("mirror_error32")
+    };
+    assert!(head.contains("k=pow2(max(32,8*mirror_error)) per-row"));
     let (mut fails, mut rows) = (Vec::new(), 0);
     for line in lines {
         let r: Vec<&str> = line.split('\t').collect();
         let a: Vec<T> = nums(r[at("args")]).into_iter().map(T::from_f64).collect();
         let o = nums(r[at("o")]);
         let unit = common::eps::<T>() * num(r[at("scale")]);
+        let mirror_error = num(r[mirror_col]);
+        assert!(mirror_error.is_finite() && mirror_error >= 0.0);
+        let mut derived_k = 32_u64;
+        while (derived_k as f64) < 8.0 * mirror_error {
+            derived_k = derived_k.checked_mul(2).unwrap();
+        }
+        assert_eq!(r[kcol].parse::<u64>().unwrap(), derived_k);
         let bound = num(r[kcol]) * unit;
         rows += 1;
         let name = format!(
