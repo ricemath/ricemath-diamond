@@ -41,7 +41,9 @@ class BuildPyWithLibrary(build_py):
             raise RuntimeError(message)
         # The manifest of the repository root makes cargo build in the root's `target/`.
         manifest = str(ROOT / "Cargo.toml")
-        self.spawn([cargo, "build", "--release", "--locked", "--manifest-path", manifest, "-p", CRATE])
+        self.spawn(
+            [cargo, "build", "--release", "--locked", "--manifest-path", manifest, "-p", CRATE]
+        )
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         source = release / library_name()
