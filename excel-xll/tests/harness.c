@@ -11,8 +11,19 @@
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_diamond.h"
+#include "replay.c"
 static int failures;
-static unsigned seen[4];
+enum {
+#define UDF(c, id, shape, help) IDX_##c,
+#include "udf_list.h"
+#undef UDF
+    UDF_COUNT };
+static const char *const udfs[UDF_COUNT][4] = {
+#define UDF(c, id, shape, help) {#c, #shape, "DIAMOND." #id, help},
+#include "udf_list.h"
+#undef UDF
+};
+static unsigned seen[UDF_COUNT];
 static unsigned frees;
 static int reject_coerce;
 static int reject_register;
@@ -23,21 +34,24 @@ static int text_is(const XLOPER12 *v, const char *s) {
     for (size_t i = 0; i < n; ++i) { if (v->val.str[i + 1] != (unsigned char)s[i]) { return 0; } }
     return 1;
 }
-enum { INDEX_kraus = 0, INDEX_unitary = 1, INDEX_trace = 2, INDEX_eigen = 3 };
+/* Excel type text of a shape: part 1 names; else a letter per argument (B, I a double; C, R a slice). */
+static void types_of(const char *shape, char *out) {
+    const char *fixed = strcmp(shape, "kraus") == 0 || strcmp(shape, "trace") == 0 ? "QBBQ$" : strcmp(shape, "unitary") == 0 || strcmp(shape, "eigen") == 0 ? "QBQ$" : NULL;
+    size_t n = 0;
+    if (fixed != NULL) { (void)snprintf(out, 16, "%s", fixed); return; }
+    out[n++] = 'Q';
+    for (const char *p = shape; *p != '\0' && n < 14; ++p) { out[n++] = *p == 'B' || *p == 'I' ? 'B' : 'Q'; }
+    out[n++] = '$'; out[n] = '\0';
+}
 static int registration(XLOPER12 **args, XLOPER12 *out) {
         unsigned matched = 0;
-#define UDF(c, id, shape, help) if (text_is(args[1], "xll_" #c)) { ++seen[INDEX_##shape]; ++matched; check(text_is(args[2], types)); check(text_is(args[3], "DIAMOND." #id)); check(text_is(args[9], help)); }
-        const char *types = "QBBQ$";
-#define TWO(c, id, shape, help) UDF(c, id, shape, help)
-        TWO(choi_from_kraus, CHOI_FROM_KRAUS, kraus, "Construct the dimensionless Choi matrix from Kraus operators.")
-        types = "QBQ$";
-        UDF(choi_of_unitary, CHOI_OF_UNITARY, unitary, "Construct the dimensionless Choi matrix of a unitary channel.")
-        types = "QBBQ$";
-        UDF(choi_output_trace, CHOI_OUTPUT_TRACE, trace, "Trace out the output of a dimensionless Choi matrix.")
-        types = "QBQ$";
-        UDF(hermitian_eigenvalues, HERMITIAN_EIGENVALUES, eigen, "Return the ascending eigenvalues of a Hermitian matrix (units of a).")
-#undef TWO
-#undef UDF
+        for (size_t i = 0; i < UDF_COUNT; ++i) {
+            char proc[64]; char types[16];
+            (void)snprintf(proc, sizeof(proc), "xll_%s", udfs[i][0]);
+            if (!text_is(args[1], proc)) { continue; }
+            types_of(udfs[i][1], types); ++seen[i]; ++matched;
+            check(text_is(args[2], types)); check(text_is(args[3], udfs[i][2])); check(text_is(args[9], udfs[i][3]));
+        }
         check(matched == 1 && text_is(args[6], "ricemath diamond"));
         out->xltype = reject_register ? xltypeErr : xltypeNum; out->val.num = 1; return xlretSuccess;
 }
@@ -72,6 +86,26 @@ static void result_is(const XLOPER12 *v, const double *expected, size_t n) {
 #define TEST_unitary(c) Two f = NULL; memcpy((void *)&f, (const void *)&proc, sizeof(f)); check(rm_diamond_##c(2, a, 4, output, 16, NULL) == 0); VERIFY_COMPLEX(16) result_is(f(2, &input), expected, 32); check(f(0, &input)->val.err == xlerrNum)
 #define TEST_eigen(c) Two f = NULL; memcpy((void *)&f, (const void *)&proc, sizeof(f)); check(rm_diamond_##c(2, a, 4, expected, 2, NULL) == 0); result_is(f(2, &input), expected, 2); check(f(0, &input)->val.err == xlerrNum); reject_coerce = 1; check(f(2, &input)->val.err == xlerrValue); reject_coerce = 0; check(f(1.5, &input)->val.err == xlerrNum); input.val.array.columns = 3; check(f(2, &input)->val.err == xlerrNum); input.val.array.columns = 4; cells[0].xltype = xltypeStr; check(f(2, &input)->val.err == xlerrValue); input.val.array.rows = 1048576; check(f(2, &input)->val.err == xlerrNum)
 
+#define NONE(c) (void)proc
+#define TEST_R NONE
+#define TEST_RR NONE
+#define TEST_CC NONE
+#define TEST_IC NONE
+#define TEST_IR NONE
+#define TEST_BR NONE
+#define TEST_RI NONE
+#define TEST_ICB NONE
+#define TEST_BRI NONE
+#define TEST_ICC NONE
+#define TEST_IRR NONE
+#define TEST_BCC NONE
+#define TEST_BRR NONE
+#define TEST_IIC NONE
+#define TEST_IICC NONE
+#define TEST_IBCC NONE
+#define TEST_BIRR NONE
+#define TEST_IBB NONE
+#define TEST_BIBB NONE
 #define UDF(c, id, shape, help) static void test_##c(HMODULE dll) { \
 rm_diamond_complex a[] = {{1, 0}, {0, 0}, {0, 0}, {1, 0}}; rm_diamond_complex output[256]; (void)output; \
     double expected[512] = {0}; \
@@ -83,6 +117,26 @@ rm_diamond_complex a[] = {{1, 0}, {0, 0}, {0, 0}, {1, 0}}; rm_diamond_complex ou
 }
 #include "udf_list.h"
 #undef UDF
+/* Every C export of the header (no _f32 twin, no error or version helper) needs a UDF row. */
+static void coverage(void) {
+    static char line[1024]; size_t exports = 0;
+    FILE *f = fopen("capi/include/ricemath_diamond.h", "r");
+    check(f != NULL);
+    if (f == NULL) { (void)fprintf(stderr, "coverage: capi/include/ricemath_diamond.h not found\n"); return; }
+    while (fgets(line, sizeof(line), f) != NULL) {
+        const char *start = strstr(line, "int32_t rm_diamond_"); const char *open = strchr(line, '(');
+        if (start != line || open == NULL || strstr(line, "(*") != NULL) { continue; }
+        char name[64] = {0}; size_t n = (size_t)(open - (start + 19));
+        if (n == 0 || n >= sizeof(name)) { continue; }
+        memcpy(name, start + 19, n);
+        if ((n > 4 && strcmp(name + n - 4, "_f32") == 0) || strncmp(name, "error_", 6) == 0) { continue; }
+        int found = 0; ++exports;
+        for (size_t i = 0; i < UDF_COUNT; ++i) { found |= strcmp(udfs[i][0], name) == 0; }
+        if (!found) { ++failures; (void)fprintf(stderr, "coverage: C export rm_diamond_%s has no UDF row\n", name); }
+    }
+    (void)fclose(f);
+    (void)printf("XLL coverage: %zu C exports in scope, %d UDF rows\n", exports, (int)UDF_COUNT);
+}
 int main(int argc, char **argv) {
     check(rm_diamond_error_kind(0) == 0);
     wchar_t path[1024];
@@ -95,12 +149,14 @@ int main(int argc, char **argv) {
     check(open_fn != NULL && close_fn != NULL);
     if (open_fn == NULL || close_fn == NULL) { (void)FreeLibrary(dll); return 1; }
     check(open_fn() == 1);
-    for (size_t i = 0; i < 4; ++i) { check(seen[i] == 1); }
+    for (size_t i = 0; i < UDF_COUNT; ++i) { check(seen[i] == 1); }
+    coverage();
+    if (argc < 3) { (void)fprintf(stderr, "replay: missing results file argument\n"); ++failures; } else { failures += replay(dll, argv[2]); }
 #define UDF(c, id, shape, help) test_##c(dll);
 #include "udf_list.h"
 #undef UDF
     reject_register = 1; check(open_fn() == 0); check(close_fn() == 1); check(frees >= 6);
     check(FreeLibrary(dll) != 0);
-    (void)printf("XLL harness: 4 registrations, 4 equal-bit UDFs, invalid inputs: %d failures\n", failures);
+    (void)printf("XLL harness: %d registrations, 4 direct equal-bit UDFs, invalid inputs: %d failures\n", (int)UDF_COUNT, failures);
     return failures == 0 ? 0 : 1;
 }
