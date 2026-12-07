@@ -11,7 +11,7 @@
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_diamond.h"
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): the replay is one translation unit with the harness
 static int failures;
 enum {
 #define UDF(c, id, shape, help) IDX_##c,
@@ -36,7 +36,9 @@ static int text_is(const XLOPER12 *v, const char *s) {
 }
 /* Excel type text of a shape: part 1 names; else a letter per argument (B, I a double; C, R a slice). */
 static void types_of(const char *shape, char *out) {
-    const char *fixed = strcmp(shape, "kraus") == 0 || strcmp(shape, "trace") == 0 ? "QBBQ$" : strcmp(shape, "unitary") == 0 || strcmp(shape, "eigen") == 0 ? "QBQ$" : NULL;
+    const char *fixed = NULL;
+    if (strcmp(shape, "kraus") == 0 || strcmp(shape, "trace") == 0) { fixed = "QBBQ$"; }
+    if (strcmp(shape, "unitary") == 0 || strcmp(shape, "eigen") == 0) { fixed = "QBQ$"; }
     size_t n = 0;
     if (fixed != NULL) { (void)snprintf(out, 16, "%s", fixed); return; }
     out[n++] = 'Q';
@@ -135,7 +137,7 @@ static void coverage(void) {
         if (!found) { ++failures; (void)fprintf(stderr, "coverage: C export rm_diamond_%s has no UDF row\n", name); }
     }
     (void)fclose(f);
-    (void)printf("XLL coverage: %lu C exports in scope, %d UDF rows\n", (unsigned long)exports, (int)UDF_COUNT);
+    (void)printf("XLL coverage: %lu C exports in scope, %d UDF rows\n", (unsigned long)exports, UDF_COUNT);
 }
 int main(int argc, char **argv) {
     check(rm_diamond_error_kind(0) == 0);
@@ -157,6 +159,6 @@ int main(int argc, char **argv) {
 #undef UDF
     reject_register = 1; check(open_fn() == 0); check(close_fn() == 1); check(frees >= 6);
     check(FreeLibrary(dll) != 0);
-    (void)printf("XLL harness: %d registrations, 4 direct equal-bit UDFs, invalid inputs: %d failures\n", (int)UDF_COUNT, failures);
+    (void)printf("XLL harness: %d registrations, 4 direct equal-bit UDFs, invalid inputs: %d failures\n", UDF_COUNT, failures);
     return failures == 0 ? 0 : 1;
 }

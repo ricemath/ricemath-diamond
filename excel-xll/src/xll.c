@@ -69,7 +69,8 @@ enum {
 #define UDF(c, id, shape, help) ID_##c,
 #include "udf_list.h"
 #undef UDF
-    CAP = 512 };
+};
+enum { CAP = 512 };
 static _Thread_local double reals[2][CAP];
 static _Thread_local rm_diamond_complex pairs[2][CAP / 2];
 static _Thread_local double values[1024];
@@ -100,13 +101,17 @@ static XLOPER12 *number(int32_t code, const double *x) {
     if (code != 0) { return status(code); }
     result.xltype = xltypeNum; result.val.num = *x; return &result;
 }
+static double cell_value(size_t i, size_t nv) {
+    if (i < nv) { return values[i]; }
+    return (i - nv) % 2 == 0 ? outs[(i - nv) / 2].re : outs[(i - nv) / 2].im;
+}
 static XLOPER12 *fill(int32_t code, size_t nv, size_t nw, int32_t rows) {
     if (code != 0) { return status(code); }
     size_t count = nv + 2 * nw;
     if (count == 0 || count > 1024) { return error(xlerrValue); }
     for (size_t i = 0; i < count; ++i) {
         cells[i].xltype = xltypeNum;
-        cells[i].val.num = i < nv ? values[i] : (i - nv) % 2 == 0 ? outs[(i - nv) / 2].re : outs[(i - nv) / 2].im;
+        cells[i].val.num = cell_value(i, nv);
     }
     result.xltype = xltypeMulti; result.val.array.lparray = cells;
     result.val.array.rows = rows == 1 ? 1 : (int32_t)count; result.val.array.columns = rows == 1 ? (int32_t)count : 1; return &result;
@@ -270,9 +275,12 @@ EXPORT int WINAPI xlAutoOpen(void) {
 #define TYPE_BIRR "QBBQQ$"
 #define TYPE_IBB "QBBB$"
 #define TYPE_BIBB "QBBBB$"
-#define UDF(c, id, shape, help) if (ok) { ok = register_udf(&name, "xll_" #c, TYPE_##shape, "DIAMOND." #id, help); }
+    static const char *const rows[][4] = {
+#define UDF(c, id, shape, help) {"xll_" #c, TYPE_##shape, "DIAMOND." #id, help},
 #include "udf_list.h"
 #undef UDF
+    };
+    for (size_t i = 0; ok && i < sizeof(rows) / sizeof(rows[0]); ++i) { ok = register_udf(&name, rows[i][0], rows[i][1], rows[i][2], rows[i][3]); }
     XLOPER12 *args[] = {&name}; (void)excel12v(xlFree, NULL, 1, args); return ok;
 }
 EXPORT int WINAPI xlAutoClose(void);

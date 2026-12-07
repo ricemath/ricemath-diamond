@@ -78,14 +78,23 @@ static void replay_slice(XLOPER12 *x, XLOPER12 *cells, const double *v, size_t n
     x->val.array.rows = (int32_t)(pairs ? n / 2 : n); x->val.array.columns = pairs ? 2 : 1;
 }
 /* Builds the Excel arguments of one row: the scalars, the length prefixes of every slice but the last, the slices. */
-static int replay_build(const char *layout, size_t count, XLOPER12 *x, char *pattern) {
-    size_t at = 0; size_t slices = 0; size_t len[2] = {0, 0}; size_t pos[2] = {0, 0}; int cx[2] = {0, 0};
+static size_t replay_scalars(const char *layout, size_t count, XLOPER12 *x, char *pattern) {
+    size_t at = 0;
     for (const char *p = layout; p[0] != '\0' && p[1] != '\0'; p += 2) {
-        size_t k = (size_t)(p[1] - '0');
-        int slice = p[0] == 'c' || p[0] == 'r';
+        size_t k = (size_t)(p[1] - '0'); int slice = p[0] == 'c' || p[0] == 'r';
         pattern[k] = slice ? 'Q' : 'B';
-        if (slice && slices < 2) { pos[slices] = k; cx[slices] = p[0] == 'c'; ++slices; }
-        else if (!slice) { if (at == count) { return 0; } x[k].xltype = xltypeNum; x[k].val.num = replay_args[at++]; }
+        if (slice) { continue; }
+        if (at == count) { return SIZE_MAX; }
+        x[k].xltype = xltypeNum; x[k].val.num = replay_args[at++];
+    }
+    return at;
+}
+static int replay_build(const char *layout, size_t count, XLOPER12 *x, char *pattern) {
+    size_t slices = 0; size_t len[2] = {0, 0}; size_t pos[2] = {0, 0}; int cx[2] = {0, 0};
+    size_t at = replay_scalars(layout, count, x, pattern);
+    if (at == SIZE_MAX) { return 0; }
+    for (const char *p = layout; p[0] != '\0' && p[1] != '\0' && slices < 2; p += 2) {
+        if (p[0] == 'c' || p[0] == 'r') { pos[slices] = (size_t)(p[1] - '0'); cx[slices] = p[0] == 'c'; ++slices; }
     }
     pattern[strlen(layout) / 2] = '\0';
     for (size_t j = 0; j + 1 < slices; ++j) {
@@ -131,6 +140,14 @@ static int replay_row(HMODULE dll, char **field) {
     if (!same && r != NULL) { (void)snprintf(replay_note, sizeof(replay_note), "type %u num %.17g rows %d want %lu %llx args %lu %s", r->xltype, r->val.num, r->xltype == xltypeMulti ? r->val.array.rows : 0, (unsigned long)want, (unsigned long long)replay_want[0], (unsigned long)count, pattern); }
     return same;
 }
+static size_t replay_fields(char **field) {
+    size_t k = 0;
+    for (char *p = replay_line; p != NULL && k < 8; ++k) { field[k] = p; p = strchr(p, '\t'); if (p != NULL) { *p++ = '\0'; } }
+    return k;
+}
+static void replay_skipped(const unsigned long *skipped) {
+    for (size_t i = 0; i < REPLAY_FUNCTIONS; ++i) { if (skipped[i] != 0) { (void)printf("replay: %lu rows of %s not registered yet\n", skipped[i], replay_table[i][0]); } }
+}
 /* Returns the number of failures: differences, a missing file, or an END count that differs. */
 static int replay(HMODULE dll, const char *path) {
     FILE *f = fopen(path, "r");
@@ -142,18 +159,17 @@ static int replay(HMODULE dll, const char *path) {
         if (strncmp(replay_line, "END ", 4) == 0) { end = strtol(replay_line + 4, NULL, 10); continue; }
         if (strncmp(replay_line, "R\t", 2) != 0) { continue; }
         ++rows;
-        char *field[8] = {0}; size_t k = 0;
-        for (char *p = replay_line; p != NULL && k < 8; ++k) { field[k] = p; p = strchr(p, '\t'); if (p != NULL) { *p++ = '\0'; } }
+        char *field[8] = {0}; size_t k = replay_fields(field);
         if (k < 8 || strcmp(field[1], "f64") != 0) { differ += k < 8; continue; }
         ++f64;
         int same = replay_row(dll, field);
         unsigned long number = strtoul(field[2], NULL, 10);
-        if (same < 0) { ++unregistered; ++skipped[number]; continue; }
+        if (same < 0) { ++unregistered; skipped[number < REPLAY_FUNCTIONS ? number : 0] += 1; continue; }
         if (same) { ++equal; continue; }
         if (++differ <= 10) { (void)fprintf(stderr, "replay difference: row %lu function %s case %s status %s: %s\n", rows, number < REPLAY_FUNCTIONS ? replay_table[number][0] : "?", field[3], field[6], replay_note); }
     }
     (void)fclose(f);
-    for (size_t i = 0; i < REPLAY_FUNCTIONS; ++i) { if (skipped[i] != 0) { (void)printf("replay: %lu rows of %s not registered yet\n", skipped[i], replay_table[i][0]); } }
+    replay_skipped(skipped);
     int bad_end = end < 0 || (unsigned long)end != rows;
     if (bad_end) { (void)fprintf(stderr, "replay: %lu rows, the END line says %ld\n", rows, end); }
     (void)printf("XLL replay: %lu f64 rows, %lu equal bits or mapped errors, %lu not registered, %lu differences\n", f64, equal, unregistered, differ);
