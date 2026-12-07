@@ -3,19 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-06 17:33:25 UTC
+Updated: 2026-12-06 23:37:09 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 1
-Commits to the 500 close: 499
+Commits main..dev-002: 5
+Commits to the 500 close: 495
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 74 | 4 | 0 | 1 |
+| 77 | 4 | 0 | 2 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
+- `DIAMOND-SVERIF-2-CHECK`
 - `DIAMOND-XLL-1-ABI-HEADER-REGISTRATION-HARNESS-AND-GATE`
 
 Last cycle close: dev-001 → dev-002 at 2026-12-06 17:19:52 UTC
