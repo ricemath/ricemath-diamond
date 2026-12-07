@@ -3,14 +3,14 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-07 12:34:08 UTC
-Development branch: `dev-002`
-Commits main..dev-002: 14
-Commits to the 500 close: 486
+Updated: 2026-12-07 19:03:54 UTC
+Development branch: `dev-003`
+Commits main..dev-003: 2
+Commits to the 500 close: 498
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 87 | 6 | 0 | 2 |
+| 89 | 7 | 1 | 2 |
 
 Last 10 merged tasks:
 - None recorded.
@@ -19,7 +19,7 @@ In work now:
 - `DIAMOND-MUTANTS-6-EIGEN-WITNESS`
 - `DIAMOND-XLL-1-ABI-HEADER-REGISTRATION-HARNESS-AND-GATE`
 
-Last cycle close: dev-001 → dev-002 at 2026-12-06 17:19:52 UTC
+Last cycle close: dev-002 → dev-003 at 2026-12-07 18:30:25 UTC
 <!-- factory-progress:end -->
 
 Compute quantum channel diamond-norm distances and Choi-matrix bounds in Rust for engineers and scientists, using unitary eigenphase closed forms, Pauli-diagonal formulas, Helstrom discrimination, and the cyclic complex Jacobi method.

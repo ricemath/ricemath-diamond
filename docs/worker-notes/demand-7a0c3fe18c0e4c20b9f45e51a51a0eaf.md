@@ -1,0 +1,2 @@
+- Plan: replace factory-progress block in README.md only; add test + feature in named paths; run gate.
+- Replaced README progress block body (markers kept). Next: feature + unittest check file, then gate.
