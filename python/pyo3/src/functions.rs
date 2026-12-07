@@ -19,26 +19,26 @@ pub(crate) static BOUNDS: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
 /// A float type of the core with the conversions of a ctypes `c_double` or `c_float`.
 pub(crate) trait Elem: Float + Send + Sync + 'static {
     /// The value of a Python float, rounded as the C cast rounds it.
-    fn from_f64(x: f64) -> Self;
+    fn from_py(x: f64) -> Self;
     /// The exact value as a Python float.
-    fn to_f64(self) -> f64;
+    fn to_py(self) -> f64;
 }
 
 impl Elem for f64 {
-    fn from_f64(x: f64) -> Self {
+    fn from_py(x: f64) -> Self {
         x
     }
-    fn to_f64(self) -> f64 {
+    fn to_py(self) -> f64 {
         self
     }
 }
 
 impl Elem for f32 {
     #[expect(clippy::cast_possible_truncation, reason = "ctypes c_float rounds as the C cast")]
-    fn from_f64(x: f64) -> Self {
+    fn from_py(x: f64) -> Self {
         x as f32
     }
-    fn to_f64(self) -> f64 {
+    fn to_py(self) -> f64 {
         f64::from(self)
     }
 }
@@ -63,7 +63,7 @@ fn u32_of(name: &str, x: &Bound<'_, PyAny>) -> PyResult<u32> {
 
 /// A real argument: `float(x)`.
 fn real<T: Elem>(x: &Bound<'_, PyAny>) -> PyResult<T> {
-    Ok(T::from_f64(builtin(x, "float")?.extract()?))
+    Ok(T::from_py(builtin(x, "float")?.extract()?))
 }
 
 /// The items of a sequence as Python objects, after `len` as the ctypes layer calls it.
@@ -86,7 +86,7 @@ fn buffer(x: &Bound<'_, PyAny>) -> PyResult<Option<Vec<f64>>> {
 /// A real sequence: a buffer, or `float` of each item.
 fn reals<T: Elem>(x: &Bound<'_, PyAny>) -> PyResult<Vec<T>> {
     if let Some(values) = buffer(x)? {
-        return Ok(values.into_iter().map(T::from_f64).collect());
+        return Ok(values.into_iter().map(T::from_py).collect());
     }
     items(x)?.iter().map(real::<T>).collect()
 }
@@ -94,8 +94,8 @@ fn reals<T: Elem>(x: &Bound<'_, PyAny>) -> PyResult<Vec<T>> {
 /// A complex sequence: a real buffer, or `complex` of each item.
 fn complexes<T: Elem>(x: &Bound<'_, PyAny>) -> PyResult<Vec<Complex<T>>> {
     if let Some(values) = buffer(x)? {
-        let zero = T::from_f64(0.0);
-        return Ok(values.into_iter().map(|v| Complex::new(T::from_f64(v), zero)).collect());
+        let zero = T::from_py(0.0);
+        return Ok(values.into_iter().map(|v| Complex::new(T::from_py(v), zero)).collect());
     }
     items(x)?
         .iter()
@@ -103,26 +103,26 @@ fn complexes<T: Elem>(x: &Bound<'_, PyAny>) -> PyResult<Vec<Complex<T>>> {
             let z = builtin(item, "complex")?;
             let re: f64 = z.getattr("real")?.extract()?;
             let im: f64 = z.getattr("imag")?.extract()?;
-            Ok(Complex::new(T::from_f64(re), T::from_f64(im)))
+            Ok(Complex::new(T::from_py(re), T::from_py(im)))
         })
         .collect()
 }
 
 /// Writes real results back into the caller's sequence.
 fn put_reals<T: Elem>(x: &Bound<'_, PyAny>, values: &[T]) -> PyResult<()> {
-    values.iter().enumerate().try_for_each(|(i, v)| x.set_item(i, v.to_f64()))
+    values.iter().enumerate().try_for_each(|(i, v)| x.set_item(i, v.to_py()))
 }
 
 /// Writes complex results back into the caller's sequence.
 fn put_complexes<T: Elem>(x: &Bound<'_, PyAny>, values: &[Complex<T>]) -> PyResult<()> {
     values.iter().enumerate().try_for_each(|(i, z)| {
-        x.set_item(i, PyComplex::from_doubles(x.py(), z.re.to_f64(), z.im.to_f64()))
+        x.set_item(i, PyComplex::from_doubles(x.py(), z.re.to_py(), z.im.to_py()))
     })
 }
 
 /// A real result as a Python float.
 fn give_real<T: Elem>(py: Python<'_>, value: T) -> PyResult<Py<PyAny>> {
-    value.to_f64().into_py_any(py)
+    value.to_py().into_py_any(py)
 }
 
 /// A count result as a Python int.
@@ -135,7 +135,7 @@ fn give_bounds<T: Elem>(py: Python<'_>, value: DiamondBounds<T>) -> PyResult<Py<
     let class = BOUNDS
         .get(py)
         .ok_or_else(|| PyRuntimeError::new_err("the module is not initialized"))?;
-    Ok(class.bind(py).call1((value.lower.to_f64(), value.upper.to_f64()))?.unbind())
+    Ok(class.bind(py).call1((value.lower.to_py(), value.upper.to_py()))?.unbind())
 }
 
 /// The output sequences of a call: one is returned as is, two as a tuple.
