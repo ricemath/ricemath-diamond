@@ -42,7 +42,7 @@ func checkEigen[T Float](d int, a []Complex[T], values []T) error {
 // InvalidInputError names d, a, or out in signature order, then a for eigenvalues
 // below -8*d*eps*max|lambda|. Values within that cutoff count as zero.
 // NoValueError reports Jacobi nonconvergence.
-func PsdSqrt[T Float](d int, a []Complex[T], out []Complex[T]) error {
+func PsdSqrt[T Float](d int, a, out []Complex[T]) error {
 	if err := checkDim("d", d); err != nil {
 		return err
 	}
