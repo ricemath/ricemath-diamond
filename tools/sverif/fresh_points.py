@@ -203,6 +203,7 @@ def load_prefix(name: str) -> dict:
 
     spec = importlib.util.spec_from_loader(f"fresh_{name}", PrefixLoader(), origin=str(path))
     module = importlib.util.module_from_spec(spec)
+    module.__file__ = str(path)  # the generators locate their siblings from __file__
     spec.loader.exec_module(module)
     return vars(module)
 
