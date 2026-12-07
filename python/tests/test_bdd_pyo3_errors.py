@@ -107,23 +107,18 @@ def test_each_status_maps_to_the_same_class(
 
 
 @pytest.mark.parametrize(
-    ("kind", "status", "field", "reason"),
+    ("kind", "status", "given"),
     [
-        (1, 513, b"d", b"must be in 1 ..= MAX_DIM"),
-        (2, 2, b"", b"the Jacobi iteration did not converge"),
+        (1, 513, detail(b"d", b"must be in 1 ..= MAX_DIM")),
+        (2, 2, detail(b"", b"the Jacobi iteration did not converge")),
     ],
 )
 def test_each_rust_error_maps_to_the_same_class(
-    native: ModuleType,
-    ctypes_errors: ModuleType,
-    kind: int,
-    status: int,
-    field: bytes,
-    reason: bytes,
+    native: ModuleType, ctypes_errors: ModuleType, kind: int, status: int, given: SimpleNamespace
 ) -> None:
     """Given a core Rust error, when it is raised, then it is the ctypes class of its C status."""
     with pytest.raises(native.DiamondError) as ours:
         vars(native)["_raise_core_error"](kind)
     with pytest.raises(ctypes_errors.DiamondError) as theirs:
-        ctypes_errors.check(status, detail(field, reason))
+        ctypes_errors.check(status, given)
     assert state(ours.value) == state(theirs.value)

@@ -18,7 +18,8 @@ if TYPE_CHECKING:
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "python" / "pyo3" / "Cargo.toml"
 NAME = "pyrmdiamond._native_pyo3"
-# Python runs cargo, so that every argument list of a subprocess call is literal (ruff S603, S607).
+# Python runs cargo with the arguments in the script text, so the argument list of each subprocess
+# call is literal (ruff S603, S607).
 RUN_CARGO = (
     "import shutil, subprocess, sys; "
     "sys.exit(subprocess.call([shutil.which('cargo') or 'cargo', *sys.argv[1:]]))"
@@ -30,8 +31,8 @@ def cargo(*args: str, cwd: Path = MANIFEST.parent) -> subprocess.CompletedProces
     env = os.environ | {"CARGO_NET_OFFLINE": "true"}
     env["PATH"] = f"{Path.home() / '.cargo' / 'bin'}{os.pathsep}{env.get('PATH', '')}"
     return subprocess.run(
-        [sys.executable, "-I", "-", *args],
-        input=RUN_CARGO,
+        [sys.executable, "-I", "-"],
+        input=RUN_CARGO.replace("*sys.argv[1:]", repr(args)[1:-1]),
         cwd=cwd,
         env=env,
         capture_output=True,
