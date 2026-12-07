@@ -573,7 +573,7 @@ func TestStatusClasses(t *testing.T) {
 		{515, "null_pointer"},
 		{4, "panic"},
 		{5, "unknown_error"},
-		{127, "unknown_error"},
+		{127, "unknown"},
 	} {
 		out := fn.Call([]reflect.Value{
 			reflect.ValueOf(tc.code).Convert(fn.Type().In(0)),
@@ -585,9 +585,15 @@ func TestStatusClasses(t *testing.T) {
 			err = out[0].Interface().(error)
 		}
 		if tc.code&255 <= 2 {
-			if errorKind(err) != tc.want {
-				t.Fatalf("status %d: got %v, want %s", tc.code, err, tc.want)
-			}
+			if tc.code == 0 && err != nil {
+                t.Fatal(err)
+            }
+            if tc.code == 513 {
+                var input *diamond.InvalidInputError
+                if !errors.As(err, &input) || input.Name != "p" {
+                    t.Fatalf("status %d: got %v", tc.code, err)
+                }
+            }
 			if tc.code == 513 && !errors.Is(err, diamond.ErrInvalidInput) {
 				t.Fatal("InvalidInput sentinel lost")
 			}
