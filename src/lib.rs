@@ -20,7 +20,15 @@
 //! `d` up to [`MAX_DIM`]; a Choi matrix of a map from dimension `d_in` to `d_out` has the index
 //! `i d_out + a` (input first).
 //!
-//! All 23 functions are available at the crate root and through their public modules.
+//! The crate has 37 public numerical functions (the spec inventory in `spec/`). Of these, 23 are
+//! available at the crate root; all 37 are available through their public modules.
+//!
+//! Arithmetic precision: a general algorithm runs in the float type `T` of the caller (`f32`
+//! or `f64`), with no hidden widening. The rule "compute in `f64`, then round" applies only
+//! where a published `f64` coefficient is used; a function without such a coefficient does not
+//! claim it. Citation metadata in `spec/*.yaml` is literal: `read: none` and a locator of
+//! `missing` mean that the source was not read, and no document claims otherwise.
+//!
 //! The validation report in `docs/validation-report.json` records fixture replay results
 //! for both float types.
 //!
