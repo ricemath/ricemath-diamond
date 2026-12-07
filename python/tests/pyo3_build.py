@@ -33,12 +33,28 @@ def cargo_env() -> dict[str, str]:
     return env
 
 
-def cargo(*args: str) -> subprocess.CompletedProcess[str]:
-    """Run cargo offline and locked at the repository root, so the root cargo config applies."""
+def cargo(command: str) -> subprocess.CompletedProcess[str]:
+    """Run `cargo build` or `cargo clippy` offline and locked in the package folder.
+
+    Cargo reads its configuration from the folder and each parent, so the root cargo config
+    applies. The argument lists are literal, so no untrusted text reaches the process.
+    """
     env = cargo_env()
+    folder = MANIFEST.parent
+    if command == "build":
+        return subprocess.run(
+            ["cargo", "build", "--offline", "--locked", "-j", "2"],
+            cwd=folder,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=300,
+        )
+    assert command == "clippy", command
     return subprocess.run(
-        [CARGO, *args, "--offline", "--locked", "-j", "2", "--manifest-path", str(MANIFEST)],
-        cwd=ROOT,
+        ["cargo", "clippy", "--all-targets", "--offline", "--locked", "-j", "2"],
+        cwd=folder,
         env=env,
         capture_output=True,
         text=True,

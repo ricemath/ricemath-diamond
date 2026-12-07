@@ -20,7 +20,7 @@ def test_pyo3_package_builds_clean() -> None:
     built = pyo3_build.cargo("build")
     assert built.returncode == 0, built.stderr
     assert "warning" not in built.stderr
-    linted = pyo3_build.cargo("clippy", "--all-targets")
+    linted = pyo3_build.cargo("clippy")
     assert linted.returncode == 0, linted.stderr
     assert "warning" not in linted.stderr
 
@@ -40,7 +40,7 @@ def test_pyo3_package_has_the_root_lint_tables() -> None:
 def test_root_workspace_excludes_python_pyo3() -> None:
     """Given the root Cargo.toml, when cargo metadata runs, then python/pyo3 is no member."""
     result = subprocess.run(
-        [pyo3_build.CARGO, "metadata", "--offline", "--format-version", "1", "--no-deps"],
+        ["cargo", "metadata", "--offline", "--format-version", "1", "--no-deps"],
         cwd=pyo3_build.ROOT,
         env=pyo3_build.cargo_env(),
         capture_output=True,
@@ -62,11 +62,12 @@ def test_compiled_module_imports(tmp_path: Path) -> None:
     """Given the built module, when `import pyrmdiamond._native_pyo3` runs, then it succeeds."""
     folder = pyo3_build.stage(pyo3_build.build(), tmp_path)
     code = (
-        "import sys; sys.path.insert(0, sys.argv[1]); import pyrmdiamond._native_pyo3 as m; "
-        "print(m.__name__)"
+        f"import sys; sys.path.insert(0, {str(folder)!r}); "
+        "import pyrmdiamond._native_pyo3 as m; print(m.__name__)"
     )
     result = subprocess.run(
-        [sys.executable, "-I", "-c", code, str(folder)],
+        [sys.executable, "-I", "-"],
+        input=code,
         capture_output=True,
         text=True,
         check=False,
