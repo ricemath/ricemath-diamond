@@ -39,17 +39,17 @@ Binding inspection: C replay/smoke evidence is unchanged by this recheck. See th
 | D1.20 | yes | Gate host/no_std/embedded builds; src/lib.rs forbid unsafe; Cargo.toml libm-only dependency. |
 | D2.1 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
 | D2.2 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
-| D2.3 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D2.3 | SKIPPED | F1 (recheck 2): analytic examples and nonfinite/parameter edges pass (R2-2); tools/sverif/fresh_points.py has no oracle route for this function, so fresh general O/X replay is not established. |
 | D2.4 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
 | D2.5 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
-| D2.6 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D2.6 | SKIPPED | F1 (recheck 2): analytic examples and nonfinite/parameter edges pass (R2-2); tools/sverif/fresh_points.py has no oracle route for this function, so fresh general O/X replay is not established. |
 | D2.7 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
 | D2.8 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
-| D2.9 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D2.10 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D2.9 | SKIPPED | F1 (recheck 2): analytic examples and nonfinite/parameter edges pass (R2-2); tools/sverif/fresh_points.py has no oracle route for this function, so fresh general O/X replay is not established. |
+| D2.10 | SKIPPED | F1 (recheck 2): analytic examples and nonfinite/parameter edges pass (R2-2); tools/sverif/fresh_points.py has no oracle route for this function, so fresh general O/X replay is not established. |
 | D2.11 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
 | D2.12 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
-| D2.13 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
+| D2.13 | SKIPPED | F1 (recheck 2): analytic examples and nonfinite/parameter edges pass (R2-2); tools/sverif/fresh_points.py has no oracle route for this function, so fresh general O/X replay is not established. |
 | D2.14 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
 | D2.15 | yes | tools/oracle/formulas.py bounds_o/bounds_s use spectral formulas; no solver iterate. |
 | D3.1 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
@@ -182,7 +182,7 @@ Given each error kind, when boundary/error tests run, then the class and argumen
 
 Focused evidence: Python replay/part2, 97 passed (1.19 s); full Python gate suite, 100 passed (2.37 s); wasm, 1,092 native rows with equal bits; five focused Go replay/inventory/error tests passed (0.092 s), and golangci-lint reported zero issues. Go native replay checks all B23 pairs, including every eigenvector component. All added test cases complete well below one minute; no ignored tests or implementation changes were added.
 
-Final gate evidence: `XDG_CACHE_HOME=/tmp/diamond-binding-cache GOLANGCI_LINT_CACHE=/tmp/diamond-binding-golangci nice -n 10 tools/gate.sh` exited 0 and its final line was `GATE GREEN`. Cache environment variables only redirect writable tool caches. Go race suites passed (pure 2.403 s, cgo 2.351 s); wasm replay matched 1,092 rows. The existing MATLAB optional checks printed `have: command not found` and were not executed; this task does not claim MATLAB validation.
+Final gate evidence: `XDG_CACHE_HOME=<run-local cache> GOLANGCI_LINT_CACHE=<run-local cache> nice -n 10 tools/gate.sh` exited 0 and its final line was `GATE GREEN`. Cache environment variables only redirect writable tool caches. Go race suites passed (pure 2.403 s, cgo 2.351 s); wasm replay matched 1,092 rows. The existing MATLAB optional checks printed `have: command not found` and were not executed; this task does not claim MATLAB validation.
 
 ## Core edge and example inventory (R2-2)
 
@@ -278,3 +278,20 @@ D2.1/2/4/5/7/8/11/12/14 have fresh O/X replay with per-case k. D2.3/6/9/10/13 ha
 | `unitary::unitary_diamond_qubit` | CHECKED: rustdoc; examples_and_nonfinite_edges_f32/f64 | CHECKED: Usage/Errors/Examples sections; explicit units and input representation in src/unitary.rs | CHECKED: all-coordinate nonfinite probes; dimension/empty/prior boundary probes in invalid_dimensions_and_parameters_f32/f64 |
 | `witness::diamond_lower_at` | CHECKED: rustdoc; examples_and_nonfinite_edges_f32/f64 | CHECKED: Usage/Errors/Examples sections; explicit units and input representation in src/witness.rs | CHECKED: all-coordinate nonfinite probes; dimension/empty/prior boundary probes in invalid_dimensions_and_parameters_f32/f64 |
 | `witness::diamond_lower_product` | CHECKED: rustdoc; examples_and_nonfinite_edges_f32/f64 | CHECKED: Usage/Errors/Examples sections; explicit units and input representation in src/witness.rs | CHECKED: all-coordinate nonfinite probes; dimension/empty/prior boundary probes in invalid_dimensions_and_parameters_f32/f64 |
+
+## Recheck 2
+
+Base: b0924fe. Fix rows R2-1 (binding replay and errors) and R2-2 (edge, example and doc inventory) merged. The merge left conflict markers between the R2-1 and R2-2 sections of this report; this row removed the three marker lines and kept both sections unchanged. A machine cache path in the R2-1 gate evidence is replaced by `<run-local cache>`.
+Ignored tests: tests/sverif.rs has no `#[ignore]`, so none was removed. `cargo test --offline --test sverif` -> 23 passed, 0 failed, 0 ignored (0.16 s); `cargo test --offline --test sverif -- --ignored` -> 0 run, 23 filtered out.
+Tools: `python3 -I -c 'import mpmath'` now succeeds, but the default interpreter has mpmath 1.3.0 and numpy 2.3.5, not the requested 1.4.1/2.5.5. `python3 -I tools/sverif/fresh_points.py` wrote 88 rows; 21 rows and the header differed only in their generated columns, and `cargo test --offline --test sverif` still passed 23 of 23 on that output. The committed file generated with mpmath 1.4.1 and numpy 2.5.5 was restored, because the version-pinned interpreter could not be started in this run. The generator has no upstream adapter (`--upstream-src` reports SKIPPED); `cargo public-api` and llvm-tools coverage remain unavailable; MATLAB checks remain unexecuted (`have: command not found`).
+
+| Finding | State | Evidence |
+|---|---|---|
+| F1, binding replay and error subset (D5.5 to D5.7, D5.9, D5.11) | closed | R2-1 section above; gate wasm replay 1,092 rows equal bits, Go `TestNativeReplay`/`TestBoundaryErrorOrder`/`TestStatusClasses`, Python `test_replay.py`/`test_part2.py`. |
+| F1, core per-case k and inventory subset (D2.1, D2.2, D2.4, D2.5, D2.7, D2.8, D2.11, D2.12, D2.14) | closed | R2-2 section above; `fresh_points_f32/f64` and `public_inventory_has_checked_example_or_skipped_reason` pass. |
+| F1, remaining SKIPPED statements (D2.3, D2.6, D2.9, D2.10, D2.13, D3.1 to D3.14, D3.16 to D3.18, D3.15, D4.1 to D4.21, D5.1 to D5.4, D6.1, D6.4 binding part, D7.3) | open, grade B | No new proof in this row. Fresh O/X routes exist only for B23; exhaustive edge, property and C/wasm inventories and per-item units/range wording are not established. No wrong result was observed, so no failing test is ignored. |
+| F2, F3 | closed | Recheck 1. |
+
+Grade: B, the grade of the only open finding (F1). No code defect found; follow-up rows are in docs/sverif/followups.md.
+
+SVERIF: B 2026-12-07 b0924fe
