@@ -37,7 +37,8 @@ else:
         check,
     )
 
-FUNCTIONS = {name + suffix: getattr(_impl, name + suffix) for name, _ in PROTOTYPES for suffix in TYPES}
+_NAMES = [name + suffix for name, _ in PROTOTYPES for suffix in TYPES]
+FUNCTIONS = {name: getattr(_impl, "FUNCTIONS", vars(_impl))[name] for name in _NAMES}
 globals().update(FUNCTIONS)
 __all__ = [
     "DiamondBounds",
