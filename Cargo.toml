@@ -9,6 +9,13 @@ readme = "README.md"
 keywords = ["quantum", "diamond-norm", "channel", "choi", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-diamond-rust"
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Extra paths read by tests (docs/release-checklist-0.1.md, section crates.io package).
+    "/docs/guide/*.md", "/docs/sverif/report.md", "/spec/*.yaml", "/tools/lint/check_fn_docs.py",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
