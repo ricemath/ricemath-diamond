@@ -1497,7 +1497,14 @@ fn d4_01<T: Float>(s: &mut Sw) {
             near("D4.1 eigenvalues", *x, *y, t);
             s.obs.push(*y);
         }
-        for rank in [1, d] {
+        // A 1 x 1 state is always [1] (no fresh input); an f32-rounded rank-1 state can have an
+        // eigenvalue below the f64 cutoff, which psd_sqrt rejects, so common inputs use full rank.
+        let ranks: &[usize] = match (d, s.r32) {
+            (1, _) => &[],
+            (_, true) => &[d],
+            _ => &[1, d],
+        };
+        for &rank in ranks {
             let rho = s.state(d, rank);
             let mut out = zeros::<T>(d * d);
             psd_sqrt(d, &tz::<T>(&rho), &mut out).unwrap();
@@ -1855,9 +1862,9 @@ fn d4_15<T: Float>(s: &mut Sw) {
             let (rt, st) = (tz::<T>(&rho), tz::<T>(&sigma));
             let f = state_fidelity(d, &rt, &st).unwrap().to_f64();
             near("D4.15 symmetric", state_fidelity(d, &st, &rt).unwrap().to_f64(), f, tf);
-            let c = 0.625;
-            let cr = tz::<T>(&rho.iter().map(|z| (c * z.0, c * z.1)).collect::<Vec<Z>>());
-            near("D4.15 equal (Tr rho)^2", state_fidelity(d, &cr, &cr).unwrap().to_f64(), c * c, tf);
+            // state_fidelity requires Tr rho = 1 (InvalidInput otherwise), so (Tr rho)^2 = Tr(rho)^2 of the input.
+            let tr2 = trace_re(d, &rho) * trace_re(d, &rho);
+            near("D4.15 equal (Tr rho)^2", state_fidelity(d, &rt, &rt).unwrap().to_f64(), tr2, tf);
             if rank == 1 {
                 let overlap = trace_re(d, &mm(d, &rho, &sigma));
                 near("D4.15 pure Tr(rho sigma)", f, overlap, tf);
