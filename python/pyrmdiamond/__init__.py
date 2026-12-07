@@ -9,7 +9,6 @@ try:
     from . import _native_pyo3 as _impl
 except ImportError:
     from . import _functions as _impl  # the ctypes layer over the C library
-
     from ._errors import (
         DiamondError,
         ErrorKind,

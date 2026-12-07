@@ -14,8 +14,10 @@ import pyo3_build
 if TYPE_CHECKING:
     from pathlib import Path
 
+# The folder goes into the script text, so the argument list of the subprocess call is literal
+# (ruff S603), as in pyo3_build.
 PROBE = (
-    "import sys; sys.path.insert(0, sys.argv[1]); import pyrmdiamond as p; "
+    "import sys; sys.path.insert(0, FOLDER); import pyrmdiamond as p; "
     "missing = [n for n in p.__all__ if not hasattr(p, n)]; "
     "print(p._impl.__name__, len(p.FUNCTIONS), missing, p.DiamondError.__module__)"
 )
@@ -24,7 +26,8 @@ PROBE = (
 def probe(folder: Path) -> list[str]:
     """Import the package from `folder` in a new interpreter; return what it printed."""
     result = subprocess.run(
-        [sys.executable, "-I", "-c", PROBE, str(folder)],
+        [sys.executable, "-I", "-"],
+        input=PROBE.replace("FOLDER", repr(str(folder))),
         capture_output=True,
         text=True,
         check=False,

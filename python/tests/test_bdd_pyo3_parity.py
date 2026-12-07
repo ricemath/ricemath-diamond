@@ -100,7 +100,7 @@ def arguments(name: str) -> list[Any]:
 
 
 def bits(value: object) -> object:
-    """A result in bits, so -0.0 and NaN compare exactly."""
+    """Return a result in bits, so -0.0 and NaN compare exactly."""
     if isinstance(value, float):
         return struct.pack("<d", value)
     if isinstance(value, complex):
@@ -113,7 +113,7 @@ def bits(value: object) -> object:
 
 
 def outcome(function: Callable[..., object], *given: object, **named: object) -> object:
-    """The result in bits, or the name of the raised error class and its status."""
+    """Return the result in bits, or the name of the raised error class and its status."""
     try:
         return ("ok", bits(function(*given, **named)))
     except (DiamondError, ArithmeticError, LookupError, OSError, TypeError, ValueError) as error:
