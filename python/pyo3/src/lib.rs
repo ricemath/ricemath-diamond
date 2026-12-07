@@ -4,7 +4,9 @@
 //! `python/pyrmdiamond/_errors.py`, and a core [`Error`] raises the class that the ctypes layer
 //! raises for the same C status, with the same message.
 
+use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
+use pyo3::sync::PyOnceLock;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_diamond::Error;
 
@@ -139,13 +141,24 @@ fn status_of(e: &Error, inputs: &[&str]) -> i64 {
     }
 }
 
+/// The classes of the module: `_CLASSES` (kind to class) and `UnknownError`, set once by the
+/// module init, so raising never imports the package by name.
+static TABLE: PyOnceLock<(Py<PyDict>, Py<PyAny>)> = PyOnceLock::new();
+
+/// The error class of a status: the class of its kind, else `UnknownError`.
+fn class_of(py: Python<'_>, status: i64) -> PyResult<Bound<'_, PyAny>> {
+    let (classes, unknown) = TABLE
+        .get(py)
+        .ok_or_else(|| PyRuntimeError::new_err("the module is not initialized"))?;
+    Ok(classes
+        .bind(py)
+        .get_item(status & 255)?
+        .unwrap_or_else(|| unknown.bind(py).clone()))
+}
+
 /// Builds the exception that the ctypes layer raises for a status and a field and reason.
 fn error_of_status(py: Python<'_>, status: i64, field: &str, reason: &str) -> PyResult<PyErr> {
-    let module = py.import(MODULE)?;
-    let class = module
-        .getattr("_CLASSES")?
-        .call_method1("get", (status & 255, module.getattr("UnknownError")?))?;
-    let value = class.call1((status, detail(py, field, reason)?))?;
+    let value = class_of(py, status)?.call1((status, detail(py, field, reason)?))?;
     Ok(PyErr::from_value(value))
 }
 
@@ -193,11 +206,9 @@ fn check(py: Python<'_>, code: i64, detail: &Bound<'_, PyAny>) -> PyResult<()> {
     if code == 0 {
         return Ok(());
     }
-    let module = py.import(MODULE)?;
-    let class = module
-        .getattr("_CLASSES")?
-        .call_method1("get", (code & 255, module.getattr("UnknownError")?))?;
-    Err(PyErr::from_value(class.call1((code, detail))?))
+    Err(PyErr::from_value(
+        class_of(py, code)?.call1((code, detail))?,
+    ))
 }
 
 /// The module `pyrmdiamond._native_pyo3`.
@@ -230,6 +241,7 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     )?;
     m.add("DiamondError", &base)?;
     let classes = PyDict::new(py);
+    let mut unknown = py.None();
     for (name, extra, doc, number) in CLASSES {
         let bases = if extra.is_empty() {
             PyTuple::new(py, [base.clone()])?
@@ -237,12 +249,16 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
             PyTuple::new(py, [base.clone(), builtins.getattr(extra)?])?
         };
         let class = make_class(py, name, &bases, doc, None)?;
-        if number != 0 {
+        if number == 0 {
+            unknown = class.clone().unbind();
+        } else {
             classes.set_item(number, &class)?;
         }
         m.add(name, class)?;
     }
-    m.add("_CLASSES", classes)?;
+    m.add("_CLASSES", &classes)?;
+    // A second init (a subinterpreter or a reload) keeps the first table.
+    let _ = TABLE.set(py, (classes.unbind(), unknown));
     m.add_function(wrap_pyfunction!(check, m)?)?;
     m.add_function(wrap_pyfunction!(raise_core_error, m)?)?;
     m.add_function(wrap_pyfunction!(raise_status, m)?)?;
