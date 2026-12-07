@@ -5,7 +5,7 @@ import struct
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import ricemath_diamond as diamond
+import pyrmdiamond as diamond
 from test_replay import FUNCTIONS, Row, call_arguments, flatten, read_rows
 
 

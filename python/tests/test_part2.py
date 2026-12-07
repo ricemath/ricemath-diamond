@@ -6,7 +6,7 @@ import inspect
 import struct
 
 import pytest
-import ricemath_diamond as diamond
+import pyrmdiamond as diamond
 
 IDENTITY = [1.0, 0.0, 0.0, 1.0]
 P = [1.0, 0.0, 0.0, 0.0]

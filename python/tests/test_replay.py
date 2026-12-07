@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
-import ricemath_diamond as diamond
+import pyrmdiamond as diamond
 
 if TYPE_CHECKING:
     from collections.abc import Callable
