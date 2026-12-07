@@ -112,76 +112,118 @@ static XLOPER12 *fill(int32_t code, size_t nv, size_t nw, int32_t rows) {
     result.val.array.rows = rows == 1 ? 1 : (int32_t)count; result.val.array.columns = rows == 1 ? (int32_t)count : 1; return &result;
 }
 static XLOPER12 *pair(int32_t code, rm_diamond_bounds b) { values[0] = b.lower; values[1] = b.upper; return fill(code, 2, 0, 1); }
-#define INT(k, v, max) if (!whole(s[k], max, &(v))) { return error(xlerrNum); }
-static XLOPER12 *go(int id, const char *shape, const double *s, XLOPER12 *q0, XLOPER12 *q1) {
-    XLOPER12 *q[2] = {q0, q1}; size_t rn[2] = {0, 0}; size_t cn[2] = {0, 0}; size_t k = 0;
+static XLOPER12 *eigen2(size_t d, const rm_diamond_complex *a, size_t n) {
+    if (d > 16) { return error(xlerrNum); }
+    return fill(rm_diamond_hermitian_eigen(d, a, n, values, d, outs, d*d, NULL), d, d*d, 0);
+}
+static XLOPER12 *sqrt2(size_t d, const rm_diamond_complex *a, size_t n) {
+    if (d > 16) { return error(xlerrNum); }
+    return fill(rm_diamond_psd_sqrt(d, a, n, outs, d*d, NULL), 0, d*d, 0);
+}
+static XLOPER12 *weyl2(size_t d, const double *p, size_t n) {
+    if (d > 4) { return error(xlerrNum); }
+    return fill(rm_diamond_weyl_channel_choi(d, p, n, outs, d*d*d*d, NULL), 0, d*d*d*d, 0);
+}
+static XLOPER12 *pauli2(int transfer, size_t q, const rm_diamond_complex *j, size_t n) {
+    size_t len = (size_t)1 << ((transfer ? 4U : 2U) * (q < 2 ? q : 2));
+    int32_t code = transfer ? rm_diamond_pauli_transfer_matrix(q, j, n, values, len, NULL) : rm_diamond_pauli_twirl(q, j, n, values, len, NULL);
+    return fill(code, len, 0, 0);
+}
+/* Scalars in shape order: B a double, I a checked integer (0 to 2^32 - 1). */
+static int scalars(const char *shape, const double *s, size_t *z) {
+    size_t k = 0;
+    for (const char *p = shape; *p != '\0' && k < 4; ++p) {
+        if (*p == 'I' && !whole(s[k], 4294967295.0, &z[k])) { return 0; }
+        k += *p == 'I' || *p == 'B';
+    }
+    return 1;
+}
+static int slices(const char *shape, XLOPER12 *const *q, size_t *rn, size_t *cn) {
+    size_t k = 0;
     for (const char *p = shape; *p != '\0' && k < 2; ++p) {
-        if (*p == 'B') { continue; }
-        int e = input_reals(q[k], reals[k], &rn[k]); if (e != 0) { return error(e); }
-        if (*p == 'C') {
-            if (rn[k] % 2 != 0) { return error(xlerrNum); }
-            cn[k] = rn[k] / 2;
-            for (size_t i = 0; i < cn[k]; ++i) { pairs[k][i].re = reals[k][2*i]; pairs[k][i].im = reals[k][2*i+1]; }
-        }
+        if (*p != 'C' && *p != 'R') { continue; }
+        int e = input_reals(q[k], reals[k], &rn[k]); if (e != 0) { return e; }
+        if (*p == 'C' && rn[k] % 2 != 0) { return xlerrNum; }
+        cn[k] = rn[k] / 2;
+        for (size_t i = 0; *p == 'C' && i < cn[k]; ++i) { pairs[k][i].re = reals[k][2*i]; pairs[k][i].im = reals[k][2*i+1]; }
         ++k;
     }
+    return 0;
+}
+static XLOPER12 *go(int id, const char *shape, const double *s, XLOPER12 *q0, XLOPER12 *q1) {
+    XLOPER12 *q[2] = {q0, q1}; size_t rn[2] = {0, 0}; size_t cn[2] = {0, 0}; size_t z[4] = {0, 0, 0, 0};
+    if (!scalars(shape, s, z)) { return error(xlerrNum); }
+    int e = slices(shape, q, rn, cn); if (e != 0) { return error(e); }
     const double *r0 = reals[0]; const double *r1 = reals[1]; const rm_diamond_complex *c0 = pairs[0]; const rm_diamond_complex *c1 = pairs[1];
-    size_t a = 0; size_t b = 0; double x = 0; rm_diamond_bounds bd = {0, 0}; uint32_t u = 0; const double big = 2147483647.0;
+    double x = 0; rm_diamond_bounds bd = {0, 0}; uint32_t u = 0;
     switch (id) {
-    case ID_hermitian_eigen: INT(0, a, 16) return fill(rm_diamond_hermitian_eigen(a, c0, cn[0], values, a, outs, a*a, NULL), a, a*a, 0);
-    case ID_psd_sqrt: INT(0, a, 16) return fill(rm_diamond_psd_sqrt(a, c0, cn[0], outs, a*a, NULL), 0, a*a, 0);
-    case ID_diamond_bounds: INT(0, a, big) INT(1, b, big) return pair(rm_diamond_diamond_bounds(a, b, c0, cn[0], &bd, NULL), bd);
-    case ID_diamond_distance_bounds: INT(0, a, big) INT(1, b, big) return pair(rm_diamond_diamond_distance_bounds(a, b, c0, cn[0], c1, cn[1], &bd, NULL), bd);
-    case ID_trace_norm: INT(0, a, big) return number(rm_diamond_trace_norm(a, c0, cn[0], &x, NULL), x);
-    case ID_operator_norm: INT(0, a, big) return number(rm_diamond_operator_norm(a, c0, cn[0], &x, NULL), x);
-    case ID_helstrom_success: INT(0, a, big) return number(rm_diamond_helstrom_success(a, s[1], c0, cn[0], c1, cn[1], &x, NULL), x);
-    case ID_schatten_norm: INT(0, a, big) return number(rm_diamond_schatten_norm(a, c0, cn[0], s[1], &x, NULL), x);
-    case ID_state_fidelity: INT(0, a, big) return number(rm_diamond_state_fidelity(a, c0, cn[0], c1, cn[1], &x, NULL), x);
-    case ID_pauli_diagonal_diamond: INT(0, a, big) return number(rm_diamond_pauli_diagonal_diamond(a, r0, rn[0], &x, NULL), x);
-    case ID_pauli_channel_diamond: INT(0, a, big) return number(rm_diamond_pauli_channel_diamond(a, r0, rn[0], r1, rn[1], &x, NULL), x);
+    case ID_hermitian_eigen: return eigen2(z[0], c0, cn[0]);
+    case ID_psd_sqrt: return sqrt2(z[0], c0, cn[0]);
+    case ID_diamond_bounds: return pair(rm_diamond_diamond_bounds(z[0], z[1], c0, cn[0], &bd, NULL), bd);
+    case ID_diamond_distance_bounds: return pair(rm_diamond_diamond_distance_bounds(z[0], z[1], c0, cn[0], c1, cn[1], &bd, NULL), bd);
+    case ID_trace_norm: return number(rm_diamond_trace_norm(z[0], c0, cn[0], &x, NULL), x);
+    case ID_operator_norm: return number(rm_diamond_operator_norm(z[0], c0, cn[0], &x, NULL), x);
+    case ID_helstrom_success: return number(rm_diamond_helstrom_success(z[0], s[1], c0, cn[0], c1, cn[1], &x, NULL), x);
+    case ID_schatten_norm: return number(rm_diamond_schatten_norm(z[0], c0, cn[0], s[1], &x, NULL), x);
+    case ID_state_fidelity: return number(rm_diamond_state_fidelity(z[0], c0, cn[0], c1, cn[1], &x, NULL), x);
+    case ID_pauli_diagonal_diamond: return number(rm_diamond_pauli_diagonal_diamond(z[0], r0, rn[0], &x, NULL), x);
+    case ID_pauli_channel_diamond: return number(rm_diamond_pauli_channel_diamond(z[0], r0, rn[0], r1, rn[1], &x, NULL), x);
     case ID_qubit_ptm_diamond: return number(rm_diamond_qubit_ptm_diamond(r0, rn[0], r1, rn[1], &x, NULL), x);
-    case ID_depolarizing_diamond: INT(0, a, big) return number(rm_diamond_depolarizing_diamond(a, s[1], s[2], &x, NULL), x);
-    case ID_weyl_channel_diamond: INT(0, a, big) return number(rm_diamond_weyl_channel_diamond(a, r0, rn[0], r1, rn[1], &x, NULL), x);
-    case ID_dephasing_diamond: INT(0, a, big) return number(rm_diamond_dephasing_diamond(a, s[1], s[2], &x, NULL), x);
-    case ID_weyl_channel_choi: INT(0, a, 4) return fill(rm_diamond_weyl_channel_choi(a, r0, rn[0], outs, a*a*a*a, NULL), 0, a*a*a*a, 0);
-    case ID_pauli_twirl: INT(0, a, big) b = (size_t)1 << (2 * (a < 2 ? a : 2)); return fill(rm_diamond_pauli_twirl(a, c0, cn[0], values, b, NULL), b, 0, 0);
-    case ID_average_gate_fidelity: INT(0, a, big) return number(rm_diamond_average_gate_fidelity(a, c0, cn[0], &x, NULL), x);
-    case ID_pauli_transfer_matrix: INT(0, a, big) b = (size_t)1 << (4 * (a < 2 ? a : 2)); return fill(rm_diamond_pauli_transfer_matrix(a, c0, cn[0], values, b, NULL), b, 0, 0);
-    case ID_process_fidelity: INT(0, a, big) return number(rm_diamond_process_fidelity(a, c0, cn[0], &x, NULL), x);
-    case ID_unitarity: INT(0, a, big) return number(rm_diamond_unitarity(a, c0, cn[0], &x, NULL), x);
+    case ID_depolarizing_diamond: return number(rm_diamond_depolarizing_diamond(z[0], s[1], s[2], &x, NULL), x);
+    case ID_weyl_channel_diamond: return number(rm_diamond_weyl_channel_diamond(z[0], r0, rn[0], r1, rn[1], &x, NULL), x);
+    case ID_dephasing_diamond: return number(rm_diamond_dephasing_diamond(z[0], s[1], s[2], &x, NULL), x);
+    case ID_weyl_channel_choi: return weyl2(z[0], r0, rn[0]);
+    case ID_pauli_twirl: return pauli2(0, z[0], c0, cn[0]);
+    case ID_average_gate_fidelity: return number(rm_diamond_average_gate_fidelity(z[0], c0, cn[0], &x, NULL), x);
+    case ID_pauli_transfer_matrix: return pauli2(1, z[0], c0, cn[0]);
+    case ID_process_fidelity: return number(rm_diamond_process_fidelity(z[0], c0, cn[0], &x, NULL), x);
+    case ID_unitarity: return number(rm_diamond_unitarity(z[0], c0, cn[0], &x, NULL), x);
     case ID_unitary_diamond_from_phases: return number(rm_diamond_unitary_diamond_from_phases(r0, rn[0], &x, NULL), x);
     case ID_unitary_diamond_qubit: return number(rm_diamond_unitary_diamond_qubit(c0, cn[0], c1, cn[1], &x, NULL), x);
     case ID_unitary_discrimination_from_phases: return number(rm_diamond_unitary_discrimination_from_phases(s[0], r0, rn[0], &x, NULL), x);
     case ID_unitary_discrimination_qubit: return number(rm_diamond_unitary_discrimination_qubit(s[0], c0, cn[0], c1, cn[1], &x, NULL), x);
-    case ID_unitary_diamond_copies_from_phases: INT(0, a, 4294967295.0) return number(rm_diamond_unitary_diamond_copies_from_phases(r0, rn[0], (uint32_t)a, &x, NULL), x);
-    case ID_unitary_discrimination_copies_from_phases: INT(1, a, 4294967295.0) return number(rm_diamond_unitary_discrimination_copies_from_phases(s[0], r0, rn[0], (uint32_t)a, &x, NULL), x);
+    case ID_unitary_diamond_copies_from_phases: return number(rm_diamond_unitary_diamond_copies_from_phases(r0, rn[0], (uint32_t)z[0], &x, NULL), x);
+    case ID_unitary_discrimination_copies_from_phases: return number(rm_diamond_unitary_discrimination_copies_from_phases(s[0], r0, rn[0], (uint32_t)z[1], &x, NULL), x);
     case ID_copies_for_perfect_discrimination: { int32_t code = rm_diamond_copies_for_perfect_discrimination(r0, rn[0], &u, NULL); return number(code, (double)u); }
-    case ID_pauli_channel_discrimination: INT(1, a, big) return number(rm_diamond_pauli_channel_discrimination(s[0], a, r0, rn[0], r1, rn[1], &x, NULL), x);
-    case ID_depolarizing_discrimination: INT(1, a, big) return number(rm_diamond_depolarizing_discrimination(s[0], a, s[2], s[3], &x, NULL), x);
+    case ID_pauli_channel_discrimination: return number(rm_diamond_pauli_channel_discrimination(s[0], z[1], r0, rn[0], r1, rn[1], &x, NULL), x);
+    case ID_depolarizing_discrimination: return number(rm_diamond_depolarizing_discrimination(s[0], z[1], s[2], s[3], &x, NULL), x);
     case ID_qubit_ptm_discrimination: return number(rm_diamond_qubit_ptm_discrimination(s[0], r0, rn[0], r1, rn[1], &x, NULL), x);
-    case ID_diamond_lower_at: INT(0, a, big) INT(1, b, big) return number(rm_diamond_diamond_lower_at(a, b, c0, cn[0], c1, cn[1], &x, NULL), x);
-    case ID_diamond_lower_product: INT(0, a, big) INT(1, b, big) return number(rm_diamond_diamond_lower_product(a, b, c0, cn[0], c1, cn[1], &x, NULL), x);
+    case ID_diamond_lower_at: return number(rm_diamond_diamond_lower_at(z[0], z[1], c0, cn[0], c1, cn[1], &x, NULL), x);
+    case ID_diamond_lower_product: return number(rm_diamond_diamond_lower_product(z[0], z[1], c0, cn[0], c1, cn[1], &x, NULL), x);
     default: return error(xlerrValue);
     }
 }
-#undef INT
 #define DEF(c, sh, params, s0, s1, s2, s3, q0, q1) EXPORT XLOPER12 *WINAPI xll_##c params; \
     EXPORT XLOPER12 *WINAPI xll_##c params { const double s[4] = {s0, s1, s2, s3}; return go(ID_##c, sh, s, q0, q1); }
-#define SHAPE_BC(c) DEF(c, "BC", (double a, XLOPER12 *x), a, 0, 0, 0, x, NULL)
-#define SHAPE_BR(c) DEF(c, "BR", (double a, XLOPER12 *x), a, 0, 0, 0, x, NULL)
-#define SHAPE_BBC(c) DEF(c, "BBC", (double a, double b, XLOPER12 *x), a, b, 0, 0, x, NULL)
-#define SHAPE_BBCC(c) DEF(c, "BBCC", (double a, double b, XLOPER12 *x, XLOPER12 *y), a, b, 0, 0, x, y)
-#define SHAPE_BBRR(c) DEF(c, "BBRR", (double a, double b, XLOPER12 *x, XLOPER12 *y), a, b, 0, 0, x, y)
-#define SHAPE_BCB(c) DEF(c, "BCB", (double a, XLOPER12 *x, double b), a, b, 0, 0, x, NULL)
-#define SHAPE_BRB(c) DEF(c, "BRB", (double a, XLOPER12 *x, double b), a, b, 0, 0, x, NULL)
-#define SHAPE_BCC(c) DEF(c, "BCC", (double a, XLOPER12 *x, XLOPER12 *y), a, 0, 0, 0, x, y)
-#define SHAPE_BRR(c) DEF(c, "BRR", (double a, XLOPER12 *x, XLOPER12 *y), a, 0, 0, 0, x, y)
-#define SHAPE_RR(c) DEF(c, "RR", (XLOPER12 *x, XLOPER12 *y), 0, 0, 0, 0, x, y)
-#define SHAPE_CC(c) DEF(c, "CC", (XLOPER12 *x, XLOPER12 *y), 0, 0, 0, 0, x, y)
-#define SHAPE_R(c) DEF(c, "R", (XLOPER12 *x), 0, 0, 0, 0, x, NULL)
-#define SHAPE_RB(c) DEF(c, "RB", (XLOPER12 *x, double a), a, 0, 0, 0, x, NULL)
-#define SHAPE_BBB(c) DEF(c, "BBB", (double a, double b, double e), a, b, e, 0, NULL, NULL)
-#define SHAPE_BBBB(c) DEF(c, "BBBB", (double a, double b, double e, double f), a, b, e, f, NULL, NULL)
+#define ONE_Q(c, sh) DEF(c, sh, (XLOPER12 *x), 0, 0, 0, 0, x, NULL)
+#define TWO_Q(c, sh) DEF(c, sh, (XLOPER12 *x, XLOPER12 *y), 0, 0, 0, 0, x, y)
+#define S_Q(c, sh) DEF(c, sh, (double a, XLOPER12 *x), a, 0, 0, 0, x, NULL)
+#define Q_S(c, sh) DEF(c, sh, (XLOPER12 *x, double a), a, 0, 0, 0, x, NULL)
+#define S_Q_S(c, sh) DEF(c, sh, (double a, XLOPER12 *x, double b), a, b, 0, 0, x, NULL)
+#define S_Q_Q(c, sh) DEF(c, sh, (double a, XLOPER12 *x, XLOPER12 *y), a, 0, 0, 0, x, y)
+#define SS_Q(c, sh) DEF(c, sh, (double a, double b, XLOPER12 *x), a, b, 0, 0, x, NULL)
+#define SS_QQ(c, sh) DEF(c, sh, (double a, double b, XLOPER12 *x, XLOPER12 *y), a, b, 0, 0, x, y)
+#define SSS(c, sh) DEF(c, sh, (double a, double b, double e), a, b, e, 0, NULL, NULL)
+#define SSSS(c, sh) DEF(c, sh, (double a, double b, double e, double f), a, b, e, f, NULL, NULL)
+#define SHAPE_R(c) ONE_Q(c, "R")
+#define SHAPE_RR(c) TWO_Q(c, "RR")
+#define SHAPE_CC(c) TWO_Q(c, "CC")
+#define SHAPE_IC(c) S_Q(c, "IC")
+#define SHAPE_IR(c) S_Q(c, "IR")
+#define SHAPE_BR(c) S_Q(c, "BR")
+#define SHAPE_RI(c) Q_S(c, "RI")
+#define SHAPE_ICB(c) S_Q_S(c, "ICB")
+#define SHAPE_BRI(c) S_Q_S(c, "BRI")
+#define SHAPE_ICC(c) S_Q_Q(c, "ICC")
+#define SHAPE_IRR(c) S_Q_Q(c, "IRR")
+#define SHAPE_BCC(c) S_Q_Q(c, "BCC")
+#define SHAPE_BRR(c) S_Q_Q(c, "BRR")
+#define SHAPE_IIC(c) SS_Q(c, "IIC")
+#define SHAPE_IICC(c) SS_QQ(c, "IICC")
+#define SHAPE_IBCC(c) SS_QQ(c, "IBCC")
+#define SHAPE_BIRR(c) SS_QQ(c, "BIRR")
+#define SHAPE_IBB(c) SSS(c, "IBB")
+#define SHAPE_BIBB(c) SSSS(c, "BIBB")
 #define UDF(c, id, shape, help) SHAPE_##shape(c)
 #include "udf_list.h"
 #undef UDF
@@ -209,21 +251,25 @@ EXPORT int WINAPI xlAutoOpen(void) {
 #define TYPE_unitary "QBQ$"
 #define TYPE_trace "QBBQ$"
 #define TYPE_eigen "QBQ$"
-#define TYPE_BC "QBQ$"
-#define TYPE_BR "QBQ$"
-#define TYPE_BBC "QBBQ$"
-#define TYPE_BBCC "QBBQQ$"
-#define TYPE_BBRR "QBBQQ$"
-#define TYPE_BCB "QBQB$"
-#define TYPE_BRB "QBQB$"
-#define TYPE_BCC "QBQQ$"
-#define TYPE_BRR "QBQQ$"
+#define TYPE_R "QQ$"
 #define TYPE_RR "QQQ$"
 #define TYPE_CC "QQQ$"
-#define TYPE_R "QQ$"
-#define TYPE_RB "QQB$"
-#define TYPE_BBB "QBBB$"
-#define TYPE_BBBB "QBBBB$"
+#define TYPE_IC "QBQ$"
+#define TYPE_IR "QBQ$"
+#define TYPE_BR "QBQ$"
+#define TYPE_RI "QQB$"
+#define TYPE_ICB "QBQB$"
+#define TYPE_BRI "QBQB$"
+#define TYPE_ICC "QBQQ$"
+#define TYPE_IRR "QBQQ$"
+#define TYPE_BCC "QBQQ$"
+#define TYPE_BRR "QBQQ$"
+#define TYPE_IIC "QBBQ$"
+#define TYPE_IICC "QBBQQ$"
+#define TYPE_IBCC "QBBQQ$"
+#define TYPE_BIRR "QBBQQ$"
+#define TYPE_IBB "QBBB$"
+#define TYPE_BIBB "QBBBB$"
 #define UDF(c, id, shape, help) if (ok) { ok = register_udf(&name, "xll_" #c, TYPE_##shape, "DIAMOND." #id, help); }
 #include "udf_list.h"
 #undef UDF
