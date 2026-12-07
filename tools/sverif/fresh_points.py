@@ -32,10 +32,10 @@ def load(name: str) -> types.ModuleType:
     return module
 
 
-def fixture_keys() -> tuple[set, dict]:
-    """Return inputs of both fixture files (function, ints, args) and the largest k per function."""
-    keys, kmax = set(), {}
-    for name, ty in (("values.tsv", "f64"), ("values_f32.tsv", "f32")):
+def fixture_keys() -> set:
+    """Return inputs of both fixture files (function, ints, args)."""
+    keys = set()
+    for name in ("values.tsv", "values_f32.tsv"):
         rows = [
             r
             for r in (ROOT / "tests" / "fixtures" / name).read_text().splitlines()
@@ -45,11 +45,7 @@ def fixture_keys() -> tuple[set, dict]:
         for line in rows[1:]:
             r = dict(zip(cols, line.split("\t"), strict=True))
             keys.add(canon(r["function"], r["ints"], r["args"]))
-            if r["k"] != "-":
-                kmax[(r["function"], ty)] = max(
-                    kmax.get((r["function"], ty), 0), int(float(r["k"]))
-                )
-    return keys, kmax
+    return keys
 
 
 def canon(function: str, ints: str, args: str) -> tuple:
@@ -191,7 +187,7 @@ def _unitary_cases(fx: types.ModuleType, cases: list) -> None:
 
 def _write_rows(fx: types.ModuleType, cases: list) -> list:
     F = fx.F
-    keys, kmax = fixture_keys()
+    keys = fixture_keys()
     rows, seen = [], set()
     for fn, case, ints, args in cases:
         istr = ";".join(map(str, ints)) or "-"
@@ -206,6 +202,10 @@ def _write_rows(fx: types.ModuleType, cases: list) -> list:
             o = [min(mp.mpf(1), v) for v in o]
         ofl = [float(v) for v in o]
         scale = fx.scale_of(c, ofl)
+        # Same stated-method mirror as the fixture generator; no crate call or fixture k.
+        c.o, c.scale = ofl, scale
+        errors = [fx.mirror_error(c, ty) for ty in ("f64", "f32")]
+        factors = [fx.pow2_at_least(fx.K_FACTOR * err) for err in errors]
         x = F.XROUTES[fn]("-", ints, args)
         xok = (
             len(x) == len(ofl)
@@ -219,8 +219,10 @@ def _write_rows(fx: types.ModuleType, cases: list) -> list:
                 astr,
                 ";".join(mp.nstr(v, 17, min_fixed=-30, max_fixed=30) for v in o),
                 repr(float(scale)),
-                str(kmax[(fn, "f64")]),
-                str(kmax[(fn, "f32")]),
+                str(factors[0]),
+                str(factors[1]),
+                repr(errors[0]),
+                repr(errors[1]),
                 ";".join(repr(float(v)) for v in x) if xok else "-",
                 "-",
             ]
@@ -248,9 +250,10 @@ def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     head = (
         f"# generator: tools/sverif/fresh_points.py 2026-12-06 mpmath {mp.__version__} "
-        f"upstream {up}"
+        f"numpy {np.__version__} precision 60 seed {SEED} "
+        f"k=pow2(max(32,8*mirror_error)) per-row upstream {up}"
     )
-    cols = ["function", "case", "ints", "args", "o", "scale", "k64", "k32", "x", "upstream"]
+    cols = ["function", "case", "ints", "args", "o", "scale", "k64", "k32", "mirror_error64", "mirror_error32", "x", "upstream"]
     OUT.write_text("\n".join([head, "\t".join(cols), *("\t".join(r) for r in rows)]) + "\n")
     print(f"{len(rows)} rows written to {OUT.relative_to(ROOT)}")
 

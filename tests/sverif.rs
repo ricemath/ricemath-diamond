@@ -127,11 +127,11 @@ fn fresh<T: Float>() -> usize {
         let unit = common::eps::<T>() * num(r[at("scale")]);
         let mirror_error = num(r[mirror_col]);
         assert!(mirror_error.is_finite() && mirror_error >= 0.0);
-        let mut derived_k = 32_u64;
-        while (derived_k as f64) < 8.0 * mirror_error {
+        let mut derived_k = 32_u32;
+        while f64::from(derived_k) < 8.0 * mirror_error {
             derived_k = derived_k.checked_mul(2).unwrap();
         }
-        assert_eq!(r[kcol].parse::<u64>().unwrap(), derived_k);
+        assert_eq!(r[kcol].parse::<u32>().unwrap(), derived_k);
         let bound = num(r[kcol]) * unit;
         rows += 1;
         let name = format!(
