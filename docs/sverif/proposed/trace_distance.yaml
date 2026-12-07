@@ -1,0 +1,38 @@
+# Draft only; owner must approve the QUANTUM-2 overlap.
+name: trace_distance
+module: norms
+status: proposed
+row: EXPANSION-TRACE-DISTANCE
+functions: [trace_distance]
+signatures: |
+  pub fn trace_distance<T: Float>(d: usize, rho: &[Complex<T>], sigma: &[Complex<T>]) -> Result<T, Error>
+summary: "half the trace norm of the difference of two Hermitian matrices, including states"
+fixture: "proposed generator output trace_distance; path and tolerances require oracle-row approval"
+formula: "D(rho,sigma) = ||rho-sigma||_1/2 = sum_k abs(lambda_k(rho-sigma))/2"
+range_note: |
+  d in 1..=MAX_DIM, else InvalidInput d; rho then sigma each exactly d*d finite
+  Hermitian entries, else InvalidInput with that argument name. Apply C6 lower-triangle
+  semantics; no PSD or trace-one check, no normalization, no eigenvalue cutoff.
+  NoValue propagates from the Hermitian solver. Dimensionless for density matrices;
+  [0,1] is a physical-state property only, not an unconditional result clamp.
+  Form the difference on the stack; use scaling to avoid avoidable intermediate overflow.
+  Both types use caller-type arithmetic. Validation must settle extreme-scale representability
+  and documented error behavior before implementation; do not assign new error variants here.
+citations:
+  - source: "Repository definitions, MIT OR Apache-2.0"
+    locator: "PLAN.md Why this crate item 4; spec/norms.yaml formula and range_note"
+    read: direct
+  - source: "Watrous, The Theory of Quantum Information, as published (book; citation only)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Independent mpmath 1.4.1 BSD-3-Clause, 60-digit eighe of the difference; generator supplies both types, invalid inputs and mirror-derived C9 tolerances"
+    test: tests/trace_distance.rs
+  - route: X
+    what: "Independent numpy 2.5.5 BSD-3-Clause, half the SVD singular-value sum; compare with O before crate output"
+    test: tests/trace_distance.rs
+  - route: P
+    what: "Given equal, orthogonal pure, mixed and complex Hermitian inputs, when evaluated, then symmetry, zero self-distance, triangle inequality and half-prior Helstrom=(1+D)/2 hold; include d=1/MAX_DIM, tiny differences, scales, negative spectra, nonfinite entries, length and precedence errors; both types, each test under one minute"
+    test: tests/trace_distance.rs
+types: [f32, f64]

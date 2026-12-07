@@ -248,3 +248,29 @@ fn variants_are_empty() {
     assert!(t.rows.iter().all(|r| r[v] == "-"));
     assert!(Complex::<f64>::one().is_finite());
 }
+
+#[test]
+#[should_panic(expected = "failed rows")]
+fn replay_rejects_a_nan_result() {
+    common::replay::<f64, _>("hermitian_eigenvalues", |_, i, a| {
+        eigenvalues(i, a).map(|v| v.iter().map(|_| f64::NAN).collect())
+    });
+}
+
+#[test]
+#[should_panic(expected = "failed rows")]
+fn replay_rejects_one_nan_entry_in_an_f32_result() {
+    common::replay::<f32, _>("hermitian_eigenvalues", |_, i, a| {
+        eigenvalues(i, a).map(|mut v| {
+            v[0] = f32::NAN;
+            v
+        })
+    });
+}
+
+#[test]
+fn within_rejects_nan_without_a_wider_bound() {
+    assert!(!common::within(f64::NAN, 1.0));
+    assert!(!common::within(f64::NAN, f64::INFINITY));
+    assert!(!common::within(1.0, f64::NAN));
+}
