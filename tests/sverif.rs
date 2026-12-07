@@ -174,7 +174,9 @@ fn fresh<T: Float>() -> usize {
         let r: Vec<&str> = line.split('\t').collect();
         let a: Vec<T> = nums(r[at("args")]).into_iter().map(T::from_f64).collect();
         let o = nums(r[at("o")]);
-        let unit = common::eps::<T>() * num(r[at("scale")]);
+        let scale = num(r[at("scale")]);
+        assert!(scale.is_finite() && scale >= 1.0);
+        let unit = common::eps::<T>() * scale;
         let mirror_error = num(r[mirror_col]);
         assert!(mirror_error.is_finite() && mirror_error >= 0.0);
         let mut derived_k = 32_u32;
@@ -933,7 +935,7 @@ fn public_inventory_has_checked_example_or_skipped_reason() {
             let src =
                 std::fs::read_to_string(format!("{}/src/{module}.rs", env!("CARGO_MANIFEST_DIR")))
                     .unwrap();
-            let before = src.split(&format!("\npub fn {name}")).next().unwrap();
+            let before = src.split_once(&format!("\npub fn {name}<")).unwrap().0;
             let docs = before.trim_end().rsplit("\n\n").next().unwrap();
             for marker in ["# Usage", "# Errors", "# Examples", "# See also", "/// ```"] {
                 assert!(docs.contains(marker), "{item}: missing {marker}");
