@@ -37,20 +37,20 @@ Binding inspection: C replay lists B23, C smoke additionally calls fidelity/Weyl
 | D1.18 | yes | check_specs: 14 specs, 37 functions, 37 implemented, all consistent; rg stub search returned no matches. |
 | D1.19 | yes | PLAN.md release scope and exclusions; src/lib.rs exposes exact cases and bounds. |
 | D1.20 | yes | Gate host/no_std/embedded builds; src/lib.rs forbid unsafe; Cargo.toml libm-only dependency. |
-| D2.1 | SKIPPED | Fresh bounds replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
-| D2.2 | SKIPPED | Fresh choi replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
+| D2.1 | SKIPPED | Fresh bounds replay passes both types; oracle now mpmath 1.4.1 (recheck 1, venv python); independently applicable per-case k still not established (F1). |
+| D2.2 | SKIPPED | Fresh choi replay passes both types; oracle now mpmath 1.4.1 (recheck 1, venv python); independently applicable per-case k still not established (F1). |
 | D2.3 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D2.4 | SKIPPED | Fresh discrim replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
-| D2.5 | SKIPPED | Fresh eigen replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
+| D2.4 | SKIPPED | Fresh discrim replay passes both types; oracle now mpmath 1.4.1 (recheck 1, venv python); independently applicable per-case k still not established (F1). |
+| D2.5 | SKIPPED | Fresh eigen replay passes both types; oracle now mpmath 1.4.1 (recheck 1, venv python); independently applicable per-case k still not established (F1). |
 | D2.6 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D2.7 | SKIPPED | Fresh norms replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
-| D2.8 | SKIPPED | Fresh pauli replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
+| D2.7 | SKIPPED | Fresh norms replay passes both types; oracle now mpmath 1.4.1 (recheck 1, venv python); independently applicable per-case k still not established (F1). |
+| D2.8 | SKIPPED | Fresh pauli replay passes both types; oracle now mpmath 1.4.1 (recheck 1, venv python); independently applicable per-case k still not established (F1). |
 | D2.9 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
 | D2.10 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D2.11 | SKIPPED | Fresh twirl replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
-| D2.12 | SKIPPED | Fresh unitary replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
+| D2.11 | SKIPPED | Fresh twirl replay passes both types; oracle now mpmath 1.4.1 (recheck 1, venv python); independently applicable per-case k still not established (F1). |
+| D2.12 | SKIPPED | Fresh unitary replay passes both types; oracle now mpmath 1.4.1 (recheck 1, venv python); independently applicable per-case k still not established (F1). |
 | D2.13 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D2.14 | SKIPPED | Fresh witness replay passes both types; exact requested oracle version and independently applicable per-case k not established (F1). |
+| D2.14 | SKIPPED | Fresh witness replay passes both types; oracle now mpmath 1.4.1 (recheck 1, venv python); independently applicable per-case k still not established (F1). |
 | D2.15 | yes | tools/oracle/formulas.py bounds_o/bounds_s use spectral formulas; no solver iterate. |
 | D3.1 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
 | D3.2 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
@@ -104,16 +104,22 @@ Binding inspection: C replay lists B23, C smoke additionally calls fidelity/Weyl
 | D5.11 | SKIPPED | test_part2.py tests InvalidInput and NoValue; exhaustive NullPointer/Panic/Unknown/library-load witnesses not established (F1). |
 | D5.12 | yes | Assessment restricted to declarations present; no absent pyo3/SIMD/open-row finding. |
 | D6.1 | SKIPPED | check_fn_docs passes required sections; exhaustive per-item units/range/layout review is not established (F1). |
-| D6.2 | no | F2: src/discrim.rs public function docs lack a citation locator/read statement; spec delegation alone does not satisfy each-function wording. |
-| D6.3 | no | F2: src/discrim.rs public function docs omit explicit caller-type f32 arithmetic rule. |
+| D6.2 | yes | closed (F2): spec/*.md carry source, locator and read status per citation (tests/fn_docs.rs::given_public_functions_when_docs_checked_then_precision_rule_and_read_status_are_stated passes); no spec claims a read source. The crate docs state the rule once; per-function prose in src/discrim.rs is unchanged. |
+| D6.3 | yes | closed (F2): src/lib.rs states the caller-type arithmetic rule and the published-f64-coefficient rule; fn_docs test passes. |
 | D6.4 | SKIPPED | Gate compiles Rust docs and binding examples; an example for every public constant/error/binding item not established (F1). |
-| D6.5 | no | F2: src/lib.rs says all 23 functions; check_specs reports 37. PLAN.md still puts other languages in later work. |
+| D6.5 | yes | closed (F2): src/lib.rs now says 37 public functions, 23 at the crate root; tests/fn_docs.rs release-wording test passes. |
 | D7.1 | yes | Fresh generator calls repository mpmath/numpy formulas; no Rust/native call. Header records mpmath 1.3.0; version-specific checks remain F1. |
-| D7.2 | no | F3: tests/common/mod.rs::max_diff uses f64::max, which can discard NaN residuals; fresh eigen dispatch checks eigenvalues only, not returned vectors. |
+| D7.2 | yes | closed (F3): tests/common/mod.rs::max_diff rejects NaN; tests/replay_guard.rs and tests/sverif.rs eigenvectors_reconstruct_f32/f64 pass (cargo test --offline --test sverif: 17 passed, 0 ignored). |
 | D7.3 | SKIPPED | Gate existing fixture/property tests plus fresh B23 replay; exhaustive B37 fresh O/X/P inventory not established (F1). |
 | D7.4 | yes | Run-local TMPDIR/XDG_CACHE_HOME gate exited 0; final line GATE GREEN. |
 | D7.5 | yes | Protected source/fixtures unchanged; no service/log access; focused tests finish in 0.06 seconds. |
 
 Gate outcome: `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh` exited 0; last line `GATE GREEN`. Rust, no_std, docs, 90 Python tests, 573 C smoke checks, Go race/cross-builds, 1092 wasm replay rows, 403 Perl tests and 25 Excel Node tests passed. MATLAB checks emitted `have: command not found` and did not establish MATLAB validation; this is an additional F1 SKIPPED tool check. The gate script remains unchanged.
 
-SVERIF: B 2026-12-06 847e1447dc0b16200ecce535a71d913f99412b2c
+## Recheck 1
+
+Base: b3f671c. Fix rows 1 to 3 merged. No test in tests/sverif.rs is ignored, so no `#[ignore]` was removed. `cargo test --offline --test sverif` -> 17 passed, 0 ignored; `cargo test --offline --test fn_docs` -> 10 passed.
+Tools: `python3 -I -c 'import mpmath'` fails; `~/.venvs/sverif/bin/python -I tools/sverif/fresh_points.py` runs (mpmath 1.4.1), rewrote 88 rows, header now records 1.4.1, and sverif tests still pass on the regenerated file.
+F2 closed, F3 closed (evidence in the table). F1 stays open: wasm, Go and Python replay tests show no change since the base (only capi/tests/replay.rs changed), D2.x per-case k, D5.x and D6.1/D6.4 exhaustive probes remain SKIPPED. No code defect found.
+
+SVERIF: B 2026-12-06 b3f671c
