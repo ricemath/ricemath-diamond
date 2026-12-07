@@ -67,7 +67,7 @@ func complexes(a []float64) []diamond.Complex[float64] {
 	}
 	return z
 }
-func cut(a []float64, n int) ([]float64, []float64) { n = min(n, len(a)); return a[:n], a[n:] }
+func cut(a []float64, n int) (head, tail []float64) { n = min(n, len(a)); return a[:n], a[n:] }
 func flatten(v reflect.Value) []float64 {
 	switch {
 	case v.Kind() == reflect.Float32 || v.Kind() == reflect.Float64:
@@ -141,12 +141,11 @@ func scalarInputs(name string, d int, a []float64) []any {
 	return in
 }
 
-func inputs(name string, d, e int, a []float64) ([]any, int, int) {
+func inputs(name string, d, e int, a []float64) (in []any, output, n int) {
 	z := complexes(a)
 	matrix := make([]diamond.Complex[float64], 256)
 	values := make([]float64, 256)
-	var in []any
-	output, n := -1, 0
+	output, n = -1, 0
 	switch name {
 	case "hermitian_eigenvalues":
 		in = []any{d, z, values}
@@ -329,7 +328,7 @@ func TestConcurrentCalls(t *testing.T) {
 	wg.Wait()
 }
 
-func firstGood(b *testing.B, name string) ([]float64, string) {
+func firstGood(b *testing.B, name string) (values []float64, ints string) {
 	b.Helper()
 	table, err := fixture.Read("../../tests/fixtures/values.tsv")
 	if err != nil {
