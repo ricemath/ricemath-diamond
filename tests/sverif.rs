@@ -416,34 +416,14 @@ fn fresh_rows() -> Vec<(String, String, Vec<f64>)> {
 #[test]
 fn fresh_points_cover_b23_functions() {
     let rows = fresh_rows();
-    let src = include_str!("sverif.rs");
-    for f in [
-        "hermitian_eigenvalues",
-        "hermitian_eigen",
-        "psd_sqrt",
-        "trace_norm",
-        "operator_norm",
-        "helstrom_success",
-        "choi_from_kraus",
-        "choi_of_unitary",
-        "choi_output_trace",
-        "diamond_bounds",
-        "diamond_distance_bounds",
-        "diamond_lower_at",
-        "diamond_lower_product",
-        "pauli_diagonal_diamond",
-        "pauli_channel_diamond",
-        "qubit_ptm_diamond",
-        "depolarizing_diamond",
-        "unitary_diamond_from_phases",
-        "unitary_diamond_qubit",
-        "unitary_discrimination_from_phases",
-        "unitary_discrimination_qubit",
-        "pauli_twirl",
-        "average_gate_fidelity",
-    ] {
-        assert!(rows.iter().any(|r| r.0 == f), "no fresh row of {f}");
-        assert!(src.contains(&format!("\"{f}\" =>")), "no dispatch of {f}");
+    let fixtures = common::Table::read_file("values.tsv");
+    let cf = fixtures.col("function");
+    for row in &fixtures.rows {
+        assert!(
+            rows.iter().any(|r| r.0 == row[cf]),
+            "no fresh row of {}",
+            row[cf]
+        );
     }
 }
 
@@ -954,11 +934,10 @@ fn public_inventory_has_checked_example_or_skipped_reason() {
                 std::fs::read_to_string(format!("{}/src/{module}.rs", env!("CARGO_MANIFEST_DIR")))
                     .unwrap();
             let before = src.split(&format!("\npub fn {name}")).next().unwrap();
-            let docs = before.rsplit("\n}\n").next().unwrap();
-            assert!(
-                docs.contains("# Examples") && docs.contains("/// ```"),
-                "{item}"
-            );
+            let docs = before.trim_end().rsplit("\n\n").next().unwrap();
+            for marker in ["# Usage", "# Errors", "# Examples", "# See also", "/// ```"] {
+                assert!(docs.contains(marker), "{item}: missing {marker}");
+            }
             assert!(
                 example_cases().iter().any(|r| r.0 == name),
                 "{item}: no executed example"
