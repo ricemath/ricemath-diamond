@@ -76,11 +76,17 @@ def arguments(name: str) -> list[Any]:
         if kind == "size":
             given[item] = 1 if item == "n" else 2
         elif kind == "real":
-            given[item] = {"prior": 0.5, "p": 3.0 if base == "schatten_norm" else 0.25}.get(item, 0.125)
+            given[item] = {"prior": 0.5, "p": 3.0 if base == "schatten_norm" else 0.25}.get(
+                item, 0.125
+            )
         elif kind == "u32":
             given[item] = 3
         elif kind == "in_real":
-            pick = reals if base.startswith("qubit_ptm") else {"phases": [0.0, 1.0, 2.5], **reals, **four}
+            pick = (
+                reals
+                if base.startswith("qubit_ptm")
+                else {"phases": [0.0, 1.0, 2.5], **reals, **four}
+            )
             given[item] = list(pick[item])
         elif kind == "in_complex":
             given[item] = list(complexes[item])
@@ -154,7 +160,9 @@ def test_buffer_inputs_and_bad_buffers(native: ModuleType) -> None:
     rho = array.array("d", [0.75, 0.0, 0.0, 0.25])
     for name in ("trace_norm", "hermitian_eigenvalues_f32"):
         extra = [array.array("d", [0.0, 0.0])] if "eigen" in name else []
-        assert outcome(getattr(native, name), 2, rho, *extra) == outcome(CTYPES[name], 2, rho, *extra)
+        assert outcome(getattr(native, name), 2, rho, *extra) == outcome(
+            CTYPES[name], 2, rho, *extra
+        )
 
 
 def test_defaults_match(native: ModuleType) -> None:
@@ -166,12 +174,16 @@ def test_defaults_match(native: ModuleType) -> None:
         given = arguments(name)[:-1]
         assert outcome(getattr(native, name), *given)[:2] == outcome(CTYPES[name], *given)[:2]
     named = dict(zip(("d", "p", "q"), (2, 0.25, 0.125), strict=True))
-    assert outcome(native.depolarizing_diamond, **named) == outcome(CTYPES["depolarizing_diamond"], **named)
+    assert outcome(native.depolarizing_diamond, **named) == outcome(
+        CTYPES["depolarizing_diamond"], **named
+    )
 
 
 def test_stubs_match_signatures() -> None:
     """Given the stubs, then each public name has a stub with the same parameters and defaults."""
-    tree = ast.parse((pyo3_build.ROOT / "python" / "pyrmdiamond" / "__init__.pyi").read_text("utf-8"))
+    tree = ast.parse(
+        (pyo3_build.ROOT / "python" / "pyrmdiamond" / "__init__.pyi").read_text("utf-8")
+    )
     stubs = {node.name: node.args for node in tree.body if isinstance(node, ast.FunctionDef)}
     for name in NAMES:
         parameters = list(inspect.signature(CTYPES[name]).parameters.values())
