@@ -50,7 +50,7 @@ def native(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
     return module
 
 
-def matrices() -> dict[str, list[complex]]:
+def matrices() -> dict[str, Any]:
     """Test matrices made by arithmetic: a state, two unitaries and a Choi matrix."""
     c, s = math.cos(0.3), math.sin(0.3)
     phase = cmath.exp(0.2j)
@@ -108,11 +108,12 @@ def bits(value: object) -> object:
     if isinstance(value, (list, tuple, array.array)):
         return [bits(item) for item in value]
     if hasattr(value, "lower"):
-        return ("bounds", bits(value.lower), bits(value.upper))
+        pair: Any = value
+        return ("bounds", bits(pair.lower), bits(pair.upper))
     return value
 
 
-def outcome(function: Callable[..., object], *given: object, **named: object) -> object:
+def outcome(function: Callable[..., object], *given: object, **named: object) -> tuple[Any, ...]:
     """Return the result in bits, or the name of the raised error class and its status."""
     try:
         return ("ok", bits(function(*given, **named)))
