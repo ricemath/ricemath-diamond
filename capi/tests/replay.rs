@@ -647,7 +647,7 @@ mod direct {
         let eq = |k: i32, want: Result<f32, Error>, o: f32| {
             k == 0 && want.map(f32::to_bits).ok() == Some(o.to_bits())
         };
-        // SAFETY (all blocks below): every pointer is valid for its stated length; `detail` is null.
+        // SAFETY: every pointer is valid for its stated length; `detail` is null (all blocks below).
         let k = unsafe {
             c::rm_diamond_state_fidelity_f32(
                 2,
