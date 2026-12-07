@@ -11,4 +11,5 @@ check-types.mjs asserts "private": true; it must change to assert the publish fi
 - package.mjs failed: cargo not on PATH (added $HOME/.cargo/bin as gate.sh does), then 1 MB execFileSync buffer (raised).
 - package.mjs passes (2 tests, ~1 s warm); tsc lint and check-types.mjs pass. Next: full gate.
 - package.mjs is not wired into tools/gate.sh: tools/ is outside the task scope; npm.yml runs it.
+- tools/gate.sh: GATE GREEN. docs/worker-notes/commit-msg.txt is the commit message file (worker notes folder). Done.
 - 2026-12-07T23:07:43Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: .github/workflows/npm.yml, .gitignore, docs/worker-notes/commit-msg.txt, docs/worker-notes/demand-fa34ad7eab5a4f4e996ef99ca2796998.md, wasm/build-npm.sh, wasm/js/README.md, wasm/js/diamond.d.ts, wasm/js/diamond.js, wasm/js/package.json, wasm/tests/check-types.mjs, wasm/tests/package.mjs.
