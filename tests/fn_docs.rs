@@ -92,3 +92,80 @@ fn given_result_in_callback_when_return_is_infallible_then_errors_is_optional() 
     );
     assert_eq!(check_source(&source).trim(), "");
 }
+
+fn read(path: &str) -> String {
+    std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).expect(path)
+}
+
+fn spec_files() -> Vec<String> {
+    let mut v: Vec<String> = std::fs::read_dir(format!("{}/spec", env!("CARGO_MANIFEST_DIR")))
+        .expect("spec dir")
+        .map(|e| e.expect("entry").file_name().to_string_lossy().into_owned())
+        .filter(|n| n.ends_with(".yaml"))
+        .collect();
+    v.sort();
+    v
+}
+
+fn spec_functions() -> Vec<String> {
+    let mut out = Vec::new();
+    for f in spec_files() {
+        for line in read(&format!("spec/{f}")).lines() {
+            if let Some(rest) = line.strip_prefix("functions:") {
+                out.extend(
+                    rest.trim()
+                        .trim_matches(&['[', ']'][..])
+                        .split(',')
+                        .map(|s| s.trim().to_string()),
+                );
+            }
+        }
+    }
+    out
+}
+
+#[test]
+fn given_public_functions_when_docs_checked_then_precision_rule_and_read_status_are_stated() {
+    let lib = read("src/lib.rs");
+    assert!(lib.contains("Arithmetic precision: a general algorithm runs in the float type `T`"));
+    assert!(lib.contains("published `f64` coefficient"));
+    assert!(lib.contains("`read: none`"));
+    for f in spec_files() {
+        let text = read(&format!("spec/{f}"));
+        let sources = text.matches("  - source:").count();
+        assert!(sources > 0, "{f}: no citation");
+        assert_eq!(sources, text.matches("    locator:").count(), "{f}: locator");
+        assert_eq!(sources, text.matches("    read:").count(), "{f}: read status");
+        // No spec claims a source was read: the seed read none of them.
+        assert!(!text.contains("read: full") && !text.contains("read: yes"), "{f}");
+    }
+    let src: String = [
+        "bounds", "choi", "discrim", "eigen", "norms", "pauli", "twirl", "unitary", "witness",
+    ]
+    .iter()
+    .map(|m| read(&format!("src/{m}.rs")))
+    .collect();
+    for name in spec_functions() {
+        assert!(src.contains(&format!("pub fn {name}")), "{name}: no public function");
+    }
+}
+
+#[test]
+fn given_spec_inventory_when_release_wording_checked_then_counts_agree() {
+    assert_eq!(spec_functions().len(), 37);
+    let lib = read("src/lib.rs");
+    assert!(lib.contains("37 public numerical functions"));
+    assert!(lib.contains("23 are\n//! available at the crate root"));
+    assert!(!lib.contains("All 23 functions"));
+    // The root re-export lines name exactly 23 functions.
+    let start = lib.find("pub use bounds").expect("root re-exports");
+    let end = lib.find("pub const VERSION").expect("version");
+    let block = &lib[start..end];
+    let root = spec_functions()
+        .iter()
+        .filter(|f| block.split(|c: char| !(c.is_alphanumeric() || c == '_')).any(|w| w == f.as_str()))
+        .count();
+    assert_eq!(root, 23, "root re-exports");
+    let log = read("CHANGELOG.md");
+    assert!(log.contains("23 of the 37 functions are exported at the crate root"));
+}
