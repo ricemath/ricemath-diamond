@@ -51,7 +51,7 @@ func TestErrors(t *testing.T) {
 func TestFixtureTables(t *testing.T) {
 	want := strings.Split("function variant case ints args error o scale k x", " ")
 	for _, name := range []string{"values.tsv", "values_f32.tsv"} {
-		table, err := fixture.Read(filepath.Join("../tests/fixtures", name))
+		table, err := fixture.Read(filepath.Join("..", "tests", "fixtures", name))
 		if err != nil {
 			t.Fatal(err)
 		}
