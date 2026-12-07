@@ -79,3 +79,78 @@ fn complex_zero_has_positive_zero_components() {
     assert_eq!(z.re.to_bits(), 0.0_f32.to_bits());
     assert_eq!(z.im.to_bits(), 0.0_f32.to_bits());
 }
+
+#[test]
+fn phase_searches_terminate() {
+    use std::process::{Command, Stdio};
+    use std::time::{Duration, Instant};
+
+    const CHILD: &str = "DIAMOND_MUTANTS_5_PHASE_CHILD";
+    if std::env::var_os(CHILD).is_some() {
+        // Descending phases exercise both insertion sorts; one-radian separation needs four copies.
+        assert_eq!(copies_for_perfect_discrimination(&[1.0_f64, 0.0]), Ok(4));
+        assert_eq!(copies_for_perfect_discrimination(&[0.0_f64, 2.0]), Ok(2));
+        let want = 2.0 * Float::sin(0.5_f64);
+        for got in [
+            unitary_diamond_from_phases(&[1.0_f64, 0.0]).unwrap(),
+            unitary_diamond_copies_from_phases(&[1.0_f64, 0.0], 1).unwrap(),
+        ] {
+            assert!((got - want).abs() <= f64::EPSILON);
+        }
+        return;
+    }
+    // A child lets the parent stop a nonprogressing mutated loop without hanging the test suite.
+    let mut child = Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "phase_searches_terminate"])
+        .env(CHILD, "1")
+        .stdout(Stdio::null())
+        .spawn()
+        .unwrap();
+    let start = Instant::now();
+    loop {
+        if let Some(status) = child.try_wait().unwrap() {
+            assert!(status.success(), "phase search child failed: {status}");
+            break;
+        }
+        if start.elapsed() >= Duration::from_secs(2) {
+            child.kill().unwrap();
+            child.wait().unwrap();
+            panic!("phase search did not terminate within two seconds");
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
+
+#[test]
+fn kraus_sum_preserves_exact_entries_and_output_tail() {
+    // The two projectors map computational basis states to themselves with weights 4 and 9.
+    let z = Complex::real(0.0_f64);
+    let kraus = [Complex::real(2.0), z, z, z, z, z, z, Complex::real(3.0)];
+    let tail = Complex::new(7.0, -8.0);
+    let mut out = [tail; 17];
+    ricemath_diamond::choi_from_kraus(2, 2, &kraus, &mut out).unwrap();
+    for (k, entry) in out.iter().take(16).enumerate() {
+        let want: f64 = match k {
+            0 => 4.0,
+            15 => 9.0,
+            _ => 0.0,
+        };
+        assert_eq!(entry.re.to_bits(), want.to_bits());
+        assert_eq!(entry.im.to_bits(), 0.0_f64.to_bits());
+    }
+    assert_eq!(out[16].re.to_bits(), tail.re.to_bits());
+    assert_eq!(out[16].im.to_bits(), tail.im.to_bits());
+}
+
+#[test]
+fn fidelity_of_complex_pure_states_obeys_orthogonality() {
+    // Projectors onto (|0> +/- i|1>)/sqrt(2) are orthogonal pure states.
+    let h = Complex::real(0.5_f64);
+    let i = Complex::new(0.0, 0.5);
+    let rho = [h, -i, i, h];
+    let sigma = [h, i, -i, h];
+    let same = ricemath_diamond::norms::state_fidelity(2, &rho, &rho).unwrap();
+    let orthogonal = ricemath_diamond::norms::state_fidelity(2, &rho, &sigma).unwrap();
+    assert!((same - 1.0).abs() <= 16.0 * f64::EPSILON);
+    assert!(orthogonal.abs() <= 16.0 * f64::EPSILON);
+}
