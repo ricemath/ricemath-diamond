@@ -247,9 +247,11 @@ def test_error_translation_boundary(kind: int, error_class: type) -> None:
 
 def test_missing_library_boundary() -> None:
     """Given an absent library, when loaded, then the binding names its search inputs."""
-    with patch("ricemath_diamond._native.Path.is_file", return_value=False):
-        with pytest.raises(diamond.LibraryNotFoundError, match="RICEMATH_DIAMOND_LIB=.*default"):
-            load()
+    with (
+        patch("ricemath_diamond._native.Path.is_file", return_value=False),
+        pytest.raises(diamond.LibraryNotFoundError, match=r"RICEMATH_DIAMOND_LIB=.*default"),
+    ):
+        load()
 
 
 if __name__ == "__main__":

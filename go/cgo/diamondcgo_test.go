@@ -557,3 +557,45 @@ func TestBoundaryErrorOrder(t *testing.T) {
 		}
 	}
 }
+
+// Given ABI statuses, when translated at the cgo boundary, then InvalidInput and
+// NoValue retain Go types and the other classes retain their numeric code/name.
+// Reflection constructs the private cgo argument types without a second C shim.
+func TestStatusClasses(t *testing.T) {
+	fn := reflect.ValueOf(status)
+	for _, tc := range []struct {
+		code int32
+		want string
+	}{
+		{0, "-"},
+		{513, "InvalidInput:p"},
+		{2, "NoValue"},
+		{515, "null_pointer"},
+		{4, "panic"},
+		{5, "unknown_error"},
+		{127, "unknown_error"},
+	} {
+		out := fn.Call([]reflect.Value{
+			reflect.ValueOf(tc.code).Convert(fn.Type().In(0)),
+			reflect.New(fn.Type().In(1).Elem()),
+			reflect.ValueOf("d,p,q"),
+		})
+		var err error
+		if !out[0].IsNil() {
+			err = out[0].Interface().(error)
+		}
+		if tc.code&255 <= 2 {
+			if errorKind(err) != tc.want {
+				t.Fatalf("status %d: got %v, want %s", tc.code, err, tc.want)
+			}
+			if tc.code == 513 && !errors.Is(err, diamond.ErrInvalidInput) {
+				t.Fatal("InvalidInput sentinel lost")
+			}
+			if tc.code == 2 && !errors.Is(err, diamond.ErrNoValue) {
+				t.Fatal("NoValue sentinel lost")
+			}
+		} else if err == nil || !strings.Contains(err.Error(), fmt.Sprintf("status %d (%s)", tc.code, tc.want)) {
+			t.Fatalf("status %d: got %v, want %s", tc.code, err, tc.want)
+		}
+	}
+}
