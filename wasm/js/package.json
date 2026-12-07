@@ -1,7 +1,6 @@
 {
   "name": "@ricemath/diamond",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "JavaScript wrapper of the WebAssembly module of ricemath-diamond",
   "main": "diamond.js",
@@ -11,6 +10,26 @@
       "types": "./diamond.d.ts",
       "default": "./diamond.js"
     }
+  },
+  "files": [
+    "diamond.js",
+    "diamond.d.ts",
+    "ricemath_diamond_wasm.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-diamond-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT OR Apache-2.0"
 }
