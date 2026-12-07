@@ -148,6 +148,10 @@ static size_t replay_fields(char **field) {
 static void replay_skipped(const unsigned long *skipped) {
     for (size_t i = 0; i < REPLAY_FUNCTIONS; ++i) { if (skipped[i] != 0) { (void)printf("replay: %lu rows of %s not registered yet\n", skipped[i], replay_table[i][0]); } }
 }
+static void replay_print(unsigned long row, unsigned long number, char *const *field) {
+    const char *name = number < REPLAY_FUNCTIONS ? replay_table[number][0] : "?";
+    (void)fprintf(stderr, "replay difference: row %lu function %s case %s status %s: %s\n", row, name, field[3], field[6], replay_note);
+}
 /* Returns the number of failures: differences, a missing file, or an END count that differs. */
 static int replay(HMODULE dll, const char *path) {
     FILE *f = fopen(path, "r");
@@ -166,7 +170,7 @@ static int replay(HMODULE dll, const char *path) {
         unsigned long number = strtoul(field[2], NULL, 10);
         if (same < 0) { ++unregistered; skipped[number < REPLAY_FUNCTIONS ? number : 0] += 1; continue; }
         if (same) { ++equal; continue; }
-        if (++differ <= 10) { (void)fprintf(stderr, "replay difference: row %lu function %s case %s status %s: %s\n", rows, number < REPLAY_FUNCTIONS ? replay_table[number][0] : "?", field[3], field[6], replay_note); }
+        if (++differ <= 10) { replay_print(rows, number, field); }
     }
     (void)fclose(f);
     replay_skipped(skipped);
