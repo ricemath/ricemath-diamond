@@ -3,7 +3,7 @@
 
 import sys
 
-import ricemath_diamond as diamond
+import pyrmdiamond as diamond
 
 # Exact binary64 phase pi/4 and T-matrix entries, as used by the C example.
 phases = [0.0, float.fromhex("0x1.921fb54442d18p-1")]
