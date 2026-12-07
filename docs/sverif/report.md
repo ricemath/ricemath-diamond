@@ -126,34 +126,18 @@ SVERIF: B 2026-12-06 b3f671c
 
 ## Core edge and example inventory (R2-2)
 
-Given a fresh row, when `tests/sverif.rs::fresh_points_f32` and `fresh_points_f64` replay it,
-then its k is the smallest power of two at least max(32, 8 times its own mirror error in eps*scale units).
-The generator computes each error independently with `tools/oracle/mirror.py`, not the Rust crate
-or a fixture maximum. The generated columns retain both mirror errors so replay checks the derivation.
-mpmath 1.4.1 at 60 digits and numpy 2.5.5 generated 88 rows; no reference value was typed.
-Route X remains independently compared to O before replay. The original fixture files and oracle sources are unchanged.
+Given a fresh row, when `tests/sverif.rs::fresh_points_f32/f64` replays it, then k is the smallest power of two at least max(32, 8 times its own mirror error in eps*scale units).
+The generator uses `tools/oracle/mirror.py`, independently of Rust and fixture maxima; both errors are retained so replay checks the derivation. mpmath 1.4.1 at 60 digits and numpy 2.5.5 generated 88 rows. Original fixture files and oracle sources are unchanged; no reference value was typed. Route X is compared to O before replay.
 
-Given each core public constant, error, function, trait and type, when
-`tests/sverif.rs::public_inventory_has_checked_example_or_skipped_reason` reads declarations,
-then exactly one of the 84 rows below records checked example evidence or a nonempty SKIPPED reason,
-and records the doc and edge assessment separately. All 37 numerical functions also have
-analytic scalar, identity-channel or completely depolarizing-channel examples in both types.
-`examples_and_nonfinite_edges_f32/f64` probes NaN and both infinities at every input coordinate.
-`invalid_dimensions_and_parameters_f32/f64` covers zero, above-limit and usize::MAX dimensions,
-empty phase/qubit/PTM inputs, and all seven prior APIs at endpoints and just outside the range.
-`public_structural_examples` exercises every Float method/constant, Complex constructor/method,
-arithmetic operator, structural field, and both Error variants and their Display/Error traits.
-Rustdoc examples compile as part of the gate. A CHECKED edge cell describes only the listed probes;
-it does not assert exhaustive finite input coverage. SKIPPED: full per-function finite boundary,
-length, output-tail and physical-threshold cross-product remains unproved; existing focused tests
-cover additional cases but are not upgraded to an exhaustive claim.
+Given each core public item, when `tests/sverif.rs::public_inventory_has_checked_example_or_skipped_reason` reads declarations, then exactly one of the 84 rows below records checked example evidence or a nonempty SKIPPED reason, with separate doc/edge assessments.
+All 37 numerical functions have analytic scalar, identity-channel or completely depolarizing-channel examples in both types. `examples_and_nonfinite_edges_f32/f64` probes NaN and both infinities at every coordinate.
+`invalid_dimensions_and_parameters_f32/f64` covers zero, above-limit and usize::MAX dimensions, empty phase/qubit/PTM inputs, and all seven prior APIs at endpoints and just outside the range.
+`public_structural_examples` exercises every Float method/constant, Complex constructor/method, arithmetic operator, structural field, and both Error variants and their Display/Error traits. Rustdoc examples compile in the gate.
+CHECKED edge cells describe the listed probes. SKIPPED: the full finite boundary, length, output-tail and physical-threshold cross-product remains unproved; existing focused tests cover additional cases but are not upgraded to an exhaustive claim.
 
-D2.1/2/4/5/7/8/11/12/14 now have fresh O/X replay with independently derived per-case k.
-D2.3/6/9/10/13 have checked analytic examples and nonfinite/parameter edges, but fresh general
-O/X routes for their extra functions remain SKIPPED: the existing fresh generator has only B23 routes.
-D6.1 is assessed per core item below; missing explicit units/layout wording remains SKIPPED.
-D6.4 is checked for all core items. SKIPPED: per-item binding example and documentation inventory
-is outside this core finding; C/wasm/Go/Python/Perl/MATLAB/Excel exhaustive maps remain open in F1.
+D2.1/2/4/5/7/8/11/12/14 have fresh O/X replay with per-case k. D2.3/6/9/10/13 have checked analytic examples and nonfinite/parameter edges; fresh general O/X for these extra functions remains SKIPPED because the generator has only B23 oracle routes.
+D6.1 is assessed per core item below; missing explicit units/layout wording remains SKIPPED. D6.4 is checked for all core items.
+SKIPPED: per-item binding example/doc inventories are outside this core finding; exhaustive C/wasm/Go/Python/Perl/MATLAB/Excel maps remain open in F1.
 
 | Core item | Example evidence | Units/range/layout assessment | Edge evidence |
 |---|---|---|---|
