@@ -37,7 +37,12 @@ const UNKNOWN_ERROR: i64 = 5;
 /// The subclasses of `DiamondError`: name, extra builtin base, doc, and status number (0: none).
 const CLASSES: [(&str, &str, &str, i64); 5] = [
     ("InvalidInputError", "ValueError", "An input is invalid.", 1),
-    ("NoValueError", "ArithmeticError", "The numeric method gives no value.", 2),
+    (
+        "NoValueError",
+        "ArithmeticError",
+        "The numeric method gives no value.",
+        2,
+    ),
     ("NullPointerError", "", "A pointer argument is null.", 3),
     ("PanicError", "", "The library had an internal error.", 4),
     ("UnknownError", "", "A code of an unknown kind.", 0),
@@ -156,7 +161,8 @@ pub(crate) fn error_of(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
 
 /// Test hook: raises the error of one core error kind (1 or 2) through [`error_of`].
 #[pyfunction]
-fn _raise_core_error(py: Python<'_>, kind: i64) -> PyResult<()> {
+#[pyo3(name = "_raise_core_error")]
+fn raise_core_error(py: Python<'_>, kind: i64) -> PyResult<()> {
     let e = match kind {
         INVALID_INPUT => Error::InvalidInput {
             name: "d",
@@ -165,14 +171,19 @@ fn _raise_core_error(py: Python<'_>, kind: i64) -> PyResult<()> {
         NO_VALUE => Error::NoValue {
             reason: "the Jacobi iteration did not converge",
         },
-        _ => return Err(pyo3::exceptions::PyValueError::new_err("kind must be 1 or 2")),
+        _ => {
+            return Err(pyo3::exceptions::PyValueError::new_err(
+                "kind must be 1 or 2",
+            ));
+        }
     };
     Err(error_of(py, &e, &["rho", "d"]))
 }
 
 /// Test hook: raises the class of a C status with a field and a reason.
 #[pyfunction]
-fn _raise_status(py: Python<'_>, status: i64, field: &str, reason: &str) -> PyResult<()> {
+#[pyo3(name = "_raise_status")]
+fn raise_status(py: Python<'_>, status: i64, field: &str, reason: &str) -> PyResult<()> {
     Err(error_of_status(py, status, field, reason)?)
 }
 
@@ -190,8 +201,8 @@ fn check(py: Python<'_>, code: i64, detail: &Bound<'_, PyAny>) -> PyResult<()> {
 }
 
 /// The module `pyrmdiamond._native_pyo3`.
-#[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let builtins = py.import("builtins")?;
     let kinds: Vec<(&str, i64)> = KINDS.to_vec();
@@ -201,7 +212,10 @@ fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
         .import("enum")?
         .getattr("IntEnum")?
         .call(("ErrorKind", kinds), Some(&enum_kwargs))?;
-    error_kind.setattr("__doc__", "Kind of an error code, the low byte of the status.")?;
+    error_kind.setattr(
+        "__doc__",
+        "Kind of an error code, the low byte of the status.",
+    )?;
     m.add("ErrorKind", error_kind)?;
     let init = py
         .import("functools")?
@@ -230,7 +244,7 @@ fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     }
     m.add("_CLASSES", classes)?;
     m.add_function(wrap_pyfunction!(check, m)?)?;
-    m.add_function(wrap_pyfunction!(_raise_core_error, m)?)?;
-    m.add_function(wrap_pyfunction!(_raise_status, m)?)?;
+    m.add_function(wrap_pyfunction!(raise_core_error, m)?)?;
+    m.add_function(wrap_pyfunction!(raise_status, m)?)?;
     Ok(())
 }
