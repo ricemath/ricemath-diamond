@@ -82,7 +82,7 @@ static int xll_docs(HMODULE dll, const char *path) {
     int failed = docs_names();
     if (docs_example(dll) != 0) { return failed + 1; }
     char *cursor = docs_text; const char *line = NULL;
-    while ((line = docs_next(&cursor)) != NULL && strcmp(line, DOCS_MARKER) != 0) { continue; }
+    do { line = docs_next(&cursor); } while (line != NULL && strcmp(line, DOCS_MARKER) != 0);
     line = docs_next(&cursor);
     if (line == NULL || strcmp(line, "```text") != 0) { (void)fprintf(stderr, "docs: no ```text block after the marker in %s\n", path); return failed + 1; }
     for (size_t i = 0; i <= DOCS_LINES; ++i) {
