@@ -11,6 +11,8 @@ It uses closed forms for unitary eigenphases, Pauli-diagonal formulas, Helstrom 
 pip install pyrmathdiamond
 ```
 
+Read the [install guide](https://github.com/ricemath/ricemath-diamond/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-diamond/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-diamond/blob/main/docs/python-notes.md).
+
 - Python: CPython 3.11 or later (`requires-python = ">=3.11"`).
 - Linux wheels: x86_64 and aarch64, for manylinux and musllinux.
 - macOS wheels: x86_64 and arm64.
