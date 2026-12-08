@@ -1687,3 +1687,6 @@ All checks passed!
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-diamond-rust/go	2.328s
+ok  	github.com/ricemath/ricemath-diamond-rust/go/cgo	2.018s
+?   	github.com/ricemath/ricemath-diamond-rust/go/internal/fixture	[no test files]
