@@ -67,7 +67,7 @@ func PauliDiagonalDiamondF32(n int, c []float32) (float32, error) {
 }
 
 // PauliChannelDiamond calls the Rust pauli_channel_diamond function in float64.
-func PauliChannelDiamond(n int, p []float64, q []float64) (float64, error) {
+func PauliChannelDiamond(n int, p, q []float64) (float64, error) {
 	var out C.double
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_pauli_channel_diamond(C.size_t(n), pointer[C.double](p), C.size_t(len(p)), pointer[C.double](q), C.size_t(len(q)), &out, &detail), &detail, "n,p,p_len,q,q_len,out")
@@ -75,7 +75,7 @@ func PauliChannelDiamond(n int, p []float64, q []float64) (float64, error) {
 }
 
 // PauliChannelDiamondF32 calls the Rust pauli_channel_diamond function in float32.
-func PauliChannelDiamondF32(n int, p []float32, q []float32) (float32, error) {
+func PauliChannelDiamondF32(n int, p, q []float32) (float32, error) {
 	var out C.float
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_pauli_channel_diamond_f32(C.size_t(n), pointer[C.float](p), C.size_t(len(p)), pointer[C.float](q), C.size_t(len(q)), &out, &detail), &detail, "n,p,p_len,q,q_len,out")
@@ -83,7 +83,7 @@ func PauliChannelDiamondF32(n int, p []float32, q []float32) (float32, error) {
 }
 
 // QubitPtmDiamond calls the Rust qubit_ptm_diamond function in float64.
-func QubitPtmDiamond(a []float64, b []float64) (float64, error) {
+func QubitPtmDiamond(a, b []float64) (float64, error) {
 	var out C.double
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_qubit_ptm_diamond(pointer[C.double](a), C.size_t(len(a)), pointer[C.double](b), C.size_t(len(b)), &out, &detail), &detail, "a,a_len,b,b_len,out")
@@ -91,7 +91,7 @@ func QubitPtmDiamond(a []float64, b []float64) (float64, error) {
 }
 
 // QubitPtmDiamondF32 calls the Rust qubit_ptm_diamond function in float32.
-func QubitPtmDiamondF32(a []float32, b []float32) (float32, error) {
+func QubitPtmDiamondF32(a, b []float32) (float32, error) {
 	var out C.float
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_qubit_ptm_diamond_f32(pointer[C.float](a), C.size_t(len(a)), pointer[C.float](b), C.size_t(len(b)), &out, &detail), &detail, "a,a_len,b,b_len,out")
@@ -99,7 +99,7 @@ func QubitPtmDiamondF32(a []float32, b []float32) (float32, error) {
 }
 
 // DepolarizingDiamond calls the Rust depolarizing_diamond function in float64.
-func DepolarizingDiamond(d int, p float64, q float64) (float64, error) {
+func DepolarizingDiamond(d int, p, q float64) (float64, error) {
 	var out C.double
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_depolarizing_diamond(C.size_t(d), C.double(p), C.double(q), &out, &detail), &detail, "d,p,q,out")
@@ -107,7 +107,7 @@ func DepolarizingDiamond(d int, p float64, q float64) (float64, error) {
 }
 
 // DepolarizingDiamondF32 calls the Rust depolarizing_diamond function in float32.
-func DepolarizingDiamondF32(d int, p float32, q float32) (float32, error) {
+func DepolarizingDiamondF32(d int, p, q float32) (float32, error) {
 	var out C.float
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_depolarizing_diamond_f32(C.size_t(d), C.float(p), C.float(q), &out, &detail), &detail, "d,p,q,out")
@@ -131,7 +131,7 @@ func UnitaryDiamondFromPhasesF32(phases []float32) (float32, error) {
 }
 
 // UnitaryDiamondQubit calls the Rust unitary_diamond_qubit function in float64.
-func UnitaryDiamondQubit(u []diamond.Complex[float64], v []diamond.Complex[float64]) (float64, error) {
+func UnitaryDiamondQubit(u, v []diamond.Complex[float64]) (float64, error) {
 	var out C.double
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_unitary_diamond_qubit(pointer[C.rm_diamond_complex](u), C.size_t(len(u)), pointer[C.rm_diamond_complex](v), C.size_t(len(v)), &out, &detail), &detail, "u,u_len,v,v_len,out")
@@ -139,7 +139,7 @@ func UnitaryDiamondQubit(u []diamond.Complex[float64], v []diamond.Complex[float
 }
 
 // UnitaryDiamondQubitF32 calls the Rust unitary_diamond_qubit function in float32.
-func UnitaryDiamondQubitF32(u []diamond.Complex[float32], v []diamond.Complex[float32]) (float32, error) {
+func UnitaryDiamondQubitF32(u, v []diamond.Complex[float32]) (float32, error) {
 	var out C.float
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_unitary_diamond_qubit_f32(pointer[C.rm_diamond_complex_f32](u), C.size_t(len(u)), pointer[C.rm_diamond_complex_f32](v), C.size_t(len(v)), &out, &detail), &detail, "u,u_len,v,v_len,out")
@@ -163,7 +163,7 @@ func UnitaryDiscriminationFromPhasesF32(prior float32, phases []float32) (float3
 }
 
 // UnitaryDiscriminationQubit calls the Rust unitary_discrimination_qubit function in float64.
-func UnitaryDiscriminationQubit(prior float64, u []diamond.Complex[float64], v []diamond.Complex[float64]) (float64, error) {
+func UnitaryDiscriminationQubit(prior float64, u, v []diamond.Complex[float64]) (float64, error) {
 	var out C.double
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_unitary_discrimination_qubit(C.double(prior), pointer[C.rm_diamond_complex](u), C.size_t(len(u)), pointer[C.rm_diamond_complex](v), C.size_t(len(v)), &out, &detail), &detail, "prior,u,u_len,v,v_len,out")
@@ -171,7 +171,7 @@ func UnitaryDiscriminationQubit(prior float64, u []diamond.Complex[float64], v [
 }
 
 // UnitaryDiscriminationQubitF32 calls the Rust unitary_discrimination_qubit function in float32.
-func UnitaryDiscriminationQubitF32(prior float32, u []diamond.Complex[float32], v []diamond.Complex[float32]) (float32, error) {
+func UnitaryDiscriminationQubitF32(prior float32, u, v []diamond.Complex[float32]) (float32, error) {
 	var out C.float
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_unitary_discrimination_qubit_f32(C.float(prior), pointer[C.rm_diamond_complex_f32](u), C.size_t(len(u)), pointer[C.rm_diamond_complex_f32](v), C.size_t(len(v)), &out, &detail), &detail, "prior,u,u_len,v,v_len,out")
@@ -203,13 +203,13 @@ func HermitianEigenF32(d int, a []diamond.Complex[float32], values []float32, ve
 }
 
 // PsdSqrt calls the Rust psd_sqrt function in float64.
-func PsdSqrt(d int, a []diamond.Complex[float64], out []diamond.Complex[float64]) error {
+func PsdSqrt(d int, a, out []diamond.Complex[float64]) error {
 	var detail C.rm_diamond_error_detail
 	return status(C.rm_diamond_psd_sqrt(C.size_t(d), pointer[C.rm_diamond_complex](a), C.size_t(len(a)), pointer[C.rm_diamond_complex](out), C.size_t(len(out)), &detail), &detail, "d,a,a_len,out,out_len")
 }
 
 // PsdSqrtF32 calls the Rust psd_sqrt function in float32.
-func PsdSqrtF32(d int, a []diamond.Complex[float32], out []diamond.Complex[float32]) error {
+func PsdSqrtF32(d int, a, out []diamond.Complex[float32]) error {
 	var detail C.rm_diamond_error_detail
 	return status(C.rm_diamond_psd_sqrt_f32(C.size_t(d), pointer[C.rm_diamond_complex_f32](a), C.size_t(len(a)), pointer[C.rm_diamond_complex_f32](out), C.size_t(len(out)), &detail), &detail, "d,a,a_len,out,out_len")
 }
@@ -247,7 +247,7 @@ func OperatorNormF32(d int, a []diamond.Complex[float32]) (float32, error) {
 }
 
 // HelstromSuccess calls the Rust helstrom_success function in float64.
-func HelstromSuccess(d int, prior float64, rho []diamond.Complex[float64], sigma []diamond.Complex[float64]) (float64, error) {
+func HelstromSuccess(d int, prior float64, rho, sigma []diamond.Complex[float64]) (float64, error) {
 	var out C.double
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_helstrom_success(C.size_t(d), C.double(prior), pointer[C.rm_diamond_complex](rho), C.size_t(len(rho)), pointer[C.rm_diamond_complex](sigma), C.size_t(len(sigma)), &out, &detail), &detail, "d,prior,rho,rho_len,sigma,sigma_len,out")
@@ -255,7 +255,7 @@ func HelstromSuccess(d int, prior float64, rho []diamond.Complex[float64], sigma
 }
 
 // HelstromSuccessF32 calls the Rust helstrom_success function in float32.
-func HelstromSuccessF32(d int, prior float32, rho []diamond.Complex[float32], sigma []diamond.Complex[float32]) (float32, error) {
+func HelstromSuccessF32(d int, prior float32, rho, sigma []diamond.Complex[float32]) (float32, error) {
 	var out C.float
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_helstrom_success_f32(C.size_t(d), C.float(prior), pointer[C.rm_diamond_complex_f32](rho), C.size_t(len(rho)), pointer[C.rm_diamond_complex_f32](sigma), C.size_t(len(sigma)), &out, &detail), &detail, "d,prior,rho,rho_len,sigma,sigma_len,out")
@@ -263,43 +263,43 @@ func HelstromSuccessF32(d int, prior float32, rho []diamond.Complex[float32], si
 }
 
 // ChoiFromKraus calls the Rust choi_from_kraus function in float64.
-func ChoiFromKraus(dIn int, dOut int, kraus []diamond.Complex[float64], out []diamond.Complex[float64]) error {
+func ChoiFromKraus(dIn, dOut int, kraus, out []diamond.Complex[float64]) error {
 	var detail C.rm_diamond_error_detail
 	return status(C.rm_diamond_choi_from_kraus(C.size_t(dIn), C.size_t(dOut), pointer[C.rm_diamond_complex](kraus), C.size_t(len(kraus)), pointer[C.rm_diamond_complex](out), C.size_t(len(out)), &detail), &detail, "d_in,d_out,kraus,kraus_len,out,out_len")
 }
 
 // ChoiFromKrausF32 calls the Rust choi_from_kraus function in float32.
-func ChoiFromKrausF32(dIn int, dOut int, kraus []diamond.Complex[float32], out []diamond.Complex[float32]) error {
+func ChoiFromKrausF32(dIn, dOut int, kraus, out []diamond.Complex[float32]) error {
 	var detail C.rm_diamond_error_detail
 	return status(C.rm_diamond_choi_from_kraus_f32(C.size_t(dIn), C.size_t(dOut), pointer[C.rm_diamond_complex_f32](kraus), C.size_t(len(kraus)), pointer[C.rm_diamond_complex_f32](out), C.size_t(len(out)), &detail), &detail, "d_in,d_out,kraus,kraus_len,out,out_len")
 }
 
 // ChoiOfUnitary calls the Rust choi_of_unitary function in float64.
-func ChoiOfUnitary(d int, u []diamond.Complex[float64], out []diamond.Complex[float64]) error {
+func ChoiOfUnitary(d int, u, out []diamond.Complex[float64]) error {
 	var detail C.rm_diamond_error_detail
 	return status(C.rm_diamond_choi_of_unitary(C.size_t(d), pointer[C.rm_diamond_complex](u), C.size_t(len(u)), pointer[C.rm_diamond_complex](out), C.size_t(len(out)), &detail), &detail, "d,u,u_len,out,out_len")
 }
 
 // ChoiOfUnitaryF32 calls the Rust choi_of_unitary function in float32.
-func ChoiOfUnitaryF32(d int, u []diamond.Complex[float32], out []diamond.Complex[float32]) error {
+func ChoiOfUnitaryF32(d int, u, out []diamond.Complex[float32]) error {
 	var detail C.rm_diamond_error_detail
 	return status(C.rm_diamond_choi_of_unitary_f32(C.size_t(d), pointer[C.rm_diamond_complex_f32](u), C.size_t(len(u)), pointer[C.rm_diamond_complex_f32](out), C.size_t(len(out)), &detail), &detail, "d,u,u_len,out,out_len")
 }
 
 // ChoiOutputTrace calls the Rust choi_output_trace function in float64.
-func ChoiOutputTrace(dIn int, dOut int, j []diamond.Complex[float64], out []diamond.Complex[float64]) error {
+func ChoiOutputTrace(dIn, dOut int, j, out []diamond.Complex[float64]) error {
 	var detail C.rm_diamond_error_detail
 	return status(C.rm_diamond_choi_output_trace(C.size_t(dIn), C.size_t(dOut), pointer[C.rm_diamond_complex](j), C.size_t(len(j)), pointer[C.rm_diamond_complex](out), C.size_t(len(out)), &detail), &detail, "d_in,d_out,j,j_len,out,out_len")
 }
 
 // ChoiOutputTraceF32 calls the Rust choi_output_trace function in float32.
-func ChoiOutputTraceF32(dIn int, dOut int, j []diamond.Complex[float32], out []diamond.Complex[float32]) error {
+func ChoiOutputTraceF32(dIn, dOut int, j, out []diamond.Complex[float32]) error {
 	var detail C.rm_diamond_error_detail
 	return status(C.rm_diamond_choi_output_trace_f32(C.size_t(dIn), C.size_t(dOut), pointer[C.rm_diamond_complex_f32](j), C.size_t(len(j)), pointer[C.rm_diamond_complex_f32](out), C.size_t(len(out)), &detail), &detail, "d_in,d_out,j,j_len,out,out_len")
 }
 
 // NewDiamondBounds calls the Rust diamond_bounds function in float64.
-func NewDiamondBounds(dIn int, dOut int, j []diamond.Complex[float64]) (diamond.Bounds[float64], error) {
+func NewDiamondBounds(dIn, dOut int, j []diamond.Complex[float64]) (diamond.Bounds[float64], error) {
 	var out C.rm_diamond_bounds
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_diamond_bounds(C.size_t(dIn), C.size_t(dOut), pointer[C.rm_diamond_complex](j), C.size_t(len(j)), &out, &detail), &detail, "d_in,d_out,j,j_len,out")
@@ -307,7 +307,7 @@ func NewDiamondBounds(dIn int, dOut int, j []diamond.Complex[float64]) (diamond.
 }
 
 // NewDiamondBoundsF32 calls the Rust diamond_bounds function in float32.
-func NewDiamondBoundsF32(dIn int, dOut int, j []diamond.Complex[float32]) (diamond.Bounds[float32], error) {
+func NewDiamondBoundsF32(dIn, dOut int, j []diamond.Complex[float32]) (diamond.Bounds[float32], error) {
 	var out C.rm_diamond_bounds_f32
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_diamond_bounds_f32(C.size_t(dIn), C.size_t(dOut), pointer[C.rm_diamond_complex_f32](j), C.size_t(len(j)), &out, &detail), &detail, "d_in,d_out,j,j_len,out")
@@ -315,7 +315,7 @@ func NewDiamondBoundsF32(dIn int, dOut int, j []diamond.Complex[float32]) (diamo
 }
 
 // DistanceBounds calls the Rust diamond_distance_bounds function in float64.
-func DistanceBounds(dIn int, dOut int, j1 []diamond.Complex[float64], j2 []diamond.Complex[float64]) (diamond.Bounds[float64], error) {
+func DistanceBounds(dIn, dOut int, j1, j2 []diamond.Complex[float64]) (diamond.Bounds[float64], error) {
 	var out C.rm_diamond_bounds
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_diamond_distance_bounds(C.size_t(dIn), C.size_t(dOut), pointer[C.rm_diamond_complex](j1), C.size_t(len(j1)), pointer[C.rm_diamond_complex](j2), C.size_t(len(j2)), &out, &detail), &detail, "d_in,d_out,j1,j1_len,j2,j2_len,out")
@@ -323,7 +323,7 @@ func DistanceBounds(dIn int, dOut int, j1 []diamond.Complex[float64], j2 []diamo
 }
 
 // DistanceBoundsF32 calls the Rust diamond_distance_bounds function in float32.
-func DistanceBoundsF32(dIn int, dOut int, j1 []diamond.Complex[float32], j2 []diamond.Complex[float32]) (diamond.Bounds[float32], error) {
+func DistanceBoundsF32(dIn, dOut int, j1, j2 []diamond.Complex[float32]) (diamond.Bounds[float32], error) {
 	var out C.rm_diamond_bounds_f32
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_diamond_distance_bounds_f32(C.size_t(dIn), C.size_t(dOut), pointer[C.rm_diamond_complex_f32](j1), C.size_t(len(j1)), pointer[C.rm_diamond_complex_f32](j2), C.size_t(len(j2)), &out, &detail), &detail, "d_in,d_out,j1,j1_len,j2,j2_len,out")
@@ -331,7 +331,7 @@ func DistanceBoundsF32(dIn int, dOut int, j1 []diamond.Complex[float32], j2 []di
 }
 
 // LowerAt calls the Rust diamond_lower_at function in float64.
-func LowerAt(dIn int, dOut int, j []diamond.Complex[float64], sigma []diamond.Complex[float64]) (float64, error) {
+func LowerAt(dIn, dOut int, j, sigma []diamond.Complex[float64]) (float64, error) {
 	var out C.double
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_diamond_lower_at(C.size_t(dIn), C.size_t(dOut), pointer[C.rm_diamond_complex](j), C.size_t(len(j)), pointer[C.rm_diamond_complex](sigma), C.size_t(len(sigma)), &out, &detail), &detail, "d_in,d_out,j,j_len,sigma,sigma_len,out")
@@ -339,7 +339,7 @@ func LowerAt(dIn int, dOut int, j []diamond.Complex[float64], sigma []diamond.Co
 }
 
 // LowerAtF32 calls the Rust diamond_lower_at function in float32.
-func LowerAtF32(dIn int, dOut int, j []diamond.Complex[float32], sigma []diamond.Complex[float32]) (float32, error) {
+func LowerAtF32(dIn, dOut int, j, sigma []diamond.Complex[float32]) (float32, error) {
 	var out C.float
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_diamond_lower_at_f32(C.size_t(dIn), C.size_t(dOut), pointer[C.rm_diamond_complex_f32](j), C.size_t(len(j)), pointer[C.rm_diamond_complex_f32](sigma), C.size_t(len(sigma)), &out, &detail), &detail, "d_in,d_out,j,j_len,sigma,sigma_len,out")
@@ -347,7 +347,7 @@ func LowerAtF32(dIn int, dOut int, j []diamond.Complex[float32], sigma []diamond
 }
 
 // LowerProduct calls the Rust diamond_lower_product function in float64.
-func LowerProduct(dIn int, dOut int, j []diamond.Complex[float64], ket []diamond.Complex[float64]) (float64, error) {
+func LowerProduct(dIn, dOut int, j, ket []diamond.Complex[float64]) (float64, error) {
 	var out C.double
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_diamond_lower_product(C.size_t(dIn), C.size_t(dOut), pointer[C.rm_diamond_complex](j), C.size_t(len(j)), pointer[C.rm_diamond_complex](ket), C.size_t(len(ket)), &out, &detail), &detail, "d_in,d_out,j,j_len,ket,ket_len,out")
@@ -355,7 +355,7 @@ func LowerProduct(dIn int, dOut int, j []diamond.Complex[float64], ket []diamond
 }
 
 // LowerProductF32 calls the Rust diamond_lower_product function in float32.
-func LowerProductF32(dIn int, dOut int, j []diamond.Complex[float32], ket []diamond.Complex[float32]) (float32, error) {
+func LowerProductF32(dIn, dOut int, j, ket []diamond.Complex[float32]) (float32, error) {
 	var out C.float
 	var detail C.rm_diamond_error_detail
 	err := status(C.rm_diamond_diamond_lower_product_f32(C.size_t(dIn), C.size_t(dOut), pointer[C.rm_diamond_complex_f32](j), C.size_t(len(j)), pointer[C.rm_diamond_complex_f32](ket), C.size_t(len(ket)), &out, &detail), &detail, "d_in,d_out,j,j_len,ket,ket_len,out")

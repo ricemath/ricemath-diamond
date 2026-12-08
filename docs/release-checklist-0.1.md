@@ -141,3 +141,52 @@ GATE GREEN
 ```
 
 (The local path after the crate name is left out.) The step "C lint v1" printed `SKIPPED: no C files`.
+
+## crates.io package
+
+The `include` key of `Cargo.toml` limits the package to the Rust crate, its tests and its release
+files. The gate step `crates.io package: file list and size` fails when a path outside this list is
+packed, when a required file is missing, or when the archive is larger than 5000000 bytes. Output line
+on 2026-12-07:
+
+```text
+crates.io package: 100 files, archive 578231 bytes
+```
+
+Extra paths of `include` (tuple `EXTRA` in the gate step), with the test that reads each:
+
+- `docs/guide/*.md`: `tests/doc_examples.rs` (`include_str!`, `readme_and_guide_links_resolve_inside_repository`, `guide_index_covers_readme_tasks_and_questions`).
+- `docs/sverif/report.md`: `tests/sverif.rs` (`include_str!`).
+- `spec/*.yaml`: `tests/fn_docs.rs` (`spec_files`); README links also resolve into `spec/`.
+- `tools/lint/check_fn_docs.py`: `tests/fn_docs.rs` (runs the checker with `python3`).
+- `PLAN.md`, `docs/c-api.md`, `docs/excel.md`, `docs/go.md`, `docs/matlab.md`, `docs/python.md`,
+  `docs/validation-report.json`, `docs/wasm.md`: `tests/doc_examples.rs`
+  (`readme_and_guide_links_resolve_inside_repository`: each link target of README and the guides must exist).
+
+### Trusted publishing (owner, after the first publish by hand)
+
+1. crates.io: open the crate `ricemath-diamond`, then Settings, then Trusted Publishing. Add a GitHub
+   publisher: repository `ricemath/ricemath-diamond-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub: in the repository settings, add the environment `crates-io` with required reviewers.
+3. Later versions: set the version in `Cargo.toml`, merge, and push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` runs the gate, checks the tag against the version, runs
+   `cargo publish --dry-run --locked`, and publishes only when the version is not on crates.io yet. Its
+   dry run fails while `publish = false` is set (see step 4).
+
+### Proof: packed files build and test outside the repository
+
+`cargo package --allow-dirty --offline` passed; last line (local path left out):
+
+```text
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.42s
+```
+
+The folder `package/ricemath-diamond-0.1.0/` of the cargo target folder was copied to a new temporary
+folder outside the repository, and `cargo test --offline` passed there (exit 0); last line:
+
+```text
+all doctests ran in 0.85s; merged doctests compilation took 0.79s
+```
+
+A first run failed in `readme_and_guide_links_resolve_inside_repository` because the link targets
+`PLAN.md` and `docs/*.md` were not packed; they were added to `include`.

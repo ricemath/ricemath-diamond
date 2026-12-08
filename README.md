@@ -1,5 +1,27 @@
 # ricemath-diamond
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-07 12:34:08 UTC
+Development branch: `dev-002`
+Commits main..dev-002: 14
+Commits to the 500 close: 486
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 87 | 6 | 0 | 2 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- `DIAMOND-MUTANTS-6-EIGEN-WITNESS`
+- `DIAMOND-XLL-1-ABI-HEADER-REGISTRATION-HARNESS-AND-GATE`
+
+Last cycle close: dev-001 → dev-002 at 2026-12-06 17:19:52 UTC
+<!-- factory-progress:end -->
+
 Compute quantum channel diamond-norm distances and Choi-matrix bounds in Rust for engineers and scientists, using unitary eigenphase closed forms, Pauli-diagonal formulas, Helstrom discrimination, and the cyclic complex Jacobi method.
 
 ## What you can compute
@@ -145,8 +167,8 @@ Both give the results of the Rust crate. They are not published; see [docs/wasm.
 
 ## Python
 
-The package `python/ricemath_diamond/` calls the C library through standard-library `ctypes`.
-It is not published and has no wheel; see [docs/python.md](docs/python.md).
+The package `python/pyrmdiamond/` calls the C library through standard-library `ctypes`.
+The PyPI package is `pyrmdiamond` (`pip install pyrmdiamond`); see [docs/python.md](docs/python.md).
 
 ## Citations and licence
 
@@ -165,3 +187,5 @@ code. [Provenance](PROVENANCE.md) and [NOTICE](NOTICE) record these uses and the
 shared seed files from ricemath-qinfo (MIT OR Apache-2.0, same copyright holder).
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
+Development cycle dev-002 starts from main commit da1b381a274a64adb923eb51f3d9e846646dcd81.
+Development cycle dev-003 starts from main commit 5519dbb6c53deadb26755876d12919d4653d6949.
