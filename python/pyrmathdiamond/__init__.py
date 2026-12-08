@@ -41,7 +41,7 @@ else:
 _NAMES = [name + suffix for name, _ in PROTOTYPES for suffix in TYPES]
 FUNCTIONS = {name: getattr(_impl, "FUNCTIONS", vars(_impl))[name] for name in _NAMES}
 globals().update(FUNCTIONS)
-__all__ = [  # pyright: ignore[reportUnsupportedDunderAll]
+__all__ = [
     "DiamondBounds",
     "DiamondError",
     "ErrorKind",
@@ -53,5 +53,5 @@ __all__ = [  # pyright: ignore[reportUnsupportedDunderAll]
     "UnknownError",
     "__version__",
     "check",
-    *FUNCTIONS,
-]
+    ]
+__all__ += list(FUNCTIONS)  # pyright: ignore[reportUnsupportedDunderAll]
