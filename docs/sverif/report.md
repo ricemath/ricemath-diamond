@@ -70,27 +70,27 @@ Binding inspection: C replay/smoke evidence is unchanged by this recheck. See th
 | D3.16 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
 | D3.17 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
 | D3.18 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
-| D4.1 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.2 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.3 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.4 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.5 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.6 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.7 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.8 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.9 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.10 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.11 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.12 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.13 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.14 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.15 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.16 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.17 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.18 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.19 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.20 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.21 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.1 | yes | tests/sverif.rs `d4_01_eigen_f32`, `d4_01_eigen_f64`: fresh Hermitian d=1,2,3,5,8 reconstruct and orthonormal (residual), ascending, sum to trace, match hermitian_eigenvalues; psd_sqrt roots of rank-1 and full-rank states are Hermitian and square to A. |
+| D4.2 | yes | `d4_02_unitary_distance_f32`, `d4_02_unitary_distance_f64`: phase order, common phase and swap (negated phases) invariance, range [0,2]; qubit form symmetric, common-phase invariant and equal to the eigenphase form of u^H v. |
+| D4.3 | yes | `d4_03_pauli_distance_f32`, `d4_03_pauli_distance_f64`: n=1,2 zero on equal inputs, symmetric, equals pauli_diagonal_diamond(p-q); depolarizing direct = weight form = PTM form; qubit PTM = Pauli form. |
+| D4.4 | yes | `d4_04_norms_f32`, `d4_04_norms_f64`: nonnegative, operator <= trace, homogeneous under -1, 2, -0.5, 0.375, 2^10, 2^-10; a -0.01 eigenvalue is kept (trace norm 1.01). |
+| D4.5 | yes | `d4_05_helstrom_f32`, `d4_05_helstrom_f64`: range [max(w,1-w),1], prior/state swap, equal states give max(w,1-w), endpoint priors and orthogonal pure states give 1. |
+| D4.6 | yes | `d4_06_choi_f32`, `d4_06_choi_f64`: random trace-preserving Kraus maps (2,2), (2,3), (1,4), (4,2), (3,3) give Hermitian PSD J with Tr_out J = I; one unitary Kraus operator equals choi_of_unitary (d=2,3,4). |
+| D4.7 | yes | `d4_07_bounds_f32`, `d4_07_bounds_f64`: 0 <= lower <= upper <= 2 for random channels; bounds meet at the Pauli distance and at d_in=1 (trace distance); unitary qubit distance lies between them. |
+| D4.8 | yes | `d4_08_distance_bounds_f32`, `d4_08_distance_bounds_f64`: equals diamond_bounds(j1-j2), symmetric, zero for equal inputs; dims (2,2), (2,3), (3,2), (1,5). |
+| D4.9 | yes | `d4_09_witness_f32`, `d4_09_witness_f64`: diamond_lower_at(I/d_in) equals the lower bound; witnesses at random states and kets are nonnegative and at most the upper bound. |
+| D4.10 | yes | `d4_10_pure_witness_f32`, `d4_10_pure_witness_f64`: complex psi; diamond_lower_at(psi psi^H) equals diamond_lower_product(conj psi). |
+| D4.11 | yes | `d4_11_unitary_discrimination_f32`, `d4_11_unitary_discrimination_f64`: phase and qubit forms in [max(w,1-w),1], endpoint 1, half prior (1+distance/2)/2, equal channels max(w,1-w). |
+| D4.12 | yes | `d4_12_twirl_f32`, `d4_12_twirl_f64`: n=1,2 random channels give nonnegative weights summing to 1; Pauli channels (complex Y, two-qubit order) return their weights. |
+| D4.13 | yes | `d4_13_gate_fidelity_f32`, `d4_13_gate_fidelity_f64`: identity gives 1; average_gate_fidelity = (d p_I + 1)/(d + 1) for d=2,4, in [0,1]. |
+| D4.14 | yes | `d4_14_schatten_f32`, `d4_14_schatten_f64`: p=1 trace norm, p=2 independent Frobenius sum, decreasing over p = 1, 1.25, 2, 3, 7.5, 40, each >= operator norm. |
+| D4.15 | yes | `d4_15_state_fidelity_f32`, `d4_15_state_fidelity_f64`: pure, rank-deficient and full-rank states; symmetric, F(rho,rho) = (Tr rho)^2 (the function requires trace 1), pure F = Tr(rho sigma), Fuchs/van de Graaf with D from trace_norm. Tolerance adds 16 sqrt(eps) for the root of rank-deficient states. |
+| D4.16 | yes | `d4_16_ptm_f32`, `d4_16_ptm_f64`: identity PTM = I (n=1,2); unitary R R^T = I, unitarity 1; depolarizing unitarity (1-p)^2; nonunital amplitude damping has R_z0 = g and unitarity (2(1-g)+(1-g)^2)/3 (affine column excluded). |
+| D4.17 | yes | `d4_17_process_fidelity_f32`, `d4_17_process_fidelity_f64`: process fidelity = sum R_pp / d^2, average = (dF+1)/(d+1), twirl transforms to the PTM diagonal by the Pauli commutation signs (n=1,2). |
+| D4.18 | yes | `d4_18_weyl_f32`, `d4_18_weyl_f64`: Weyl = Pauli at d=2 (index map I,Z,X,Y); depolarizing and dephasing weight forms = direct distances (d=2,3,5,7); Choi bounds meet, Tr_out J = I, and clock/shift Kraus Choi = weyl_channel_choi (d=2,3,4). |
+| D4.19 | yes | `d4_19_copies_f32`, `d4_19_copies_f64`: one copy = one-copy forms; monotone in copies up to certainty + 3 (cap 64) and 2 from the certainty count; half-prior identity; equals the distance of tensor phase sums (k=2,3). |
+| D4.20 | yes | `d4_20_channel_discrimination_f32`, `d4_20_channel_discrimination_f64`: Pauli (n=1,2), depolarizing (d=2,3,4) and PTM forms: half prior from distance, endpoints 1, equal channels max(w,1-w), swap complements prior. |
+| D4.21 | yes | `d4_21_f32_f64_agree`: all 20 sweeps (all 37 functions) on the same f32-representable inputs in f32 and f64; each run passes its own checks and every result agrees within 4 x 1024 eps32 scale. The f64 run is the reference (no mpmath O route: mpmath is not installed, F1). |
 | D5.1 | SKIPPED | capi/tests/replay.rs FUNCTIONS covers B23; smoke.c covers further functions, but exhaustive B37 fixture replay not established (F1). |
 | D5.2 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
 | D5.3 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
