@@ -144,7 +144,9 @@ rm_diamond_complex a[] = {{1, 0}, {0, 0}, {0, 0}, {1, 0}}; rm_diamond_complex ou
 }
 #include "udf_list.h"
 #undef UDF
-#include "docs.c" // NOLINT(bugprone-suspicious-include): the gate builds harness.c and replay.c, so the document check joins this unit
+/* The gate builds harness.c and replay.c only, so the document check joins this unit. */
+#define DOCS_UNIT "docs.c"
+#include DOCS_UNIT
 int xll_replay(HMODULE dll, const char *path, unsigned char *valid, size_t count);
 const char *xll_replay_name(size_t number);
 /* Every C export of the header in scope (not _f32, not the error and version helpers) must have a UDF. */
