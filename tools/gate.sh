@@ -57,6 +57,66 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "wheels.yml: py-v trigger, publish job, id-token only in publish"
+python3 -I - <<'PY'
+import re
+from pathlib import Path
+
+
+def fail(message):
+    raise SystemExit(f"gate: ERROR: wheels.yml: {message}")
+
+
+text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+lines = text.splitlines()
+triggers = re.findall(r'^\s*-\s*"([^"]+)"\s*$', text, re.M)
+if triggers != ["py-v*"]:
+    fail(f"tag trigger must be exactly py-v*, found {triggers}")
+if not re.search(r"^  workflow_dispatch:\s*$", text, re.M):
+    fail("workflow_dispatch trigger missing")
+jobs = {}
+current = None
+in_jobs = False
+for line in lines:
+    if re.match(r"^\S", line):
+        in_jobs = line == "jobs:"
+        current = None
+        continue
+    if not in_jobs:
+        continue
+    match = re.fullmatch(r"  ([A-Za-z][\w-]*):", line)
+    if match:
+        current = match.group(1)
+        jobs[current] = []
+    elif current is not None:
+        jobs[current].append(line)
+if "publish" not in jobs:
+    fail("job publish is missing")
+publish = "\n".join(jobs["publish"])
+build_jobs = [name for name in jobs if name != "publish"]
+if not build_jobs:
+    fail("no build job")
+needs = re.search(r"^    needs:\s*(.+)$", publish, re.M)
+needed = [n.strip() for n in needs.group(1).strip("[]").split(",")] if needs else []
+if any(name not in needed for name in build_jobs):
+    fail("publish must need the build jobs")
+if "refs/tags/py-v" not in publish:
+    fail("publish must run only on refs/tags/py-v")
+if not re.search(r"^      name: pypi\s*$", publish, re.M) or "url: https://pypi.org/p/pyrmathdiamond" not in publish:
+    fail("publish environment must be pypi with url https://pypi.org/p/pyrmathdiamond")
+if "pypa/gh-action-pypi-publish@" not in publish or "packages-dir: dist" not in publish:
+    fail("publish must use pypa/gh-action-pypi-publish with packages-dir dist")
+if "pyproject.toml" not in publish or "does not match tag" not in publish:
+    fail("publish must check the version against the tag")
+if "pyrmathdiamond-*" not in publish:
+    fail("publish must check that dist files start with pyrmathdiamond-")
+for name, body in jobs.items():
+    if name != "publish" and any("id-token" in line for line in body):
+        fail(f"only publish may have id-token (found in {name})")
+if "id-token: write" not in publish:
+    fail("publish must have id-token: write")
+PY
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
