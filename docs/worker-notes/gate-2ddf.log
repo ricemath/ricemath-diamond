@@ -1659,3 +1659,24 @@ All checks passed!
    Compiling ricemath-diamond v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-106097-b26bf01b29554c6b87a8026dff0f179b/demand-2ddfabc135834bac8156e719460f5b82-20261207-184518/work)
    Compiling pyo3-macros v0.30.1
    Compiling pyrmdiamond-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-106097-b26bf01b29554c6b87a8026dff0f179b/demand-2ddfabc135834bac8156e719460f5b82-20261207-184518/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 24.10s
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmdiamond-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl
+...........                                                              [100%]
+11 passed in 0.50s
+
+== C library: header is valid C99 and C++11
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-diamond v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-106097-b26bf01b29554c6b87a8026dff0f179b/demand-2ddfabc135834bac8156e719460f5b82-20261207-184518/work)
+   Compiling ricemath-diamond-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-106097-b26bf01b29554c6b87a8026dff0f179b/demand-2ddfabc135834bac8156e719460f5b82-20261207-184518/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.88s
+
+== C library: header names equal the exported symbols
+
+== C library: C99 smoke test
+573 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
