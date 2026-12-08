@@ -144,6 +144,7 @@ rm_diamond_complex a[] = {{1, 0}, {0, 0}, {0, 0}, {1, 0}}; rm_diamond_complex ou
 }
 #include "udf_list.h"
 #undef UDF
+#include "docs.c"
 int xll_replay(HMODULE dll, const char *path, unsigned char *valid, size_t count);
 const char *xll_replay_name(size_t number);
 /* Every C export of the header in scope (not _f32, not the error and version helpers) must have a UDF. */
@@ -185,6 +186,7 @@ int main(int argc, char **argv) {
     for (size_t i = 0; xll_replay_name(i) != NULL; ++i) {
         if (!valid[i]) { ++failures; (void)fprintf(stderr, "no equal-bit valid input for %s\n", xll_replay_name(i)); }
     }
+    failures += xll_docs(dll, argc > 5 ? argv[5] : "docs/excel-xll.md");
     reject_register = 1; check(open_fn() == 0); check(close_fn() == 1); check(frees >= 6);
     check(FreeLibrary(dll) != 0);
     (void)printf("XLL harness: %d registrations, replayed UDFs, invalid inputs: %d failures\n", UDF_COUNT, failures);
