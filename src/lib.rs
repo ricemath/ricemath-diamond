@@ -98,6 +98,8 @@ pub use unitary::{unitary_diamond_from_phases, unitary_diamond_qubit};
 pub use witness::{diamond_lower_at, diamond_lower_product};
 
 /// The crate version, from `Cargo.toml`.
+///
+/// Units, range and layout: no units; the semantic version text `MAJOR.MINOR.PATCH` of the crate.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]

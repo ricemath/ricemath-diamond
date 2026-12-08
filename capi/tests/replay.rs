@@ -615,4 +615,377 @@ mod direct {
         let k = unsafe { c::rm_diamond_dephasing_diamond_f32(2, f32::NAN, 0.75, &raw mut o, dt()) };
         assert!(pos(k, 1), "dephasing_f32 p: {k}");
     }
+    /// Returns a C complex `f32` with real part `re`.
+    fn z32(re: f32) -> RmDiamondComplex<f32> {
+        RmDiamondComplex { re, im: 0.0 }
+    }
+    /// Returns a core complex `f32` with real part `re`.
+    fn c32(re: f32) -> Complex<f32> {
+        Complex::new(re, 0.0_f32)
+    }
+    /// Returns true when the call succeeded and `o` has the bits of `want`.
+    fn eq(k: i32, want: Result<f32, Error>, o: f32) -> bool {
+        k == 0 && want.map(f32::to_bits).ok() == Some(o.to_bits())
+    }
+    /// Returns the C and core forms of the identity-channel Choi matrix of one qubit.
+    fn choi32() -> ([RmDiamondComplex<f32>; 16], [Complex<f32>; 16]) {
+        let mut cj = [z32(0.0); 16];
+        let mut rj = [c32(0.0); 16];
+        for k in [0, 3, 12, 15] {
+            cj[k] = z32(1.0);
+            rj[k] = c32(1.0);
+        }
+        (cj, rj)
+    }
+    /// D5.1: the `_f32` state fidelity and Schatten norm equal the core bit for bit.
+    #[test]
+    fn remaining_f32_state_functions_match_core() {
+        let mut o = 0.0_f32;
+        let st = |p: f32| {
+            (
+                [z32(p), z32(0.0), z32(0.0), z32(1.0 - p)],
+                [c32(p), c32(0.0), c32(0.0), c32(1.0 - p)],
+            )
+        };
+        let (s1, r1) = st(1.0);
+        let (s2, r2) = st(0.5);
+        // SAFETY: every pointer is valid for its stated length; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_state_fidelity_f32(
+                2,
+                s1.as_ptr(),
+                4,
+                s2.as_ptr(),
+                4,
+                &raw mut o,
+                null_mut(),
+            )
+        };
+        assert!(
+            eq(k, ricemath_diamond::norms::state_fidelity(2, &r1, &r2), o),
+            "state_fidelity_f32"
+        );
+        // SAFETY: as above.
+        let k = unsafe {
+            c::rm_diamond_schatten_norm_f32(2, s2.as_ptr(), 4, 2.0, &raw mut o, null_mut())
+        };
+        assert!(
+            eq(k, ricemath_diamond::norms::schatten_norm(2, &r2, 2.0), o),
+            "schatten_norm_f32"
+        );
+    }
+    /// D5.1: the `_f32` process fidelity, unitarity and Pauli transfer matrix equal the core bit for bit.
+    #[test]
+    fn remaining_f32_channel_functions_match_core() {
+        let mut o = 0.0_f32;
+        let (cj, rj) = choi32();
+        // SAFETY: every pointer is valid for its stated length; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_process_fidelity_f32(2, cj.as_ptr(), 16, &raw mut o, null_mut())
+        };
+        assert!(
+            eq(k, ricemath_diamond::twirl::process_fidelity(2, &rj), o),
+            "process_fidelity_f32"
+        );
+        // SAFETY: as above.
+        let k = unsafe { c::rm_diamond_unitarity_f32(1, cj.as_ptr(), 16, &raw mut o, null_mut()) };
+        assert!(
+            eq(k, ricemath_diamond::twirl::unitarity(1, &rj), o),
+            "unitarity_f32"
+        );
+        let (mut m, mut wm) = ([0.0_f32; 16], [0.0_f32; 16]);
+        // SAFETY: as above.
+        let k = unsafe {
+            c::rm_diamond_pauli_transfer_matrix_f32(
+                1,
+                cj.as_ptr(),
+                16,
+                m.as_mut_ptr(),
+                16,
+                null_mut(),
+            )
+        };
+        let want = ricemath_diamond::twirl::pauli_transfer_matrix(1, &rj, &mut wm);
+        assert!(
+            k == 0 && want.is_ok() && m.map(f32::to_bits) == wm.map(f32::to_bits),
+            "pauli_transfer_matrix_f32"
+        );
+    }
+    /// D5.1: the `_f32` discrimination and copy functions equal the core bit for bit.
+    #[test]
+    fn remaining_f32_discrimination_functions_match_core() {
+        let mut o = 0.0_f32;
+        let ph = [0.0_f32, 0.5, 1.0];
+        // SAFETY: every pointer is valid for its stated length; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_depolarizing_discrimination_f32(
+                0.5,
+                2,
+                0.25,
+                0.75,
+                &raw mut o,
+                null_mut(),
+            )
+        };
+        assert!(
+            eq(
+                k,
+                ricemath_diamond::discrim::depolarizing_discrimination(0.5, 2, 0.25, 0.75),
+                o
+            ),
+            "depolarizing_discrimination_f32"
+        );
+        // SAFETY: as above.
+        let k = unsafe {
+            c::rm_diamond_unitary_discrimination_copies_from_phases_f32(
+                0.5,
+                ph.as_ptr(),
+                3,
+                2,
+                &raw mut o,
+                null_mut(),
+            )
+        };
+        let want =
+            ricemath_diamond::discrim::unitary_discrimination_copies_from_phases(0.5, &ph, 2);
+        assert!(
+            eq(k, want, o),
+            "unitary_discrimination_copies_from_phases_f32"
+        );
+        let mut n = 0_u32;
+        // SAFETY: as above.
+        let k = unsafe {
+            c::rm_diamond_copies_for_perfect_discrimination_f32(
+                ph.as_ptr(),
+                3,
+                &raw mut n,
+                null_mut(),
+            )
+        };
+        assert!(
+            k == 0
+                && ricemath_diamond::discrim::copies_for_perfect_discrimination(&ph).ok()
+                    == Some(n),
+            "copies_f32"
+        );
+    }
+    /// D5.1: the `_f32` Weyl and Pauli channel functions equal the core bit for bit.
+    #[test]
+    fn remaining_f32_weyl_functions_match_core() {
+        let mut o = 0.0_f32;
+        let p = [0.5_f32, 0.25, 0.125, 0.125];
+        let q = [0.25_f32; 4];
+        // SAFETY: every pointer is valid for its stated length; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_weyl_channel_diamond_f32(
+                2,
+                p.as_ptr(),
+                4,
+                q.as_ptr(),
+                4,
+                &raw mut o,
+                null_mut(),
+            )
+        };
+        assert!(
+            eq(
+                k,
+                ricemath_diamond::pauli::weyl_channel_diamond(2, &p, &q),
+                o
+            ),
+            "weyl_channel_diamond_f32"
+        );
+        let (mut co, mut wo) = ([z32(0.0); 16], [c32(0.0); 16]);
+        // SAFETY: as above.
+        let k = unsafe {
+            c::rm_diamond_weyl_channel_choi_f32(2, p.as_ptr(), 4, co.as_mut_ptr(), 16, null_mut())
+        };
+        let want = ricemath_diamond::pauli::weyl_channel_choi(2, &p, &mut wo);
+        let back: Vec<_> = co.iter().map(c::complex).collect();
+        assert!(
+            k == 0 && want.is_ok() && bits(&[], &back, [0.0; 2]) == bits(&[], &wo, [0.0; 2]),
+            "weyl_channel_choi_f32"
+        );
+        // SAFETY: as above.
+        let k = unsafe {
+            c::rm_diamond_pauli_channel_discrimination_f32(
+                0.5,
+                1,
+                p.as_ptr(),
+                4,
+                q.as_ptr(),
+                4,
+                &raw mut o,
+                null_mut(),
+            )
+        };
+        assert!(
+            eq(
+                k,
+                ricemath_diamond::discrim::pauli_channel_discrimination(0.5, 1, &p, &q),
+                o
+            ),
+            "pauli_channel_discrimination_f32"
+        );
+    }
+    /// D5.1: the `_f32` qubit PTM discrimination equals the core bit for bit and checks its prior.
+    #[test]
+    fn remaining_f32_qubit_ptm_matches_core() {
+        let mut o = 0.0_f32;
+        let (a, b) = ([0.5_f32; 3], [0.25_f32; 3]);
+        // SAFETY: every pointer is valid for its stated length; `detail` is null.
+        let k = unsafe {
+            c::rm_diamond_qubit_ptm_discrimination_f32(
+                0.5,
+                a.as_ptr(),
+                3,
+                b.as_ptr(),
+                3,
+                &raw mut o,
+                null_mut(),
+            )
+        };
+        assert!(
+            eq(
+                k,
+                ricemath_diamond::discrim::qubit_ptm_discrimination(0.5, &a, &b),
+                o
+            ),
+            "qubit_ptm_discrimination_f32"
+        );
+        // SAFETY: as above.
+        let k = unsafe {
+            c::rm_diamond_qubit_ptm_discrimination_f32(
+                f32::NAN,
+                a.as_ptr(),
+                3,
+                b.as_ptr(),
+                3,
+                &raw mut o,
+                null_mut(),
+            )
+        };
+        assert!(pos(k, 0), "qubit_ptm_discrimination_f32 prior: {k}");
+    }
 }
+
+/// D5.2: the helpers answer for every kind, every position and out-of-range codes.
+#[test]
+fn helpers_are_infallible() {
+    let names = [
+        "ok",
+        "invalid_input",
+        "no_value",
+        "null_pointer",
+        "panic",
+        "unknown_error",
+    ];
+    let text = |p: *const c_char| {
+        assert!(!p.is_null());
+        // SAFETY: the helpers return static nul-terminated strings.
+        unsafe { core::ffi::CStr::from_ptr(p) }
+            .to_string_lossy()
+            .into_owned()
+    };
+    for (kind, name) in (0_i32..).zip(names) {
+        for position in 0..=16 {
+            let code = kind + 256 * position;
+            assert_eq!(c::rm_diamond_error_kind(code), kind, "{code}");
+            assert_eq!(text(c::rm_diamond_error_kind_name(code)), name, "{code}");
+        }
+    }
+    for code in [6, 99, 255, -1, i32::MIN, i32::MAX] {
+        let _ = c::rm_diamond_error_kind(code);
+        let name = text(c::rm_diamond_error_kind_name(code));
+        assert!(
+            names.contains(&name.as_str()) || name == "unknown",
+            "{code}: {name}"
+        );
+    }
+    assert_eq!(text(c::rm_diamond_version()), ricemath_diamond::VERSION);
+}
+
+/// D5.3: the first null argument is reported before any conversion or core check, outputs stay
+/// untouched, and the detail holds that argument once; a null detail gives the same code.
+macro_rules! null_order {
+    ($test:ident, $t:ty, $f:path) => {
+        #[test]
+        fn $test() {
+            let marker: $t = -12345.25;
+            let j = [RmDiamondComplex::<$t> { re: 0.0, im: 0.0 }; 16];
+            let nz: *const RmDiamondComplex<$t> = core::ptr::null();
+            // (d_in, j1, j2, out) -> expected code and field; d_in 0 is invalid, so a null must win.
+            let cases: [(usize, bool, bool, bool, i32, &str); 5] = [
+                (0, false, false, false, 3 + 256 * 3, "j1"),
+                (2, false, false, false, 3 + 256 * 3, "j1"),
+                (0, true, false, false, 3 + 256 * 5, "j2"),
+                (0, true, true, false, 3 + 256 * 7, "out"),
+                (2, true, false, true, 3 + 256 * 5, "j2"),
+            ];
+            for (d, j1, j2, out, code, field) in cases {
+                let mut b = [RmDiamondBounds::<$t> {
+                    lower: marker,
+                    upper: marker,
+                }; 1];
+                let ob = if out { b.as_mut_ptr() } else { null_mut() };
+                for with_detail in [true, false] {
+                    let mut det = filled();
+                    let dp = if with_detail {
+                        &raw mut det
+                    } else {
+                        null_mut()
+                    };
+                    // SAFETY: every non-null pointer is valid for its stated length; nulls are on purpose.
+                    let k = unsafe {
+                        $f(
+                            d,
+                            2,
+                            if j1 { j.as_ptr() } else { nz },
+                            16,
+                            if j2 { j.as_ptr() } else { nz },
+                            16,
+                            ob,
+                            dp,
+                        )
+                    };
+                    assert_eq!(k, code, "{field} {d}");
+                    assert_eq!(c::rm_diamond_error_kind(k), 3);
+                    assert!(
+                        b[0].lower.to_bits() == marker.to_bits()
+                            && b[0].upper.to_bits() == marker.to_bits(),
+                        "{field}: output written"
+                    );
+                    if with_detail {
+                        assert_eq!(det.code, code);
+                        assert_eq!(cstr(&det.field), field);
+                        assert_eq!(cstr(&det.reason), "the pointer is null");
+                        let mut again = det;
+                        // SAFETY: as above; a second call writes the same detail, not an appended one.
+                        let k2 = unsafe {
+                            $f(
+                                d,
+                                2,
+                                if j1 { j.as_ptr() } else { nz },
+                                16,
+                                if j2 { j.as_ptr() } else { nz },
+                                16,
+                                ob,
+                                &raw mut again,
+                            )
+                        };
+                        assert!(
+                            k2 == k && again == det,
+                            "{field}: detail differs on a second write"
+                        );
+                    }
+                }
+            }
+        }
+    };
+}
+null_order!(null_order_f64, f64, c::rm_diamond_diamond_distance_bounds);
+null_order!(
+    null_order_f32,
+    f32,
+    c::rm_diamond_diamond_distance_bounds_f32
+);
