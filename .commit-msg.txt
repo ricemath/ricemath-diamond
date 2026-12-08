@@ -1,7 +1,0 @@
-DIAMOND-PYPI-NAME-PYRMATH: add Python status line to README
-
-The README Other languages section had a Python entry with a link but no
-status line, so readme_other_languages_have_status_and_link failed.
-Add "Status: complete, not yet published." to match the other entries.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
