@@ -34,7 +34,7 @@ static double flat[VALUES];
 static double out[VALUES];
 static XLOPER12 list_cells[2][VALUES];
 static char line[1 << 20];
-static size_t hex_list(char *text, double *v) {
+static size_t hex_list(const char *text, double *v) {
     size_t n = 0;
     if (strcmp(text, "-") == 0) { return 0; }
     for (const char *p = text; *p != '\0' && n < VALUES;) {
