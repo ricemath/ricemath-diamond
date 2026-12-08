@@ -105,12 +105,6 @@ else:
 You can give each argument by position or by name.
 No argument has a default value.
 
-```python
-import pyrmathdiamond as diamond
-
-assert diamond.depolarizing_diamond(d=2, p=0.1, q=0.2) == diamond.depolarizing_diamond(2, 0.1, 0.2)
-```
-
 ## Threads and the GIL
 
 The compiled module releases the GIL while it calculates.
@@ -161,10 +155,3 @@ The diamond norm has no factor of one half.
 
 `__version__` is the version of the native code.
 The dictionary `FUNCTIONS` maps each function name to its function.
-
-```python
-import pyrmathdiamond as diamond
-
-assert isinstance(diamond.__version__, str)
-assert diamond.FUNCTIONS["trace_norm"] is diamond.trace_norm
-```

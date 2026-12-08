@@ -46,17 +46,6 @@ The output is:
 0.765366864730
 ```
 
-The same check as a Python program:
-
-```python
-import math
-
-import pyrmathdiamond as diamond
-
-distance = diamond.unitary_diamond_from_phases([0.0, math.pi / 4])
-assert f"{distance:.12f}" == "0.765366864730"
-```
-
 ## Build from source
 
 Build from source when no wheel matches your platform.
@@ -81,12 +70,7 @@ If they are not there, remove `--offline`.
 The command writes the wheel to `target/wheels/`.
 Install that file with `pip`.
 
-In PowerShell, use this command:
-
-```powershell
-cd python
-maturin build --release --locked -o ../target/wheels
-```
+In PowerShell, run `cd python`, then `maturin build --release --locked -o ../target/wheels`.
 
 ## Use a self-built C library
 

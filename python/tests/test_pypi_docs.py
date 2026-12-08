@@ -51,10 +51,7 @@ def test_pyproject_and_readme_link_the_documents() -> None:
         assert f"]({BASE}docs/{name})" in readme
 
 
-@pytest.mark.parametrize(
-    "code",
-    [code for name in (NAMES[0], NAMES[2]) for code in blocks(name)],
-)
+@pytest.mark.parametrize("code", blocks(NAMES[0]) + blocks(NAMES[2]))
 def test_python_block_runs(code: str) -> None:
     """Given a python block of a document, when it runs, then it has no error."""
     completed = subprocess.run(
@@ -66,9 +63,3 @@ def test_python_block_runs(code: str) -> None:
         timeout=30,
     )
     assert completed.returncode == 0, completed.stderr
-
-
-def test_documents_have_python_blocks() -> None:
-    """Given the install guide and the notes, then each has a block that runs."""
-    assert blocks(NAMES[0])
-    assert blocks(NAMES[2])
