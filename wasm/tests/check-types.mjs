@@ -88,8 +88,15 @@ for (const type of ['f64', 'f32']) {
   if (!Number.isInteger(n) || n < 1) faults.push(`${type}.copiesForPerfectDiscrimination gives ${n}`);
 }
 
-// package.json: private, no dependencies.
-if (pack.private !== true) faults.push('package.json is not private');
+// package.json: publishable (no "private"), version of the root Cargo.toml, the packaged files, no dependencies.
+if ('private' in pack) faults.push('package.json has "private"');
+const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
+const crateVersion = /^version = "([^"]+)"/m.exec(cargo)?.[1];
+if (pack.version !== crateVersion) faults.push(`package.json version ${pack.version}, Cargo.toml ${crateVersion}`);
+for (const file of ['diamond.js', 'diamond.d.ts', 'ricemath_diamond_wasm.wasm', 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
+  if (!Array.isArray(pack.files) || !pack.files.includes(file)) faults.push(`package.json "files" has no ${file}`);
+}
+if (pack.publishConfig?.access !== 'public') faults.push('package.json publishConfig.access is not public');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   if (pack[key] !== undefined) faults.push(`package.json has ${key}`);
 }
