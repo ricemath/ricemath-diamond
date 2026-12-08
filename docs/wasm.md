@@ -173,7 +173,7 @@ block.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-version 0.1.0
+version 0.1.1
 depolarizingDiamond 0.15000000000000002
 dephasingDiamond 0.1
 unitaryDiamondFromPhases 0.958851077208406
