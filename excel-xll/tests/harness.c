@@ -61,10 +61,16 @@ enum {
 };
 static unsigned seen[UDF_COUNT];
 static int registration(XLOPER12 **args, XLOPER12 *out) {
-        unsigned matched = 0;
-#define UDF(c, id, shape, help) if (text_is(args[1], "xll_" #c)) { ++seen[INDEX_##c]; ++matched; check(text_is(args[2], TYPE_##shape)); check(text_is(args[3], "DIAMOND." #id)); check(text_is(args[9], help)); }
+        static const char *const rows[][4] = {
+#define UDF(c, id, shape, help) {"xll_" #c, TYPE_##shape, "DIAMOND." #id, help},
 #include "udf_list.h"
 #undef UDF
+        };
+        unsigned matched = 0;
+        for (size_t i = 0; i < UDF_COUNT; ++i) {
+            if (!text_is(args[1], rows[i][0])) { continue; }
+            ++seen[i]; ++matched; check(text_is(args[2], rows[i][1])); check(text_is(args[3], rows[i][2])); check(text_is(args[9], rows[i][3]));
+        }
         check(matched == 1 && text_is(args[6], "ricemath diamond"));
         out->xltype = reject_register ? xltypeErr : xltypeNum; out->val.num = 1; return xlretSuccess;
 }
@@ -181,6 +187,6 @@ int main(int argc, char **argv) {
     }
     reject_register = 1; check(open_fn() == 0); check(close_fn() == 1); check(frees >= 6);
     check(FreeLibrary(dll) != 0);
-    (void)printf("XLL harness: %d registrations, replayed UDFs, invalid inputs: %d failures\n", (int)UDF_COUNT, failures);
+    (void)printf("XLL harness: %d registrations, replayed UDFs, invalid inputs: %d failures\n", UDF_COUNT, failures);
     return failures == 0 ? 0 : 1;
 }

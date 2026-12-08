@@ -7,7 +7,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include "xll_abi.h"
-#include "ricemath_diamond.h"
 int xll_replay(HMODULE dll, const char *path, unsigned char *valid, size_t count);
 const char *xll_replay_name(size_t number);
 /* Flat argument list of a function number (wasm/examples/fixture_results.rs): k scalars, then, with two
@@ -127,7 +126,7 @@ int xll_replay(HMODULE dll, const char *path, unsigned char *valid, size_t count
     if (file == NULL) { (void)fprintf(stderr, "replay: no results file %s\n", path); return -1; }
     size_t equal = 0; size_t wide = 0; size_t later = 0; int differences = 0;
     while (fgets(line, (int)sizeof(line), file) != NULL) {
-        line[strcspn(line, "\r\n")] = '\0';
+        char *eol = strpbrk(line, "\r\n"); if (eol != NULL) { *eol = '\0'; }
         char *f[8] = {NULL};
         if (split(line, f, 8) != 8 || strcmp(f[0], "R") != 0) { continue; }
         if (strcmp(f[1], "f64") != 0) { ++wide; continue; }

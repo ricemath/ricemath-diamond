@@ -121,41 +121,41 @@ static XLOPER12 *complex_column(int32_t code, size_t offset, size_t n) {
     return cells_of(code, out_r, offset + 2*n, -1);
 }
 #define FN(c, params) EXPORT XLOPER12 *WINAPI xll_##c params; EXPORT XLOPER12 *WINAPI xll_##c params
-#define SIZE(v, x) size_t v = 0; if (!whole(x, 2147483647.0, &v)) { return error(xlerrNum); }
-#define DIM(v, x) size_t v = 0; if (!whole(x, 16, &v)) { return error(xlerrNum); }
-#define COPIES(v, x) size_t v = 0; if (!whole(x, 4294967295.0, &v)) { return error(xlerrNum); }
+#define size_t x = 0; SIZE(out, &x) if (!whole((x), 2147483647.0, (out))) { return error(xlerrNum); }
+#define size_t x = 0; DIM(out, &x) if (!whole((x), 16, (out))) { return error(xlerrNum); }
+#define size_t x = 0; COPIES(out, &x) if (!whole((x), 4294967295.0, (out))) { return error(xlerrNum); }
 #define SLICE(k, x, cplx) { int e_ = slice(k, x, cplx); if (e_ != 0) { return error(e_); } }
 #define C0 lst_c[0], lst_n[0]
 #define C1 lst_c[1], lst_n[1]
 #define R0 lst_r[0], lst_n[0]
 #define R1 lst_r[1], lst_n[1]
 #define SCALAR(call) double v = 0; return number(call, v)
-#define SHAPE_dA(c) FN(c, (double d, XLOPER12 *a)) { SIZE(n, d) SLICE(0, a, 1) SCALAR(rm_diamond_##c(n, C0, &v, NULL)); }
-#define SHAPE_ddAA(c) FN(c, (double di, double dout, XLOPER12 *a, XLOPER12 *b)) { SIZE(m, di) SIZE(n, dout) SLICE(0, a, 1) SLICE(1, b, 1) SCALAR(rm_diamond_##c(m, n, C0, C1, &v, NULL)); }
-#define SHAPE_dpAA(c) FN(c, (double d, double p, XLOPER12 *a, XLOPER12 *b)) { SIZE(n, d) SLICE(0, a, 1) SLICE(1, b, 1) SCALAR(rm_diamond_##c(n, p, C0, C1, &v, NULL)); }
-#define SHAPE_dAp(c) FN(c, (double d, XLOPER12 *a, double p)) { SIZE(n, d) SLICE(0, a, 1) SCALAR(rm_diamond_##c(n, C0, p, &v, NULL)); }
-#define SHAPE_dAA(c) FN(c, (double d, XLOPER12 *a, XLOPER12 *b)) { SIZE(n, d) SLICE(0, a, 1) SLICE(1, b, 1) SCALAR(rm_diamond_##c(n, C0, C1, &v, NULL)); }
-#define SHAPE_nR(c) FN(c, (double d, XLOPER12 *a)) { SIZE(n, d) SLICE(0, a, 0) SCALAR(rm_diamond_##c(n, R0, &v, NULL)); }
-#define SHAPE_nRR(c) FN(c, (double d, XLOPER12 *a, XLOPER12 *b)) { SIZE(n, d) SLICE(0, a, 0) SLICE(1, b, 0) SCALAR(rm_diamond_##c(n, R0, R1, &v, NULL)); }
+#define SHAPE_dA(c) FN(c, (double d, XLOPER12 *a)) { size_t n = 0; SIZE(d, &n) SLICE(0, a, 1) SCALAR(rm_diamond_##c(n, C0, &v, NULL)); }
+#define SHAPE_ddAA(c) FN(c, (double di, double dout, XLOPER12 *a, XLOPER12 *b)) { size_t m = 0; SIZE(di, &m) size_t n = 0; SIZE(dout, &n) SLICE(0, a, 1) SLICE(1, b, 1) SCALAR(rm_diamond_##c(m, n, C0, C1, &v, NULL)); }
+#define SHAPE_dpAA(c) FN(c, (double d, double p, XLOPER12 *a, XLOPER12 *b)) { size_t n = 0; SIZE(d, &n) SLICE(0, a, 1) SLICE(1, b, 1) SCALAR(rm_diamond_##c(n, p, C0, C1, &v, NULL)); }
+#define SHAPE_dAp(c) FN(c, (double d, XLOPER12 *a, double p)) { size_t n = 0; SIZE(d, &n) SLICE(0, a, 1) SCALAR(rm_diamond_##c(n, C0, p, &v, NULL)); }
+#define SHAPE_dAA(c) FN(c, (double d, XLOPER12 *a, XLOPER12 *b)) { size_t n = 0; SIZE(d, &n) SLICE(0, a, 1) SLICE(1, b, 1) SCALAR(rm_diamond_##c(n, C0, C1, &v, NULL)); }
+#define SHAPE_nR(c) FN(c, (double d, XLOPER12 *a)) { size_t n = 0; SIZE(d, &n) SLICE(0, a, 0) SCALAR(rm_diamond_##c(n, R0, &v, NULL)); }
+#define SHAPE_nRR(c) FN(c, (double d, XLOPER12 *a, XLOPER12 *b)) { size_t n = 0; SIZE(d, &n) SLICE(0, a, 0) SLICE(1, b, 0) SCALAR(rm_diamond_##c(n, R0, R1, &v, NULL)); }
 #define SHAPE_RR(c) FN(c, (XLOPER12 *a, XLOPER12 *b)) { SLICE(0, a, 0) SLICE(1, b, 0) SCALAR(rm_diamond_##c(R0, R1, &v, NULL)); }
-#define SHAPE_dpq(c) FN(c, (double d, double p, double q)) { SIZE(n, d) SCALAR(rm_diamond_##c(n, p, q, &v, NULL)); }
+#define SHAPE_dpq(c) FN(c, (double d, double p, double q)) { size_t n = 0; SIZE(d, &n) SCALAR(rm_diamond_##c(n, p, q, &v, NULL)); }
 #define SHAPE_R(c) FN(c, (XLOPER12 *a)) { SLICE(0, a, 0) SCALAR(rm_diamond_##c(R0, &v, NULL)); }
 #define SHAPE_CC(c) FN(c, (XLOPER12 *a, XLOPER12 *b)) { SLICE(0, a, 1) SLICE(1, b, 1) SCALAR(rm_diamond_##c(C0, C1, &v, NULL)); }
 #define SHAPE_pR(c) FN(c, (double p, XLOPER12 *a)) { SLICE(0, a, 0) SCALAR(rm_diamond_##c(p, R0, &v, NULL)); }
 #define SHAPE_pCC(c) FN(c, (double p, XLOPER12 *a, XLOPER12 *b)) { SLICE(0, a, 1) SLICE(1, b, 1) SCALAR(rm_diamond_##c(p, C0, C1, &v, NULL)); }
-#define SHAPE_Rk(c) FN(c, (XLOPER12 *a, double k)) { COPIES(m, k) SLICE(0, a, 0) SCALAR(rm_diamond_##c(R0, (uint32_t)m, &v, NULL)); }
-#define SHAPE_pRk(c) FN(c, (double p, XLOPER12 *a, double k)) { COPIES(m, k) SLICE(0, a, 0) SCALAR(rm_diamond_##c(p, R0, (uint32_t)m, &v, NULL)); }
+#define SHAPE_Rk(c) FN(c, (XLOPER12 *a, double k)) { size_t m = 0; COPIES(k, &m) SLICE(0, a, 0) SCALAR(rm_diamond_##c(R0, (uint32_t)m, &v, NULL)); }
+#define SHAPE_pRk(c) FN(c, (double p, XLOPER12 *a, double k)) { size_t m = 0; COPIES(k, &m) SLICE(0, a, 0) SCALAR(rm_diamond_##c(p, R0, (uint32_t)m, &v, NULL)); }
 #define SHAPE_Rn(c) FN(c, (XLOPER12 *a)) { SLICE(0, a, 0) uint32_t v = 0; int32_t code = rm_diamond_##c(R0, &v, NULL); return number(code, (double)v); }
-#define SHAPE_pnRR(c) FN(c, (double p, double d, XLOPER12 *a, XLOPER12 *b)) { SIZE(n, d) SLICE(0, a, 0) SLICE(1, b, 0) SCALAR(rm_diamond_##c(p, n, R0, R1, &v, NULL)); }
-#define SHAPE_pdpq(c) FN(c, (double w, double d, double p, double q)) { SIZE(n, d) SCALAR(rm_diamond_##c(w, n, p, q, &v, NULL)); }
+#define SHAPE_pnRR(c) FN(c, (double p, double d, XLOPER12 *a, XLOPER12 *b)) { size_t n = 0; SIZE(d, &n) SLICE(0, a, 0) SLICE(1, b, 0) SCALAR(rm_diamond_##c(p, n, R0, R1, &v, NULL)); }
+#define SHAPE_pdpq(c) FN(c, (double w, double d, double p, double q)) { size_t n = 0; SIZE(d, &n) SCALAR(rm_diamond_##c(w, n, p, q, &v, NULL)); }
 #define SHAPE_pRR(c) FN(c, (double p, XLOPER12 *a, XLOPER12 *b)) { SLICE(0, a, 0) SLICE(1, b, 0) SCALAR(rm_diamond_##c(p, R0, R1, &v, NULL)); }
-#define SHAPE_bounds(c) FN(c, (double di, double dout, XLOPER12 *a)) { SIZE(m, di) SIZE(n, dout) SLICE(0, a, 1) rm_diamond_bounds b = {0, 0}; return bounds(rm_diamond_##c(m, n, C0, &b, NULL), b); }
-#define SHAPE_bounds2(c) FN(c, (double di, double dout, XLOPER12 *a, XLOPER12 *x)) { SIZE(m, di) SIZE(n, dout) SLICE(0, a, 1) SLICE(1, x, 1) rm_diamond_bounds b = {0, 0}; return bounds(rm_diamond_##c(m, n, C0, C1, &b, NULL), b); }
-#define SHAPE_eig(c) FN(c, (double d, XLOPER12 *a)) { DIM(n, d) SLICE(0, a, 1) return complex_column(rm_diamond_##c(n, C0, out_r, n, out_c, n*n, NULL), n, n*n); }
-#define SHAPE_sqrt(c) FN(c, (double d, XLOPER12 *a)) { DIM(n, d) SLICE(0, a, 1) return complex_column(rm_diamond_##c(n, C0, out_c, n*n, NULL), 0, n*n); }
-#define SHAPE_wchoi(c) FN(c, (double d, XLOPER12 *a)) { DIM(n, d) SLICE(0, a, 0) return complex_column(rm_diamond_##c(n, R0, out_c, n*n*n*n, NULL), 0, n*n*n*n); }
-#define SHAPE_twirl(c) FN(c, (double d, XLOPER12 *a)) { DIM(n, d) if (n > 4) { return error(xlerrNum); } SLICE(0, a, 1) size_t m = (size_t)1 << (2*n); return cells_of(rm_diamond_##c(n, C0, out_r, m, NULL), out_r, m, -1); }
-#define SHAPE_ptm(c) FN(c, (double d, XLOPER12 *a)) { DIM(n, d) if (n > 3) { return error(xlerrNum); } SLICE(0, a, 1) size_t m = (size_t)1 << (4*n); return cells_of(rm_diamond_##c(n, C0, out_r, m, NULL), out_r, m, -1); }
+#define SHAPE_bounds(c) FN(c, (double di, double dout, XLOPER12 *a)) { size_t m = 0; SIZE(di, &m) size_t n = 0; SIZE(dout, &n) SLICE(0, a, 1) rm_diamond_bounds b = {0, 0}; return bounds(rm_diamond_##c(m, n, C0, &b, NULL), b); }
+#define SHAPE_bounds2(c) FN(c, (double di, double dout, XLOPER12 *a, XLOPER12 *x)) { size_t m = 0; SIZE(di, &m) size_t n = 0; SIZE(dout, &n) SLICE(0, a, 1) SLICE(1, x, 1) rm_diamond_bounds b = {0, 0}; return bounds(rm_diamond_##c(m, n, C0, C1, &b, NULL), b); }
+#define SHAPE_eig(c) FN(c, (double d, XLOPER12 *a)) { size_t n = 0; DIM(d, &n) SLICE(0, a, 1) return complex_column(rm_diamond_##c(n, C0, out_r, n, out_c, n*n, NULL), n, n*n); }
+#define SHAPE_sqrt(c) FN(c, (double d, XLOPER12 *a)) { size_t n = 0; DIM(d, &n) SLICE(0, a, 1) return complex_column(rm_diamond_##c(n, C0, out_c, n*n, NULL), 0, n*n); }
+#define SHAPE_wchoi(c) FN(c, (double d, XLOPER12 *a)) { size_t n = 0; DIM(d, &n) SLICE(0, a, 0) return complex_column(rm_diamond_##c(n, R0, out_c, n*n*n*n, NULL), 0, n*n*n*n); }
+#define SHAPE_twirl(c) FN(c, (double d, XLOPER12 *a)) { size_t n = 0; DIM(d, &n) if (n > 4) { return error(xlerrNum); } SLICE(0, a, 1) size_t m = (size_t)1 << (2*n); return cells_of(rm_diamond_##c(n, C0, out_r, m, NULL), out_r, m, -1); }
+#define SHAPE_ptm(c) FN(c, (double d, XLOPER12 *a)) { size_t n = 0; DIM(d, &n) if (n > 3) { return error(xlerrNum); } SLICE(0, a, 1) size_t m = (size_t)1 << (4*n); return cells_of(rm_diamond_##c(n, C0, out_r, m, NULL), out_r, m, -1); }
 #define UDF(c, id, shape, help) SHAPE_##shape(c)
 #include "udf_list.h"
 #undef UDF
@@ -209,9 +209,12 @@ EXPORT int WINAPI xlAutoOpen(void) {
 #define TYPE_wchoi "QBQ$"
 #define TYPE_twirl "QBQ$"
 #define TYPE_ptm "QBQ$"
-#define UDF(c, id, shape, help) if (ok) { ok = register_udf(&name, "xll_" #c, TYPE_##shape, "DIAMOND." #id, help); }
+    static const char *const rows[][4] = {
+#define UDF(c, id, shape, help) {"xll_" #c, TYPE_##shape, "DIAMOND." #id, help},
 #include "udf_list.h"
 #undef UDF
+    };
+    for (size_t i = 0; ok && i < sizeof(rows) / sizeof(rows[0]); ++i) { ok = register_udf(&name, rows[i][0], rows[i][1], rows[i][2], rows[i][3]); }
     XLOPER12 *args[] = {&name}; (void)excel12v(xlFree, NULL, 1, args); return ok;
 }
 EXPORT int WINAPI xlAutoClose(void);
