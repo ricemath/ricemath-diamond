@@ -265,7 +265,7 @@ def test_declared_functions_have_successful_replay() -> None:
     """Given public exports, when replaying both precisions, then each has core bits."""
     declared = {
         name
-        for name in diamond.__all__
+        for name in diamond.__all__  # pyright: ignore[reportAttributeAccessIssue]
         if name not in {"check", "__version__"} and name[0].islower()
     }
     expected = set(FUNCTIONS) | {name + "_f32" for name in FUNCTIONS}

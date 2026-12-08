@@ -25,7 +25,7 @@ except ImportError:
 
     __version__ = _impl.LIB.rm_diamond_version().decode("ascii")
 else:
-    from ._native_pyo3 import (
+    from ._native_pyo3 import (  # pyright: ignore[reportMissingImports]
         DiamondBounds,
         DiamondError,
         ErrorKind,
@@ -41,7 +41,7 @@ else:
 _NAMES = [name + suffix for name, _ in PROTOTYPES for suffix in TYPES]
 FUNCTIONS = {name: getattr(_impl, "FUNCTIONS", vars(_impl))[name] for name in _NAMES}
 globals().update(FUNCTIONS)
-__all__ = [  # noqa: RUF022
+__all__ = [  # pyright: ignore[reportUnsupportedDunderAll]
     "DiamondBounds",
     "DiamondError",
     "ErrorKind",
@@ -53,4 +53,5 @@ __all__ = [  # noqa: RUF022
     "UnknownError",
     "__version__",
     "check",
-] + list(FUNCTIONS)
+    *FUNCTIONS,
+]
