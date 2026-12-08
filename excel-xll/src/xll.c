@@ -121,9 +121,9 @@ static XLOPER12 *complex_column(int32_t code, size_t offset, size_t n) {
     return cells_of(code, out_r, offset + 2*n, -1);
 }
 #define FN(c, params) EXPORT XLOPER12 *WINAPI xll_##c params; EXPORT XLOPER12 *WINAPI xll_##c params
-#define size_t x = 0; SIZE(out, &x) if (!whole((x), 2147483647.0, (out))) { return error(xlerrNum); }
-#define size_t x = 0; DIM(out, &x) if (!whole((x), 16, (out))) { return error(xlerrNum); }
-#define size_t x = 0; COPIES(out, &x) if (!whole((x), 4294967295.0, (out))) { return error(xlerrNum); }
+#define SIZE(x, out) if (!whole((x), 2147483647.0, (out))) { return error(xlerrNum); }
+#define DIM(x, out) if (!whole((x), 16, (out))) { return error(xlerrNum); }
+#define COPIES(x, out) if (!whole((x), 4294967295.0, (out))) { return error(xlerrNum); }
 #define SLICE(k, x, cplx) { int e_ = slice(k, x, cplx); if (e_ != 0) { return error(e_); } }
 #define C0 lst_c[0], lst_n[0]
 #define C1 lst_c[1], lst_n[1]
