@@ -39,17 +39,17 @@ Binding inspection: C replay/smoke evidence is unchanged by this recheck. See th
 | D1.20 | yes | Gate host/no_std/embedded builds; src/lib.rs forbid unsafe; Cargo.toml libm-only dependency. |
 | D2.1 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
 | D2.2 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
-| D2.3 | SKIPPED | F1 (recheck 2): analytic examples and nonfinite/parameter edges pass (R2-2); tools/sverif/fresh_points.py has no oracle route for this function, so fresh general O/X replay is not established. |
+| D2.3 | yes | closed (F1, R3-1): tools/sverif/fresh_points.py now has fresh O and X routes for the 14 B37 extra functions (schatten_norm, state_fidelity, the copy functions, Pauli/depolarizing/PTM discrimination, pauli_transfer_matrix, process_fidelity, unitarity, weyl_channel_diamond, dephasing_diamond, weyl_channel_choi), from the formulas and float mirrors of tools/oracle/; per-row k from the mirror error; tests/sverif.rs fresh_points_f32 and fresh_points_f64 pass (cargo test --offline --test sverif: 23 passed, 0 ignored). |
 | D2.4 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
 | D2.5 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
-| D2.6 | SKIPPED | F1 (recheck 2): analytic examples and nonfinite/parameter edges pass (R2-2); tools/sverif/fresh_points.py has no oracle route for this function, so fresh general O/X replay is not established. |
+| D2.6 | yes | closed (F1, R3-1): tools/sverif/fresh_points.py now has fresh O and X routes for the 14 B37 extra functions (schatten_norm, state_fidelity, the copy functions, Pauli/depolarizing/PTM discrimination, pauli_transfer_matrix, process_fidelity, unitarity, weyl_channel_diamond, dephasing_diamond, weyl_channel_choi), from the formulas and float mirrors of tools/oracle/; per-row k from the mirror error; tests/sverif.rs fresh_points_f32 and fresh_points_f64 pass (cargo test --offline --test sverif: 23 passed, 0 ignored). |
 | D2.7 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
 | D2.8 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
-| D2.9 | SKIPPED | F1 (recheck 2): analytic examples and nonfinite/parameter edges pass (R2-2); tools/sverif/fresh_points.py has no oracle route for this function, so fresh general O/X replay is not established. |
-| D2.10 | SKIPPED | F1 (recheck 2): analytic examples and nonfinite/parameter edges pass (R2-2); tools/sverif/fresh_points.py has no oracle route for this function, so fresh general O/X replay is not established. |
+| D2.9 | yes | closed (F1, R3-1): tools/sverif/fresh_points.py now has fresh O and X routes for the 14 B37 extra functions (schatten_norm, state_fidelity, the copy functions, Pauli/depolarizing/PTM discrimination, pauli_transfer_matrix, process_fidelity, unitarity, weyl_channel_diamond, dephasing_diamond, weyl_channel_choi), from the formulas and float mirrors of tools/oracle/; per-row k from the mirror error; tests/sverif.rs fresh_points_f32 and fresh_points_f64 pass (cargo test --offline --test sverif: 23 passed, 0 ignored). |
+| D2.10 | yes | closed (F1, R3-1): tools/sverif/fresh_points.py now has fresh O and X routes for the 14 B37 extra functions (schatten_norm, state_fidelity, the copy functions, Pauli/depolarizing/PTM discrimination, pauli_transfer_matrix, process_fidelity, unitarity, weyl_channel_diamond, dephasing_diamond, weyl_channel_choi), from the formulas and float mirrors of tools/oracle/; per-row k from the mirror error; tests/sverif.rs fresh_points_f32 and fresh_points_f64 pass (cargo test --offline --test sverif: 23 passed, 0 ignored). |
 | D2.11 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
 | D2.12 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
-| D2.13 | SKIPPED | F1 (recheck 2): analytic examples and nonfinite/parameter edges pass (R2-2); tools/sverif/fresh_points.py has no oracle route for this function, so fresh general O/X replay is not established. |
+| D2.13 | yes | closed (F1, R3-1): tools/sverif/fresh_points.py now has fresh O and X routes for the 14 B37 extra functions (schatten_norm, state_fidelity, the copy functions, Pauli/depolarizing/PTM discrimination, pauli_transfer_matrix, process_fidelity, unitarity, weyl_channel_diamond, dephasing_diamond, weyl_channel_choi), from the formulas and float mirrors of tools/oracle/; per-row k from the mirror error; tests/sverif.rs fresh_points_f32 and fresh_points_f64 pass (cargo test --offline --test sverif: 23 passed, 0 ignored). |
 | D2.14 | yes | Fresh B23 replay: per-row mirror-derived k, O/X, f32/f64; see R2-2 evidence and limits below. |
 | D2.15 | yes | tools/oracle/formulas.py bounds_o/bounds_s use spectral formulas; no solver iterate. |
 | D3.1 | yes | tests/sverif.rs::d3_01_float_positions_f32/_f64 (F1 fix R3-2): NaN and both infinities in every real and imaginary matrix part, scalar, phase, p, weight, Bloch and prior position give the named error; zero, negative, signed subnormal and largest finite values obey the formula. Overflow beyond range is graded in D3.18. |
@@ -70,27 +70,27 @@ Binding inspection: C replay/smoke evidence is unchanged by this recheck. See th
 | D3.16 | yes | tests/sverif.rs::d3_16_bounds_extremes_f32/_f64: diamond_bounds with d_in=1 and with d_out=1, distance bounds, trace and operator norm at 1, 2^60 and 2^-60 within 64 eps. |
 | D3.17 | yes | tests/sverif.rs::d3_17_error_fields_f32/_f64: a table of public calls reaches every InvalidInput name (d, d_in, d_out, a, b, c, j, j1, j2, rho, sigma, ket, values, vectors, out, kraus, u, v, phases, prior, copies, n, p, q) in signature order; the NoValue witness is zero-arc certainty. The 64-sweep solver NoValue path has no natural public witness and is not claimed. |
 | D3.18 | yes | tests/sverif.rs::d3_18_range_against_f64_f32/_f64: trace_norm at 2^-160 to 2^160 equals the f64 value within 64 eps where it is in the caller-type range, and is never NaN or a wrong finite value outside it; phases that collapse in f32 equal f64 on the same rounded input (representation loss, not instability). |
-| D4.1 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.2 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.3 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.4 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.5 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.6 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.7 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.8 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.9 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.10 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.11 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.12 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.13 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.14 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.15 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.16 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.17 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.18 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.19 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.20 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
-| D4.21 | SKIPPED | Existing gate property tests are evidence for sampled cases; requested fresh independent property sweep not established (F1). |
+| D4.1 | yes | tests/sverif.rs `d4_01_eigen_f32`, `d4_01_eigen_f64`: fresh Hermitian d=1,2,3,5,8 reconstruct and orthonormal (residual), ascending, sum to trace, match hermitian_eigenvalues; psd_sqrt roots of rank-1 and full-rank states are Hermitian and square to A. |
+| D4.2 | yes | `d4_02_unitary_distance_f32`, `d4_02_unitary_distance_f64`: phase order, common phase and swap (negated phases) invariance, range [0,2]; qubit form symmetric, common-phase invariant and equal to the eigenphase form of u^H v. |
+| D4.3 | yes | `d4_03_pauli_distance_f32`, `d4_03_pauli_distance_f64`: n=1,2 zero on equal inputs, symmetric, equals pauli_diagonal_diamond(p-q); depolarizing direct = weight form = PTM form; qubit PTM = Pauli form. |
+| D4.4 | yes | `d4_04_norms_f32`, `d4_04_norms_f64`: nonnegative, operator <= trace, homogeneous under -1, 2, -0.5, 0.375, 2^10, 2^-10; a -0.01 eigenvalue is kept (trace norm 1.01). |
+| D4.5 | yes | `d4_05_helstrom_f32`, `d4_05_helstrom_f64`: range [max(w,1-w),1], prior/state swap, equal states give max(w,1-w), endpoint priors and orthogonal pure states give 1. |
+| D4.6 | yes | `d4_06_choi_f32`, `d4_06_choi_f64`: random trace-preserving Kraus maps (2,2), (2,3), (1,4), (4,2), (3,3) give Hermitian PSD J with Tr_out J = I; one unitary Kraus operator equals choi_of_unitary (d=2,3,4). |
+| D4.7 | yes | `d4_07_bounds_f32`, `d4_07_bounds_f64`: 0 <= lower <= upper <= 2 for random channels; bounds meet at the Pauli distance and at d_in=1 (trace distance); unitary qubit distance lies between them. |
+| D4.8 | yes | `d4_08_distance_bounds_f32`, `d4_08_distance_bounds_f64`: equals diamond_bounds(j1-j2), symmetric, zero for equal inputs; dims (2,2), (2,3), (3,2), (1,5). |
+| D4.9 | yes | `d4_09_witness_f32`, `d4_09_witness_f64`: diamond_lower_at(I/d_in) equals the lower bound; witnesses at random states and kets are nonnegative and at most the upper bound. |
+| D4.10 | yes | `d4_10_pure_witness_f32`, `d4_10_pure_witness_f64`: complex psi; diamond_lower_at(psi psi^H) equals diamond_lower_product(conj psi). |
+| D4.11 | yes | `d4_11_unitary_discrimination_f32`, `d4_11_unitary_discrimination_f64`: phase and qubit forms in [max(w,1-w),1], endpoint 1, half prior (1+distance/2)/2, equal channels max(w,1-w). |
+| D4.12 | yes | `d4_12_twirl_f32`, `d4_12_twirl_f64`: n=1,2 random channels give nonnegative weights summing to 1; Pauli channels (complex Y, two-qubit order) return their weights. |
+| D4.13 | yes | `d4_13_gate_fidelity_f32`, `d4_13_gate_fidelity_f64`: identity gives 1; average_gate_fidelity = (d p_I + 1)/(d + 1) for d=2,4, in [0,1]. |
+| D4.14 | yes | `d4_14_schatten_f32`, `d4_14_schatten_f64`: p=1 trace norm, p=2 independent Frobenius sum, decreasing over p = 1, 1.25, 2, 3, 7.5, 40, each >= operator norm. |
+| D4.15 | yes | `d4_15_state_fidelity_f32`, `d4_15_state_fidelity_f64`: pure, rank-deficient and full-rank states; symmetric, F(rho,rho) = (Tr rho)^2 (the function requires trace 1), pure F = Tr(rho sigma), Fuchs/van de Graaf with D from trace_norm. Tolerance adds 16 sqrt(eps) for the root of rank-deficient states. |
+| D4.16 | yes | `d4_16_ptm_f32`, `d4_16_ptm_f64`: identity PTM = I (n=1,2); unitary R R^T = I, unitarity 1; depolarizing unitarity (1-p)^2; nonunital amplitude damping has R_z0 = g and unitarity (2(1-g)+(1-g)^2)/3 (affine column excluded). |
+| D4.17 | yes | `d4_17_process_fidelity_f32`, `d4_17_process_fidelity_f64`: process fidelity = sum R_pp / d^2, average = (dF+1)/(d+1), twirl transforms to the PTM diagonal by the Pauli commutation signs (n=1,2). |
+| D4.18 | yes | `d4_18_weyl_f32`, `d4_18_weyl_f64`: Weyl = Pauli at d=2 (index map I,Z,X,Y); depolarizing and dephasing weight forms = direct distances (d=2,3,5,7); Choi bounds meet, Tr_out J = I, and clock/shift Kraus Choi = weyl_channel_choi (d=2,3,4). |
+| D4.19 | yes | `d4_19_copies_f32`, `d4_19_copies_f64`: one copy = one-copy forms; monotone in copies up to certainty + 3 (cap 64) and 2 from the certainty count; half-prior identity; equals the distance of tensor phase sums (k=2,3). |
+| D4.20 | yes | `d4_20_channel_discrimination_f32`, `d4_20_channel_discrimination_f64`: Pauli (n=1,2), depolarizing (d=2,3,4) and PTM forms: half prior from distance, endpoints 1, equal channels max(w,1-w), swap complements prior. |
+| D4.21 | yes | `d4_21_f32_f64_agree`: all 20 sweeps (all 37 functions) on the same f32-representable inputs in f32 and f64; each run passes its own checks and every result agrees within 4 x 1024 eps32 scale. The f64 run is the reference (no mpmath O route: mpmath is not installed, F1). |
 | D5.1 | SKIPPED | capi/tests/replay.rs FUNCTIONS covers B23; smoke.c covers further functions, but exhaustive B37 fixture replay not established (F1). |
 | D5.2 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
 | D5.3 | SKIPPED | F1: exhaustive specified edge/error/binding probe not established; existing gate tests alone do not prove every quantified case. |
@@ -110,7 +110,7 @@ Binding inspection: C replay/smoke evidence is unchanged by this recheck. See th
 | D6.5 | yes | closed (F2): src/lib.rs now says 37 public functions, 23 at the crate root; tests/fn_docs.rs release-wording test passes. |
 | D7.1 | yes | Fresh generator calls repository mpmath/numpy formulas; no Rust/native call. Header records mpmath 1.3.0; version-specific checks remain F1. |
 | D7.2 | yes | closed (F3): tests/common/mod.rs::max_diff rejects NaN; tests/replay_guard.rs and tests/sverif.rs eigenvectors_reconstruct_f32/f64 pass (cargo test --offline --test sverif: 17 passed, 0 ignored). |
-| D7.3 | SKIPPED | Gate existing fixture/property tests plus fresh B23 replay; exhaustive B37 fresh O/X/P inventory not established (F1). |
+| D7.3 | SKIPPED | Fresh O/X replay with per-row k now covers all 37 B37 functions (tests/sverif.rs fresh_points_f32, fresh_points_f64; R3-1). Route P (upstream) is not established: tools/sverif/fresh_points.py has no upstream adapter, so every row has upstream '-'. |
 | D7.4 | yes | Run-local TMPDIR/XDG_CACHE_HOME gate exited 0; final line GATE GREEN. |
 | D7.5 | yes | Protected source/fixtures unchanged; no service/log access; focused tests finish in 0.06 seconds. |
 
@@ -190,7 +190,7 @@ Given a fresh row, when `tests/sverif.rs::fresh_points_f32/f64` replays it, then
 
 Given each core public item, when `tests/sverif.rs::public_inventory_has_checked_example_or_skipped_reason` reads declarations, then exactly one of the 84 rows below records checked example evidence or a nonempty SKIPPED reason, with separate doc/edge assessments. All 37 numerical functions have analytic scalar, identity-channel or completely depolarizing-channel examples in both types. `examples_and_nonfinite_edges_f32/f64` probes NaN and both infinities at every coordinate. `invalid_dimensions_and_parameters_f32/f64` covers zero, above-limit and usize::MAX dimensions, empty phase/qubit/PTM inputs, and all seven prior APIs at endpoints and just outside the range. `public_structural_examples` exercises every Float method/constant, Complex constructor/method, arithmetic operator, structural field, and both Error variants and their Display/Error traits. Rustdoc examples compile in the gate. CHECKED edge cells describe the listed probes. SKIPPED: the full finite boundary, length, output-tail and physical-threshold cross-product remains unproved; existing focused tests cover additional cases but are not upgraded to an exhaustive claim.
 
-D2.1/2/4/5/7/8/11/12/14 have fresh O/X replay with per-case k. D2.3/6/9/10/13 have checked analytic examples and nonfinite/parameter edges; fresh general O/X for these extra functions remains SKIPPED because the generator has only B23 oracle routes. D6.1 is assessed per core item below; missing explicit units/layout wording remains SKIPPED. D6.4 is checked for all core items. SKIPPED: per-item binding example/doc inventories are outside this core finding; exhaustive C/wasm/Go/Python/Perl/MATLAB/Excel maps remain open in F1.
+D2.1/2/4/5/7/8/11/12/14 have fresh O/X replay with per-case k. D2.3/6/9/10/13 have checked analytic examples and nonfinite/parameter edges, and since R3-1 also fresh O/X replay with per-row k (fresh_points_f32/f64). D6.1 is assessed per core item below; missing explicit units/layout wording remains SKIPPED. D6.4 is checked for all core items. SKIPPED: per-item binding example/doc inventories are outside this core finding; exhaustive C/wasm/Go/Python/Perl/MATLAB/Excel maps remain open in F1.
 
 | Core item | Example evidence | Units/range/layout assessment | Edge evidence |
 |---|---|---|---|
@@ -289,7 +289,7 @@ Tools: `python3 -I -c 'import mpmath'` now succeeds, but the default interpreter
 |---|---|---|
 | F1, binding replay and error subset (D5.5 to D5.7, D5.9, D5.11) | closed | R2-1 section above; gate wasm replay 1,092 rows equal bits, Go `TestNativeReplay`/`TestBoundaryErrorOrder`/`TestStatusClasses`, Python `test_replay.py`/`test_part2.py`. |
 | F1, core per-case k and inventory subset (D2.1, D2.2, D2.4, D2.5, D2.7, D2.8, D2.11, D2.12, D2.14) | closed | R2-2 section above; `fresh_points_f32/f64` and `public_inventory_has_checked_example_or_skipped_reason` pass. |
-| F1, remaining SKIPPED statements (D2.3, D2.6, D2.9, D2.10, D2.13, D3.1 to D3.14, D3.16 to D3.18, D3.15, D4.1 to D4.21, D5.1 to D5.4, D6.1, D6.4 binding part, D7.3) | open, grade B | No new proof in this row. Fresh O/X routes exist only for B23; exhaustive edge, property and C/wasm inventories and per-item units/range wording are not established. No wrong result was observed, so no failing test is ignored. |
+| F1, remaining SKIPPED statements (D3.1 to D3.14, D3.16 to D3.18, D3.15, D4.1 to D4.21, D5.1 to D5.4, D6.1, D6.4 binding part, D7.3) | open, grade B | No new proof in this row. Fresh O/X routes cover all 37 functions (R3-1); route P (upstream) is not established; exhaustive edge, property and C/wasm inventories and per-item units/range wording are not established. No wrong result was observed, so no failing test is ignored. |
 | F2, F3 | closed | Recheck 1. |
 
 Grade: B, the grade of the only open finding (F1). No code defect found; follow-up rows are in docs/sverif/followups.md.
