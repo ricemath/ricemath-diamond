@@ -1,11 +1,11 @@
 [build-system]
-# maturin builds the pyo3 module `pyrmdiamond._native_pyo3` (package `pyo3/`) as an abi3 module and
+# maturin builds the pyo3 module `pyrmathdiamond._native_pyo3` (package `pyo3/`) as an abi3 module and
 # puts it into the wheel next to the Python files of the package (the ctypes layer).
 requires = ["maturin>=1.8,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmdiamond"
+name = "pyrmathdiamond"
 version = "0.1.0"
 description = "Diamond-norm distances of quantum channels, over the ricemath-diamond C library."
 readme = "README.md"
@@ -33,9 +33,9 @@ Repository = "https://github.com/ricemath/ricemath-diamond-rust"
 [tool.maturin]
 bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
-module-name = "pyrmdiamond._native_pyo3"
+module-name = "pyrmathdiamond._native_pyo3"
 python-source = "."
-python-packages = ["pyrmdiamond"]
+python-packages = ["pyrmathdiamond"]
 features = ["pyo3/abi3-py311", "pyo3/extension-module"]
 locked = true
 include = [{ path = "LICENSE-MIT", format = "sdist" }, { path = "LICENSE-APACHE", format = "sdist" }]

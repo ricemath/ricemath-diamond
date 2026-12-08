@@ -3,8 +3,8 @@ Feature: the maturin wheel holds and uses the pyo3 module
 
   Scenario: installed wheel uses pyo3
     Given the wheel built from the head and installed in a fresh virtual environment
-    When import pyrmdiamond runs
-    Then pyrmdiamond._native_pyo3 is the compiled module in use
+    When import pyrmathdiamond runs
+    Then pyrmathdiamond._native_pyo3 is the compiled module in use
 
   Scenario: replay through pyo3 has equal bits
     Given the installed wheel
@@ -19,7 +19,7 @@ Feature: the maturin wheel holds and uses the pyo3 module
   Scenario: wheel holds pyo3 module and ctypes layer
     Given the built wheel
     When its file list is read
-    Then it holds the compiled pyrmdiamond/_native_pyo3 abi3 module and the ctypes layer files
+    Then it holds the compiled pyrmathdiamond/_native_pyo3 abi3 module and the ctypes layer files
 
   Scenario: workflow builds without publish or secret
     Given .github/workflows/wheels.yml

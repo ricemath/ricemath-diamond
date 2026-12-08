@@ -193,6 +193,10 @@ else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -236,21 +240,21 @@ step "Python: wheel build (maturin, pyo3), install and replay"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing; the wheel step builds with it"
 rm -rf target/wheels target/wheel-venv
 (cd python && CARGO_BUILD_JOBS=2 maturin build --release --offline --locked -o ../target/wheels)
-wheels=(target/wheels/pyrmdiamond-0.1.0-cp311-abi3-*.whl)
-[ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmdiamond-0.1.0-cp311-abi3-*.whl in target/wheels"
+wheels=(target/wheels/pyrmathdiamond-0.1.0-cp311-abi3-*.whl)
+[ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathdiamond-0.1.0-cp311-abi3-*.whl in target/wheels"
 [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
-python3 -I -c 'import sys, zipfile; names = set(zipfile.ZipFile(sys.argv[1]).namelist()); need = {"pyrmdiamond/_native_pyo3.abi3.so", "pyrmdiamond/_functions.py", "pyrmdiamond/_native.py"}; sys.exit(0 if need <= names else 1)' "${wheels[0]}" \
-  || fail "the wheel does not hold the pyo3 module pyrmdiamond/_native_pyo3.abi3.so and the ctypes layer"
+python3 -I -c 'import sys, zipfile; names = set(zipfile.ZipFile(sys.argv[1]).namelist()); need = {"pyrmathdiamond/_native_pyo3.abi3.so", "pyrmathdiamond/_functions.py", "pyrmathdiamond/_native.py"}; sys.exit(0 if need <= names else 1)' "${wheels[0]}" \
+  || fail "the wheel does not hold the pyo3 module pyrmathdiamond/_native_pyo3.abi3.so and the ctypes layer"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
 (
   cd target/wheel-venv
   unset RICEMATH_DIAMOND_LIB PYTHONPATH
-  found="$(bin/python -I -c 'import pyrmdiamond, pyrmdiamond._native_pyo3 as m; assert pyrmdiamond._impl is m; print(m.__file__)')" \
-    || fail "the installed wheel does not use pyrmdiamond._native_pyo3"
-  case "$found" in "$PWD"/*) ;; *) fail "pyrmdiamond._native_pyo3 is not imported from the wheel venv: $found" ;; esac
+  found="$(bin/python -I -c 'import pyrmathdiamond, pyrmathdiamond._native_pyo3 as m; assert pyrmathdiamond._impl is m; print(m.__file__)')" \
+    || fail "the installed wheel does not use pyrmathdiamond._native_pyo3"
+  case "$found" in "$PWD"/*) ;; *) fail "pyrmathdiamond._native_pyo3 is not imported from the wheel venv: $found" ;; esac
   # The ctypes layer of the parity test loads the C library of the release build.
-  PYRMDIAMOND_WHEEL="$OLDPWD/${wheels[0]}" RICEMATH_DIAMOND_LIB="$OLDPWD/target/release/libricemath_diamond_capi.so" \
+  PYRMATHDIAMOND_WHEEL="$OLDPWD/${wheels[0]}" RICEMATH_DIAMOND_LIB="$OLDPWD/target/release/libricemath_diamond_capi.so" \
     RICEMATH_DIAMOND_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_bdd_pyo3_wheel.py"
 )

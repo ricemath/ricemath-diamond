@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Scenario of features/pyo3_import.feature: `import pyrmdiamond` selects pyo3, else ctypes."""
+"""Scenario of features/pyo3_import.feature: `import pyrmathdiamond` selects pyo3, else ctypes."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import sys
 from typing import TYPE_CHECKING
 
 import pyo3_build
-from pyrmdiamond import _native
+from pyrmathdiamond import _native
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -21,7 +21,7 @@ LIBRARY = pyo3_build.ROOT / "target" / "release" / vars(_native)["_FILE"]
 # The folder goes into the script text, so the argument list of the subprocess call is literal
 # (ruff S603), as in pyo3_build.
 PROBE = (
-    "import sys; sys.path.insert(0, FOLDER); import pyrmdiamond as p; "
+    "import sys; sys.path.insert(0, FOLDER); import pyrmathdiamond as p; "
     "missing = [n for n in p.__all__ if not hasattr(p, n)]; "
     "print(p._impl.__name__, len(p.FUNCTIONS), missing, p.DiamondError.__module__)"
 )
@@ -44,15 +44,15 @@ def probe(folder: Path) -> list[str]:
 
 def test_import_selects_pyo3_else_ctypes(tmp_path: Path) -> None:
     """Given the pyo3 module present, then the package uses it; absent, the ctypes layer."""
-    source = pyo3_build.ROOT / "python" / "pyrmdiamond"
+    source = pyo3_build.ROOT / "python" / "pyrmathdiamond"
     with_pyo3 = tmp_path / "with"
     pyo3_build.build_and_stage(with_pyo3)
     ignore = shutil.ignore_patterns("__pycache__", "_lib", "_native_pyo3*")
-    shutil.copytree(source, with_pyo3 / "pyrmdiamond", ignore=ignore, dirs_exist_ok=True)
+    shutil.copytree(source, with_pyo3 / "pyrmathdiamond", ignore=ignore, dirs_exist_ok=True)
     name, count, rest = probe(with_pyo3)
-    assert (name, count) == ("pyrmdiamond._native_pyo3", "74")
-    assert rest.startswith("[] pyrmdiamond._native_pyo3")
-    shutil.copytree(source, tmp_path / "without" / "pyrmdiamond", ignore=ignore)
+    assert (name, count) == ("pyrmathdiamond._native_pyo3", "74")
+    assert rest.startswith("[] pyrmathdiamond._native_pyo3")
+    shutil.copytree(source, tmp_path / "without" / "pyrmathdiamond", ignore=ignore)
     name, count, rest = probe(tmp_path / "without")
-    assert (name, count) == ("pyrmdiamond._functions", "74")
-    assert rest.startswith("[] pyrmdiamond._errors")
+    assert (name, count) == ("pyrmathdiamond._functions", "74")
+    assert rest.startswith("[] pyrmathdiamond._errors")
