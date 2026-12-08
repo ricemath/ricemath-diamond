@@ -295,3 +295,23 @@ Tools: `python3 -I -c 'import mpmath'` now succeeds, but the default interpreter
 Grade: B, the grade of the only open finding (F1). No code defect found; follow-up rows are in docs/sverif/followups.md.
 
 SVERIF: B 2026-12-07 b0924fe
+## Recheck 3
+
+Base: 5fe6212. Fix rows R3-1 (extra function oracle routes), R3-2 (D3 edge and error probes), R3-3 (D4 property sweep) and R3-4 (C and wasm inventory) are merged. R3-5 (units, ranges and binding examples) is not merged into this base: src/pauli.rs, src/complex.rs, src/float.rs, src/error.rs, src/types.rs and src/lib.rs have no units or valid-range wording, and the R2-2 inventory above still records those cells as SKIPPED.
+Ignored tests: tests/sverif.rs has no `#[ignore]`, so none was removed. The statement table above records the R3 evidence (D2.3/6/9/10/13 fresh_points_f32/f64; D3.1 to D3.18 d3_* tests; D4.1 to D4.21 d4_* tests; D5.1 to D5.4 capi and wasm tests). In this row, the session could not start `cargo test --offline --test sverif` or `tools/gate.sh`, because the command runner refused both calls. So this row records no new test count. The R3 rows merged with a green gate.
+Tools: `python3 -I -c 'import mpmath'` succeeds with mpmath 1.3.0 and numpy 2.3.5, not the pinned 1.4.1/2.5.5. The session could not start the version-pinned interpreter, so tests/sverif/generated/fresh_points.tsv (written with mpmath 1.4.1) is unchanged. The generator still has no upstream adapter.
+
+| Finding | State | Evidence |
+|---|---|---|
+| F1, extra function routes (D2.3, D2.6, D2.9, D2.10, D2.13) | closed | R3-1: fresh O/X rows with per-row k for all 37 functions, replayed by fresh_points_f32/f64. |
+| F1, edge, range and error statements (D3.1 to D3.18) | closed | R3-2: d3_01 to d3_18 tests in f32 and f64 (table above). |
+| F1, properties (D4.1 to D4.21) | closed | R3-3: d4_01 to d4_21 tests on fresh seeded inputs (table above). |
+| F1, C and wasm inventory (D5.1 to D5.4) | closed | R3-4: capi/tests/replay.rs replay/direct/null_order/helpers tests; wasm/tests/check-types.mjs and replay.mjs (table above). |
+| F1, per-item units/range/layout (D6.1, D6.4 core part) | open, grade B | R3-5 is not merged. The units/range/layout cells marked SKIPPED in the R2-2 inventory stay SKIPPED. No wrong result: this is missing documentation. |
+| F1, binding example inventory (D6.4 binding part) | open, grade B | No per-function binding example inventory is in the repository. |
+| F1, upstream route P (D7.3) | open, grade B | tools/sverif/fresh_points.py has no upstream adapter; every row has upstream '-'. O and X routes pass for all 37 functions. |
+| F2, F3 | closed | Recheck 1. |
+
+Grade: B, the grade of the open F1 parts. No code defect found, so no failing test is ignored. Follow-up rows are in docs/sverif/followups.md.
+
+SVERIF: B 2026-12-07 5fe6212
