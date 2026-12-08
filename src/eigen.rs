@@ -65,6 +65,9 @@ const MAX_SWEEPS: usize = 64;
 ///
 /// - [`hermitian_eigen`]: also returns eigenvectors.
 /// - [`psd_sqrt`]: computes a positive semidefinite root.
+///
+/// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `a` is `d * d` row-major entries;
+/// `values[..d]` are real, ascending, in the units of `a`.
 pub fn hermitian_eigenvalues<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -171,6 +174,9 @@ pub fn hermitian_eigen<T: Float>(
 ///
 /// - [`hermitian_eigen`]: returns the full eigendecomposition.
 /// - [`hermitian_eigenvalues`]: returns only eigenvalues.
+///
+/// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `a` and `out[..d * d]` are row-major;
+/// `out` has the square root of the units of `a`.
 pub fn psd_sqrt<T: Float>(d: usize, a: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error> {
     check_dim("d", d)?;
     check_hermitian("a", d, a)?;
