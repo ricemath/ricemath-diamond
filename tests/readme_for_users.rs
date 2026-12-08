@@ -21,8 +21,14 @@ fn readme_starts_with_crate_name_and_description() {
     assert_eq!(lines.next(), Some("# ricemath-diamond"));
     assert_eq!(lines.next(), Some(""));
     let description = lines.next().unwrap_or_default();
-    assert!(!description.starts_with('#'), "description must follow the title");
-    assert!(description.contains("diamond-norm"), "description must say what the crate calculates");
+    assert!(
+        !description.starts_with('#'),
+        "description must follow the title"
+    );
+    assert!(
+        description.contains("diamond-norm"),
+        "description must say what the crate calculates"
+    );
 }
 
 #[test]
@@ -33,15 +39,24 @@ fn readme_sections_are_in_user_order() {
     let citations = heading_at(README, "## Citations and licence");
     assert!(install.is_some() && example.is_some() && citations.is_some());
     assert!(install < example, "Install comes before Example");
-    assert!(example < citations, "Example comes before Citations and licence");
+    assert!(
+        example < citations,
+        "Example comes before Citations and licence"
+    );
     assert!(README.contains("cargo add ricemath-diamond"));
     let install_text = README
         .get(install.unwrap_or_default()..example.unwrap_or_default())
         .unwrap_or_default();
-    assert!(install_text.contains("cargo add ricemath-diamond"), "install command is under Install");
+    assert!(
+        install_text.contains("cargo add ricemath-diamond"),
+        "install command is under Install"
+    );
     if let Some(other) = heading_at(README, "## Other languages") {
         assert!(example < Some(other), "Other languages comes after Example");
-        assert!(Some(other) < citations, "Other languages comes before Citations and licence");
+        assert!(
+            Some(other) < citations,
+            "Other languages comes before Citations and licence"
+        );
     }
 }
 
@@ -98,7 +113,8 @@ fn readme_other_languages_have_status_and_link() {
             .next()
             .unwrap_or_default();
         assert!(
-            body.contains("Status: complete, not yet published.") || body.contains("Status: partial."),
+            body.contains("Status: complete, not yet published.")
+                || body.contains("Status: partial."),
             "{header} needs a status"
         );
         assert!(body.contains("]("), "{header} needs a link");
