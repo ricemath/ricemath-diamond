@@ -333,11 +333,7 @@ Tools: `python3 -I -c 'import mpmath'` now succeeds, but the default interpreter
 |---|---|---|
 | F1, binding replay and error subset (D5.5 to D5.7, D5.9, D5.11) | closed | R2-1 section above; gate wasm replay 1,092 rows equal bits, Go `TestNativeReplay`/`TestBoundaryErrorOrder`/`TestStatusClasses`, Python `test_replay.py`/`test_part2.py`. |
 | F1, core per-case k and inventory subset (D2.1, D2.2, D2.4, D2.5, D2.7, D2.8, D2.11, D2.12, D2.14) | closed | R2-2 section above; `fresh_points_f32/f64` and `public_inventory_has_checked_example_or_skipped_reason` pass. |
-<<<<<<< HEAD
-| F1, remaining SKIPPED statements (D3.1 to D3.14, D3.16 to D3.18, D3.15, D4.1 to D4.21, D5.1 to D5.4, D7.3; D6.1 and D6.4 binding part closed by R3-5) | open, grade B | No new proof in this row. Fresh O/X routes cover all 37 functions (R3-1); route P (upstream) is not established; exhaustive edge, property and C/wasm inventories are not established. No wrong result was observed, so no failing test is ignored. |
-=======
-| F1, remaining SKIPPED statements (D3.1 to D3.14, D3.16 to D3.18, D3.15, D6.1, D6.4 binding part, D7.3) | open, grade B | No new proof in this row. Fresh O/X routes cover all 37 functions (R3-1); route P (upstream) is not established; exhaustive edge inventories and per-item units/range wording are not established. No wrong result was observed, so no failing test is ignored. |
->>>>>>> origin/dev-003
+| F1, remaining SKIPPED statements (D7.3; D3.1 to D3.18 closed by R3-2, D5.1 to D5.4 closed by R3-4, D6.1 and D6.4 binding part closed by R3-5) | open, grade B | No new proof in this row. Fresh O/X routes cover all 37 functions (R3-1); route P (upstream) is not established. No wrong result was observed, so no failing test is ignored. |
 | F2, F3 | closed | Recheck 1. |
 
 Grade: B, the grade of the only open finding (F1). No code defect found; follow-up rows are in docs/sverif/followups.md.
