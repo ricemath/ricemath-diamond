@@ -83,42 +83,42 @@ fn complex_zero_has_positive_zero_components() {
 #[test]
 fn phase_searches_terminate() {
     use core::time::Duration;
-    use std::process::{Command, Stdio};
-    use std::time::Instant;
+    use std::sync::mpsc::{RecvTimeoutError, channel};
 
-    const CHILD: &str = "DIAMOND_MUTANTS_5_PHASE_CHILD";
-    if std::env::var_os(CHILD).is_some() {
+    // A worker thread lets the test stop waiting on a nonprogressing mutated loop without hanging
+    // the test suite. A thread, not a re-executed child process, keeps the test independent of how
+    // the platform starts a test binary (an emulated target cannot always re-execute itself).
+    let (tx, rx) = channel();
+    let worker = std::thread::spawn(move || {
         // Descending phases exercise both insertion sorts; one-radian separation needs four copies.
-        assert_eq!(copies_for_perfect_discrimination(&[1.0_f64, 0.0]), Ok(4));
-        assert_eq!(copies_for_perfect_discrimination(&[0.0_f64, 2.0]), Ok(2));
-        let want = 2.0 * Float::sin(0.5_f64);
-        for got in [
+        let copies = [
+            copies_for_perfect_discrimination(&[1.0_f64, 0.0]),
+            copies_for_perfect_discrimination(&[0.0_f64, 2.0]),
+        ];
+        let distances = [
             unitary_diamond_from_phases(&[1.0_f64, 0.0]).unwrap(),
             unitary_diamond_copies_from_phases(&[1.0_f64, 0.0], 1).unwrap(),
-        ] {
-            assert!((got - want).abs() <= f64::EPSILON);
+        ];
+        // The receiver is gone only after a timeout panic; nothing is left to report then.
+        let _ = tx.send((copies, distances));
+    });
+    let (copies, distances) = match rx.recv_timeout(Duration::from_secs(2)) {
+        Ok(result) => result,
+        Err(RecvTimeoutError::Timeout) => {
+            panic!("phase search did not terminate within two seconds")
         }
-        return;
-    }
-    // A child lets the parent stop a nonprogressing mutated loop without hanging the test suite.
-    let mut child = Command::new(std::env::current_exe().unwrap())
-        .args(["--exact", "phase_searches_terminate"])
-        .env(CHILD, "1")
-        .stdout(Stdio::null())
-        .spawn()
-        .unwrap();
-    let start = Instant::now();
-    loop {
-        if let Some(status) = child.try_wait().unwrap() {
-            assert!(status.success(), "phase search child failed: {status}");
-            break;
+        Err(RecvTimeoutError::Disconnected) => {
+            // The worker dropped the sender without a result, so it panicked; show that panic.
+            match worker.join() {
+                Err(payload) => std::panic::resume_unwind(payload),
+                Ok(()) => panic!("phase search worker ended without a result"),
+            }
         }
-        if start.elapsed() >= Duration::from_secs(2) {
-            child.kill().unwrap();
-            child.wait().unwrap();
-            panic!("phase search did not terminate within two seconds");
-        }
-        std::thread::sleep(Duration::from_millis(5));
+    };
+    assert_eq!(copies, [Ok(4), Ok(2)]);
+    let want = 2.0 * Float::sin(0.5_f64);
+    for got in distances {
+        assert!((got - want).abs() <= f64::EPSILON);
     }
 }
 
