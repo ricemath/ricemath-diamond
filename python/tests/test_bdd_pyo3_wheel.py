@@ -90,7 +90,7 @@ def test_wheel_holds_pyo3_module_and_ctypes_layer() -> None:
 
 
 def test_workflow_builds_per_platform_and_publishes_only_from_publish_job() -> None:
-    """Given wheels.yml, then it builds per platform and publishes only in the publish job, with no secret."""
+    """Given wheels.yml, then it builds per platform and publishes only from the publish job."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", code)
