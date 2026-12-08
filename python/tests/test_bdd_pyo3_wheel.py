@@ -20,7 +20,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 WHEEL = os.environ.get("PYRMATHDIAMOND_WHEEL", "")
-needs_wheel = pytest.mark.skipif(not WHEEL, reason="PYRMATHDIAMOND_WHEEL is not set (gate wheel step)")
+needs_wheel = pytest.mark.skipif(
+    not WHEEL, reason="PYRMATHDIAMOND_WHEEL is not set (gate wheel step)"
+)
 ERROR_CLASSES = (
     "DiamondError",
     "InvalidInputError",
@@ -81,7 +83,8 @@ def test_wheel_holds_pyo3_module_and_ctypes_layer() -> None:
     """Given the built wheel, then it holds the abi3 pyo3 module and the ctypes layer files."""
     assert "-abi3-" in Path(WHEEL).name
     names = set(zipfile.ZipFile(WHEEL).namelist())
-    assert any(re.fullmatch(r"pyrmathdiamond/_native_pyo3\.(abi3\.so|pyd)", n) for n in names), names
+    pattern = r"pyrmathdiamond/_native_pyo3\.(abi3\.so|pyd)"
+    assert any(re.fullmatch(pattern, n) for n in names), names
     for item in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "py.typed"):
         assert f"pyrmathdiamond/{item}" in names, item
 
