@@ -120,28 +120,36 @@ static size_t split(char *s, char **fields, size_t max) {
     while (n < max) { fields[n++] = s; s = strchr(s, '\t'); if (s == NULL) { break; } *s++ = '\0'; }
     return n;
 }
-/* Returns the number of differences, or -1 when the file is missing. */
+enum { EQUAL, DIFFERS, WIDE, LATER, OTHER };
+/* One line of the results file: equal, differs, an f32 line, a function not registered, or no R line. */
+static int replay_line(HMODULE dll, unsigned char *valid, size_t count) {
+    char *eol = strpbrk(line, "\r\n"); if (eol != NULL) { *eol = '\0'; }
+    char *f[8] = {NULL};
+    if (split(line, f, 8) != 8 || strcmp(f[0], "R") != 0) { return OTHER; }
+    if (strcmp(f[1], "f64") != 0) { return WIDE; }
+    size_t number = strtoul(f[2], NULL, 10); int32_t status = (int32_t)strtol(f[6], NULL, 10);
+    if (number >= FUNCTIONS) { return LATER; }
+    char name[64]; (void)snprintf(name, sizeof(name), "xll_%s", layouts[number].name);
+    FARPROC proc = GetProcAddress(dll, name);
+    if (proc == NULL) { return LATER; }
+    size_t n = hex_list(f[4], flat); size_t m = hex_list(f[5], out);
+    if (!same(call_row(proc, &layouts[number], n), status, out, m)) {
+        (void)snprintf(name, sizeof(name), "%s", f[3]);
+        (void)fprintf(stderr, "replay: %s case %s status %d differs\n", layouts[number].name, name, status); return DIFFERS;
+    }
+    if (status == 0 && number < count) { valid[number] = 1; }
+    return EQUAL;
+}
+/* Returns the number of differences (the first ten are printed), or -1 when the file is missing. */
 int xll_replay(HMODULE dll, const char *path, unsigned char *valid, size_t count) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { (void)fprintf(stderr, "replay: no results file %s\n", path); return -1; }
-    size_t equal = 0; size_t wide = 0; size_t later = 0; int differences = 0;
+    unsigned long seen[OTHER + 1] = {0};
     while (fgets(line, (int)sizeof(line), file) != NULL) {
-        char *eol = strpbrk(line, "\r\n"); if (eol != NULL) { *eol = '\0'; }
-        char *f[8] = {NULL};
-        if (split(line, f, 8) != 8 || strcmp(f[0], "R") != 0) { continue; }
-        if (strcmp(f[1], "f64") != 0) { ++wide; continue; }
-        size_t number = strtoul(f[2], NULL, 10); int32_t status = (int32_t)strtol(f[6], NULL, 10);
-        char name[64]; (void)snprintf(name, sizeof(name), "xll_%s", number < FUNCTIONS ? layouts[number].name : "?");
-        FARPROC proc = number < FUNCTIONS ? GetProcAddress(dll, name) : NULL;
-        if (proc == NULL) { ++later; continue; }
-        size_t n = hex_list(f[4], flat); size_t m = hex_list(f[5], out);
-        if (same(call_row(proc, &layouts[number], n), status, out, m)) {
-            ++equal; if (status == 0 && number < count) { valid[number] = 1; }
-        } else if (++differences <= 10) {
-            (void)fprintf(stderr, "replay: %s case %s status %d differs\n", layouts[number].name, f[3], status);
-        }
+        if (seen[DIFFERS] >= 10) { (void)freopen("NUL", "w", stderr); }
+        ++seen[replay_line(dll, valid, count)];
     }
     (void)fclose(file);
-    (void)printf("XLL replay: %lu equal f64 lines, %d differences, %lu f32 lines not replayed, %lu lines of unregistered functions\n", (unsigned long)equal, differences, (unsigned long)wide, (unsigned long)later);
-    return differences;
+    (void)printf("XLL replay: %lu equal f64 lines, %lu differences, %lu f32 lines not replayed, %lu lines of unregistered functions\n", seen[EQUAL], seen[DIFFERS], seen[WIDE], seen[LATER]);
+    return seen[DIFFERS] > 10 ? 10 : (int)seen[DIFFERS];
 }
