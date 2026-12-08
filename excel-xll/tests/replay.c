@@ -37,7 +37,7 @@ static char line[1 << 20];
 static size_t hex_list(char *text, double *v) {
     size_t n = 0;
     if (strcmp(text, "-") == 0) { return 0; }
-    for (char *p = text; *p != '\0' && n < VALUES;) {
+    for (const char *p = text; *p != '\0' && n < VALUES;) {
         char *end = NULL; uint64_t bits = strtoull(p, &end, 16);
         if (end == p) { break; }
         memcpy(&v[n++], &bits, sizeof(bits)); p = *end == ',' ? end + 1 : end;

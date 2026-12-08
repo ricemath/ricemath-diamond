@@ -115,7 +115,7 @@ static XLOPER12 *cells_of(int32_t code, const double *v, size_t n, int32_t rows)
     result.xltype = xltypeMulti; result.val.array.lparray = wide;
     result.val.array.rows = rows < 0 ? (int32_t)n : rows; result.val.array.columns = rows < 0 ? 1 : (int32_t)n; return &result;
 }
-static XLOPER12 *bounds(int32_t code, rm_diamond_bounds b) { double v[2] = {b.lower, b.upper}; return cells_of(code, v, 2, 1); }
+static XLOPER12 *bounds(int32_t code, rm_diamond_bounds b) { const double v[2] = {b.lower, b.upper}; return cells_of(code, v, 2, 1); }
 static XLOPER12 *complex_column(int32_t code, size_t offset, size_t n) {
     for (size_t i = 0; i < n && code == 0; ++i) { out_r[offset+2*i] = out_c[i].re; out_r[offset+2*i+1] = out_c[i].im; }
     return cells_of(code, out_r, offset + 2*n, -1);
