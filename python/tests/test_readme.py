@@ -44,4 +44,4 @@ def test_readme_text_is_fit_for_pypi() -> None:
     assert links
     assert [link for link in links if not link.startswith("https://")] == []
     for word in ("factory-progress", "dev-0", "owner", "path/to/"):
-        assert word not in README.lower()
+        assert word not in README  # case matters: `UnknownError` holds "ownE"
