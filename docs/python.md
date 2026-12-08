@@ -2,10 +2,14 @@
 
 ## Status
 
-`python/pyrmdiamond/` is a pure-Python package over the C library. Its PyPI
-name and import name are `pyrmdiamond`. The platform wheels hold the C library in
-`pyrmdiamond/_lib/`. The package uses only the Python standard library; the
-checkout tests use pytest. It exposes all 37 numerical
+`python/pyrmdiamond/` is a Python package over the Rust crate. Its PyPI
+name and import name are `pyrmdiamond`. It has two layers with the same public
+names, signatures and error classes: the compiled pyo3 module
+`pyrmdiamond._native_pyo3` (package `python/pyo3/`) and a ctypes layer over the C
+library. `import pyrmdiamond` uses the compiled module when it is present and the
+ctypes layer otherwise. The platform wheels hold the compiled pyo3 module, so an
+installed wheel uses `pyrmdiamond._native_pyo3`. The package has no runtime
+dependency; the checkout tests use pytest. It exposes all 37 numerical
 functions in both f64 and f32 forms.
 
 ## Why ctypes
@@ -13,7 +17,24 @@ functions in both f64 and f32 forms.
 `ctypes` calls the existing C exports without a Python extension build or another
 runtime dependency. The Rust crate supplies every numerical calculation.
 The Python layer converts sequences, owns call buffers, copies outputs back, and
-raises exceptions from the C status and error detail.
+raises exceptions from the C status and error detail. A checkout without a built
+pyo3 module uses this layer; the wheels use the compiled module.
+
+## Call overhead: ctypes and pyo3
+
+Both layers call the same Rust code; they differ in the cost of one call (argument
+conversion, buffers, and the foreign call). The pyo3 module converts arguments in
+Rust and does not build ctypes buffers, so a small call is faster. Measured on one
+x86_64 Linux host (CPython 3.12, release builds, `timeit`, best of 5 runs of
+100000 calls each):
+
+| Call | ctypes | pyo3 |
+| --- | --- | --- |
+| `depolarizing_diamond(2, 0.1, 0.2)` | 8.63 µs | 2.44 µs |
+| `trace_norm(2, <2 x 2 complex list>)` | 15.74 µs | 7.72 µs |
+
+The numbers depend on the host. For large matrices, the computation time is
+much larger than the call overhead, and the two layers are close.
 
 ## Install
 
@@ -25,11 +46,24 @@ pip install pyrmdiamond
 import pyrmdiamond
 ```
 
-Each wheel is `py3-none-<platform>` and holds the C library of its platform.
-`python/setup.py` runs `cargo build --release --locked -p ricemath-diamond-capi`
-and copies the library into the wheel; `CARGO_BUILD_TARGET` selects
-`target/<triple>/release/`. `.github/workflows/wheels.yml` builds the wheels for
-Linux, macOS and Windows and runs the replay test on each; it publishes nothing.
+Each wheel is `cp311-abi3-<platform>`: maturin (`python/pyproject.toml`,
+`bindings = "pyo3"`, `module-name = "pyrmdiamond._native_pyo3"`) builds the pyo3
+package `python/pyo3/` with the stable ABI of CPython 3.11, so one wheel per
+platform fits every CPython 3.11 or later. The wheel holds the compiled module
+`pyrmdiamond/_native_pyo3.abi3.so` (`.pyd` on Windows) and the Python files of the
+ctypes layer. It does not hold the C library: to use the ctypes layer, set
+`RICEMATH_DIAMOND_LIB` (see Setup). To build a wheel from the checkout:
+
+```sh
+cd python && maturin build --release --offline --locked -o ../target/wheels
+```
+
+`.github/workflows/wheels.yml` builds the wheels with maturin-action for
+Linux (manylinux and musllinux), macOS and Windows and runs the replay test
+through the pyo3 module on each; it publishes nothing and reads no secret.
+`tools/gate.sh` builds the wheel, installs it in a fresh virtual environment,
+checks that `import pyrmdiamond` uses `pyrmdiamond._native_pyo3`, and runs the
+fixture replay through it.
 
 ## Setup
 
