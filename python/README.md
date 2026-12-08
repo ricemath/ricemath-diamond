@@ -90,7 +90,8 @@ It returns the binary32 results as Python `float` or `complex` values.
 The [validation report](https://github.com/ricemath/ricemath-diamond/blob/main/docs/validation-report.json) covers 23 functions of the Rust crate, for `f32` and `f64`.
 It compares them with numpy `float64` values and records the worst difference in `eps*scale` units.
 Here `eps` is `2^-52` for `f64` and `2^-23` for `f32`.
-The largest values are 9.549 (limit 128) for `f64` and 7.634 (limit 64) for `f32`.
+The largest worst difference is 9.549 for `f64` and 7.634 for `f32`.
+The largest limit of a function is 128 for `f64` and 64 for `f32`.
 These limits apply to the test cases only, and are not general error guarantees.
 
 ## Rust core
