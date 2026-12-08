@@ -22,7 +22,7 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-diamond');
 ```
 
-`build_pkg(out_dir, mex_file)` returns `ricemath-diamond-0.1.0.tar.gz` under the external output directory. It rejects paths inside the checkout, including symbolic links, and cleans its temporary staging folder on success or error. The archive contains the helper, MEX, generated `+ricemath/+diamond` wrappers, `DESCRIPTION`, `INDEX` generated from `python3 -I tools/matlab/gen_mex.py --list`, and both licences (`COPYING` duplicates the MIT licence for Octave). After installation, `pkg load` supplies paths without the checkout. Rebuild the MEX for each OS, architecture and Octave ABI. Uninstall with `pkg('uninstall', '-local', 'ricemath-diamond')`.
+`build_pkg(out_dir, mex_file)` returns `ricemath-diamond-0.1.1.tar.gz` under the external output directory. It rejects paths inside the checkout, including symbolic links, and cleans its temporary staging folder on success or error. The archive contains the helper, MEX, generated `+ricemath/+diamond` wrappers, `DESCRIPTION`, `INDEX` generated from `python3 -I tools/matlab/gen_mex.py --list`, and both licences (`COPYING` duplicates the MIT licence for Octave). After installation, `pkg load` supplies paths without the checkout. Rebuild the MEX for each OS, architecture and Octave ABI. Uninstall with `pkg('uninstall', '-local', 'ricemath-diamond')`.
 
 ## Build with MATLAB (after building the C library)
 

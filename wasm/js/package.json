@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/diamond",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "JavaScript wrapper of the WebAssembly module of ricemath-diamond",
   "main": "diamond.js",
