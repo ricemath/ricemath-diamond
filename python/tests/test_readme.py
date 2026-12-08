@@ -17,7 +17,8 @@ def test_readme_example_prints_its_output_block() -> None:
     assert match is not None
     code, expected = match.groups()
     completed = subprocess.run(
-        [sys.executable, "-c", code],
+        [sys.executable, "-"],
+        input=code,
         capture_output=True,
         text=True,
         check=True,
