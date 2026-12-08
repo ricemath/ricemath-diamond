@@ -65,13 +65,13 @@ static XLOPER12 *run(int shape, double di, double dout, XLOPER12 *input) {
 #define SHAPE_trace(c) EXPORT XLOPER12 *WINAPI xll_##c(double d, double e, XLOPER12 *a); EXPORT XLOPER12 *WINAPI xll_##c(double d, double e, XLOPER12 *a) { return run(2, d, e, a); }
 #define SHAPE_eigen(c) EXPORT XLOPER12 *WINAPI xll_##c(double d, XLOPER12 *a); EXPORT XLOPER12 *WINAPI xll_##c(double d, XLOPER12 *a) { return run(3, d, 1, a); }
 /* Part 2: two slices at most, each read row by row into lst_r (and, for complex, lst_c). */
-enum { CAP = 512, OUT = 4096 };
+enum { CAP = 512, OUT_CELLS = 4096 };
 static _Thread_local double lst_r[2][CAP];
 static _Thread_local rm_diamond_complex lst_c[2][CAP / 2];
 static _Thread_local size_t lst_n[2];
-static _Thread_local double out_r[OUT];
-static _Thread_local rm_diamond_complex out_c[OUT / 2];
-static _Thread_local XLOPER12 wide[OUT];
+static _Thread_local double out_r[OUT_CELLS];
+static _Thread_local rm_diamond_complex out_c[OUT_CELLS / 2];
+static _Thread_local XLOPER12 wide[OUT_CELLS];
 static int read_list(XLOPER12 *input, double *out, size_t *len) {
     *len = 0;
     if (input != NULL && (input->xltype == xltypeMissing || input->xltype == xltypeNil)) { return 0; }

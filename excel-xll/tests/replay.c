@@ -143,6 +143,6 @@ int xll_replay(HMODULE dll, const char *path, unsigned char *valid, size_t count
         }
     }
     (void)fclose(file);
-    (void)printf("XLL replay: %zu equal f64 lines, %d differences, %zu f32 lines not replayed, %zu lines of unregistered functions\n", equal, differences, wide, later);
+    (void)printf("XLL replay: %lu equal f64 lines, %d differences, %lu f32 lines not replayed, %lu lines of unregistered functions\n", (unsigned long)equal, differences, (unsigned long)wide, (unsigned long)later);
     return differences;
 }
