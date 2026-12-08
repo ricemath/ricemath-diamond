@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-diamond"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Quantum channel diamond-norm distances, Choi-matrix bounds, Pauli noise, Helstrom discrimination and gate fidelity for f32/f64 in allocation-free Rust with no_std support."

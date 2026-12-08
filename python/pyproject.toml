@@ -6,7 +6,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathdiamond"
-version = "0.1.0"
+version = "0.1.1"
 description = "Calculate diamond-norm distances and bounds for quantum channels, and how well you can tell them apart."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
