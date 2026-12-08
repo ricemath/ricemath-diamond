@@ -156,6 +156,7 @@ Route X is a coarse comparison, not an independent SDP solution. The report has 
 
 The package `python/pyrmathdiamond/` calls the C library through standard-library `ctypes`.
 The PyPI package is `pyrmathdiamond` (`pip install pyrmathdiamond`); see [docs/python.md](docs/python.md).
+Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
 
