@@ -142,8 +142,8 @@ The harness prints these results of three UDFs of different modules (norms, paul
 
 <!-- expected output of the XLL harness example -->
 ```text
-=DIAMOND.TRACE_NORM(2, {1,0,2,0,2,0,-1,0}) -> 0
-=DIAMOND.DEPOLARIZING_DIAMOND(2, 0.1, 0.3) -> 0
-=DIAMOND.UNITARY_DIAMOND_FROM_PHASES({0,0.5,1.5}) -> 0
+=DIAMOND.TRACE_NORM(2, {1,0,2,0,2,0,-1,0}) -> 4.472135955
+=DIAMOND.DEPOLARIZING_DIAMOND(2, 0.1, 0.3) -> 0.3
+=DIAMOND.UNITARY_DIAMOND_FROM_PHASES({0,0.5,1.5}) -> 1.36327752005
 =DIAMOND.TRACE_NORM(1.5, {1,0,2,0,2,0,-1,0}) -> #NUM!
 ```
