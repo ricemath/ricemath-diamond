@@ -89,7 +89,7 @@ static int xll_docs(HMODULE dll, const char *path) {
         line = docs_next(&cursor);
         const char *expected = i < DOCS_LINES ? docs_lines[i] : "```";
         if (line == NULL || strcmp(line, expected) != 0) {
-            (void)fprintf(stderr, "docs: example line %zu differs\n  document: %s\n  XLL:      %s\n", i + 1, line == NULL ? "(end of file)" : line, expected);
+            (void)fprintf(stderr, "docs: example line %u differs\n  document: %s\n  XLL:      %s\n", (unsigned)i + 1U, line == NULL ? "(end of file)" : line, expected);
             return failed + 1;
         }
     }
