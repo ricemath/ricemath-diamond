@@ -8,3 +8,4 @@ Fix: run the phase checks on a worker thread and wait with `recv_timeout` (2 s) 
 - 2026-12-08T05:50:24Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-42bfe20c8cf94239a11e3422deb7a6aa.md, tests/mutants_5_discrim_unitary.rs.
 - 2026-12-08T05:51:25Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-42bfe20c8cf94239a11e3422deb7a6aa.md, tests/mutants_5_discrim_unitary.rs.
 - 2026-12-08T05:52:25Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-42bfe20c8cf94239a11e3422deb7a6aa.md, tests/mutants_5_discrim_unitary.rs.
+- 2026-12-08T05:53:26Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: docs/worker-notes/demand-42bfe20c8cf94239a11e3422deb7a6aa.md, tests/mutants_5_discrim_unitary.rs.
