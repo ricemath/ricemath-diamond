@@ -53,5 +53,5 @@ __all__ = [
     "UnknownError",
     "__version__",
     "check",
-    ]
+]
 __all__ += list(FUNCTIONS)  # pyright: ignore[reportUnsupportedDunderAll]
