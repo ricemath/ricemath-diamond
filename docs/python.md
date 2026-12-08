@@ -2,13 +2,13 @@
 
 ## Status
 
-`python/pyrmdiamond/` is a Python package over the Rust crate. Its PyPI
-name and import name are `pyrmdiamond`. It has two layers with the same public
+`python/pyrmathdiamond/` is a Python package over the Rust crate. Its PyPI
+name and import name are `pyrmathdiamond`. It has two layers with the same public
 names, signatures and error classes: the compiled pyo3 module
-`pyrmdiamond._native_pyo3` (package `python/pyo3/`) and a ctypes layer over the C
-library. `import pyrmdiamond` uses the compiled module when it is present and the
+`pyrmathdiamond._native_pyo3` (package `python/pyo3/`) and a ctypes layer over the C
+library. `import pyrmathdiamond` uses the compiled module when it is present and the
 ctypes layer otherwise. The platform wheels hold the compiled pyo3 module, so an
-installed wheel uses `pyrmdiamond._native_pyo3`. The package has no runtime
+installed wheel uses `pyrmathdiamond._native_pyo3`. The package has no runtime
 dependency; the checkout tests use pytest. It exposes all 37 numerical
 functions in both f64 and f32 forms.
 
@@ -39,18 +39,18 @@ much larger than the call overhead, and the two layers are close.
 ## Install
 
 ```sh
-pip install pyrmdiamond
+pip install pyrmathdiamond
 ```
 
 ```python
-import pyrmdiamond
+import pyrmathdiamond
 ```
 
 Each wheel is `cp311-abi3-<platform>`: maturin (`python/pyproject.toml`,
-`bindings = "pyo3"`, `module-name = "pyrmdiamond._native_pyo3"`) builds the pyo3
+`bindings = "pyo3"`, `module-name = "pyrmathdiamond._native_pyo3"`) builds the pyo3
 package `python/pyo3/` with the stable ABI of CPython 3.11, so one wheel per
 platform fits every CPython 3.11 or later. The wheel holds the compiled module
-`pyrmdiamond/_native_pyo3.abi3.so` (`.pyd` on Windows) and the Python files of the
+`pyrmathdiamond/_native_pyo3.abi3.so` (`.pyd` on Windows) and the Python files of the
 ctypes layer. It does not hold the C library: to use the ctypes layer, set
 `RICEMATH_DIAMOND_LIB` (see Setup). To build a wheel from the checkout:
 
@@ -62,7 +62,7 @@ cd python && maturin build --release --offline --locked -o ../target/wheels
 Linux (manylinux and musllinux), macOS and Windows and runs the replay test
 through the pyo3 module on each; it publishes nothing and reads no secret.
 `tools/gate.sh` builds the wheel, installs it in a fresh virtual environment,
-checks that `import pyrmdiamond` uses `pyrmdiamond._native_pyo3`, and runs the
+checks that `import pyrmathdiamond` uses `pyrmathdiamond._native_pyo3`, and runs the
 fixture replay through it.
 
 ## Setup

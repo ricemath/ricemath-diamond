@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "python" / "pyo3" / "Cargo.toml"
-NAME = "pyrmdiamond._native_pyo3"
+NAME = "pyrmathdiamond._native_pyo3"
 # Python runs cargo with the arguments in the script text, so the argument list of each subprocess
 # call is literal (ruff S603, S607).
 RUN_CARGO = (
@@ -37,13 +37,13 @@ def cargo(*args: str, cwd: Path = MANIFEST.parent) -> subprocess.CompletedProces
 
 
 def build_and_stage(folder: Path) -> Path:
-    """Build the package, copy the library to `folder/pyrmdiamond/` as the module; return it."""
+    """Build the package, copy the library to `folder/pyrmathdiamond/` as the module; return it."""
     result = cargo("build", "--offline", "--locked", "-j", "2")
     assert result.returncode == 0, result.stderr
     windows = sys.platform == "win32"
     suffix = {"darwin": "dylib", "win32": "dll"}.get(sys.platform, "so")
     stem = "_native_pyo3" if windows else "lib_native_pyo3"
-    package = folder / "pyrmdiamond"
+    package = folder / "pyrmathdiamond"
     package.mkdir(parents=True, exist_ok=True)
     (package / "__init__.py").write_text("", encoding="utf-8")
     module = package / ("_native_pyo3.pyd" if windows else "_native_pyo3.abi3.so")

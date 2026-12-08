@@ -13,8 +13,8 @@ Feature: pyo3 package
 
   Scenario: compiled module imports
     Given the built pyo3 module
-    When import pyrmdiamond._native_pyo3 runs
-    Then the import succeeds and the module name is pyrmdiamond._native_pyo3
+    When import pyrmathdiamond._native_pyo3 runs
+    Then the import succeeds and the module name is pyrmathdiamond._native_pyo3
 
   Scenario: no unsafe and no numpy
     Given the source of python/pyo3
