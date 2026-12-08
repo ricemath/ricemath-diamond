@@ -12,6 +12,45 @@ installed wheel uses `pyrmathdiamond._native_pyo3`. The package has no runtime
 dependency; the checkout tests use pytest. It exposes all 37 numerical
 functions in both f64 and f32 forms.
 
+## Install
+
+```sh
+pip install pyrmathdiamond
+```
+
+```python
+import pyrmathdiamond
+```
+
+The package needs CPython 3.11 or later. The wheel platforms are:
+
+- Linux x86_64 and aarch64, for manylinux and musllinux.
+- macOS x86_64 and arm64.
+- Windows x86-64.
+
+To build a wheel from source, install Rust and maturin. Then run this command
+from the repository root:
+
+```sh
+cd python && maturin build --release --locked -o ../target/wheels
+```
+
+The command writes the wheel to `target/wheels/`. Install that file with `pip`.
+
+Each wheel is `cp311-abi3-<platform>`. maturin builds the pyo3 package
+`python/pyo3/` with the stable ABI of CPython 3.11. Thus one wheel for each
+platform fits every CPython 3.11 or later. `python/pyproject.toml` sets
+`bindings = "pyo3"` and `module-name = "pyrmathdiamond._native_pyo3"`.
+The wheel holds the compiled module `pyrmathdiamond/_native_pyo3.abi3.so`
+(`.pyd` on Windows) and the Python files of the ctypes layer. It does not hold
+the C library. To use the ctypes layer, set `RICEMATH_DIAMOND_LIB` (see Setup).
+
+`.github/workflows/wheels.yml` builds the wheels with maturin-action. It runs
+the replay test through the pyo3 module on each platform, but not on musllinux.
+`tools/gate.sh` builds the wheel and installs it in a new virtual environment.
+It checks that `import pyrmathdiamond` uses `pyrmathdiamond._native_pyo3`. Then
+it runs the fixture replay through that module.
+
 ## Why ctypes
 
 `ctypes` calls the existing C exports without a Python extension build or another
@@ -35,35 +74,6 @@ x86_64 Linux host (CPython 3.12, release builds, `timeit`, best of 5 runs of
 
 The numbers depend on the host. For large matrices, the computation time is
 much larger than the call overhead, and the two layers are close.
-
-## Install
-
-```sh
-pip install pyrmathdiamond
-```
-
-```python
-import pyrmathdiamond
-```
-
-Each wheel is `cp311-abi3-<platform>`: maturin (`python/pyproject.toml`,
-`bindings = "pyo3"`, `module-name = "pyrmathdiamond._native_pyo3"`) builds the pyo3
-package `python/pyo3/` with the stable ABI of CPython 3.11, so one wheel per
-platform fits every CPython 3.11 or later. The wheel holds the compiled module
-`pyrmathdiamond/_native_pyo3.abi3.so` (`.pyd` on Windows) and the Python files of the
-ctypes layer. It does not hold the C library: to use the ctypes layer, set
-`RICEMATH_DIAMOND_LIB` (see Setup). To build a wheel from the checkout:
-
-```sh
-cd python && maturin build --release --offline --locked -o ../target/wheels
-```
-
-`.github/workflows/wheels.yml` builds the wheels with maturin-action for
-Linux (manylinux and musllinux), macOS and Windows and runs the replay test
-through the pyo3 module on each; it publishes nothing and reads no secret.
-`tools/gate.sh` builds the wheel, installs it in a fresh virtual environment,
-checks that `import pyrmathdiamond` uses `pyrmathdiamond._native_pyo3`, and runs the
-fixture replay through it.
 
 ## Setup
 
