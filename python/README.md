@@ -40,7 +40,8 @@ print(f"success probability: {success:.12f}")
 Output:
 
 ```text
-@OUTPUT@
+diamond distance: 0.765366864730
+success probability: 0.691341716183
 ```
 
 The distance is the full diamond norm of the difference.
