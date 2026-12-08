@@ -1739,3 +1739,110 @@ perl/t/02-part2.t source OK
 perl/t/03-part3.t source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.02s
+perl/t/00-dist.t ... ok
+perl/t/02-part2.t .. ok
+perl/t/03-part3.t .. ok
+All tests successful.
+Files=3, Tests=403,  1 wallclock secs ( 0.08 usr  0.01 sys +  0.72 cusr  0.09 csys =  0.90 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+tools/gate.sh: line 367: have: command not found
+tools/gate.sh: line 367: have: command not found
+tools/gate.sh: line 367: have: command not found
+
+== MATLAB: MEX gateway C lint
+tools/gate.sh: line 374: have: command not found
+
+== MATLAB: mkoctfile --mex build and Octave tests
+tools/gate.sh: line 383: have: command not found
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given generated metadata, when checked, then all 37 functions match
+ok 1 - Given generated metadata, when checked, then all 37 functions match
+  ---
+  duration_ms: 91.371157
+  type: 'test'
+  ...
+# Subtest: Given changed parameter text, when checked, then name and differing line are reported
+ok 2 - Given changed parameter text, when checked, then name and differing line are reported
+  ---
+  duration_ms: 130.403729
+  type: 'test'
+  ...
+# Subtest: Given missing descriptions, when generated, then the function is named
+ok 3 - Given missing descriptions, when generated, then the function is named
+  ---
+  duration_ms: 181.858711
+  type: 'test'
+  ...
+# Subtest: Given manifest mutations, when checked, then invalid namespace, resource, XML and version fail
+ok 4 - Given manifest mutations, when checked, then invalid namespace, resource, XML and version fail
+  ---
+  duration_ms: 377.902695
+  type: 'test'
+  ...
+# Subtest: Given registration, when Office is ready, then every metadata id is associated
+ok 5 - Given registration, when Office is ready, then every metadata id is associated
+  ---
+  duration_ms: 124.641296
+  type: 'test'
+  ...
+# Subtest: Given build inputs, when built, then the runtime assets preserve imports
+ok 6 - Given build inputs, when built, then the runtime assets preserve imports
+  ---
+  duration_ms: 3373.799266
+  type: 'test'
+  ...
+# Subtest: engine requires initialization
+ok 7 - engine requires initialization
+  ---
+  duration_ms: 1.907221
+  type: 'test'
+  ...
+# Subtest: four functions return wrapper bits as columns
+ok 8 - four functions return wrapper bits as columns
+  ---
+  duration_ms: 5.646817
+  type: 'test'
+  ...
+# Subtest: invalid dimensions map to NUM and name the input
+ok 9 - invalid dimensions map to NUM and name the input
+  ---
+  duration_ms: 1.005126
+  type: 'test'
+  ...
+# Subtest: error mapping supports Office factory and preserves other exceptions
+ok 10 - error mapping supports Office factory and preserves other exceptions
+  ---
+  duration_ms: 0.765087
+  type: 'test'
+  ...
+# Subtest: Excel gate skips missing optional tools and ends green
+ok 11 - Excel gate skips missing optional tools and ends green
+  ---
+  duration_ms: 18.31702
+  type: 'test'
+  ...
+# Subtest: Excel gate rejects lint exceptions without a rule and reason
+ok 12 - Excel gate rejects lint exceptions without a rule and reason
+  ---
+  duration_ms: 49.61959
+  type: 'test'
+  ...
