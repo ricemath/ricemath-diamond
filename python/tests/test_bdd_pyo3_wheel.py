@@ -89,8 +89,8 @@ def test_wheel_holds_pyo3_module_and_ctypes_layer() -> None:
         assert f"pyrmathdiamond/{item}" in names, item
 
 
-def test_workflow_builds_without_publish_or_secret() -> None:
-    """Given wheels.yml, then it builds with maturin-action per platform and publishes nothing."""
+def test_workflow_builds_per_platform_and_publishes_only_from_publish_job() -> None:
+    """Given wheels.yml, then it builds with maturin-action per platform and publishes only in the publish job on py-v tags, with no secret."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", code)
@@ -98,7 +98,11 @@ def test_workflow_builds_without_publish_or_secret() -> None:
     for name in PLATFORMS:
         assert f"name: {name}" in code, name
     assert "secrets" not in code
-    assert not re.search(r"publish|upload-pypi|twine|pypa/gh-action-pypi", code, re.IGNORECASE)
+    # Publishing is confined to the publish job (trusted publishing, no token) on py-v tags.
+    publish_index = code.index("\n  publish:")
+    assert "pypa/gh-action-pypi-publish" in code[publish_index:]
+    assert "refs/tags/py-v" in code[publish_index:]
+    assert not re.search(r"upload-pypi|twine", code, re.IGNORECASE)
 
 
 def test_docs_describe_the_compiled_module() -> None:
