@@ -7,9 +7,9 @@ import inspect
 import struct
 from unittest.mock import patch
 
-import pyrmdiamond as diamond
+import pyrmathdiamond as diamond
 import pytest
-from pyrmdiamond._native import Detail, load
+from pyrmathdiamond._native import Detail, load
 
 IDENTITY = [1.0, 0.0, 0.0, 1.0]
 P = [1.0, 0.0, 0.0, 0.0]
@@ -248,7 +248,7 @@ def test_error_translation_boundary(kind: int, error_class: type) -> None:
 def test_missing_library_boundary() -> None:
     """Given an absent library, when loaded, then the binding names its search inputs."""
     with (
-        patch("pyrmdiamond._native.Path.is_file", return_value=False),
+        patch("pyrmathdiamond._native.Path.is_file", return_value=False),
         pytest.raises(diamond.LibraryNotFoundError, match=r"RICEMATH_DIAMOND_LIB=.*default"),
     ):
         load()

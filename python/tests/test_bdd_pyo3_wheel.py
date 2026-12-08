@@ -2,7 +2,7 @@
 """Scenarios of features/pyo3_wheel.feature: the maturin wheel holds and uses the pyo3 module.
 
 The installed-wheel scenarios run in the wheel step of `tools/gate.sh`, which sets
-`PYRMDIAMOND_WHEEL` to the built wheel and runs this file with the Python of a fresh virtual
+`PYRMATHDIAMOND_WHEEL` to the built wheel and runs this file with the Python of a fresh virtual
 environment. The text scenarios (workflow, docs, gate) run in every pytest run.
 """
 
@@ -19,8 +19,10 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-WHEEL = os.environ.get("PYRMDIAMOND_WHEEL", "")
-needs_wheel = pytest.mark.skipif(not WHEEL, reason="PYRMDIAMOND_WHEEL is not set (gate wheel step)")
+WHEEL = os.environ.get("PYRMATHDIAMOND_WHEEL", "")
+needs_wheel = pytest.mark.skipif(
+    not WHEEL, reason="PYRMATHDIAMOND_WHEEL is not set (gate wheel step)"
+)
 ERROR_CLASSES = (
     "DiamondError",
     "InvalidInputError",
@@ -34,9 +36,9 @@ PLATFORMS = ("linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64", "wi
 
 @needs_wheel
 def test_installed_wheel_uses_pyo3() -> None:
-    """Given the installed wheel, when pyrmdiamond is imported, then _native_pyo3 is in use."""
-    package = importlib.import_module("pyrmdiamond")
-    _native_pyo3 = importlib.import_module("pyrmdiamond._native_pyo3")
+    """Given the installed wheel, when pyrmathdiamond is imported, then _native_pyo3 is in use."""
+    package = importlib.import_module("pyrmathdiamond")
+    _native_pyo3 = importlib.import_module("pyrmathdiamond._native_pyo3")
 
     assert vars(package)["_impl"] is _native_pyo3
     module_file = _native_pyo3.__file__
@@ -48,8 +50,8 @@ def test_installed_wheel_uses_pyo3() -> None:
 @needs_wheel
 def test_replay_goes_through_pyo3() -> None:
     """Given the installed wheel, then each public function that the replay calls is pyo3's."""
-    package = importlib.import_module("pyrmdiamond")
-    _native_pyo3 = importlib.import_module("pyrmdiamond._native_pyo3")
+    package = importlib.import_module("pyrmathdiamond")
+    _native_pyo3 = importlib.import_module("pyrmathdiamond._native_pyo3")
 
     assert package.FUNCTIONS
     for name, function in package.FUNCTIONS.items():
@@ -62,9 +64,9 @@ def test_public_names_match_in_installed_wheel() -> None:
     """Given both layers of the wheel, then names, signatures and error classes match."""
     if not os.environ.get("RICEMATH_DIAMOND_LIB"):
         pytest.skip("RICEMATH_DIAMOND_LIB is not set; the ctypes layer has no C library")
-    _errors = importlib.import_module("pyrmdiamond._errors")
-    _functions = importlib.import_module("pyrmdiamond._functions")
-    _native_pyo3 = importlib.import_module("pyrmdiamond._native_pyo3")
+    _errors = importlib.import_module("pyrmathdiamond._errors")
+    _functions = importlib.import_module("pyrmathdiamond._functions")
+    _native_pyo3 = importlib.import_module("pyrmathdiamond._native_pyo3")
 
     for name, function in _functions.FUNCTIONS.items():
         found = getattr(_native_pyo3, name)
@@ -81,9 +83,10 @@ def test_wheel_holds_pyo3_module_and_ctypes_layer() -> None:
     """Given the built wheel, then it holds the abi3 pyo3 module and the ctypes layer files."""
     assert "-abi3-" in Path(WHEEL).name
     names = set(zipfile.ZipFile(WHEEL).namelist())
-    assert any(re.fullmatch(r"pyrmdiamond/_native_pyo3\.(abi3\.so|pyd)", n) for n in names), names
+    pattern = r"pyrmathdiamond/_native_pyo3\.(abi3\.so|pyd)"
+    assert any(re.fullmatch(pattern, n) for n in names), names
     for item in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "py.typed"):
-        assert f"pyrmdiamond/{item}" in names, item
+        assert f"pyrmathdiamond/{item}" in names, item
 
 
 def test_workflow_builds_without_publish_or_secret() -> None:
@@ -101,7 +104,7 @@ def test_workflow_builds_without_publish_or_secret() -> None:
 def test_docs_describe_the_compiled_module() -> None:
     """Given docs/python.md, then it names the compiled module and the call-overhead note."""
     text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8")
-    assert "pyrmdiamond._native_pyo3" in text
+    assert "pyrmathdiamond._native_pyo3" in text
     assert "## Call overhead: ctypes and pyo3" in text
     assert re.search(r"\d+(\.\d+)? µs", text)
 

@@ -16,8 +16,8 @@ from typing import TYPE_CHECKING, Any
 
 import pyo3_build
 import pytest
-from pyrmdiamond import _functions, _native
-from pyrmdiamond._errors import DiamondError
+from pyrmathdiamond import _functions, _native
+from pyrmathdiamond._errors import DiamondError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -185,7 +185,7 @@ def test_defaults_match(native: ModuleType) -> None:
 def test_stubs_match_signatures() -> None:
     """Given the stubs, then each public name has a stub with the same parameters and defaults."""
     tree = ast.parse(
-        (pyo3_build.ROOT / "python" / "pyrmdiamond" / "__init__.pyi").read_text("utf-8")
+        (pyo3_build.ROOT / "python" / "pyrmathdiamond" / "__init__.pyi").read_text("utf-8")
     )
     stubs = {node.name: node.args for node in tree.body if isinstance(node, ast.FunctionDef)}
     for name in NAMES:

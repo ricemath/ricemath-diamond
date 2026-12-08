@@ -16,7 +16,7 @@ import pytest
 def layers(tmp_path_factory: pytest.TempPathFactory) -> tuple[ModuleType, ModuleType]:
     """Load the built pyo3 module by its full name, and `_errors.py` alone (no C library)."""
     path = pyo3_build.build_and_stage(tmp_path_factory.mktemp("pyo3"))
-    errors = pyo3_build.ROOT / "python" / "pyrmdiamond" / "_errors.py"
+    errors = pyo3_build.ROOT / "python" / "pyrmathdiamond" / "_errors.py"
     native = importlib.machinery.ExtensionFileLoader(pyo3_build.NAME, str(path))
     loaders = (
         (pyo3_build.NAME, path, native),
