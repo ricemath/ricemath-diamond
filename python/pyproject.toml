@@ -7,7 +7,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathdiamond"
 version = "0.1.0"
-description = "Diamond-norm distances of quantum channels, over the ricemath-diamond C library."
+description = "Calculate diamond-norm distances and bounds for quantum channels, and how well you can tell them apart."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -28,7 +28,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-diamond-rust"
+Homepage = "https://github.com/ricemath/ricemath-diamond"
+Documentation = "https://github.com/ricemath/ricemath-diamond/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-diamond"
+Issues = "https://github.com/ricemath/ricemath-diamond/issues"
 
 [tool.maturin]
 bindings = "pyo3"
