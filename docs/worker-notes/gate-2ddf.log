@@ -1705,3 +1705,37 @@ ok  	github.com/ricemath/ricemath-diamond-rust/go/cgo	0.020s
 ?   	github.com/ricemath/ricemath-diamond-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-diamond v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-106097-b26bf01b29554c6b87a8026dff0f179b/demand-2ddfabc135834bac8156e719460f5b82-20261207-184518/work)
+   Compiling ricemath-diamond-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-106097-b26bf01b29554c6b87a8026dff0f179b/demand-2ddfabc135834bac8156e719460f5b82-20261207-184518/work/capi)
+   Compiling ricemath-diamond-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-106097-b26bf01b29554c6b87a8026dff0f179b/demand-2ddfabc135834bac8156e719460f5b82-20261207-184518/work/wasm)
+    Finished `release` profile [optimized] target(s) in 10.13s
+types check: 3 value exports and 37 functions equal
+wasm replay: 1092 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Perl: perl -c and podchecker (perl/)
+perl/lib/Math/RiceMath/Diamond/Error.pm syntax OK
+perl/lib/Math/RiceMath/Diamond/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Diamond.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/lib/Math/RiceMath/Diamond/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Diamond/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Diamond.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/lib/Math/RiceMath/Diamond/Error.pm source OK
+perl/lib/Math/RiceMath/Diamond/FFI.pm source OK
+perl/lib/Math/RiceMath/Diamond.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+
+== Perl: perltidy -st shows no change
