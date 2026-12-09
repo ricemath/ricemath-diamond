@@ -2,6 +2,7 @@
 // `call` of the module, and status, bits (NaN by bits) and detail field must equal the native ones.
 // Usage: node wasm/tests/replay.mjs <module.wasm> <fixture_results.tsv>
 // Standard library only.
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { load, DiamondError } from '../js/diamond.js';
 
@@ -53,7 +54,7 @@ rows.forEach((line, index) => {
     note(`${at}: unknown type or function number`);
     return;
   }
-  seen[type].add(Number(number));
+  if (Number(statusText) === 0) seen[type].add(Number(number));
   const args = list(argText).map(fromBits);
   let status = 0;
   let field = '-';
@@ -65,7 +66,9 @@ rows.forEach((line, index) => {
     status = e.status;
     field = e.input === '' ? '-' : e.input;
   }
-  if (type === 'f64' && !samples.has(name)) samples.set(name, args);
+  if (Number(statusText) === 0 && !samples.has(`${type}:${name}`)) {
+    samples.set(`${type}:${name}`, { args, want: list(resultText) });
+  }
   const want = list(resultText);
   if (status !== Number(statusText)) note(`${at}: status ${status}, native ${statusText}`);
   else if (field !== detail) note(`${at}: detail field ${field}, native ${detail}`);
@@ -79,21 +82,57 @@ for (const type of ['f64', 'f32']) {
   });
 }
 
-// Three named members give the bits of `call`: a number, a list and a pair of bounds.
-const members = [
-  ['traceNorm', 'trace_norm', (r) => [r]],
-  ['hermitianEigenvalues', 'hermitian_eigenvalues', (r) => Array.from(r)],
-  ['diamondBounds', 'diamond_bounds', (r) => [r.lower, r.upper]],
-];
-for (const [member, name, flatten] of members) {
-  const args = samples.get(name);
-  if (args === undefined) {
-    note(`no f64 row for ${name}`);
-    continue;
+// Given every declared named member, when called in either precision, then its bits
+// match the native core transcript, including all eigenvectors and output arrays.
+for (const type of ['f64', 'f32']) {
+  const precision = m[type];
+  const members = Object.keys(precision).filter((name) => name !== 'call');
+  assert.equal(members.length, m.functionNames.length);
+  for (const name of m.functionNames) {
+    const member = name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+    assert.ok(members.includes(member), `missing member ${type}.${member}`);
+    const sample = samples.get(`${type}:${name}`);
+    assert.ok(sample, `missing successful ${type} ${name} row`);
+    const value = precision[member](...sample.args);
+    const flat = typeof value === 'number' ? [value]
+      : 'lower' in value ? [value.lower, value.upper] : Array.from(value);
+    assert.deepEqual(bitsOf(flat), sample.want, `${type}.${member}`);
   }
-  const viaMember = bitsOf(flatten(m.f64[member](...args)));
-  const viaCall = bitsOf(m.f64.call(name, args));
-  if (!same(viaMember, viaCall)) note(`member ${member}: ${viaMember.join(',')}, call ${viaCall.join(',')}`);
+
+  // Given several invalid arguments, the first logical argument wins. NoValue
+  // is reachable through equal phases without depending on Jacobi convergence.
+  for (const [name, args, status, field, code] of [
+    ['depolarizing_diamond', [0, NaN, NaN], 257, 'd', 'invalid_input'],
+    ['depolarizing_diamond', [2, NaN, NaN], 513, 'p', 'invalid_input'],
+    ['depolarizing_diamond', [2, 0, NaN], 769, 'q', 'invalid_input'],
+    ['copies_for_perfect_discrimination', [0, 0], 2, '', 'no_value'],
+    ['not_a_function', [], 100, '', 'bad_call'],
+    ['trace_norm', [], 100, '', 'bad_call'],
+    ['depolarizing_diamond', [2, 0, 0, 1], 100, '', 'bad_call'],
+  ]) {
+    assert.throws(() => precision.call(name, args), (error) => {
+      assert.ok(error instanceof DiamondError);
+      assert.equal(error.status, status);
+      assert.equal(error.input, field);
+      assert.equal(error.code, code);
+      if (status === 100 && name !== 'not_a_function') assert.equal(error.reason, '');
+      else assert.ok(error.reason.length > 0);
+      return true;
+    });
+  }
+  assert.deepEqual(bitsOf(precision.call('depolarizing_diamond', [2, 0, 0])),
+    bitsOf([0]), 'successful call after errors');
+}
+
+// The status-name boundary accepts every ABI class even though wasm call cannot
+// emit NullPointer (owned memory), Panic (traps), or Unknown (two core variants).
+for (const [kind, code] of ['ok', 'invalid_input', 'no_value', 'null_pointer',
+  'panic', 'unknown_error', 'unknown_status'].entries()) {
+  const pointer = m.exports.rm_diamond_wasm_status_name(kind + 512);
+  const memory = new Uint8Array(m.exports.memory.buffer);
+  const end = memory.indexOf(0, pointer);
+  assert.equal(new TextDecoder().decode(memory.subarray(pointer, end)), code);
+  if (kind !== 0) assert.equal(new DiamondError(kind + 512, 'p', 'boundary').code, code);
 }
 
 if (differences.length > 0) {

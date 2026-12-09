@@ -8,6 +8,9 @@
 /// `d <= 16`. A Choi matrix of a map from dimension `d_in` to dimension `d_out` is
 /// `(d_in d_out) x (d_in d_out)`, so `d_in d_out <= 16` (a two-qubit channel, or a qubit to
 /// a ququart). The functions keep their work matrices on the stack (`MAX_DIM^2` entries).
+///
+/// Units, range and layout: a count of rows (no units), value 16; a matrix argument of dimension
+/// `d` has `d * d` row-major entries with `d` in `1..=MAX_DIM`.
 pub const MAX_DIM: usize = 16;
 
 /// A lower and an upper bound of a diamond norm.
@@ -15,6 +18,9 @@ pub const MAX_DIM: usize = 16;
 /// `lower <= ||Phi||_diamond <= upper` for the map `Phi` of the inputs (`PLAN.md`, section
 /// "Bounds"). When `upper - lower` is at most the stated accuracy of the two values, the bounds
 /// give the diamond norm itself.
+///
+/// Units, range and layout: `lower` and `upper` are in the units of the diamond norm of the inputs
+/// (dimensionless for channel differences), with `0 <= lower <= upper` for valid inputs.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct DiamondBounds<T> {
     /// The lower bound `||J||_1 / d_in` (the maximally entangled input).

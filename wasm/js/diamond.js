@@ -121,6 +121,7 @@ function precision(x, call, names) {
     const ptr = fn('rm_diamond_wasm_result_ptr')();
     return new Float64Array(mem().buffer.slice(ptr, ptr + 8 * len));
   };
+  /** @type {{ call(name: string, args: unknown[]): Float64Array } & Record<string, Function>} */
   const api = {
     /** @param {string} name @param {unknown[]} args */
     call(name, args) {
@@ -139,12 +140,35 @@ function precision(x, call, names) {
   return Object.freeze(api);
 }
 
+/** File name of the module packaged next to this file (see wasm/build-npm.sh). */
+const PACKAGED = 'ricemath_diamond_wasm.wasm';
+
 /**
- * Load the module.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Bytes of the packaged module: read from disk for a file: URL (Node), fetched otherwise (browser).
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(PACKAGED, import.meta.url);
+  if (url.protocol === 'file:') {
+    // Names in variables: the wrapper has no Node type declarations and no bundler should follow them.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return readFile(fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new DiamondError(STATUS.BAD_CALL, '', `cannot fetch ${url.href}: ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Load the module. With no argument, the module packaged next to this file is loaded.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(/** @type {BufferSource} */ (source));
+  const given = source === undefined ? await packagedBytes() : source;
+  const module = given instanceof WebAssembly.Module ? given : await WebAssembly.compile(/** @type {BufferSource} */ (given));
   const instance = await WebAssembly.instantiate(module, {});
   const x = instance.exports;
   const mem = () => new Uint8Array(/** @type {WebAssembly.Memory} */ (x.memory).buffer);

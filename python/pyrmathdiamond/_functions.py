@@ -5,9 +5,9 @@ from __future__ import annotations
 
 import ctypes
 import inspect
-from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from ._bounds import DiamondBounds
 from ._errors import check
 from ._native import PROTOTYPES, TYPES, Detail, arguments, load
 
@@ -57,14 +57,6 @@ PUBLIC = (
     "diamond_lower_product",
 )
 _OUT_ARRAYS = ("out_real", "out_complex")
-
-
-@dataclass(frozen=True)
-class DiamondBounds:
-    """Lower and upper bound of a diamond norm or distance."""
-
-    lower: float
-    upper: float
 
 
 def _roles(args: list[tuple[str, str]]) -> tuple[list[str], str | None]:

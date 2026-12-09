@@ -65,7 +65,7 @@ func flat[T Float](z []Complex[T]) []T {
 	return out
 }
 
-func split[T any](a []T, n int) ([]T, []T) {
+func split[T any](a []T, n int) (head, tail []T) {
 	n = min(n, len(a))
 	return a[:n], a[n:]
 }
@@ -126,9 +126,7 @@ func valueChecks[T Float](at string, r []string, table *fixture.Table, y []T, re
 	return failures
 }
 
-func replayRows[T Float](table *fixture.Table, function string, f replayFunc[T]) (replayReport, []string) {
-	var report replayReport
-	var failures []string
+func replayRows[T Float](table *fixture.Table, function string, f replayFunc[T]) (report replayReport, failures []string) {
 	for _, r := range table.Rows {
 		if r[table.Col("function")] != function {
 			continue

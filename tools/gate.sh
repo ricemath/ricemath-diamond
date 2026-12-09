@@ -3,12 +3,224 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+# Tool folders this gate used to append later, once, before any build.
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
+
+fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+
+require_tool() {
+  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
+}
+
+require_target() {
+  local installed target
+  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
+  while IFS= read -r target; do
+    [ "$target" = "$1" ] && return 0
+  done <<< "$installed"
+  fail "required Rust target $1 is not installed (rustup target add $1)"
+}
+
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
+  require_tool "$tool"
+done
+require_target thumbv7em-none-eabihf
+require_target wasm32-unknown-unknown
+perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
+perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
+python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+# The wheel step needs both; a missing one fails here, so the wheel step always runs.
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
+cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
+cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+
+step "gate prerequisite regression tests"
+node --test .github/workflows/gate-prerequisites.mjs
+
+step "workflow actions are pinned by full commit hash"
+for workflow in .github/workflows/*.yml; do
+  [ -e "$workflow" ] || continue
+  line_number=0
+  while IFS= read -r line || [ -n "$line" ]; do
+    line_number=$((line_number + 1))
+    if [[ "$line" =~ ^[[:space:]]*(-[[:space:]]+)?uses: ]]; then
+      if [[ ! "$line" =~ ^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_./-]+)?@[[:xdigit:]]{40}[[:space:]]+#[[:space:]]+[^[:space:]]+[[:space:]]*$ ]]; then
+        fail "workflow action must be pinned by full commit hash with a tag comment: $workflow:$line_number: $line"
+      fi
+    fi
+  done < "$workflow"
+done
+
+step "workflow action pins: full sha, and the publish action names a real commit"
+python3 -I tools/check_action_pins.py
+python3 -I tools/check_action_pins.py --self-test
+
+step "wheels.yml: py-v trigger, publish job, id-token only in publish"
+python3 -I - <<'PY'
+import re
+from pathlib import Path
+
+
+def fail(message):
+    raise SystemExit(f"gate: ERROR: wheels.yml: {message}")
+
+
+text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+lines = text.splitlines()
+triggers = re.findall(r'^\s*-\s*"([^"]+)"\s*$', text, re.M)
+if triggers != ["py-v*"]:
+    fail(f"tag trigger must be exactly py-v*, found {triggers}")
+if not re.search(r"^  workflow_dispatch:\s*$", text, re.M):
+    fail("workflow_dispatch trigger missing")
+jobs = {}
+current = None
+in_jobs = False
+for line in lines:
+    if re.match(r"^\S", line):
+        in_jobs = line == "jobs:"
+        current = None
+        continue
+    if not in_jobs:
+        continue
+    match = re.fullmatch(r"  ([A-Za-z][\w-]*):", line)
+    if match:
+        current = match.group(1)
+        jobs[current] = []
+    elif current is not None:
+        jobs[current].append(line)
+if "publish" not in jobs:
+    fail("job publish is missing")
+publish = "\n".join(jobs["publish"])
+build_jobs = [name for name in jobs if name != "publish"]
+if not build_jobs:
+    fail("no build job")
+needs = re.search(r"^    needs:\s*(.+)$", publish, re.M)
+needed = [n.strip() for n in needs.group(1).strip("[]").split(",")] if needs else []
+if any(name not in needed for name in build_jobs):
+    fail("publish must need the build jobs")
+if "refs/tags/py-v" not in publish:
+    fail("publish must run only on refs/tags/py-v")
+if not re.search(r"^      name: pypi\s*$", publish, re.M) or "url: https://pypi.org/p/pyrmathdiamond" not in publish:
+    fail("publish environment must be pypi with url https://pypi.org/p/pyrmathdiamond")
+if "pypa/gh-action-pypi-publish@" not in publish or "packages-dir: dist" not in publish:
+    fail("publish must use pypa/gh-action-pypi-publish with packages-dir dist")
+if "pyproject.toml" not in publish or "does not match tag" not in publish:
+    fail("publish must check the version against the tag")
+if "pyrmathdiamond-*" not in publish:
+    fail("publish must check that dist files start with pyrmathdiamond-")
+for name, body in jobs.items():
+    if name != "publish" and any("id-token" in line for line in body):
+        fail(f"only publish may have id-token (found in {name})")
+if "id-token: write" not in publish:
+    fail("publish must have id-token: write")
+PY
+
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY'
+import json
+from pathlib import Path
+import re
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"gate: ERROR: release files: {message}")
+
+
+citation = Path("CITATION.cff").read_text(encoding="utf-8")
+fields = {}
+for line in citation.splitlines():
+    match = re.fullmatch(r"([a-z-]+):\s*(.*?)\s*", line)
+    if match:
+        key, value = match.groups()
+        require(key not in fields, f"duplicate CITATION.cff field {key}")
+        fields[key] = value
+    owner = re.fullmatch(r'\s*(?:-\s+)?(orcid|doi|date-released):\s*(.*?)\s*', line)
+    if owner:
+        require(owner[2] == '""', f"CITATION.cff {owner[1]} must be absent or empty")
+
+require(fields.get("cff-version") == "1.2.0", "CITATION.cff cff-version must be 1.2.0")
+require(fields.get("license") == '"MIT OR Apache-2.0"', "CITATION.cff license must be MIT OR Apache-2.0")
+title = fields.get("title", "")
+if title.startswith('"'):
+    title = json.loads(title)
+elif title.startswith("'") and title.endswith("'"):
+    title = title[1:-1].replace("''", "'")
+require(isinstance(title, str) and bool(title.strip()), "CITATION.cff must have a title")
+zenodo = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
+require(zenodo.get("title") == title, "release titles must match")
+require(zenodo.get("license") == "MIT OR Apache-2.0", "Zenodo license must be MIT OR Apache-2.0")
+for key in ("doi", "publication_date"):
+    require(zenodo.get(key) == "", f"Zenodo {key} must be empty")
+creators = zenodo.get("creators")
+require(isinstance(creators, list) and bool(creators), "Zenodo must have creators")
+for creator in creators:
+    require(isinstance(creator, dict) and creator.get("orcid") == "", "Zenodo creator orcid must be empty")
+PY
+
+step "crates.io package: file list and size"
+python3 -I - <<'PY'
+import os
+from pathlib import Path
+import subprocess
+import tarfile
+import tempfile
+
+# Extra paths of the Cargo.toml include list that tests read (release checklist, crates.io package).
+EXTRA = (
+    "docs/guide/", "docs/sverif/report.md", "spec/", "tools/lint/check_fn_docs.py", "PLAN.md", "docs/c-api.md",
+    "docs/excel.md", "docs/go.md", "docs/matlab.md", "docs/python.md", "docs/validation-report.json", "docs/wasm.md",
+)
+ALLOWED = {
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md", "LICENSE-MIT",
+    "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+}
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"gate: ERROR: crates.io package: {message}")
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"], capture_output=True, text=True
+)
+require(run.returncode == 0, f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in paths:
+    allowed = (
+        path in ALLOWED
+        or path.startswith(("src/", "tests/", "examples/"))
+        or any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+    )
+    require(allowed, f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    require(path in paths, f"required path missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+require(size <= LIMIT, f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PY
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -25,31 +237,36 @@ cargo fmt --all --check
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
-have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
+# File guard, not a tool skip: the tree may have no C sources.
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
-elif have gcc; then
+else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
   for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES; fi
+  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
+  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
+# File guard, not a tool skip: the tree may have no JavaScript sources.
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
-elif have node; then
+else
   for f in $JS_FILES; do node --check "$f"; done
 fi
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
+if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
-if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
+ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
@@ -66,11 +283,7 @@ step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
-if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
-  cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
-else
-  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
-fi
+cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
@@ -80,206 +293,215 @@ cargo build --offline --locked $J --release -p ricemath-diamond-capi
 mkdir -p target/capi
 
 step "Python bindings: lint and format"
-if have ruff; then
-  ruff check --config tools/lint/ruff.toml python
-  ruff format --config tools/lint/ruff.toml --check python
-fi
+ruff check --config tools/lint/ruff.toml python
+ruff format --config tools/lint/ruff.toml --check python
+
 step "Python bindings: pytest"
-if python3 -c 'import pytest' >/dev/null 2>&1; then
-  PYTHONPATH=python python3 -m pytest -q python/tests
-else
-  echo "SKIPPED: pytest is not installed; Python bindings"
-fi
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python RICEMATH_DIAMOND_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
+
+step "Python pyo3 package: clippy"
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+
+step "Python: wheel build (maturin, pyo3), install and replay"
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing; the wheel step builds with it"
+rm -rf target/wheels target/wheel-venv
+(cd python && CARGO_BUILD_JOBS=2 maturin build --release --offline --locked -o ../target/wheels)
+wheels=(target/wheels/pyrmathdiamond-0.1.1-cp311-abi3-*.whl)
+[ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathdiamond-0.1.1-cp311-abi3-*.whl in target/wheels"
+[ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
+python3 -I -c 'import sys, zipfile; names = set(zipfile.ZipFile(sys.argv[1]).namelist()); need = {"pyrmathdiamond/_native_pyo3.abi3.so", "pyrmathdiamond/_functions.py", "pyrmathdiamond/_native.py"}; sys.exit(0 if need <= names else 1)' "${wheels[0]}" \
+  || fail "the wheel does not hold the pyo3 module pyrmathdiamond/_native_pyo3.abi3.so and the ctypes layer"
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
+(
+  cd target/wheel-venv
+  unset RICEMATH_DIAMOND_LIB PYTHONPATH
+  found="$(bin/python -I -c 'import pyrmathdiamond, pyrmathdiamond._native_pyo3 as m; assert pyrmathdiamond._impl is m; print(m.__file__)')" \
+    || fail "the installed wheel does not use pyrmathdiamond._native_pyo3"
+  case "$found" in "$PWD"/*) ;; *) fail "pyrmathdiamond._native_pyo3 is not imported from the wheel venv: $found" ;; esac
+  # The ctypes layer of the parity test loads the C library of the release build.
+  PYRMATHDIAMOND_WHEEL="$OLDPWD/${wheels[0]}" RICEMATH_DIAMOND_LIB="$OLDPWD/target/release/libricemath_diamond_capi.so" \
+    RICEMATH_DIAMOND_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_bdd_pyo3_wheel.py"
+)
 
 step "C library: header is valid C99 and C++11"
-if command -v cc >/dev/null 2>&1; then
-  printf '#include "ricemath_diamond.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
-else
-  echo "SKIPPED: cc is not installed; C99 header check"
-fi
-if command -v c++ >/dev/null 2>&1; then
-  printf '#include "ricemath_diamond.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -x c++ -
-else
-  echo "SKIPPED: c++ is not installed; C++11 header check"
-fi
+printf '#include "ricemath_diamond.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
+printf '#include "ricemath_diamond.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -x c++ -
 
 step "C library: no_std static library for thumbv7em-none-eabihf"
-if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
-  cargo rustc --offline --locked $J --release -p ricemath-diamond-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
-  test -s target/thumbv7em-none-eabihf/release/libricemath_diamond_capi.a
-else
-  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host; no_std C library"
-fi
+cargo rustc --offline --locked $J --release -p ricemath-diamond-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
+test -s target/thumbv7em-none-eabihf/release/libricemath_diamond_capi.a
 
 step "C library: header names equal the exported symbols"
 sed -nE 's/^(int32_t |size_t |const char \*)(rm_diamond_[a-z0-9_]+)\(.*/\2/p' capi/include/ricemath_diamond.h | LC_ALL=C sort > target/capi/header-names.txt
 test "$(wc -l < target/capi/header-names.txt)" -eq 77
-if command -v nm >/dev/null 2>&1; then
-  nm -g --defined-only target/release/libricemath_diamond_capi.a | sed -nE 's/^[0-9a-f]+ T (rm_diamond_[a-z0-9_]+)$/\1/p' | LC_ALL=C sort > target/capi/symbols.txt
-  diff -u target/capi/header-names.txt target/capi/symbols.txt
-else
-  echo "SKIPPED: nm is not installed; C library symbol check"
-fi
+nm -g --defined-only target/release/libricemath_diamond_capi.a | sed -nE 's/^[0-9a-f]+ T (rm_diamond_[a-z0-9_]+)$/\1/p' | LC_ALL=C sort > target/capi/symbols.txt
+diff -u target/capi/header-names.txt target/capi/symbols.txt
 
 step "C library: C99 smoke test"
-if command -v cc >/dev/null 2>&1; then
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_diamond_capi.a -ldl -lpthread -lm -o target/capi/smoke
-  target/capi/smoke
-else
-  echo "SKIPPED: cc is not installed; C library smoke test"
-fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_diamond_capi.a -ldl -lpthread -lm -o target/capi/smoke
+target/capi/smoke
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
-if command -v cc >/dev/null 2>&1; then
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_diamond_capi.a -ldl -lpthread -lm -o target/capi/example
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_diamond_capi -lm -o target/capi/example-shared
-  awk '/<!-- expected output of capi\/examples\/example.c -->/ { marked=1; next } marked && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' docs/c-api.md > target/capi/example.expected
-  test -s target/capi/example.expected
-  target/capi/example > target/capi/example.actual
-  diff -u target/capi/example.expected target/capi/example.actual
-  LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
-  diff -u target/capi/example.expected target/capi/example-shared.actual
-else
-  echo "SKIPPED: cc is not installed; C library example"
-fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_diamond_capi.a -ldl -lpthread -lm -o target/capi/example
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_diamond_capi -lm -o target/capi/example-shared
+awk '/<!-- expected output of capi\/examples\/example.c -->/ { marked=1; next } marked && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' docs/c-api.md > target/capi/example.expected
+test -s target/capi/example.expected
+target/capi/example > target/capi/example.actual
+diff -u target/capi/example.expected target/capi/example.actual
+LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
+diff -u target/capi/example.expected target/capi/example-shared.actual
 
-export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
-have_go() {
-  command -v go >/dev/null 2>&1 || { echo "SKIPPED: go is not installed; $1"; return 1; }
-}
 
 step "Go: build, vet, standard library only (go/)"
-if have_go "build, vet, standard library only (go/)"; then
-  test ! -e go/go.sum
-  ! grep -q '^require' go/go.mod
-  (cd go && go build ./... && go vet ./...)
-fi
+test ! -e go/go.sum
+! grep -q '^require' go/go.mod
+(cd go && go build ./... && go vet ./...)
 
 step "Go: gofumpt -l and goimports -l print nothing"
-if have_go "gofumpt and goimports"; then
-  for tool in gofumpt goimports; do
-    if command -v "$tool" >/dev/null 2>&1; then
-      out=$("$tool" -l go)
-      if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
-    else
-      echo "SKIPPED: $tool is not installed"
-    fi
-  done
-fi
+for tool in gofumpt goimports; do
+  out=$("$tool" -l go)
+  if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
+done
 
 step "Go: staticcheck and golangci-lint"
-if have_go "staticcheck and golangci-lint"; then
-  if have staticcheck; then (cd go && staticcheck ./...); fi
-  if have golangci-lint; then (cd go && golangci-lint run ./...); fi
-fi
+(cd go && staticcheck ./...)
+(cd go && golangci-lint run ./...)
 
 step "Go: tests with the race detector, benchmarks once"
-if have_go "race tests and benchmarks"; then
-  if command -v cc >/dev/null 2>&1; then
-    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
-  else
-    echo "SKIPPED: cc is not installed; Go race detector and cgo package"
-    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
-  fi
-fi
+(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
-if have_go "cross builds"; then
-  for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
-    (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
-  done
-  (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
-fi
+for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+  (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
+done
+(cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
-if ! command -v node >/dev/null 2>&1; then
-  echo "SKIPPED: node is not installed; WebAssembly module checks"
-elif [ ! -d "$(rustc --print sysroot)/lib/rustlib/wasm32-unknown-unknown" ]; then
-  echo "SKIPPED: the target wasm32-unknown-unknown is not installed; WebAssembly module checks"
-else
-  mkdir -p target/wasm
-  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-diamond-wasm
-  cp target/wasm32-unknown-unknown/release/ricemath_diamond_wasm.wasm target/wasm/
-  node wasm/tests/check-types.mjs target/wasm/ricemath_diamond_wasm.wasm
-  cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/wasm/fixture_results.tsv
-  node wasm/tests/replay.mjs target/wasm/ricemath_diamond_wasm.wasm target/wasm/fixture_results.tsv
-fi
+mkdir -p target/wasm
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-diamond-wasm
+cp target/wasm32-unknown-unknown/release/ricemath_diamond_wasm.wasm target/wasm/
+node wasm/tests/check-types.mjs target/wasm/ricemath_diamond_wasm.wasm
+cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_diamond_wasm.wasm target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
-if ! command -v node >/dev/null 2>&1; then
-  echo "SKIPPED: node is not installed; WebAssembly example"
-elif [ ! -d "$(rustc --print sysroot)/lib/rustlib/wasm32-unknown-unknown" ]; then
-  echo "SKIPPED: the target wasm32-unknown-unknown is not installed; WebAssembly example"
-else
-  awk '/<!-- expected output of wasm\/js\/example.mjs -->/ { marked=1; next } marked && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' docs/wasm.md > target/wasm/example.expected
-  test -s target/wasm/example.expected
-  node wasm/js/example.mjs target/wasm/ricemath_diamond_wasm.wasm > target/wasm/example.actual
-  diff -u target/wasm/example.expected target/wasm/example.actual
-fi
-
-PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+awk '/<!-- expected output of wasm\/js\/example.mjs -->/ { marked=1; next } marked && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' docs/wasm.md > target/wasm/example.expected
+test -s target/wasm/example.expected
+node wasm/js/example.mjs target/wasm/ricemath_diamond_wasm.wasm > target/wasm/example.actual
+diff -u target/wasm/example.expected target/wasm/example.actual
 
 step "Perl: perl -c and podchecker (perl/)"
-if ! command -v perl >/dev/null 2>&1; then
-  echo "SKIPPED: perl is not installed; Perl syntax check"
-else
-  have_t2=0
-  perl -MTest2::V0 -e1 >/dev/null 2>&1 && have_t2=1
-  for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort); do
-    case "$f" in
-      *.t) if [ "$have_t2" = 0 ]; then echo "SKIPPED: Test2::V0 is not installed; $f"; continue; fi ;;
-    esac
-    perl -Iperl/lib -c "$f"
-  done
-  if command -v podchecker >/dev/null 2>&1; then
-    for f in $(find perl -type f -name '*.pm' | sort); do
-      pod_rc=0
-      pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || pod_rc=$?
-      printf '%s\n' "$pod_out"
-      test "$pod_rc" -eq 0
-      if printf '%s\n' "$pod_out" | grep -E '^\*\*\* (ERROR|WARNING)' >/dev/null; then
-        echo "podchecker reported an error or warning in $f"
-        exit 1
-      fi
-    done
-  else
-    echo "SKIPPED: podchecker is not installed; POD check"
+for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort); do
+  perl -Iperl/lib -c "$f"
+done
+for f in $(find perl -type f -name '*.pm' | sort); do
+  pod_rc=0
+  pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || pod_rc=$?
+  printf '%s\n' "$pod_out"
+  test "$pod_rc" -eq 0
+  if printf '%s\n' "$pod_out" | grep -E '^\*\*\* (ERROR|WARNING)' >/dev/null; then
+    echo "podchecker reported an error or warning in $f"
+    exit 1
   fi
-fi
+done
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-if ! command -v perlcritic >/dev/null 2>&1; then
-  echo "SKIPPED: perlcritic is not installed; Perl critic"
-else
-  perlcritic --profile perl/.perlcriticrc $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
-fi
+perlcritic --profile perl/.perlcriticrc $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 if grep -rnE '##[[:space:]]*no critic' perl --include='*.pm' --include='*.t' --include='*.pl' --include=Makefile.PL | grep -vE '##[[:space:]]*no critic[[:space:]]*\([A-Za-z:]+\)[[:space:]]+--[[:space:]]+[^[:space:]]'; then
   echo "a no critic line needs a named policy and ' -- ' reason"
   exit 1
 fi
 
 step "Perl: perltidy -st shows no change"
-if ! command -v perltidy >/dev/null 2>&1; then
-  echo "SKIPPED: perltidy is not installed; Perl tidy"
-else
-  for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort); do
-    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
-  done
-fi
+for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort); do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+done
 
 step "Perl: tests under prove"
-if ! command -v perl >/dev/null 2>&1; then
-  echo "SKIPPED: perl is not installed; Perl tests"
-elif ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
-  echo "SKIPPED: FFI::Platypus 2.00 is not installed; Perl tests"
-elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
-  echo "SKIPPED: Test2::V0 is not installed; Perl tests"
-else
-  cargo build --offline --locked $J --release -p ricemath-diamond-capi
-  mkdir -p target/perl
-  cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/perl/fixture_results.tsv
-  RICEMATH_DIAMOND_LIB="$PWD/target/release/libricemath_diamond_capi.so" RICEMATH_DIAMOND_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+cargo build --offline --locked $J --release -p ricemath-diamond-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/perl/fixture_results.tsv
+RICEMATH_DIAMOND_LIB="$PWD/target/release/libricemath_diamond_capi.so" RICEMATH_DIAMOND_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+bad=$(grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- [^ ]' || true)
+bad="$bad$(grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\([^,]+,[^,]+,[^,)]*[A-Za-z]' || true)"
+if [ -n "$bad" ]; then printf 'lint exception without a reason:\n%s\n' "$bad"; exit 1; fi
+for t in mh_style mh_lint mh_metric; do
+  if have "$t"; then
+    if "$t" --help | grep -q -- '--ci'; then "$t" --ci matlab
+    else "$t" matlab; fi
+  fi
+done
+
+step "MATLAB: MEX gateway C lint"
+if have mkoctfile; then
+  OCT_INC="$(mkoctfile -p OCTINCLUDEDIR)"
+  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+  gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -isystem "$OCT_INC" -c matlab/src/mex_core.c -o /dev/null
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$OCT_INC"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -I "$OCT_INC" matlab/src/mex_core.c; fi
 fi
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if have octave && have mkoctfile; then
+  cargo build --offline --locked $J --release -p ricemath-diamond-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_diamond_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_diamond_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_DIAMOND_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then
+  if command -v node >/dev/null 2>&1; then node excel/tools/addin.mjs functions-json --check
+  else echo "SKIPPED: node"; fi
+else echo "SKIPPED: excel/tools/addin.mjs"; fi
+
+step "Excel: tsc --strict --noEmit"
+if command -v tsc >/dev/null 2>&1; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+  else echo "SKIPPED: @types/node"; fi
+else echo "SKIPPED: tsc"; fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+bad=$(grep -rnE '(^|[[:space:]])(//|/\*)[[:space:]]*eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE '// eslint-disable-next-line [@A-Za-z0-9_/-]+(, *[@A-Za-z0-9_/-]+)* -- [^[:space:]]' || true)
+if [ -n "$bad" ]; then printf 'lint exception needs a rule and reason:\n%s\n' "$bad"; exit 1; fi
+if command -v eslint >/dev/null 2>&1 && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+else echo "SKIPPED: eslint/typescript-eslint"; fi
+if command -v prettier >/dev/null 2>&1; then prettier --config excel/package.json --check excel
+else echo "SKIPPED: prettier"; fi
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  if command -v node >/dev/null 2>&1; then node excel/tools/addin.mjs check-manifest
+  else echo "SKIPPED: node"; fi
+else echo "SKIPPED: excel/manifest.xml"; fi
+
+step "Excel: custom functions under Node over the wasm module"
+if command -v node >/dev/null 2>&1 && [ -f target/wasm/ricemath_diamond_wasm.wasm ]; then
+  RICEMATH_DIAMOND_WASM="$PWD/target/wasm/ricemath_diamond_wasm.wasm" RICEMATH_DIAMOND_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+else echo "SKIPPED: node or wasm target"; fi
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  if command -v node >/dev/null 2>&1 && command -v tsc >/dev/null 2>&1; then node excel/tools/addin.mjs build target/excel/dist
+  else echo "SKIPPED: node or tsc"; fi
+else echo "SKIPPED: excel/tools/addin.mjs"; fi
 
 printf '\nGATE GREEN\n'

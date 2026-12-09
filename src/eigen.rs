@@ -65,6 +65,9 @@ const MAX_SWEEPS: usize = 64;
 ///
 /// - [`hermitian_eigen`]: also returns eigenvectors.
 /// - [`psd_sqrt`]: computes a positive semidefinite root.
+///
+/// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `a` is `d * d` row-major entries;
+/// `values[..d]` are real, ascending, in the units of `a`.
 pub fn hermitian_eigenvalues<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -171,6 +174,9 @@ pub fn hermitian_eigen<T: Float>(
 ///
 /// - [`hermitian_eigen`]: returns the full eigendecomposition.
 /// - [`hermitian_eigenvalues`]: returns only eigenvalues.
+///
+/// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `a` and `out[..d * d]` are row-major;
+/// `out` has the square root of the units of `a`.
 pub fn psd_sqrt<T: Float>(d: usize, a: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error> {
     check_dim("d", d)?;
     check_hermitian("a", d, a)?;
@@ -375,6 +381,27 @@ mod tests {
 
     fn c(re: f64, im: f64) -> Complex<f64> {
         Complex::new(re, im)
+    }
+
+    #[test]
+    fn iteration_limit_rejects_nonconvergence() {
+        // A nonfinite internal work entry prevents the convergence comparison from succeeding.
+        // Use a timed worker so a broken counter fails within one second, including under
+        // a cross-target runner: launching current_exe would bypass that runner.
+        #[cfg(not(feature = "std"))]
+        extern crate std;
+        use core::time::Duration;
+        use std::sync::mpsc;
+        let (sender, receiver) = mpsc::sync_channel(1);
+        let worker = std::thread::spawn(move || {
+            let mut work = [Complex::real(f64::NAN)];
+            sender.send(super::iterate(1, &mut work, None)).unwrap();
+        });
+        assert!(matches!(
+            receiver.recv_timeout(Duration::from_secs(1)),
+            Ok(Err(Error::NoValue { .. }))
+        ));
+        worker.join().unwrap();
     }
 
     #[test]

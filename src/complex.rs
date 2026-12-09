@@ -8,6 +8,9 @@ use core::ops::{Add, Mul, Neg, Sub};
 use crate::float::Float;
 
 /// A complex number `re + i im`.
+///
+/// Units, range and layout: dimensionless pair of caller-type `T` parts, `re` then `im` (two `T`
+/// fields, no padding of its own); any `T` value, NaN and infinity included, is stored as given.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Complex<T> {
     /// The real part.
@@ -34,6 +37,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// [`Self::real`].
+    ///
+    /// Units, range and layout: `re` and `im` are in the units of the value and take any `T` value;
+    /// the result stores them unchanged.
     #[must_use]
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
@@ -56,6 +62,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// [`Self::new`].
+    ///
+    /// Units, range and layout: `re` takes any `T` value in the units of the value; the imaginary
+    /// part is exactly 0.
     #[must_use]
     pub fn real(re: T) -> Self {
         Self { re, im: T::ZERO }
@@ -78,6 +87,8 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// [`Self::one`].
+    ///
+    /// Units, range and layout: no input; the result is `0 + 0i`, exact.
     #[must_use]
     pub fn zero() -> Self {
         Self::real(T::ZERO)
@@ -100,6 +111,8 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// [`Self::zero`].
+    ///
+    /// Units, range and layout: no input; the result is `1 + 0i`, exact.
     #[must_use]
     pub fn one() -> Self {
         Self::real(T::ONE)
@@ -122,6 +135,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// [`Self::norm_sqr`].
+    ///
+    /// Units, range and layout: any value; the result has the units of `self`, with the sign of
+    /// `im` changed.
     #[must_use]
     pub fn conj(self) -> Self {
         Self {
@@ -147,6 +163,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// [`Self::abs`].
+    ///
+    /// Units, range and layout: any value; the result is `re^2 + im^2` in the square of the units
+    /// of `self`, in `[0, inf]` or NaN.
     #[must_use]
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
@@ -169,6 +188,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// [`Self::norm_sqr`].
+    ///
+    /// Units, range and layout: any value; the result is the modulus in the units of `self`, in
+    /// `[0, inf]` or NaN.
     #[must_use]
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
@@ -191,6 +213,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// [`Self::new`].
+    ///
+    /// Units, range and layout: `s` is a dimensionless real factor of any `T` value; the result has
+    /// the units of `self`.
     #[must_use]
     pub fn scale(self, s: T) -> Self {
         Self {
@@ -216,6 +241,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// [`Self::abs`].
+    ///
+    /// Units, range and layout: any value; the result is a flag, true only when both parts are
+    /// finite.
     #[must_use]
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()
