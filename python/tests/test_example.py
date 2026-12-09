@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmdiamond as diamond
+import pyrmathdiamond as diamond
 
 ROOT = Path(__file__).resolve().parents[2]
 

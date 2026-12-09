@@ -55,7 +55,7 @@ await test("Given manifest mutations, when checked, then invalid namespace, reso
     ["DIAMOND", "WRONG"],
     ["functions.html", "missing.html"],
     ["</OfficeApp>", "</Wrong>"],
-    ["0.1.0.0", "0.2.0.0"],
+    ["0.1.1.0", "0.2.0.0"],
     [
       "https://localhost:3000/excel/src/functions.html",
       "https://example.invalid/excel/src/functions.html",

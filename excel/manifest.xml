@@ -4,7 +4,7 @@
   xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
   xsi:type="TaskPaneApp">
   <Id>8ebd57ee-5ab1-4d4d-817b-594531e8ca60</Id>
-  <Version>0.1.0.0</Version>
+  <Version>0.1.1.0</Version>
   <ProviderName>ricemath</ProviderName><DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="RiceMath Diamond" />
   <Description DefaultValue="Diamond norm functions for quantum channels." />

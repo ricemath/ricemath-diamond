@@ -3,10 +3,12 @@
 
 from __future__ import annotations
 
+import importlib
+
 from ._native import PROTOTYPES, TYPES, LibraryNotFoundError
 
 try:
-    from . import _native_pyo3 as _impl
+    _impl = importlib.import_module("._native_pyo3", __package__)
 except ImportError:
     from . import _functions as _impl  # the ctypes layer over the C library
     from ._errors import (
@@ -23,7 +25,7 @@ except ImportError:
 
     __version__ = _impl.LIB.rm_diamond_version().decode("ascii")
 else:
-    from ._native_pyo3 import (
+    from ._native_pyo3 import (  # pyright: ignore[reportMissingImports]
         DiamondBounds,
         DiamondError,
         ErrorKind,
@@ -52,4 +54,4 @@ __all__ = [
     "__version__",
     "check",
 ]
-__all__ += list(FUNCTIONS)
+__all__ += list(FUNCTIONS)  # pyright: ignore[reportUnsupportedDunderAll]

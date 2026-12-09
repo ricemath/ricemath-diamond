@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-diamond"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Quantum channel diamond-norm distances, Choi-matrix bounds, Pauli noise, Helstrom discrimination and gate fidelity for f32/f64 in allocation-free Rust with no_std support."
@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["quantum", "diamond-norm", "channel", "choi", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-diamond-rust"
+repository = "https://github.com/ricemath/ricemath-diamond"
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",

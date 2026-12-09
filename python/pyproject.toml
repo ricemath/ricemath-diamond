@@ -1,13 +1,13 @@
 [build-system]
-# maturin builds the pyo3 module `pyrmdiamond._native_pyo3` (package `pyo3/`) as an abi3 module and
+# maturin builds the pyo3 module `pyrmathdiamond._native_pyo3` (package `pyo3/`) as an abi3 module and
 # puts it into the wheel next to the Python files of the package (the ctypes layer).
 requires = ["maturin>=1.8,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmdiamond"
-version = "0.1.0"
-description = "Diamond-norm distances of quantum channels, over the ricemath-diamond C library."
+name = "pyrmathdiamond"
+version = "0.1.1"
+description = "Calculate diamond-norm distances and bounds for quantum channels, and how well you can tell them apart."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -28,14 +28,21 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-diamond-rust"
+Homepage = "https://github.com/ricemath/ricemath-diamond"
+Documentation = "https://github.com/ricemath/ricemath-diamond/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-diamond"
+Issues = "https://github.com/ricemath/ricemath-diamond/issues"
+Install = "https://github.com/ricemath/ricemath-diamond/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-diamond/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-diamond/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-diamond/blob/main/CHANGELOG.md"
 
 [tool.maturin]
 bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
-module-name = "pyrmdiamond._native_pyo3"
+module-name = "pyrmathdiamond._native_pyo3"
 python-source = "."
-python-packages = ["pyrmdiamond"]
+python-packages = ["pyrmathdiamond"]
 features = ["pyo3/abi3-py311", "pyo3/extension-module"]
 locked = true
 include = [{ path = "LICENSE-MIT", format = "sdist" }, { path = "LICENSE-APACHE", format = "sdist" }]

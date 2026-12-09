@@ -57,6 +57,74 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "workflow action pins: full sha, and the publish action names a real commit"
+python3 -I tools/check_action_pins.py
+python3 -I tools/check_action_pins.py --self-test
+
+step "wheels.yml: py-v trigger, publish job, id-token only in publish"
+python3 -I - <<'PY'
+import re
+from pathlib import Path
+
+
+def fail(message):
+    raise SystemExit(f"gate: ERROR: wheels.yml: {message}")
+
+
+text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+lines = text.splitlines()
+triggers = re.findall(r'^\s*-\s*"([^"]+)"\s*$', text, re.M)
+if triggers != ["py-v*"]:
+    fail(f"tag trigger must be exactly py-v*, found {triggers}")
+if not re.search(r"^  workflow_dispatch:\s*$", text, re.M):
+    fail("workflow_dispatch trigger missing")
+jobs = {}
+current = None
+in_jobs = False
+for line in lines:
+    if re.match(r"^\S", line):
+        in_jobs = line == "jobs:"
+        current = None
+        continue
+    if not in_jobs:
+        continue
+    match = re.fullmatch(r"  ([A-Za-z][\w-]*):", line)
+    if match:
+        current = match.group(1)
+        jobs[current] = []
+    elif current is not None:
+        jobs[current].append(line)
+if "publish" not in jobs:
+    fail("job publish is missing")
+publish = "\n".join(jobs["publish"])
+build_jobs = [name for name in jobs if name != "publish"]
+if not build_jobs:
+    fail("no build job")
+needs = re.search(r"^    needs:\s*(.+)$", publish, re.M)
+needed = [n.strip() for n in needs.group(1).strip("[]").split(",")] if needs else []
+if any(name not in needed for name in build_jobs):
+    fail("publish must need the build jobs")
+if "refs/tags/py-v" not in publish:
+    fail("publish must run only on refs/tags/py-v")
+if not re.search(r"^      name: pypi\s*$", publish, re.M) or "url: https://pypi.org/p/pyrmathdiamond" not in publish:
+    fail("publish environment must be pypi with url https://pypi.org/p/pyrmathdiamond")
+if "pypa/gh-action-pypi-publish@" not in publish or "packages-dir: dist" not in publish:
+    fail("publish must use pypa/gh-action-pypi-publish with packages-dir dist")
+if "pyproject.toml" not in publish or "does not match tag" not in publish:
+    fail("publish must check the version against the tag")
+if "pyrmathdiamond-*" not in publish:
+    fail("publish must check that dist files start with pyrmathdiamond-")
+for name, body in jobs.items():
+    if name != "publish" and any("id-token" in line for line in body):
+        fail(f"only publish may have id-token (found in {name})")
+if "id-token: write" not in publish:
+    fail("publish must have id-token: write")
+PY
+
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
@@ -193,6 +261,10 @@ else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -236,21 +308,21 @@ step "Python: wheel build (maturin, pyo3), install and replay"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing; the wheel step builds with it"
 rm -rf target/wheels target/wheel-venv
 (cd python && CARGO_BUILD_JOBS=2 maturin build --release --offline --locked -o ../target/wheels)
-wheels=(target/wheels/pyrmdiamond-0.1.0-cp311-abi3-*.whl)
-[ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmdiamond-0.1.0-cp311-abi3-*.whl in target/wheels"
+wheels=(target/wheels/pyrmathdiamond-0.1.1-cp311-abi3-*.whl)
+[ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathdiamond-0.1.1-cp311-abi3-*.whl in target/wheels"
 [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
-python3 -I -c 'import sys, zipfile; names = set(zipfile.ZipFile(sys.argv[1]).namelist()); need = {"pyrmdiamond/_native_pyo3.abi3.so", "pyrmdiamond/_functions.py", "pyrmdiamond/_native.py"}; sys.exit(0 if need <= names else 1)' "${wheels[0]}" \
-  || fail "the wheel does not hold the pyo3 module pyrmdiamond/_native_pyo3.abi3.so and the ctypes layer"
+python3 -I -c 'import sys, zipfile; names = set(zipfile.ZipFile(sys.argv[1]).namelist()); need = {"pyrmathdiamond/_native_pyo3.abi3.so", "pyrmathdiamond/_functions.py", "pyrmathdiamond/_native.py"}; sys.exit(0 if need <= names else 1)' "${wheels[0]}" \
+  || fail "the wheel does not hold the pyo3 module pyrmathdiamond/_native_pyo3.abi3.so and the ctypes layer"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
 (
   cd target/wheel-venv
   unset RICEMATH_DIAMOND_LIB PYTHONPATH
-  found="$(bin/python -I -c 'import pyrmdiamond, pyrmdiamond._native_pyo3 as m; assert pyrmdiamond._impl is m; print(m.__file__)')" \
-    || fail "the installed wheel does not use pyrmdiamond._native_pyo3"
-  case "$found" in "$PWD"/*) ;; *) fail "pyrmdiamond._native_pyo3 is not imported from the wheel venv: $found" ;; esac
+  found="$(bin/python -I -c 'import pyrmathdiamond, pyrmathdiamond._native_pyo3 as m; assert pyrmathdiamond._impl is m; print(m.__file__)')" \
+    || fail "the installed wheel does not use pyrmathdiamond._native_pyo3"
+  case "$found" in "$PWD"/*) ;; *) fail "pyrmathdiamond._native_pyo3 is not imported from the wheel venv: $found" ;; esac
   # The ctypes layer of the parity test loads the C library of the release build.
-  PYRMDIAMOND_WHEEL="$OLDPWD/${wheels[0]}" RICEMATH_DIAMOND_LIB="$OLDPWD/target/release/libricemath_diamond_capi.so" \
+  PYRMATHDIAMOND_WHEEL="$OLDPWD/${wheels[0]}" RICEMATH_DIAMOND_LIB="$OLDPWD/target/release/libricemath_diamond_capi.so" \
     RICEMATH_DIAMOND_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_bdd_pyo3_wheel.py"
 )
@@ -316,6 +388,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_diamond_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs target/wasm/ricemath_diamond_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_diamond_wasm.wasm target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '/<!-- expected output of wasm\/js\/example.mjs -->/ { marked=1; next } marked && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' docs/wasm.md > target/wasm/example.expected

@@ -37,18 +37,18 @@ def test_root_workspace_excludes_python_pyo3() -> None:
     result = pyo3_build.cargo(*args, cwd=pyo3_build.ROOT)
     assert result.returncode == 0, result.stderr
     metadata = json.loads(result.stdout)
-    assert "pyrmdiamond-pyo3" not in {package["name"] for package in metadata["packages"]}
+    assert "pyrmathdiamond-pyo3" not in {package["name"] for package in metadata["packages"]}
     assert not any("python/pyo3" in member for member in metadata["workspace_members"])
     workspace = ROOT_TOML[ROOT_TOML.index("[workspace]\n") : ROOT_TOML.index("[workspace.lints")]
     assert 'exclude = ["python/pyo3"]' in workspace
 
 
 def test_compiled_module_imports(tmp_path: Path) -> None:
-    """Given the built module, when `import pyrmdiamond._native_pyo3` runs, then it succeeds."""
+    """Given the built module, when `import pyrmathdiamond._native_pyo3` runs, then it succeeds."""
     folder = pyo3_build.build_and_stage(tmp_path).parents[1]
     code = (
         f"import sys; sys.path.insert(0, {str(folder)!r}); "
-        "import pyrmdiamond._native_pyo3 as m; print(m.__name__)"
+        "import pyrmathdiamond._native_pyo3 as m; print(m.__name__)"
     )
     result = subprocess.run(
         [sys.executable, "-I", "-"],
@@ -58,7 +58,7 @@ def test_compiled_module_imports(tmp_path: Path) -> None:
         check=False,
     )
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "pyrmdiamond._native_pyo3"
+    assert result.stdout.strip() == "pyrmathdiamond._native_pyo3"
 
 
 def test_no_unsafe_and_no_numpy() -> None:

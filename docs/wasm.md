@@ -98,7 +98,7 @@ lines; numbers 23 to 36 are the other functions of the core that the chain names
 ## JavaScript wrapper
 
 `wasm/js/diamond.js` is an ES module for Node 22 and browsers (JSDoc types, no import, no network). The hand-written
-declarations are in `wasm/js/diamond.d.ts`; `wasm/js/package.json` names the package `@ricemath/diamond` (private).
+declarations are in `wasm/js/diamond.d.ts`; `wasm/js/package.json` names the package `@ricemath/diamond`.
 The wrapper computes nothing: every number comes from the module.
 
 Exports:
@@ -140,6 +140,15 @@ try {
 }
 ```
 
+## Install from npm
+
+```sh
+npm install @ricemath/diamond
+```
+
+Use Node 22 or later. The package is an ES module only. It holds the `.wasm` file, so `load()` needs no argument.
+The npm page is https://www.npmjs.com/package/@ricemath/diamond. The source is https://github.com/ricemath/ricemath-diamond.
+
 ## Build
 
 The owner installs the target once: `rustup target add wasm32-unknown-unknown`. Then build the module:
@@ -164,7 +173,7 @@ program; it takes the path of the `.wasm` file as its first argument.
 - `f32` rounds each float argument to f32, calls the core in f32 and widens the result to f64.
 - A value must be a finite number inside the limit of the function; a count is an integer from 0 to 16777216.
 - A panic in the core is a `WebAssembly.RuntimeError` (trap), not a `DiamondError`. Make a new instance after it.
-- The package `@ricemath/diamond` is private. It is not published.
+- The package `@ricemath/diamond` is for npm (organization ricemath). See `Install from npm`.
 
 ## Example
 
@@ -173,7 +182,7 @@ block.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-version 0.1.0
+version 0.1.1
 depolarizingDiamond 0.15000000000000002
 dephasingDiamond 0.1
 unitaryDiamondFromPhases 0.958851077208406
