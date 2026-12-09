@@ -1,6 +1,6 @@
 // Test of the npm page wasm/js/README.md.
-// Usage: node --test wasm/tests/readme.mjs [path of the .wasm file]
-// The .wasm file is the first argument after "--", else RICEMATH_DIAMOND_WASM, else target/wasm/ricemath_diamond_wasm.wasm.
+// Usage: node --test wasm/tests/readme.mjs
+// The .wasm file is RICEMATH_DIAMOND_WASM, else target/wasm/ricemath_diamond_wasm.wasm (made by tools/gate.sh).
 // Standard library only.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -13,7 +13,7 @@ import { test, after } from 'node:test';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const js = join(root, 'wasm', 'js');
 const text = readFileSync(join(js, 'README.md'), 'utf8');
-const wasmPath = resolve(root, process.argv[2] ?? process.env.RICEMATH_DIAMOND_WASM ?? 'target/wasm/ricemath_diamond_wasm.wasm');
+const wasmPath = resolve(root, process.env.RICEMATH_DIAMOND_WASM ?? 'target/wasm/ricemath_diamond_wasm.wasm');
 
 const SECTIONS = ['# @ricemath/diamond', '## Install', '## Example (Node)', '## Example (browser)', '## Functions',
   '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
