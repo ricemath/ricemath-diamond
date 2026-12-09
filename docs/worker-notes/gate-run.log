@@ -1643,3 +1643,16 @@ all doctests ran in 0.81s; merged doctests compilation took 0.78s
 
 == no_std build for a microcontroller target (thumbv7em-none-eabihf)
    Compiling libm v0.2.16
+   Compiling ricemath-diamond v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117153-e4202714847c46f39343c61670ce2f3b/demand-35d7c6abb851476d81e75ff43aeb64d2-20261208-215805/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.21s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== Python bindings: lint and format
+All checks passed!
+20 files already formatted
+
+== Python bindings: pytest
