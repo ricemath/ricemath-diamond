@@ -388,6 +388,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_diamond_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs target/wasm/ricemath_diamond_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_diamond_wasm.wasm target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '/<!-- expected output of wasm\/js\/example.mjs -->/ { marked=1; next } marked && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' docs/wasm.md > target/wasm/example.expected
