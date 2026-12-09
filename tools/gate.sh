@@ -57,6 +57,10 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "workflow action pins: no denied pypi publish pin, full lowercase hex refs"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
 step "wheels.yml: py-v trigger, publish job, id-token only in publish"
 python3 -I - <<'PY'
 import re
