@@ -166,7 +166,8 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a WebAssembly module with the C library ABI and an ES module wrapper for Node and browsers.
-Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+Install it from npm with `npm install @ricemath/diamond` (npm page: https://www.npmjs.com/package/@ricemath/diamond).
+See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
