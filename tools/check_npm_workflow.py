@@ -100,7 +100,7 @@ def publish_errors(lines: list[str], start: int, end: int, name: str) -> list[tu
         condition = job_if + " " + step_if
         if not any(gate in condition for gate in TAG_GATE):
             errors.append(
-                (number + 1, f"npm publish without --dry-run can run on workflow_dispatch (job {name})")
+                (number + 1, f"npm publish can run on workflow_dispatch: job {name}")
             )
         if not has_environment:
             errors.append((number + 1, f"publish has no environment: npm (job {name})"))
