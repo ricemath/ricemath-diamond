@@ -129,7 +129,7 @@ static XLOPER12 *complex_column(int32_t code, size_t offset, size_t n) {
 #define C1 lst_c[1], lst_n[1]
 #define R0 lst_r[0], lst_n[0]
 #define R1 lst_r[1], lst_n[1]
-#define SCALAR(call) double v = 0; return number(call, v)
+#define SCALAR(call) double v = 0; int32_t code_ = (call); return number(code_, v)
 #define SHAPE_dA(c) FN(c, (double d, XLOPER12 *a)) { size_t n = 0; SIZE(d, &n) SLICE(0, a, 1) SCALAR(rm_diamond_##c(n, C0, &v, NULL)); }
 #define SHAPE_ddAA(c) FN(c, (double di, double dout, XLOPER12 *a, XLOPER12 *b)) { size_t m = 0; SIZE(di, &m) size_t n = 0; SIZE(dout, &n) SLICE(0, a, 1) SLICE(1, b, 1) SCALAR(rm_diamond_##c(m, n, C0, C1, &v, NULL)); }
 #define SHAPE_dpAA(c) FN(c, (double d, double p, XLOPER12 *a, XLOPER12 *b)) { size_t n = 0; SIZE(d, &n) SLICE(0, a, 1) SLICE(1, b, 1) SCALAR(rm_diamond_##c(n, p, C0, C1, &v, NULL)); }
@@ -149,8 +149,8 @@ static XLOPER12 *complex_column(int32_t code, size_t offset, size_t n) {
 #define SHAPE_pnRR(c) FN(c, (double p, double d, XLOPER12 *a, XLOPER12 *b)) { size_t n = 0; SIZE(d, &n) SLICE(0, a, 0) SLICE(1, b, 0) SCALAR(rm_diamond_##c(p, n, R0, R1, &v, NULL)); }
 #define SHAPE_pdpq(c) FN(c, (double w, double d, double p, double q)) { size_t n = 0; SIZE(d, &n) SCALAR(rm_diamond_##c(w, n, p, q, &v, NULL)); }
 #define SHAPE_pRR(c) FN(c, (double p, XLOPER12 *a, XLOPER12 *b)) { SLICE(0, a, 0) SLICE(1, b, 0) SCALAR(rm_diamond_##c(p, R0, R1, &v, NULL)); }
-#define SHAPE_bounds(c) FN(c, (double di, double dout, XLOPER12 *a)) { size_t m = 0; SIZE(di, &m) size_t n = 0; SIZE(dout, &n) SLICE(0, a, 1) rm_diamond_bounds b = {0, 0}; return bounds(rm_diamond_##c(m, n, C0, &b, NULL), b); }
-#define SHAPE_bounds2(c) FN(c, (double di, double dout, XLOPER12 *a, XLOPER12 *x)) { size_t m = 0; SIZE(di, &m) size_t n = 0; SIZE(dout, &n) SLICE(0, a, 1) SLICE(1, x, 1) rm_diamond_bounds b = {0, 0}; return bounds(rm_diamond_##c(m, n, C0, C1, &b, NULL), b); }
+#define SHAPE_bounds(c) FN(c, (double di, double dout, XLOPER12 *a)) { size_t m = 0; SIZE(di, &m) size_t n = 0; SIZE(dout, &n) SLICE(0, a, 1) rm_diamond_bounds b = {0, 0}; int32_t code_ = rm_diamond_##c(m, n, C0, &b, NULL); return bounds(code_, b); }
+#define SHAPE_bounds2(c) FN(c, (double di, double dout, XLOPER12 *a, XLOPER12 *x)) { size_t m = 0; SIZE(di, &m) size_t n = 0; SIZE(dout, &n) SLICE(0, a, 1) SLICE(1, x, 1) rm_diamond_bounds b = {0, 0}; int32_t code_ = rm_diamond_##c(m, n, C0, C1, &b, NULL); return bounds(code_, b); }
 #define SHAPE_eig(c) FN(c, (double d, XLOPER12 *a)) { size_t n = 0; DIM(d, &n) SLICE(0, a, 1) return complex_column(rm_diamond_##c(n, C0, out_r, n, out_c, n*n, NULL), n, n*n); }
 #define SHAPE_sqrt(c) FN(c, (double d, XLOPER12 *a)) { size_t n = 0; DIM(d, &n) SLICE(0, a, 1) return complex_column(rm_diamond_##c(n, C0, out_c, n*n, NULL), 0, n*n); }
 #define SHAPE_wchoi(c) FN(c, (double d, XLOPER12 *a)) { size_t n = 0; DIM(d, &n) SLICE(0, a, 0) return complex_column(rm_diamond_##c(n, R0, out_c, n*n*n*n, NULL), 0, n*n*n*n); }
