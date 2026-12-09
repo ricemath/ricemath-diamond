@@ -1,9 +1,9 @@
 """Check .github/workflows/npm.yml: only a tag run publishes, and a manual run is a dry run.
 
 Rules: a `npm publish` without --dry-run must sit in a step or job that a tag run gates;
-the publish job needs `environment: npm`; the tag pattern is npm-v*; a tag run must check
-the tag against the package version; every action is pinned by a full 40-character sha.
-Standard library only.
+the publish job needs `environment: npm`; the tag pattern is npm-v*; a tag run must
+check the tag against the package version; every action is pinned by a full 40-character
+commit sha. Standard library only.
 
 Usage: check_npm_workflow.py FILE
        check_npm_workflow.py --self-test
@@ -18,7 +18,11 @@ JOB = re.compile(r"^  ([A-Za-z][\w-]*):\s*$")
 STEP = re.compile(r"^(\s*)-\s")
 USES = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+)")
 PINNED = re.compile(r"^[\w.-]+/[\w.-]+(/[\w./-]+)?@[0-9a-f]{40}$")
-TAG_GATE = ("github.ref_type == 'tag'", "github.event_name == 'push'", "github.event_name != 'workflow_dispatch'")
+TAG_GATE = (
+    "github.ref_type == 'tag'",
+    "github.event_name == 'push'",
+    "github.event_name != 'workflow_dispatch'",
+)
 VERSION_CHECK = re.compile(r'"\$\{GITHUB_REF_NAME\}"\s*!=\s*"npm-v\$\{v\}"')
 DISPATCH = re.compile(r"^  workflow_dispatch:\s*$")
 TAGS = re.compile(r"^\s*tags:")
@@ -29,9 +33,9 @@ ENVIRONMENT = re.compile(r"^    environment:\s*npm\s*$")
 VERSION_READ = re.compile(r'require\("\./wasm/js/package\.json"\)\.version')
 
 
-def check_triggers(lines):
+def check_triggers(lines: list[str]) -> list[tuple[int, str]]:
     """Check the workflow_dispatch trigger and that every tag pattern is npm-v*."""
-    errors = []
+    errors: list[tuple[int, str]] = []
     if not any(DISPATCH.match(line) for line in lines):
         errors.append((1, "workflow_dispatch trigger is missing"))
     found_tags = False
@@ -42,29 +46,31 @@ def check_triggers(lines):
         values = [a or b for a, b in TAG_VALUE.findall(line.split("tags:", 1)[1])]
         if not values:
             errors.append((number, "tag pattern must be npm-v*, found none"))
-        for value in values:
-            if value != "npm-v*":
-                errors.append((number, f"tag pattern must be npm-v*, found {value}"))
+        errors.extend(
+            (number, f"tag pattern must be npm-v*, found {value}")
+            for value in values
+            if value != "npm-v*"
+        )
     if not found_tags:
         errors.append((1, "no tag trigger: the tag pattern must be npm-v*"))
     return errors
 
 
-def job_spans(lines):
+def job_spans(lines: list[str]) -> list[tuple[int, int, str]]:
     """Return (start, end, name) for each job below the jobs: key."""
     jobs_line = next((n for n, line in enumerate(lines) if line.startswith("jobs:")), None)
     if jobs_line is None:
         return []
-    starts = []
-    for number, line in enumerate(lines):
-        match = JOB.match(line)
-        if number > jobs_line and match:
-            starts.append((number, match.group(1)))
+    starts = [
+        (number, match.group(1))
+        for number, line in enumerate(lines)
+        if number > jobs_line and (match := JOB.match(line))
+    ]
     ends = [start for start, _ in starts[1:]] + [len(lines)]
-    return [(start, end, name) for (start, name), end in zip(starts, ends)]
+    return [(start, end, name) for (start, name), end in zip(starts, ends, strict=True)]
 
 
-def step_bounds(lines, start, end, number):
+def step_bounds(lines: list[str], start: int, end: int, number: int) -> tuple[int, int]:
     """Return the first and last line index of the step that holds line number."""
     step_start, step_indent = start, None
     for back in range(number, start - 1, -1):
@@ -80,10 +86,11 @@ def step_bounds(lines, start, end, number):
     return step_start, end
 
 
-def publish_errors(lines, start, end, name):
+def publish_errors(lines: list[str], start: int, end: int, name: str) -> list[tuple[int, str]]:
     """Check each npm publish line of one job that is not a dry run."""
-    errors = []
+    errors: list[tuple[int, str]] = []
     job_if = " ".join(line for line in lines[start:end] if JOB_IF.match(line))
+    has_environment = any(ENVIRONMENT.match(row) for row in lines[start:end])
     for number in range(start, end):
         line = lines[number]
         if line.lstrip().startswith("#") or not PUBLISH.search(line) or "--dry-run" in line:
@@ -95,32 +102,35 @@ def publish_errors(lines, start, end, name):
             errors.append(
                 (number + 1, f"npm publish without --dry-run can run on workflow_dispatch (job {name})")
             )
-        if not any(ENVIRONMENT.match(row) for row in lines[start:end]):
+        if not has_environment:
             errors.append((number + 1, f"publish has no environment: npm (job {name})"))
     return errors
 
 
-def version_errors(text):
+def version_errors(text: str) -> list[tuple[int, str]]:
     """Check that a tag run compares the tag with the package.json version."""
-    errors = []
+    errors: list[tuple[int, str]] = []
     if not VERSION_READ.search(text) or not VERSION_CHECK.search(text):
-        errors.append((1, "tag/version check is missing: the tag must equal npm-v plus the package.json version"))
+        errors.append(
+            (1, "tag/version check is missing: tag must equal npm-v plus package.json version")
+        )
     if "npm publish --dry-run" not in text:
         errors.append((1, "a manual run must run npm publish --dry-run"))
     return errors
 
 
-def pin_errors(lines):
+def pin_errors(lines: list[str]) -> list[tuple[int, str]]:
     """Check that every uses: line names a 40-character commit sha."""
-    errors = []
+    errors: list[tuple[int, str]] = []
     for number, line in enumerate(lines, 1):
         match = USES.match(line)
         if match and not PINNED.match(match.group(1)):
-            errors.append((number, f"action is not pinned by a 40-character sha: {match.group(1)}"))
+            value = match.group(1)
+            errors.append((number, f"action is not pinned by a 40-character sha: {value}"))
     return errors
 
 
-def check(text):
+def check(text: str) -> list[tuple[int, str]]:
     """Return a list of (line_number, message); empty when the workflow passes."""
     lines = text.splitlines()
     errors = check_triggers(lines)
@@ -207,9 +217,9 @@ MUTANTS = [
 ]
 
 
-def self_test():
+def self_test() -> int:
     """Run the good file and each mutant; return 0 when all cases behave."""
-    failures = []
+    failures: list[str] = []
     found = check(GOOD)
     if found:
         failures.append(f"good file failed: {found}")
@@ -228,7 +238,7 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     """Run the self-test, or check the workflow file named on the command line."""
     if argv == ["--self-test"]:
         return self_test()
