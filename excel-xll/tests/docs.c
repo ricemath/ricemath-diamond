@@ -1,11 +1,13 @@
 //! Document check: the example output and the function list of docs/excel-xll.md equal the XLL.
-/* Included by harness.c (one translation unit, so the gate builds it with the harness). */
+/* Its own translation unit; tools/gate.sh builds and lints it with harness.c and replay.c. */
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include "xll_abi.h"
+int xll_docs(HMODULE dll, const char *path);
 #define DOCS_MARKER "<!-- expected output of the XLL harness example -->"
 #define DOCS_LINES 4
 #define DOCS_WIDTH 160
@@ -72,7 +74,7 @@ static int docs_names(void) {
     return missing;
 }
 /* Returns the count of failures: a missing file, a missing name or a differing example line. */
-static int xll_docs(HMODULE dll, const char *path) {
+int xll_docs(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "rb");
     if (file == NULL) { (void)fprintf(stderr, "docs: cannot open %s\n", path); return 1; }
     size_t n = fread(docs_text, 1, sizeof(docs_text) - 1, file);
