@@ -383,3 +383,32 @@ public function rustdoc sections: ok
     Checking ricemath-diamond v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117153-e4202714847c46f39343c61670ce2f3b/demand-35d7c6abb851476d81e75ff43aeb64d2-20261208-215805/work)
     Checking ricemath-diamond-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117153-e4202714847c46f39343c61670ce2f3b/demand-35d7c6abb851476d81e75ff43aeb64d2-20261208-215805/work/capi)
     Checking ricemath-diamond-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117153-e4202714847c46f39343c61670ce2f3b/demand-35d7c6abb851476d81e75ff43aeb64d2-20261208-215805/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.48s
+
+== lint standard v1
+lint standard v1: ok, 2 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-diamond v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117153-e4202714847c46f39343c61670ce2f3b/demand-35d7c6abb851476d81e75ff43aeb64d2-20261208-215805/work)
+   Compiling ricemath-diamond-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117153-e4202714847c46f39343c61670ce2f3b/demand-35d7c6abb851476d81e75ff43aeb64d2-20261208-215805/work/capi)
+    Finished `release` profile [optimized] target(s) in 7.04s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117153-e4202714847c46f39343c61670ce2f3b/demand-35d7c6abb851476d81e75ff43aeb64d2-20261208-215805/work/capi/examples/example.c.
+3888 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117153-e4202714847c46f39343c61670ce2f3b/demand-35d7c6abb851476d81e75ff43aeb64d2-20261208-215805/work/capi/tests/smoke.c.
+8009 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-diamond v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117153-e4202714847c46f39343c61670ce2f3b/demand-35d7c6abb851476d81e75ff43aeb64d2-20261208-215805/work)
+   Compiling ricemath-diamond-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117153-e4202714847c46f39343c61670ce2f3b/demand-35d7c6abb851476d81e75ff43aeb64d2-20261208-215805/work/capi)
+   Compiling ricemath-diamond-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117153-e4202714847c46f39343c61670ce2f3b/demand-35d7c6abb851476d81e75ff43aeb64d2-20261208-215805/work/wasm)
