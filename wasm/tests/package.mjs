@@ -81,3 +81,42 @@ test('the installed package: load() and load(bytes) give the recorded results', 
   const b = await diamond.load(readFileSync(join(installed, WASM)));
   assert.deepEqual(Array.from(b.f64.call(name(b), args), toBits), want, `load(bytes) ${name(b)} ${row[3]}`);
 });
+
+// Page metadata: the root Cargo.toml names the repository, and the npm fields must agree with it.
+const rootCargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+const cargoField = (key) => {
+  const match = rootCargo.match(new RegExp(`^${key}\\s*=\\s*"([^"]*)"`, 'm'));
+  assert.ok(match, `Cargo.toml has no "${key}" field`);
+  return match[1];
+};
+const repository = cargoField('repository');
+const cargoVersion = cargoField('version');
+
+test('package.json "repository.url" is "git+" + the Cargo.toml repository + ".git", with "directory" "wasm/js"', () => {
+  assert.equal(pack.repository?.url, `git+${repository}.git`, 'package.json field "repository.url" does not match Cargo.toml "repository"');
+  assert.equal(pack.repository?.directory, 'wasm/js', 'package.json field "repository.directory" is not "wasm/js"');
+});
+
+test('package.json "homepage" and "bugs.url" start with the Cargo.toml repository', () => {
+  assert.ok(typeof pack.homepage === 'string' && pack.homepage.startsWith(repository), 'package.json field "homepage" does not start with the Cargo.toml repository');
+  assert.ok(typeof pack.bugs?.url === 'string' && pack.bugs.url.startsWith(repository), 'package.json field "bugs.url" does not start with the Cargo.toml repository');
+});
+
+test('package.json "version" equals the Cargo.toml version', () => {
+  assert.equal(pack.version, cargoVersion, 'package.json field "version" differs from the Cargo.toml version');
+});
+
+test('package.json "keywords" is a non-empty list', () => {
+  assert.ok(Array.isArray(pack.keywords) && pack.keywords.length > 0, 'package.json field "keywords" is missing or empty');
+});
+
+test('no file of the packed tarball contains the text "ricemath-diamond-rust"', () => {
+  const extract = join(work, 'extract');
+  mkdirSync(extract);
+  run('tar', ['-xzf', tarball, '-C', extract], work);
+  const pkgDir = join(extract, 'package');
+  for (const file of packed.files.map((f) => f.path)) {
+    const text = readFileSync(join(pkgDir, file), 'latin1');
+    assert.ok(!text.includes('ricemath-diamond-rust'), `packed file ${file} contains "ricemath-diamond-rust"`);
+  }
+});
