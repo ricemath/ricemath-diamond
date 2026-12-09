@@ -1656,3 +1656,12 @@ All checks passed!
 20 files already formatted
 
 == Python bindings: pytest
+..........................ssss.......................................... [ 48%]
+........................................................................ [ 97%]
+...                                                                      [100%]
+143 passed, 4 skipped in 49.56s
+
+== Python pyo3 package: clippy
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+    Checking pyrmathdiamond-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117153-e4202714847c46f39343c61670ce2f3b/demand-35d7c6abb851476d81e75ff43aeb64d2-20261208-215805/work/python/pyo3)
