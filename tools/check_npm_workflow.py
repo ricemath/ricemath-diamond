@@ -1,9 +1,8 @@
-#!/usr/bin/env python3
 """Check .github/workflows/npm.yml: only a tag run publishes, and a manual run is a dry run.
 
 Rules: a `npm publish` without --dry-run must sit in a step or job that a tag run gates;
 the publish job needs `environment: npm`; the tag pattern is npm-v*; a tag run must check
-the tag against the package version; every action is pinned by a full 40-character commit sha.
+the tag against the package version; every action is pinned by a full 40-character sha.
 Standard library only.
 
 Usage: check_npm_workflow.py FILE
@@ -12,6 +11,7 @@ Usage: check_npm_workflow.py FILE
 
 import re
 import sys
+from pathlib import Path
 
 PUBLISH = re.compile(r"\bnpm\s+publish\b")
 JOB = re.compile(r"^  ([A-Za-z][\w-]*):\s*$")
@@ -20,74 +20,114 @@ USES = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+)")
 PINNED = re.compile(r"^[\w.-]+/[\w.-]+(/[\w./-]+)?@[0-9a-f]{40}$")
 TAG_GATE = ("github.ref_type == 'tag'", "github.event_name == 'push'", "github.event_name != 'workflow_dispatch'")
 VERSION_CHECK = re.compile(r'"\$\{GITHUB_REF_NAME\}"\s*!=\s*"npm-v\$\{v\}"')
+DISPATCH = re.compile(r"^  workflow_dispatch:\s*$")
+TAGS = re.compile(r"^\s*tags:")
+TAG_VALUE = re.compile(r"\"([^\"]*)\"|'([^']*)'")
+JOB_IF = re.compile(r"^    if:")
+STEP_IF = re.compile(r"^\s*(-\s+)?if:")
+ENVIRONMENT = re.compile(r"^    environment:\s*npm\s*$")
+VERSION_READ = re.compile(r'require\("\./wasm/js/package\.json"\)\.version')
+
+
+def check_triggers(lines):
+    """Check the workflow_dispatch trigger and that every tag pattern is npm-v*."""
+    errors = []
+    if not any(DISPATCH.match(line) for line in lines):
+        errors.append((1, "workflow_dispatch trigger is missing"))
+    found_tags = False
+    for number, line in enumerate(lines, 1):
+        if not TAGS.match(line):
+            continue
+        found_tags = True
+        values = [a or b for a, b in TAG_VALUE.findall(line.split("tags:", 1)[1])]
+        if not values:
+            errors.append((number, "tag pattern must be npm-v*, found none"))
+        for value in values:
+            if value != "npm-v*":
+                errors.append((number, f"tag pattern must be npm-v*, found {value}"))
+    if not found_tags:
+        errors.append((1, "no tag trigger: the tag pattern must be npm-v*"))
+    return errors
+
+
+def job_spans(lines):
+    """Return (start, end, name) for each job below the jobs: key."""
+    jobs_line = next((n for n, line in enumerate(lines) if line.startswith("jobs:")), None)
+    if jobs_line is None:
+        return []
+    starts = []
+    for number, line in enumerate(lines):
+        match = JOB.match(line)
+        if number > jobs_line and match:
+            starts.append((number, match.group(1)))
+    ends = [start for start, _ in starts[1:]] + [len(lines)]
+    return [(start, end, name) for (start, name), end in zip(starts, ends)]
+
+
+def step_bounds(lines, start, end, number):
+    """Return the first and last line index of the step that holds line number."""
+    step_start, step_indent = start, None
+    for back in range(number, start - 1, -1):
+        step = STEP.match(lines[back])
+        if step:
+            step_start, step_indent = back, len(step.group(1))
+            break
+    if step_indent is not None:
+        for forward in range(step_start + 1, end):
+            nxt = STEP.match(lines[forward])
+            if nxt and len(nxt.group(1)) <= step_indent:
+                return step_start, forward
+    return step_start, end
+
+
+def publish_errors(lines, start, end, name):
+    """Check each npm publish line of one job that is not a dry run."""
+    errors = []
+    job_if = " ".join(line for line in lines[start:end] if JOB_IF.match(line))
+    for number in range(start, end):
+        line = lines[number]
+        if line.lstrip().startswith("#") or not PUBLISH.search(line) or "--dry-run" in line:
+            continue
+        step_start, step_end = step_bounds(lines, start, end, number)
+        step_if = " ".join(row for row in lines[step_start:step_end] if STEP_IF.match(row))
+        condition = job_if + " " + step_if
+        if not any(gate in condition for gate in TAG_GATE):
+            errors.append(
+                (number + 1, f"npm publish without --dry-run can run on workflow_dispatch (job {name})")
+            )
+        if not any(ENVIRONMENT.match(row) for row in lines[start:end]):
+            errors.append((number + 1, f"publish has no environment: npm (job {name})"))
+    return errors
+
+
+def version_errors(text):
+    """Check that a tag run compares the tag with the package.json version."""
+    errors = []
+    if not VERSION_READ.search(text) or not VERSION_CHECK.search(text):
+        errors.append((1, "tag/version check is missing: the tag must equal npm-v plus the package.json version"))
+    if "npm publish --dry-run" not in text:
+        errors.append((1, "a manual run must run npm publish --dry-run"))
+    return errors
+
+
+def pin_errors(lines):
+    """Check that every uses: line names a 40-character commit sha."""
+    errors = []
+    for number, line in enumerate(lines, 1):
+        match = USES.match(line)
+        if match and not PINNED.match(match.group(1)):
+            errors.append((number, f"action is not pinned by a 40-character sha: {match.group(1)}"))
+    return errors
 
 
 def check(text):
     """Return a list of (line_number, message); empty when the workflow passes."""
     lines = text.splitlines()
-    errors = []
-    if not any(re.match(r"^  workflow_dispatch:\s*$", line) for line in lines):
-        errors.append((1, "workflow_dispatch trigger is missing"))
-    tag_values = []
-    for number, line in enumerate(lines, 1):
-        if re.match(r"^\s*tags:", line):
-            tag_values = re.findall(r'"([^"]*)"|\'([^\']*)\'', line.split("tags:", 1)[1])
-            tag_values = [a or b for a, b in tag_values]
-            for value in tag_values:
-                if value != "npm-v*":
-                    errors.append((number, f"tag pattern must be npm-v*, found {value}"))
-            if not tag_values:
-                errors.append((number, "tag pattern must be npm-v*, found none"))
-    if not tag_values:
-        errors.append((1, "no tag trigger: the tag pattern must be npm-v*"))
-    jobs = []
-    for number, line in enumerate(lines):
-        match = JOB.match(line)
-        if match and any(l.startswith("jobs:") for l in lines[:number]):
-            jobs.append((number, match.group(1)))
-    job_spans = []
-    for index, (start, name) in enumerate(jobs):
-        end = jobs[index + 1][0] if index + 1 < len(jobs) else len(lines)
-        job_spans.append((start, end, name))
-    for start, end, name in job_spans:
-        job_if = " ".join(l for l in lines[start:end] if re.match(r"^    if:", l))
-        for number in range(start, end):
-            line = lines[number]
-            if line.lstrip().startswith("#") or not PUBLISH.search(line) or "--dry-run" in line:
-                continue
-            step_start = start
-            step_indent = None
-            for back in range(number, start - 1, -1):
-                step = STEP.match(lines[back])
-                if step:
-                    step_start, step_indent = back, len(step.group(1))
-                    break
-            step_end = end
-            if step_indent is not None:
-                for forward in range(step_start + 1, end):
-                    nxt = STEP.match(lines[forward])
-                    if nxt and len(nxt.group(1)) <= step_indent:
-                        step_end = forward
-                        break
-            step_if = " ".join(
-                l for l in lines[step_start:step_end] if re.match(r"^\s*(-\s+)?if:", l)
-            )
-            condition = job_if + " " + step_if
-            if not any(gate in condition for gate in TAG_GATE):
-                errors.append((number + 1, f"npm publish without --dry-run can run on workflow_dispatch (job {name})"))
-            if not any(re.match(r"^    environment:\s*npm\s*$", l) for l in lines[start:end]):
-                errors.append((number + 1, f"publish has no environment: npm (job {name})"))
-    text_all = "\n".join(lines)
-    if not re.search(r'require\("\./wasm/js/package\.json"\)\.version', text_all) or not VERSION_CHECK.search(text_all):
-        errors.append((1, "tag/version check is missing: the tag must equal npm-v plus the package.json version"))
-    if "npm publish --dry-run" not in text_all:
-        errors.append((1, "a manual run must run npm publish --dry-run"))
-    for number, line in enumerate(lines, 1):
-        match = USES.match(line)
-        if match:
-            value = match.group(1)
-            if not PINNED.match(value):
-                errors.append((number, f"action is not pinned by a 40-character sha: {value}"))
+    errors = check_triggers(lines)
+    for start, end, name in job_spans(lines):
+        errors.extend(publish_errors(lines, start, end, name))
+    errors.extend(version_errors(text))
+    errors.extend(pin_errors(lines))
     return errors
 
 
@@ -134,10 +174,14 @@ jobs:
         working-directory: wasm/js
 """
 
+PUBLISH_GATE = "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n"
+CHECK_LINE = 'if [ "${GITHUB_REF_NAME}" != "npm-v${v}" ]; then'
+CHECKOUT = "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2"
+
 MUTANTS = [
     (
         "publish without a tag gate can run on workflow_dispatch",
-        GOOD.replace("    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", ""),
+        GOOD.replace(PUBLISH_GATE, ""),
         "can run on workflow_dispatch",
     ),
     (
@@ -152,18 +196,19 @@ MUTANTS = [
     ),
     (
         "tag/version check missing",
-        GOOD.replace('if [ "${GITHUB_REF_NAME}" != "npm-v${v}" ]; then', "if false; then"),
+        GOOD.replace(CHECK_LINE, "if false; then"),
         "tag/version check is missing",
     ),
     (
         "action not pinned by sha",
-        GOOD.replace("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2", "actions/checkout@v4"),
+        GOOD.replace(CHECKOUT, "actions/checkout@v4"),
         "not pinned by a 40-character sha",
     ),
 ]
 
 
 def self_test():
+    """Run the good file and each mutant; return 0 when all cases behave."""
     failures = []
     found = check(GOOD)
     if found:
@@ -184,14 +229,14 @@ def self_test():
 
 
 def main(argv):
+    """Run the self-test, or check the workflow file named on the command line."""
     if argv == ["--self-test"]:
         return self_test()
     if len(argv) != 1:
         print("usage: check_npm_workflow.py FILE | --self-test", file=sys.stderr)
         return 2
     path = argv[0]
-    with open(path, encoding="utf-8") as handle:
-        errors = check(handle.read())
+    errors = check(Path(path).read_text(encoding="utf-8"))
     for number, message in errors:
         print(f"{path}:{number}: npm workflow: {message}", file=sys.stderr)
     return 1 if errors else 0

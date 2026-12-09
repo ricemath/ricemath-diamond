@@ -43,7 +43,6 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         working-directory: wasm/js
         run: npm publish --dry-run --access public
-        working-directory: wasm/js
       - name: Keep the built package for the publish job (tag runs only)
         if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
