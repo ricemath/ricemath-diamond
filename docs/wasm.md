@@ -98,7 +98,7 @@ lines; numbers 23 to 36 are the other functions of the core that the chain names
 ## JavaScript wrapper
 
 `wasm/js/diamond.js` is an ES module for Node 22 and browsers (JSDoc types, no import, no network). The hand-written
-declarations are in `wasm/js/diamond.d.ts`; `wasm/js/package.json` names the package `@ricemath/diamond` (private).
+declarations are in `wasm/js/diamond.d.ts`; `wasm/js/package.json` names the package `@ricemath/diamond`.
 The wrapper computes nothing: every number comes from the module.
 
 Exports:
