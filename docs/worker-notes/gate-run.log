@@ -1764,3 +1764,32 @@ perl/t/02-part2.t source OK
 perl/t/03-part3.t source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.06s
+perl/t/00-dist.t ... ok
+perl/t/02-part2.t .. ok
+perl/t/03-part3.t .. ok
+All tests successful.
+Files=3, Tests=403,  1 wallclock secs ( 0.09 usr  0.01 sys +  0.69 cusr  0.09 csys =  0.88 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+tools/gate.sh: line 439: have: command not found
+tools/gate.sh: line 439: have: command not found
+tools/gate.sh: line 439: have: command not found
+
+== MATLAB: MEX gateway C lint
+tools/gate.sh: line 446: have: command not found
+
+== MATLAB: mkoctfile --mex build and Octave tests
+tools/gate.sh: line 455: have: command not found
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
