@@ -57,6 +57,10 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "workflow action pins: full sha, and the publish action names a real commit"
+python3 -I tools/check_action_pins.py
+python3 -I tools/check_action_pins.py --self-test
+
 step "wheels.yml: py-v trigger, publish job, id-token only in publish"
 python3 -I - <<'PY'
 import re
