@@ -1,6 +1,7 @@
 package diamond
 
 import (
+	"strings"
 	"testing"
 
 	"ricemath.com/diamond/internal/fixture"
@@ -29,7 +30,11 @@ func replayGroup[T Float](t *testing.T, file string, counts map[string]int, call
 	if is32[T]() {
 		file += "_f32"
 	}
-	table := must(fixture.Read("testdata/" + file + ".tsv"))
+	path := "testdata/" + file + ".tsv"
+	if !strings.HasPrefix(file, "fixtures/") {
+		path = repoPath(t, "tests/"+file+".tsv")
+	}
+	table := must(fixture.Read(path))
 	for name, count := range counts {
 		report, failures := replayRows(table, name, func(v string, i []int, a []T) ([]T, error) { return call(name, v, i, a) })
 		t.Logf("%s %T: %+v", name, T(0), report)
