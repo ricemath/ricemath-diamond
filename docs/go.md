@@ -19,16 +19,16 @@ solver. It is not published.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-diamond-rust/go`, and the package name is `diamond`. Until publication, use a
+Use Go 1.24 or newer. The module path is `ricemath.com/diamond`, and the package name is `diamond`. Until publication, use a
 clone with a local `replace` line in your application's `go.mod`; replace the path below with your clone's `go/` directory:
 
 ```go
-require github.com/ricemath/ricemath-diamond-rust/go v0.0.0
+require ricemath.com/diamond v0.0.0
 
-replace github.com/ricemath/ricemath-diamond-rust/go => ../ricemath-diamond-rust/go
+replace ricemath.com/diamond => ../ricemath-diamond-rust/go
 ```
 
-Import `"github.com/ricemath/ricemath-diamond-rust/go"`. The library's own module has no third-party requirements and no `go.sum`.
+Import `"ricemath.com/diamond"`. The library's own module has no third-party requirements and no `go.sum`.
 
 ## API
 
@@ -190,7 +190,7 @@ error: invalid input d: must be in 1 ..= MAX_DIM
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-diamond-rust/go/cgo` as `diamondcgo` to get
+Import `ricemath.com/diamond/cgo` as `diamondcgo` to get
 Rust results through the C library. Build the static library from the repository
 root before building a Go application that imports this package:
 

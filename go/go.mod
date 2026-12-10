@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-diamond-rust/go
+module ricemath.com/diamond
 
 go 1.24

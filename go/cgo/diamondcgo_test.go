@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package diamondcgo
 
@@ -9,7 +9,6 @@ import (
 	"go/parser"
 	"go/token"
 	"math"
-	"os"
 	"reflect"
 	"regexp"
 	"runtime"
@@ -18,8 +17,8 @@ import (
 	"sync"
 	"testing"
 
-	diamond "github.com/ricemath/ricemath-diamond-rust/go"
-	"github.com/ricemath/ricemath-diamond-rust/go/internal/fixture"
+	diamond "ricemath.com/diamond"
+	"ricemath.com/diamond/internal/fixture"
 )
 
 type functions struct{ go64, c64, go32, c32 any }
@@ -247,7 +246,7 @@ func TestAgreement(t *testing.T) {
 			if precision == 32 {
 				file, eps = "values_f32.tsv", 0x1p-23
 			}
-			table, err := fixture.Read("../../tests/fixtures/" + file)
+			table, err := fixture.Read("../testdata/fixtures/" + file)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -345,7 +344,7 @@ func TestConcurrentCalls(t *testing.T) {
 
 func firstGood(b *testing.B, name string) (values []float64, ints string) {
 	b.Helper()
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
+	table, err := fixture.Read("../testdata/fixtures/values.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -395,16 +394,10 @@ func BenchmarkChoiFromKrausCgo(b *testing.B) { benchChoi(b, ChoiFromKraus) }
 // Given every declared cgo function, when replaying native core rows in both
 // precisions, then every output bit (including eigenvectors) and error field agrees.
 func TestNativeReplay(t *testing.T) {
-	source, err := os.ReadFile("../../wasm/src/lib.rs")
-	if err != nil {
-		t.Fatal(err)
-	}
+	source := repoFile(t, "wasm/src/lib.rs")
 	names := regexp.MustCompile(`c"([a-z_]+)"`).FindAllStringSubmatch(strings.Split(string(source), "];\n")[0], -1)
 	// The gate generates this transcript before running the Go suite.
-	data, err := os.ReadFile("../../target/python/fixture_results.tsv")
-	if err != nil {
-		t.Fatal("native fixture_results transcript required:", err)
-	}
+	data := repoFile(t, "target/python/fixture_results.tsv")
 	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
 	if lines[len(lines)-1] != fmt.Sprintf("END %d", len(lines)-1) {
 		t.Fatal("missing or incorrect END count")

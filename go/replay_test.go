@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-diamond-rust/go/internal/fixture"
+	"ricemath.com/diamond/internal/fixture"
 )
 
 func must[T any](v T, err error) T {
@@ -96,7 +96,7 @@ func replayTable[T Float]() *fixture.Table {
 	if is32[T]() {
 		file = "values_f32.tsv"
 	}
-	return must(fixture.Read("../tests/fixtures/" + file))
+	return must(fixture.Read("testdata/fixtures/" + file))
 }
 
 func errorMatches(want string, err error) bool {

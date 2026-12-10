@@ -10,14 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-diamond-rust/go/internal/fixture"
+	"ricemath.com/diamond/internal/fixture"
 )
 
 func TestVersion(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "Cargo.toml")
 	if !strings.Contains(string(data), "\nversion = \""+Version+"\"\n") {
 		t.Fatalf("Version %q differs from Cargo.toml", Version)
 	}
@@ -51,7 +48,7 @@ func TestErrors(t *testing.T) {
 func TestFixtureTables(t *testing.T) {
 	want := strings.Split("function variant case ints args error o scale k x", " ")
 	for _, name := range []string{"values.tsv", "values_f32.tsv"} {
-		table, err := fixture.Read(filepath.Join("..", "tests", "fixtures", name))
+		table, err := fixture.Read(filepath.Join("testdata", "fixtures", name))
 		if err != nil {
 			t.Fatal(err)
 		}
