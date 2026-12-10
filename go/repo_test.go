@@ -51,3 +51,25 @@ func repoDir(t *testing.T, rel string) fs.FS {
 	t.Helper()
 	return os.DirFS(repoPath(t, rel))
 }
+
+// TestFixtureCopiesMatch checks that go/testdata/fixtures equals tests/fixtures of the repository.
+func TestFixtureCopiesMatch(t *testing.T) {
+	root := repoDir(t, "tests/fixtures")
+	entries, err := os.ReadDir("testdata/fixtures")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		want, err := fs.ReadFile(root, entry.Name())
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := os.ReadFile(filepath.Join("testdata", "fixtures", entry.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(want) != string(got) {
+			t.Errorf("%s differs from tests/fixtures/%s", entry.Name(), entry.Name())
+		}
+	}
+}
