@@ -74,6 +74,15 @@ func complexes(a []float64) []diamond.Complex[float64] {
 	return z
 }
 func cut(a []float64, n int) (head, tail []float64) { n = min(n, len(a)); return a[:n], a[n:] }
+
+// asError converts a non-nil reflected error result, with a checked assertion.
+func asError(v reflect.Value) error {
+	if err, ok := v.Interface().(error); ok {
+		return err
+	}
+	return fmt.Errorf("value of type %s is not an error", v.Type())
+}
+
 func flatten(v reflect.Value) []float64 {
 	switch {
 	case v.Kind() == reflect.Float32 || v.Kind() == reflect.Float64:
@@ -204,7 +213,7 @@ func call(name string, f any, ints string, a []float64) ([]float64, error) {
 	out := fn.Call(args)
 	last := out[len(out)-1]
 	if !last.IsNil() {
-		return nil, last.Interface().(error)
+		return nil, asError(last)
 	}
 	if output >= 0 {
 		return flatten(args[output].Slice(0, n)), nil
@@ -494,7 +503,7 @@ func nativeResult(name string, f any, d, e int, a []float64) ([]float64, error) 
 	}
 	out := fn.Call(args)
 	if last := out[len(out)-1]; !last.IsNil() {
-		return nil, last.Interface().(error)
+		return nil, asError(last)
 	}
 	if output < 0 {
 		return flatten(out[0]), nil
@@ -592,7 +601,7 @@ func TestStatusClasses(t *testing.T) {
 		})
 		var err error
 		if !out[0].IsNil() {
-			err = out[0].Interface().(error)
+			err = asError(out[0])
 		}
 		if tc.code&255 <= 2 {
 			if tc.code == 0 && err != nil {
