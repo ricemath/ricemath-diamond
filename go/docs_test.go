@@ -1,10 +1,10 @@
 package diamond
 
 import (
-	"io/fs"
-	"path/filepath"
 	"fmt"
+	"io/fs"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
