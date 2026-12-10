@@ -14,10 +14,7 @@ import (
 )
 
 func TestVersion(t *testing.T) {
-	data, err := func() ([]byte, error) { return repoFile(t, "Cargo.toml"), nil }()
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "Cargo.toml")
 	if !strings.Contains(string(data), "\nversion = \""+Version+"\"\n") {
 		t.Fatalf("Version %q differs from Cargo.toml", Version)
 	}

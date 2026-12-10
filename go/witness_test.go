@@ -1,8 +1,6 @@
 package diamond
 
 import (
-	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"

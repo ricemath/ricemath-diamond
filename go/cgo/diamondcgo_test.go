@@ -9,7 +9,6 @@ import (
 	"go/parser"
 	"go/token"
 	"math"
-	"os"
 	"reflect"
 	"regexp"
 	"runtime"
@@ -345,7 +344,7 @@ func TestConcurrentCalls(t *testing.T) {
 
 func firstGood(b *testing.B, name string) (values []float64, ints string) {
 	b.Helper()
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
+	table, err := fixture.Read("../testdata/fixtures/values.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}
