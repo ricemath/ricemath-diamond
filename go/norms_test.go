@@ -3,7 +3,7 @@ package diamond
 import (
 	"testing"
 
-	"github.com/ricemath/ricemath-diamond-rust/go/internal/fixture"
+	"ricemath.com/diamond/internal/fixture"
 )
 
 func scalarResult[T Float](v T, err error) ([]T, error) { return []T{v}, err }
@@ -29,7 +29,7 @@ func replayGroup[T Float](t *testing.T, file string, counts map[string]int, call
 	if is32[T]() {
 		file += "_f32"
 	}
-	table := must(fixture.Read("../tests/" + file + ".tsv"))
+	table := must(fixture.Read("testdata/" + file + ".tsv"))
 	for name, count := range counts {
 		report, failures := replayRows(table, name, func(v string, i []int, a []T) ([]T, error) { return call(name, v, i, a) })
 		t.Logf("%s %T: %+v", name, T(0), report)
