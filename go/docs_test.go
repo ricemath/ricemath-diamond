@@ -96,7 +96,7 @@ var readmeSections = []string{"# diamond", "## Install", "## Example", "## Funct
 
 func goFile(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(name)
+	data, err := fs.ReadFile(os.DirFS("."), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -198,7 +198,7 @@ func TestNoReplaceLine(t *testing.T) {
 		if err != nil || d.IsDir() || strings.HasSuffix(path, ".tsv") {
 			return err
 		}
-		text := string(must(os.ReadFile(path)))
+		text := string(must(fs.ReadFile(os.DirFS("."), path)))
 		for _, line := range strings.Split(text, "\n") {
 			if strings.Contains(line, "replace "+module) || strings.HasPrefix(strings.TrimSpace(line), "replace") && strings.Contains(line, module) {
 				t.Errorf("%s: replace line for the module: %q", path, line)
