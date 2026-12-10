@@ -166,6 +166,7 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a WebAssembly module with the C library ABI and an ES module wrapper for Node and browsers.
+Install it from npm with `npm install @ricemath/diamond` (npm page: https://www.npmjs.com/package/@ricemath/diamond).
 Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
@@ -182,6 +183,11 @@ Status: partial. It has no document yet. See [the perl folder](perl/).
 
 The repository of this crate also contains an Office.js add-in for Excel over the WebAssembly module. It exposes `f64` only.
 Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL)
+
+The repository of this crate also contains a native XLL add-in for 64-bit Excel for Windows over the C library.
+Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
 
 ### MATLAB and Octave
 

@@ -25,9 +25,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-diamond-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-diamond.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-diamond/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-diamond/issues"
+  },
+  "keywords": ["quantum", "diamond-norm", "channel", "choi", "no-std", "webassembly", "wasm"],
   "engines": {
     "node": ">=22"
   },
