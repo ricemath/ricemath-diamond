@@ -74,6 +74,7 @@ func complexes(a []float64) []diamond.Complex[float64] {
 	return z
 }
 func cut(a []float64, n int) (head, tail []float64) { n = min(n, len(a)); return a[:n], a[n:] }
+
 // asError converts a non-nil reflected error result, with a checked assertion.
 func asError(v reflect.Value) error {
 	if err, ok := v.Interface().(error); ok {
