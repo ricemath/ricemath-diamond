@@ -9,7 +9,7 @@ import (
 )
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := string(must(os.ReadFile("../docs/go.md")))
+	doc := string(repoFile(t, "docs/go.md"))
 	source := string(must(os.ReadFile("example_test.go")))
 	for _, failure := range docsExampleFailures(doc, source) {
 		t.Error(failure)
@@ -55,7 +55,7 @@ func docsExampleFailures(doc, source string) []string {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := string(must(os.ReadFile("../docs/go.md")))
+	doc := string(repoFile(t, "docs/go.md"))
 	mapping := string(must(os.ReadFile("witness_test.go")))
 	pattern := regexp.MustCompile(`"[a-z_]+": ([A-Z]\w+)\[float64\]`)
 	functions := pattern.FindAllStringSubmatch(mapping, -1)
@@ -70,7 +70,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 }
 
 func TestDocsGoDetectsOutputChanges(t *testing.T) {
-	doc := string(must(os.ReadFile("../docs/go.md")))
+	doc := string(repoFile(t, "docs/go.md"))
 	source := string(must(os.ReadFile("example_test.go")))
 	marker := "<!-- expected output of go/example_test.go -->\n```text\n"
 	prefix, output, found := strings.Cut(doc, marker)
