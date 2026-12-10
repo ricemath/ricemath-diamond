@@ -1,7 +1,7 @@
 # Go library
 
 `go/` is a pure Go port of every public function of the Rust crate. The package is `diamond`; it uses the standard library only, without an SDP
-solver. It is not published.
+solver. Each release is the git tag `go/vX.Y.Z`.
 
 ## Status
 
@@ -19,14 +19,13 @@ solver. It is not published.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `ricemath.com/diamond`, and the package name is `diamond`. Until publication, use a
-clone with a local `replace` line in your application's `go.mod`; replace the path below with your clone's `go/` directory:
+Use Go 1.24 or newer. The module path is `ricemath.com/diamond`, and the package name is `diamond`. Install it from the module proxy:
 
-```go
-require ricemath.com/diamond v0.0.0
-
-replace ricemath.com/diamond => ../ricemath-diamond-rust/go
+```sh
+go get ricemath.com/diamond@latest
 ```
+
+See [go/README.md](../go/README.md) for the install steps, an example and the versions.
 
 Import `"ricemath.com/diamond"`. The library's own module has no third-party requirements and no `go.sum`.
 

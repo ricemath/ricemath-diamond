@@ -172,7 +172,7 @@ Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 ### Go
 
 The repository of this crate also contains a complete port for Go (package `diamond`, standard library only, `float32` and `float64`).
-Status: complete, not yet published. See [docs/go.md](docs/go.md).
+Install: `go get ricemath.com/diamond@latest`. Documentation: https://pkg.go.dev/ricemath.com/diamond. See also [docs/go.md](docs/go.md).
 
 ### Perl
 
