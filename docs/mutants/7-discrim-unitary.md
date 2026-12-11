@@ -8,7 +8,7 @@ Each mutant below gives the same observable result as the real code. Lines are f
 | src/complex.rs `Complex::zero` | body to `Default::default()` | `Complex` derives `Default` and `T::default()` is positive zero, the same bits as `Self::real(T::ZERO)`. |
 | src/discrim.rs `copies_arc` (`r < T::ZERO`) | `<` to `<=` | The branch sets `r` to zero, and `r == 0` already is zero; `r` cannot be negative zero, because `x - x` is positive zero. |
 | src/discrim.rs `copies_arc` (insertion sort test) | `>` to `>=` | It only moves equal values past each other; the sorted array holds the same bits. |
-| src/discrim.rs `copies_arc` (`best` start) | `-` to `+`; `-` to `/` | NOT equal: tests `arc_of_phases_with_a_gap_inside_uses_that_gap` and `arc_of_two_phases_uses_the_wrap_gap_when_it_is_the_largest` in `tests/mutants_3_discrim_norms.rs` kill them. They stay in the count because the old run listed them; the current run lists them as caught. |
+| src/discrim.rs `copies_arc` (`for k in 0..n - 1`) | `-` to `+`; `-` to `/` | The extra steps read index `n-1` and `n`: index `n` holds zero (or is past the array and reads zero), so the gap is `-last` or 0, which is never above `best` (`best` is above 0 because `last < tau`); the result is the same. |
 | src/discrim.rs `copies_arc` (`gap > best`) | `>` to `>=` | A tie of an inner gap with the wrap gap means that gap is at least half of `tau`, so the arc is at least pi and the caller clamps to 1 in both branches (`tied_largest_gaps_give_the_clamped_distance`). |
 | src/norms.rs `state_fidelity` (build of `S`) | `+` to `-` | `S` becomes `-S`; the result uses `S sigma S`, in which the two signs cancel exactly (a negation is exact in floats). |
 | src/norms.rs `state_fidelity` (`sum`) | `+` to `-` | `sum` becomes `-sum` and the code returns `sum * sum`; a negation is exact, so the square is the same. |
@@ -17,10 +17,9 @@ Each mutant below gives the same observable result as the real code. Lines are f
 | src/pauli.rs `weyl_channel_choi` (`z == 0 \|\| i == j`) | `\|\|` to `&&` | When exactly one of the two is true, the angle is a signed zero, so `cos` is 1 and `sin` is a zero that the sum with the positive-zero start turns into positive zero: the phase is `1 + 0i` as before. |
 | src/unitary.rs `half_arc_sine` (`r < T::ZERO`) | `<` to `<=` | Same as `copies_arc`. |
 | src/unitary.rs `half_arc_sine` (sort test) | `>` to `>=` | Same as `copies_arc`. |
-| src/unitary.rs `half_arc_sine` (`best` start) | `-` to `+`; `-` to `/` | Killed by the same two tests as `copies_arc`. |
+| src/unitary.rs `half_arc_sine` (`for k in 0..n - 1`) | `-` to `+`; `-` to `/` | The extra steps read index `n-1` and `n`: index `n` holds zero (or is past the array and reads zero), so the gap is `-last` or 0, which is never above `best` (`best` is above 0 because `last < tau`); the result is the same. |
 | src/unitary.rs `half_arc_sine` (`g > best`) | `>` to `>=` | Same as `copies_arc`. |
 
-Rows with "NOT equal" are counted in the 17 only because the listing at the head of the row had them. If the current run reports one as MISSED, this file is wrong for that line.
 
 ## Mutants with a test run over 120 seconds
 
