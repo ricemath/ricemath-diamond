@@ -12,7 +12,9 @@ fn equal_phases_give_zero_distance() {
     for phases in [[0.5_f64, 0.5], [-1.0, -1.0]] {
         assert_eq!(unitary_diamond_from_phases(&phases).unwrap().to_bits(), 0);
         assert_eq!(
-            unitary_diamond_copies_from_phases(&phases, 1).unwrap().to_bits(),
+            unitary_diamond_copies_from_phases(&phases, 1)
+                .unwrap()
+                .to_bits(),
             0
         );
     }
@@ -39,7 +41,7 @@ fn weyl_choi_d3_shift_pattern() {
             let (i, a) = (row / d, row % d);
             let (j, b) = (col / d, col % d);
             let hit = (a + d - i) % d == 1 && (b + d - j) % d == 1;
-            let want = if hit { 1.0 } else { 0.0 };
+            let want: f64 = if hit { 1.0 } else { 0.0 };
             let e = out[row * 9 + col];
             assert_eq!(e.re.to_bits(), want.to_bits(), "re {row},{col}");
             assert_eq!(e.im.to_bits(), 0.0_f64.to_bits(), "im {row},{col}");
