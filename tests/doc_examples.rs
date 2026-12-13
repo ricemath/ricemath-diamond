@@ -663,7 +663,7 @@ fn readme_example_outputs_match_the_printed_results() {
     for ((code, shown), (name, printed)) in readme.iter().zip(outputs) {
         let printed = printed.unwrap_or_else(|error| panic!("{name} gave {error}"));
         assert_eq!(shown, &printed, "printed result of {name}");
-        assert!(!code.is_empty());
+        assert_ne!(code, "");
     }
 }
 
