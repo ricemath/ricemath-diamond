@@ -84,12 +84,6 @@ def check_functions_md(root: Path, funcs: list[str], errs: list[str]) -> dict[st
     return {k: v for k, v in paras.items() if v}
 
 
-def split_technical(text: str) -> str:
-    """Drop the last section Technical notes."""
-    idx = text.find("\n## Technical notes")
-    return text if idx < 0 else text[:idx]
-
-
 def check_text(rel: str, text: str, errs: list[str]) -> None:
     """Check the Languages line, footer, release notes and banned text of one page."""
     if LANGUAGES not in text:
@@ -98,7 +92,7 @@ def check_text(rel: str, text: str, errs: list[str]) -> None:
         errs.append(f"{rel}: the footer text is missing or changed")
     if rel not in NO_RELEASE_NOTES and "\n## Release notes" not in "\n" + text:
         errs.append(f"{rel}: '## Release notes' is missing")
-    low = split_technical(text).replace(LANGUAGES, "").lower()
+    low = text.split("\n## Technical notes", 1)[0].replace(LANGUAGES, "").lower()
     errs.extend(f"{rel}: banned text '{b}'" for b in BANNED if b.lower() in low)
 
 
@@ -109,7 +103,7 @@ def check_page(
     if MARKER not in text:
         return False
     check_text(rel, text, errs)
-    body = split_technical(text).replace(LANGUAGES, "")
+    body = text.split("\n## Technical notes", 1)[0].replace(LANGUAGES, "")
     scan = re.sub(r"^Not in this language:.*$", "", body, flags=re.MULTILINE)
     words = {norm(w) for w in re.findall(r"[A-Za-z0-9_]+", scan)}
     words |= {norm(w)[3:] for w in re.findall(r"New[A-Za-z0-9_]+", scan)}
@@ -145,13 +139,6 @@ def check(root: Path | str) -> list[str]:
     return errs
 
 
-def write(root: Path | str, rel: str, text: str) -> None:
-    """Write a test file."""
-    path = Path(root) / rel
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text)
-
-
 def self_test() -> int:
     """Run each fault case on a small tree."""
     one, two = PLAIN + " Tells a thing.", PLAIN + " Tells more."
@@ -177,9 +164,11 @@ def self_test() -> int:
     bad = 0
     for name, functions_md, pg, want in cases:
         with tempfile.TemporaryDirectory() as d:
-            write(d, "src/lib.rs", "pub use a::{alpha_fn, beta_fn};\npub use a::Thing;\n")
-            write(d, "docs/pages/functions.md", functions_md)
-            write(d, "go/README.md", pg)
+            files = {"src/lib.rs": "pub use a::{alpha_fn, beta_fn};\npub use a::Thing;\n",
+                     "docs/pages/functions.md": functions_md, "go/README.md": pg}
+            for rel, text in files.items():
+                (Path(d) / rel).parent.mkdir(parents=True, exist_ok=True)
+                (Path(d) / rel).write_text(text)
             errs = check(d)
             ok = not errs if want is None else any(want in e for e in errs)
             print(("ok   " if ok else "FAIL ") + name + ("" if ok else f": {errs}"))
