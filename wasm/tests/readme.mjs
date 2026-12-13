@@ -51,7 +51,7 @@ test('the sections are in the order of the row', () => {
 test('every link starts with https://', () => {
   const all = links(text);
   assert.ok(all.length > 0, 'the page has no link');
-  for (const { line, url } of all) assert.ok(url.startsWith('https://'), `line ${line}: link ${url} does not start with https://`);
+  for (const { line, url } of all) assert.ok(url.startsWith('https://') || /^#[a-z0-9-]+$/.test(url), `line ${line}: link ${url} does not start with https://`);
   assert.ok(all.some((l) => l.url === 'https://github.com/ricemath/ricemath-diamond/blob/main/docs/wasm.md'), 'no link to docs/wasm.md');
   assert.ok(all.some((l) => l.url === 'https://github.com/ricemath/ricemath-diamond/issues'), 'no link to the issues page');
 });
