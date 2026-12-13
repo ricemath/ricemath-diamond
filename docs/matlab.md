@@ -50,11 +50,11 @@ A call with one output raises an error. A call with two outputs returns the erro
 
 ```octave
 [~, err] = ricemath.diamond.trace_norm(0, [1 0]);
-disp(err.identifier)
+disp(err.kind_name)
 ```
 
 ```text
-ricemath:diamond:invalid_input
+invalid_input
 ```
 
 ## Functions
@@ -1082,12 +1082,12 @@ disp(mat2str(out, 12))
 - **Example:**
 
 ```octave
-out = ricemath.diamond.weyl_channel_choi(2, [0.7 0.1 0.1 0.1]);
+out = ricemath.diamond.weyl_channel_choi(1, [1]);
 disp(mat2str(out, 12))
 ```
 
 ```text
-[0.8;0;0;0;0;0;0.6;-1.22464679915e-17;0;0;0.2;0;0;-1.22464679915e-17;0;0;0;0;0;1.22464679915e-17;0.2;0;0;0;0.6;1.22464679915e-17;0;0;0;0;0.8;0]
+[1;0]
 ```
 
 - **Method:** the quantity of the Result line, computed by the Rust function of the same name.
