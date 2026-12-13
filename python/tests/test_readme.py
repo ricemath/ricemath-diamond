@@ -82,14 +82,15 @@ def test_every_example_prints_its_output_block() -> None:
 
 
 def test_pyproject_names_the_readme_and_urls() -> None:
-    """Given pyproject.toml, when it is read, then it names the README, the URLs and the keywords."""
+    """Given pyproject.toml, when it is read, then it names the README, URLs, keywords."""
     text = (PACKAGE / "pyproject.toml").read_text(encoding="utf-8")
     assert '\nreadme = "README.md"\n' in text
     project = tomllib.loads(text)["project"]
     assert len(project["description"]) <= 120
     assert project["keywords"]
     assert not [c for c in project["classifiers"] if c.startswith("License ::")]
-    assert {"Homepage", "Documentation", "Repository", "Issues", "Changelog"} <= set(project["urls"])
+    wanted = {"Homepage", "Documentation", "Repository", "Issues", "Changelog"}
+    assert wanted <= set(project["urls"])
 
 
 def test_readme_text_is_fit_for_pypi() -> None:
