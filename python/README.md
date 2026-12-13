@@ -23,7 +23,7 @@ A wheel (a ready-made install file) has no other package to install. Use this im
 import pyrmathdiamond as diamond
 ```
 
-The [install guide](https://github.com/ricemath/ricemath-diamond/blob/main/docs/python-install.md) gives more help. The [Python guide](https://github.com/ricemath/ricemath-diamond/blob/main/docs/python.md) holds the technical notes of the package.
+The [install guide](https://github.com/ricemath/ricemath-diamond/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-diamond/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-diamond/blob/main/docs/python-notes.md) give more help. The [Python guide](https://github.com/ricemath/ricemath-diamond/blob/main/docs/python.md) holds the technical notes of the package.
 
 ## Quick start
 
