@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the user pages: docs/pages/functions.md and every page with the user-page line.
 
 Usage: tools/check_pages.py [--self-test]
@@ -38,22 +37,22 @@ NO_RELEASE_NOTES = {"docs/pages/functions.md", "docs/pages/under-construction.md
 PLAIN = "**In plain words:**"
 
 
-def norm(name):
+def norm(name: str) -> str:
+    """Return the name in lower case without underscores."""
     return name.replace("_", "").lower()
 
 
-def root_functions(root):
-    """Function names that src/lib.rs re-exports at the crate root."""
+def root_functions(root: Path) -> list[str]:
+    """Return the function names that src/lib.rs re-exports at the crate root."""
     text = (root / "src/lib.rs").read_text()
     names = []
     for m in re.finditer(r"pub use \w+::(\{[^}]*\}|\w+);", text):
-        for n in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", m.group(1)):
-            if re.fullmatch(r"[a-z][a-z0-9_]*", n):
-                names.append(n)
+        found = re.findall(r"[A-Za-z_][A-Za-z0-9_]*", m.group(1))
+        names.extend(n for n in found if re.fullmatch(r"[a-z][a-z0-9_]*", n))
     return names
 
 
-def plain_paragraphs(text):
+def plain_paragraphs(text: str) -> dict[str, str | None]:
     """Map normalized function name to the exact 'In plain words' paragraph."""
     out, current = {}, None
     lines = text.split("\n")
@@ -72,7 +71,8 @@ def plain_paragraphs(text):
     return out
 
 
-def check_functions_md(root, funcs, errs):
+def check_functions_md(root: Path, funcs: list[str], errs: list[str]) -> dict[str, str]:
+    """Check the function sections of functions.md and return the paragraphs."""
     path = root / "docs/pages/functions.md"
     if not path.exists():
         errs.append("docs/pages/functions.md: missing")
@@ -86,33 +86,40 @@ def check_functions_md(root, funcs, errs):
     return {k: v for k, v in paras.items() if v}
 
 
-def split_technical(text):
+def split_technical(text: str) -> str:
+    """Drop the last section Technical notes."""
     idx = text.find("\n## Technical notes")
     return text if idx < 0 else text[:idx]
 
 
-def check_page(rel, text, funcs, paras, errs):
-    if MARKER not in text:
-        return False
+def check_text(rel: str, text: str, errs: list[str]) -> None:
+    """Check the Languages line, footer, release notes and banned text of one page."""
     if LANGUAGES not in text:
         errs.append(f"{rel}: the Languages line is missing or changed")
     if FOOTER not in text:
         errs.append(f"{rel}: the footer text is missing or changed")
     if rel not in NO_RELEASE_NOTES and "\n## Release notes" not in "\n" + text:
         errs.append(f"{rel}: '## Release notes' is missing")
+    low = split_technical(text).replace(LANGUAGES, "").lower()
+    errs.extend(f"{rel}: banned text '{b}'" for b in BANNED if b.lower() in low)
+
+
+def check_page(
+    rel: str, text: str, funcs: list[str], paras: dict[str, str], errs: list[str]
+) -> bool:
+    """Check one page. Return False when it has no user-page line."""
+    if MARKER not in text:
+        return False
+    check_text(rel, text, errs)
     body = split_technical(text).replace(LANGUAGES, "")
-    low = body.lower()
-    for b in BANNED:
-        if b.lower() in low:
-            errs.append(f"{rel}: banned text '{b}'")
-    scan = re.sub(r"^Not in this language:.*$", "", body, flags=re.M)
+    scan = re.sub(r"^Not in this language:.*$", "", body, flags=re.MULTILINE)
     words = {norm(w) for w in re.findall(r"[A-Za-z0-9_]+", scan)}
     words |= {norm(w)[3:] for w in re.findall(r"New[A-Za-z0-9_]+", scan)}
     documented = [f for f in funcs if norm(f) in words]
     if not documented:
         return True
     left_out = set()
-    for m in re.finditer(r"^Not in this language:\s*(.+)$", text, re.M):
+    for m in re.finditer(r"^Not in this language:\s*(.+)$", text, re.MULTILINE):
         left_out |= {norm(w) for w in re.findall(r"[A-Za-z0-9_]+", m.group(1))}
     for f in funcs:
         if norm(f) not in words and norm(f) not in left_out:
@@ -124,7 +131,8 @@ def check_page(rel, text, funcs, paras, errs):
     return True
 
 
-def check(root):
+def check(root: Path | str) -> list[str]:
+    """Run all checks under root and return the faults."""
     root = Path(root)
     errs = []
     funcs = root_functions(root)
@@ -137,13 +145,15 @@ def check(root):
     return errs
 
 
-def write(root, rel, text):
+def write(root: Path | str, rel: str, text: str) -> None:
+    """Write a test file."""
     p = Path(root) / rel
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(text)
 
 
-def self_test():
+def self_test() -> int:
+    """Run each fault case on a small tree."""
     fx = "### alpha_fn\n\n" + PLAIN + " Tells a thing.\n\n### beta_fn\n\n" + PLAIN + " Tells more.\n\n"
     good_fm = "# t\n\n## Group\n\n" + fx + LANGUAGES + "\n\n" + FOOTER + "\n\n" + MARKER + "\n"
     page = ("# P\n\n" + LANGUAGES + "\n\n### AlphaFn\n\n" + PLAIN + " Tells a thing.\n\n"
@@ -177,7 +187,8 @@ def self_test():
     return 1 if bad else 0
 
 
-def main():
+def main() -> int:
+    """Run the self test or the check."""
     if "--self-test" in sys.argv:
         return self_test()
     errs = check(Path(__file__).resolve().parent.parent)
