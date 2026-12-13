@@ -33,30 +33,82 @@ fn readme_starts_with_crate_name_and_description() {
 
 #[test]
 fn readme_sections_are_in_user_order() {
-    // Given the README, when headings are found, then Install, Example and Citations come in this order.
-    let install = heading_at(README, "## Install");
-    let example = heading_at(README, "## Example");
-    let citations = heading_at(README, "## Citations and licence");
-    assert!(install.is_some() && example.is_some() && citations.is_some());
-    assert!(install < example, "Install comes before Example");
-    assert!(
-        example < citations,
-        "Example comes before Citations and licence"
-    );
-    assert!(README.contains("cargo add ricemath-diamond"));
-    let install_text = README
-        .get(install.unwrap_or_default()..example.unwrap_or_default())
+    // Given the README, when headings are found, then the sections come in the page order.
+    let order = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut last = 0;
+    for heading in order {
+        let at = heading_at(README, heading);
+        assert!(at.is_some(), "missing {heading}");
+        let at = at.unwrap_or_default();
+        assert!(at >= last, "{heading} is out of order");
+        last = at;
+    }
+    assert!(heading_at(README, "## Other languages").is_none());
+    let install = heading_at(README, "## Install").unwrap_or_default();
+    let quick = heading_at(README, "## Quick start").unwrap_or_default();
+    let install_text = README.get(install..quick).unwrap_or_default();
+    assert!(install_text.contains("cargo add ricemath-diamond"));
+    let languages = README.find("**Languages:**").unwrap_or(usize::MAX);
+    assert!(languages < install, "the Languages line comes before Install");
+    let footer = README.find("<!-- user-page -->").unwrap_or_default();
+    assert!(footer > last, "the footer is the end of the page");
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+}
+
+#[test]
+fn readme_has_a_section_with_all_parts_for_each_root_function() {
+    // Given the root functions, when the sections are read, then each has all parts in order.
+    let functions = README
+        .split("\n## Errors")
+        .next()
+        .and_then(|text| text.split("\n## Functions").nth(1))
         .unwrap_or_default();
-    assert!(
-        install_text.contains("cargo add ricemath-diamond"),
-        "install command is under Install"
-    );
-    if let Some(other) = heading_at(README, "## Other languages") {
-        assert!(example < Some(other), "Other languages comes after Example");
-        assert!(
-            Some(other) < citations,
-            "Other languages comes before Citations and licence"
-        );
+    let mut names = Vec::new();
+    for export in include_str!("../src/lib.rs").split("pub use ").skip(1) {
+        let statement = export.split(';').next().unwrap_or_default();
+        if let Some((_, list)) = statement.split_once("::{") {
+            names.extend(list.trim_end_matches('}').split(',').map(str::trim));
+        }
+    }
+    names.retain(|name| name.starts_with(char::is_lowercase));
+    assert_eq!(names.len(), 23);
+    for name in names {
+        let heading = format!("\n### `{name}`\n");
+        let section = functions
+            .split(&heading)
+            .nth(1)
+            .unwrap_or_else(|| panic!("no section for {name}"))
+            .split("\n### ")
+            .next()
+            .unwrap_or_default();
+        let mut last = 0;
+        for part in [
+            "- **In plain words:** ",
+            "- **Call:**",
+            "- **Inputs:**",
+            "| Name | Type | Unit | Meaning | Limits |",
+            "- **Result:**",
+            "- **Errors:**",
+            "- **Example:**",
+            "- **Method:**",
+        ] {
+            let at = section.find(part);
+            assert!(at.is_some(), "{name} has no {part}");
+            let at = at.unwrap_or_default();
+            assert!(at >= last, "{name}: {part} is out of order");
+            last = at;
+        }
+        assert!(section.contains(&format!("pub fn {name}<T: Float>")), "{name} call");
     }
 }
 
@@ -79,44 +131,27 @@ fn readme_has_no_repository_work_text() {
 }
 
 #[test]
-fn readme_other_languages_have_status_and_link() {
-    // Given the README, when Other languages is read, then each language header has a status and a link.
-    let Some(start) = heading_at(README, "## Other languages") else {
-        return;
-    };
-    let section = README
-        .get(start..)
-        .unwrap_or_default()
-        .split("\n## ")
-        .next()
-        .unwrap_or_default();
-    let headers = [
-        "### Python",
-        "### C",
-        "### WebAssembly and JavaScript",
-        "### Go",
-        "### Perl",
-        "### Excel (Office add-in)",
-        "### MATLAB and Octave",
-    ];
-    let mut last = 0;
-    for header in headers {
-        let at = heading_at(section, header);
-        assert!(at.is_some(), "missing {header}");
-        let at = at.unwrap_or_default();
-        assert!(at >= last, "{header} is out of order");
-        last = at;
-        let body = section
-            .get(at + header.len()..)
-            .unwrap_or_default()
-            .split("\n### ")
-            .next()
-            .unwrap_or_default();
+fn readme_has_release_notes_with_dates_and_no_progress_table() {
+    // Given the README, when it is searched, then it has dated release notes, the footer and no progress text.
+    assert!(README.contains("### ricemath-diamond 0.1.1 (2026-12-08)"));
+    assert!(README.contains("### ricemath-diamond 0.1.0 (2026-12-07)"));
+    assert!(README.contains("**[justanyone.com](https://justanyone.com)**"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
+    assert!(README.contains("[MIT licence]"));
+    assert!(!README.contains("not yet published"));
+    assert!(!README.contains("Status:"));
+}
+
+#[test]
+fn readme_links_are_absolute_or_inside_the_page() {
+    // Given the README, when links are read, then each is an absolute github link or a # link.
+    for link in README.split("](").skip(1) {
+        let target = link.split(')').next().unwrap_or_default();
         assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{header} needs a status"
+            target.starts_with('#')
+                || target.starts_with("https://github.com/ricemath/ricemath-diamond/")
+                || target.starts_with("https://justanyone.com"),
+            "link {target}"
         );
-        assert!(body.contains("]("), "{header} needs a link");
     }
 }
