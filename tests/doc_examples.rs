@@ -63,7 +63,8 @@ fn ex_hermitian_eigenvalues() -> Result<String, ricemath_diamond::Error> {
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, hermitian_eigenvalues};
         // The Pauli X matrix has the eigenvalues -1 and 1.
-        let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+        let zero = Complex::<f64>::zero();
+        let one = Complex::<f64>::one();
         let a = [zero, one, one, zero];
         let mut values = [0.0_f64; 2];
         hermitian_eigenvalues(2, &a, &mut values)?;
@@ -84,7 +85,8 @@ fn ex_hermitian_eigen() -> Result<String, ricemath_diamond::Error> {
     }
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, hermitian_eigen};
-        let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+        let zero = Complex::<f64>::zero();
+        let one = Complex::<f64>::one();
         let a = [zero, one, one, zero];
         let mut values = [0.0_f64; 2];
         let mut vectors = [Complex::zero(); 4];
@@ -108,7 +110,7 @@ fn ex_psd_sqrt() -> Result<String, ricemath_diamond::Error> {
     }
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, psd_sqrt};
-        let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+        let zero = Complex::<f64>::zero();
         let a = [Complex::new(4.0, 0.0), zero, zero, Complex::new(9.0, 0.0)];
         let mut root = [Complex::zero(); 4];
         psd_sqrt(2, &a, &mut root)?;
@@ -151,7 +153,8 @@ fn ex_unitary_diamond_qubit() -> Result<String, ricemath_diamond::Error> {
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, unitary_diamond_qubit};
         // The identity gate against the Pauli Z gate.
-        let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+        let zero = Complex::<f64>::zero();
+        let one = Complex::<f64>::one();
         let identity = [one, zero, zero, one];
         let z = [one, zero, zero, -one];
         let distance = unitary_diamond_qubit(&identity, &z)?;
@@ -250,7 +253,7 @@ fn ex_trace_norm() -> Result<String, ricemath_diamond::Error> {
     }
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, trace_norm};
-        let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+        let zero = Complex::<f64>::zero();
         let a = [Complex::new(1.0, 0.0), zero, zero, Complex::new(-3.0, 0.0)];
         let norm = trace_norm(2, &a)?;
         println!("{norm}");
@@ -270,7 +273,7 @@ fn ex_operator_norm() -> Result<String, ricemath_diamond::Error> {
     }
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, operator_norm};
-        let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+        let zero = Complex::<f64>::zero();
         let a = [Complex::new(1.0, 0.0), zero, zero, Complex::new(-3.0, 0.0)];
         let norm = operator_norm(2, &a)?;
         println!("{norm}");
@@ -290,7 +293,8 @@ fn ex_helstrom_success() -> Result<String, ricemath_diamond::Error> {
     }
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, helstrom_success};
-        let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+        let zero = Complex::<f64>::zero();
+        let one = Complex::<f64>::one();
         // A state that is surely 0, against a fully mixed state.
         let rho = [one, zero, zero, zero];
         let half = Complex::new(0.5, 0.0);
@@ -314,7 +318,8 @@ fn ex_choi_from_kraus() -> Result<String, ricemath_diamond::Error> {
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, choi_from_kraus};
         // A bit-flip channel: keep the qubit with weight 0.9, flip it with weight 0.1.
-        let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+        let zero = Complex::<f64>::zero();
+        let one = Complex::<f64>::one();
         let keep = one.scale(0.9_f64.sqrt());
         let flip = one.scale(0.1_f64.sqrt());
         let kraus = [keep, zero, zero, keep, zero, flip, flip, zero];
@@ -338,7 +343,8 @@ fn ex_choi_of_unitary() -> Result<String, ricemath_diamond::Error> {
     }
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, choi_of_unitary};
-        let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+        let zero = Complex::<f64>::zero();
+        let one = Complex::<f64>::one();
         let z = [one, zero, zero, -one];
         let mut j = [Complex::zero(); 16];
         choi_of_unitary(2, &z, &mut j)?;
@@ -361,7 +367,8 @@ fn ex_choi_output_trace() -> Result<String, ricemath_diamond::Error> {
     }
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, choi_of_unitary, choi_output_trace};
-        let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+        let zero = Complex::<f64>::zero();
+        let one = Complex::<f64>::one();
         let z = [one, zero, zero, -one];
         let mut j = [Complex::zero(); 16];
         choi_of_unitary(2, &z, &mut j)?;
@@ -386,7 +393,8 @@ fn ex_diamond_bounds() -> Result<String, ricemath_diamond::Error> {
     }
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, choi_of_unitary, diamond_bounds};
-        let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+        let zero = Complex::<f64>::zero();
+        let one = Complex::<f64>::one();
         let z = [one, zero, zero, -one];
         let mut j = [Complex::zero(); 16];
         choi_of_unitary(2, &z, &mut j)?;
@@ -408,7 +416,8 @@ fn ex_diamond_distance_bounds() -> Result<String, ricemath_diamond::Error> {
     }
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, choi_of_unitary, diamond_distance_bounds};
-        let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+        let zero = Complex::<f64>::zero();
+        let one = Complex::<f64>::one();
         let identity = [one, zero, zero, one];
         let z = [one, zero, zero, -one];
         let mut j_identity = [Complex::zero(); 16];
@@ -433,7 +442,8 @@ fn ex_diamond_lower_at() -> Result<String, ricemath_diamond::Error> {
     }
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, choi_of_unitary, diamond_lower_at};
-        let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+        let zero = Complex::<f64>::zero();
+        let one = Complex::<f64>::one();
         let identity = [one, zero, zero, one];
         let z = [one, zero, zero, -one];
         let mut j_identity = [Complex::zero(); 16];
@@ -462,7 +472,8 @@ fn ex_diamond_lower_product() -> Result<String, ricemath_diamond::Error> {
     }
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, choi_of_unitary, diamond_lower_product};
-        let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+        let zero = Complex::<f64>::zero();
+        let one = Complex::<f64>::one();
         let identity = [one, zero, zero, one];
         let z = [one, zero, zero, -one];
         let mut j_identity = [Complex::zero(); 16];
@@ -470,8 +481,9 @@ fn ex_diamond_lower_product() -> Result<String, ricemath_diamond::Error> {
         choi_of_unitary(2, &identity, &mut j_identity)?;
         choi_of_unitary(2, &z, &mut j_z)?;
         let diff: Vec<Complex<f64>> = j_z.iter().zip(&j_identity).map(|(a, b)| *a - *b).collect();
-        // The input state is the ket 0.
-        let ket = [one, zero];
+        // The input state is the ket (|0> + |1>) / sqrt(2).
+        let amplitude = Complex::new(0.5_f64.sqrt(), 0.0);
+        let ket = [amplitude, amplitude];
         let lower = diamond_lower_product(2, 2, &diff, &ket)?;
         println!("{lower}");
         Ok::<(), ricemath_diamond::Error>(())
@@ -510,7 +522,8 @@ fn ex_unitary_discrimination_qubit() -> Result<String, ricemath_diamond::Error> 
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, unitary_discrimination_qubit};
         // The identity gate against the S gate.
-        let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+        let zero = Complex::<f64>::zero();
+        let one = Complex::<f64>::one();
         let identity = [one, zero, zero, one];
         let s_gate = [one, zero, zero, Complex::new(0.0, 1.0)];
         let success = unitary_discrimination_qubit(0.5, &identity, &s_gate)?;
@@ -532,7 +545,8 @@ fn ex_pauli_twirl() -> Result<String, ricemath_diamond::Error> {
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, choi_from_kraus, pauli_twirl};
         // The bit-flip channel of the example of choi_from_kraus.
-        let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+        let zero = Complex::<f64>::zero();
+        let one = Complex::<f64>::one();
         let keep = one.scale(0.9_f64.sqrt());
         let flip = one.scale(0.1_f64.sqrt());
         let kraus = [keep, zero, zero, keep, zero, flip, flip, zero];
@@ -558,7 +572,8 @@ fn ex_average_gate_fidelity() -> Result<String, ricemath_diamond::Error> {
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, average_gate_fidelity, choi_of_unitary};
         // The Pauli Z gate against the identity.
-        let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+        let zero = Complex::<f64>::zero();
+        let one = Complex::<f64>::one();
         let z = [one, zero, zero, -one];
         let mut j = [Complex::zero(); 16];
         choi_of_unitary(2, &z, &mut j)?;

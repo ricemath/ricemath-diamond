@@ -59,7 +59,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+distance 0.765367, success 0.691342
 ```
 
 The distance is `||Phi - Psi||_diamond`. It has no factor of one half.
@@ -81,7 +81,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+error: invalid input p: has the wrong length
 ```
 
 ## Functions
@@ -170,7 +170,8 @@ pub fn hermitian_eigenvalues<T: Float>(
 ```rust
 use ricemath_diamond::{Complex, hermitian_eigenvalues};
 // The Pauli X matrix has the eigenvalues -1 and 1.
-let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+let zero = Complex::<f64>::zero();
+let one = Complex::<f64>::one();
 let a = [zero, one, one, zero];
 let mut values = [0.0_f64; 2];
 hermitian_eigenvalues(2, &a, &mut values)?;
@@ -179,7 +180,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+[-1.0, 1.0]
 ```
 
 - **Method:** Jacobi rotations on the lower triangle of the matrix.
@@ -219,7 +220,8 @@ pub fn hermitian_eigen<T: Float>(
 
 ```rust
 use ricemath_diamond::{Complex, hermitian_eigen};
-let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+let zero = Complex::<f64>::zero();
+let one = Complex::<f64>::one();
 let a = [zero, one, one, zero];
 let mut values = [0.0_f64; 2];
 let mut vectors = [Complex::zero(); 4];
@@ -231,7 +233,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+[-1.0, 1.0] [0.7071067811865475, 0.7071067811865475, -0.7071067811865475, 0.7071067811865475]
 ```
 
 - **Method:** Jacobi rotations on the lower triangle of the matrix, with the rotations collected for the vectors.
@@ -265,7 +267,7 @@ pub fn psd_sqrt<T: Float>(d: usize, a: &[Complex<T>], out: &mut [Complex<T>]) ->
 
 ```rust
 use ricemath_diamond::{Complex, psd_sqrt};
-let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+let zero = Complex::<f64>::zero();
 let a = [Complex::new(4.0, 0.0), zero, zero, Complex::new(9.0, 0.0)];
 let mut root = [Complex::zero(); 4];
 psd_sqrt(2, &a, &mut root)?;
@@ -275,7 +277,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+[2.0, 0.0, 0.0, 3.0]
 ```
 
 - **Method:** takes the eigenvalues and directions, then roots each eigenvalue and rebuilds the matrix.
@@ -314,7 +316,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+1.414214
 ```
 
 - **Method:** finds the shortest arc that holds all phases, `a`, and gives 2 times the sine of `a / 2`, or 2 when `a` is at least a half turn.
@@ -347,7 +349,8 @@ pub fn unitary_diamond_qubit<T: Float>(u: &[Complex<T>], v: &[Complex<T>]) -> Re
 ```rust
 use ricemath_diamond::{Complex, unitary_diamond_qubit};
 // The identity gate against the Pauli Z gate.
-let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+let zero = Complex::<f64>::zero();
+let one = Complex::<f64>::one();
 let identity = [one, zero, zero, one];
 let z = [one, zero, zero, -one];
 let distance = unitary_diamond_qubit(&identity, &z)?;
@@ -356,7 +359,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+2.000000
 ```
 
 - **Method:** forms `W`, the conjugate transpose of `u` times `v`, and uses the gap of its two eigenvalues, with a stable formula.
@@ -396,7 +399,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+1.200000
 ```
 
 - **Method:** sums the absolute values of the weights.
@@ -437,7 +440,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+0.200000
 ```
 
 - **Method:** sums the absolute differences of the probabilities.
@@ -477,7 +480,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+0.200000
 ```
 
 - **Method:** turns each channel into four Pauli probabilities and sums their absolute differences.
@@ -516,7 +519,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+0.300000
 ```
 
 - **Method:** the formula 2 times `|p - q|` times `(d^2 - 1)` over `d^2`.
@@ -549,7 +552,7 @@ pub fn trace_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error>
 
 ```rust
 use ricemath_diamond::{Complex, trace_norm};
-let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+let zero = Complex::<f64>::zero();
 let a = [Complex::new(1.0, 0.0), zero, zero, Complex::new(-3.0, 0.0)];
 let norm = trace_norm(2, &a)?;
 println!("{norm}");
@@ -557,7 +560,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+4
 ```
 
 - **Method:** sums the absolute values of the eigenvalues.
@@ -590,7 +593,7 @@ pub fn operator_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error>
 
 ```rust
 use ricemath_diamond::{Complex, operator_norm};
-let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+let zero = Complex::<f64>::zero();
 let a = [Complex::new(1.0, 0.0), zero, zero, Complex::new(-3.0, 0.0)];
 let norm = operator_norm(2, &a)?;
 println!("{norm}");
@@ -598,7 +601,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+3
 ```
 
 - **Method:** takes the largest absolute value of the eigenvalues.
@@ -638,7 +641,8 @@ pub fn helstrom_success<T: Float>(
 
 ```rust
 use ricemath_diamond::{Complex, helstrom_success};
-let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+let zero = Complex::<f64>::zero();
+let one = Complex::<f64>::one();
 // A state that is surely 0, against a fully mixed state.
 let rho = [one, zero, zero, zero];
 let half = Complex::new(0.5, 0.0);
@@ -649,7 +653,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+0.75
 ```
 
 - **Method:** the Helstrom formula, one half of 1 plus the trace norm of the weighted difference of the states, with a limit of 1.
@@ -689,7 +693,8 @@ pub fn choi_from_kraus<T: Float>(
 ```rust
 use ricemath_diamond::{Complex, choi_from_kraus};
 // A bit-flip channel: keep the qubit with weight 0.9, flip it with weight 0.1.
-let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+let zero = Complex::<f64>::zero();
+let one = Complex::<f64>::one();
 let keep = one.scale(0.9_f64.sqrt());
 let flip = one.scale(0.1_f64.sqrt());
 let kraus = [keep, zero, zero, keep, zero, flip, flip, zero];
@@ -701,7 +706,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+[0.8999999999999999, 0.1, 0.1, 0.8999999999999999]
 ```
 
 - **Method:** adds, for each Kraus block, the product of the block entries with the conjugate entries.
@@ -738,7 +743,8 @@ pub fn choi_of_unitary<T: Float>(
 
 ```rust
 use ricemath_diamond::{Complex, choi_of_unitary};
-let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+let zero = Complex::<f64>::zero();
+let one = Complex::<f64>::one();
 let z = [one, zero, zero, -one];
 let mut j = [Complex::zero(); 16];
 choi_of_unitary(2, &z, &mut j)?;
@@ -749,7 +755,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+2
 ```
 
 - **Method:** the Kraus form with one block, `u`.
@@ -788,7 +794,8 @@ pub fn choi_output_trace<T: Float>(
 
 ```rust
 use ricemath_diamond::{Complex, choi_of_unitary, choi_output_trace};
-let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+let zero = Complex::<f64>::zero();
+let one = Complex::<f64>::one();
 let z = [one, zero, zero, -one];
 let mut j = [Complex::zero(); 16];
 choi_of_unitary(2, &z, &mut j)?;
@@ -801,7 +808,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+[1.0, 0.0, 0.0, 1.0]
 ```
 
 - **Method:** adds the entries of `j` that have the same output index.
@@ -839,7 +846,8 @@ pub fn diamond_bounds<T: Float>(
 
 ```rust
 use ricemath_diamond::{Complex, choi_of_unitary, diamond_bounds};
-let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+let zero = Complex::<f64>::zero();
+let one = Complex::<f64>::one();
 let z = [one, zero, zero, -one];
 let mut j = [Complex::zero(); 16];
 choi_of_unitary(2, &z, &mut j)?;
@@ -849,7 +857,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+DiamondBounds { lower: 1.0, upper: 1.0 }
 ```
 
 - **Method:** the lower limit is the trace norm of `j` over `d_in`; the upper limit is the largest eigenvalue of the output trace of the absolute value of `j`, and never below the lower limit.
@@ -889,7 +897,8 @@ pub fn diamond_distance_bounds<T: Float>(
 
 ```rust
 use ricemath_diamond::{Complex, choi_of_unitary, diamond_distance_bounds};
-let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+let zero = Complex::<f64>::zero();
+let one = Complex::<f64>::one();
 let identity = [one, zero, zero, one];
 let z = [one, zero, zero, -one];
 let mut j_identity = [Complex::zero(); 16];
@@ -902,7 +911,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+DiamondBounds { lower: 2.0, upper: 2.0 }
 ```
 
 - **Method:** the bounds of `diamond_bounds` for the difference `j1 - j2`.
@@ -942,7 +951,8 @@ pub fn diamond_lower_at<T: Float>(
 
 ```rust
 use ricemath_diamond::{Complex, choi_of_unitary, diamond_lower_at};
-let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+let zero = Complex::<f64>::zero();
+let one = Complex::<f64>::one();
 let identity = [one, zero, zero, one];
 let z = [one, zero, zero, -one];
 let mut j_identity = [Complex::zero(); 16];
@@ -959,7 +969,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+2.0000000000000004
 ```
 
 - **Method:** takes the trace norm of the output of `j` with the square root of `sigma` on both sides of the input part.
@@ -999,7 +1009,8 @@ pub fn diamond_lower_product<T: Float>(
 
 ```rust
 use ricemath_diamond::{Complex, choi_of_unitary, diamond_lower_product};
-let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+let zero = Complex::<f64>::zero();
+let one = Complex::<f64>::one();
 let identity = [one, zero, zero, one];
 let z = [one, zero, zero, -one];
 let mut j_identity = [Complex::zero(); 16];
@@ -1007,15 +1018,16 @@ let mut j_z = [Complex::zero(); 16];
 choi_of_unitary(2, &identity, &mut j_identity)?;
 choi_of_unitary(2, &z, &mut j_z)?;
 let diff: Vec<Complex<f64>> = j_z.iter().zip(&j_identity).map(|(a, b)| *a - *b).collect();
-// The input state is the ket 0.
-let ket = [one, zero];
+// The input state is the ket (|0> + |1>) / sqrt(2).
+let amplitude = Complex::new(0.5_f64.sqrt(), 0.0);
+let ket = [amplitude, amplitude];
 let lower = diamond_lower_product(2, 2, &diff, &ket)?;
 println!("{lower}");
 Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+2.0000000000000004
 ```
 
 - **Method:** forms the output matrix for the input `ket` and takes its trace norm.
@@ -1054,7 +1066,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+0.853553
 ```
 
 - **Method:** a formula from the prior and the sine of half of the shortest arc that holds the phases.
@@ -1092,7 +1104,8 @@ pub fn unitary_discrimination_qubit<T: Float>(
 ```rust
 use ricemath_diamond::{Complex, unitary_discrimination_qubit};
 // The identity gate against the S gate.
-let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+let zero = Complex::<f64>::zero();
+let one = Complex::<f64>::one();
 let identity = [one, zero, zero, one];
 let s_gate = [one, zero, zero, Complex::new(0.0, 1.0)];
 let success = unitary_discrimination_qubit(0.5, &identity, &s_gate)?;
@@ -1101,7 +1114,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+0.853553
 ```
 
 - **Method:** the same formula as for phases, with the half gap of the two eigenvalues of the conjugate of `u` times `v`.
@@ -1135,7 +1148,8 @@ pub fn pauli_twirl<T: Float>(n: usize, j: &[Complex<T>], out: &mut [T]) -> Resul
 ```rust
 use ricemath_diamond::{Complex, choi_from_kraus, pauli_twirl};
 // The bit-flip channel of the example of choi_from_kraus.
-let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+let zero = Complex::<f64>::zero();
+let one = Complex::<f64>::one();
 let keep = one.scale(0.9_f64.sqrt());
 let flip = one.scale(0.1_f64.sqrt());
 let kraus = [keep, zero, zero, keep, zero, flip, flip, zero];
@@ -1148,7 +1162,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+[0.900000, 0.100000, 0.000000, 0.000000]
 ```
 
 - **Method:** projects the Choi matrix on each Pauli operation.
@@ -1181,7 +1195,8 @@ pub fn average_gate_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, 
 ```rust
 use ricemath_diamond::{Complex, average_gate_fidelity, choi_of_unitary};
 // The Pauli Z gate against the identity.
-let (zero, one) = (Complex::<f64>::zero(), Complex::one());
+let zero = Complex::<f64>::zero();
+let one = Complex::<f64>::one();
 let z = [one, zero, zero, -one];
 let mut j = [Complex::zero(); 16];
 choi_of_unitary(2, &z, &mut j)?;
@@ -1191,7 +1206,7 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 ```text
-PENDING
+0.333333
 ```
 
 - **Method:** finds the process fidelity from the diagonal terms of `j`, then uses `(d * F + 1) / (d + 1)`.
