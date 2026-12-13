@@ -20,13 +20,20 @@ fn readme_starts_with_crate_name_and_description() {
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-diamond"));
     assert_eq!(lines.next(), Some(""));
+    assert!(
+        lines
+            .next()
+            .unwrap_or_default()
+            .starts_with("**Languages:**")
+    );
+    assert_eq!(lines.next(), Some(""));
     let description = lines.next().unwrap_or_default();
     assert!(
         !description.starts_with('#'),
         "description must follow the title"
     );
     assert!(
-        description.contains("diamond-norm"),
+        description.contains("quantum"),
         "description must say what the crate calculates"
     );
 }

@@ -1248,7 +1248,7 @@ You are responsible for the other physical conditions:
 - The crate does not check Kraus inputs for trace preservation.
 - Choi bounds, twirl and fidelity do not prove that a channel is physical.
 
-[The specifications](spec/) give the checks of each function.
+The specification files in the `spec/` folder give the checks of each function.
 
 The sealed `Float` trait supports `f32` and `f64`.
 Select one with an input suffix, for example `0.0_f32` or `0.0_f64`.
