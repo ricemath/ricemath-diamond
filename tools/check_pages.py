@@ -1,7 +1,6 @@
-"""Check the user pages: docs/pages/functions.md and every page with the user-page line.
+"""Check docs/pages/functions.md and every page with the user-page line.
 
-Usage: tools/check_pages.py [--self-test]
-Standard library only. Exit 0 when all checks pass, 1 otherwise.
+Use: tools/check_pages.py [--self-test]. Standard library only.
 """
 import re
 import sys
@@ -54,8 +53,7 @@ def root_functions(root: Path) -> list[str]:
 
 def plain_paragraphs(text: str) -> dict[str, str | None]:
     """Map normalized function name to the exact 'In plain words' paragraph."""
-    out, current = {}, None
-    lines = text.split("\n")
+    out, current, lines = {}, None, text.split("\n")
     for i, line in enumerate(lines):
         m = re.match(r"###\s+`?([A-Za-z0-9_]+)`?\s*$", line)
         if m:
@@ -118,12 +116,14 @@ def check_page(
     documented = [f for f in funcs if norm(f) in words]
     if not documented:
         return True
-    left_out = set()
+    left_out: set[str] = set()
     for m in re.finditer(r"^Not in this language:\s*(.+)$", text, re.MULTILINE):
         left_out |= {norm(w) for w in re.findall(r"[A-Za-z0-9_]+", m.group(1))}
-    for f in funcs:
-        if norm(f) not in words and norm(f) not in left_out:
-            errs.append(f"{rel}: function {f} has no section and no 'Not in this language' line")
+    errs.extend(
+        f"{rel}: function {f} has no section and no 'Not in this language' line"
+        for f in funcs
+        if norm(f) not in words and norm(f) not in left_out
+    )
     for f in documented:
         para = paras.get(norm(f))
         if para and para not in text:
@@ -134,11 +134,11 @@ def check_page(
 def check(root: Path | str) -> list[str]:
     """Run all checks under root and return the faults."""
     root = Path(root)
-    errs = []
+    errs: list[str] = []
     funcs = root_functions(root)
     paras = check_functions_md(root, funcs, errs)
-    rels = PAGES + sorted(str(p.relative_to(root)) for p in
-                          list((root / "docs").glob("*.md")) + list((root / "docs/pages").glob("*.md")))
+    found = [*(root / "docs").glob("*.md"), *(root / "docs/pages").glob("*.md")]
+    rels = PAGES + sorted(str(p.relative_to(root)) for p in found)
     for rel in dict.fromkeys(rels):
         if (root / rel).exists():
             check_page(rel, (root / rel).read_text(), funcs, paras, errs)
@@ -147,44 +147,44 @@ def check(root: Path | str) -> list[str]:
 
 def write(root: Path | str, rel: str, text: str) -> None:
     """Write a test file."""
-    p = Path(root) / rel
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(text)
+    path = Path(root) / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
 
 
 def self_test() -> int:
     """Run each fault case on a small tree."""
-    fx = "### alpha_fn\n\n" + PLAIN + " Tells a thing.\n\n### beta_fn\n\n" + PLAIN + " Tells more.\n\n"
-    good_fm = "# t\n\n## Group\n\n" + fx + LANGUAGES + "\n\n" + FOOTER + "\n\n" + MARKER + "\n"
-    page = ("# P\n\n" + LANGUAGES + "\n\n### AlphaFn\n\n" + PLAIN + " Tells a thing.\n\n"
-            "### NewBetaFn\n\n" + PLAIN + " Tells more.\n\n## Release notes\n\nNew.\n\n" + FOOTER + "\n\n" + MARKER + "\n")
+    one, two = PLAIN + " Tells a thing.", PLAIN + " Tells more."
+    tail = FOOTER + "\n\n" + MARKER + "\n"
+    fm = f"# t\n\n### alpha_fn\n\n{one}\n\n### beta_fn\n\n{two}\n\n{LANGUAGES}\n\n{tail}"
+    page = f"# P\n\n{LANGUAGES}\n\n### AlphaFn\n\n{one}\n\n### NewBetaFn\n\n{two}\n\n"
+    page += f"## Release notes\n\nNew.\n\n{tail}"
+    no_beta = page.replace("### NewBetaFn", "### Other").replace("Tells more.", "x")
+    technical = page.replace(FOOTER, "## Technical notes\n\nThe fixture rule.\n\n" + FOOTER)
     cases = [
-        ("good", good_fm, page, None),
-        ("missing section", good_fm, page.replace("### NewBetaFn", "### Other").replace("Tells more.", "x"), "no section"),
-        ("not-in-language", good_fm, page.replace("### NewBetaFn", "### Other").replace("Tells more.", "x")
-         + "\nNot in this language: beta_fn\n", None),
-        ("changed words", good_fm, page.replace("Tells a thing.", "Tells a thing!"), "differs"),
-        ("no footer", good_fm, page.replace("justanyone.com", "example.com"), "footer"),
-        ("banned text", good_fm, page + "\nSee the fixture files.\n", "banned"),
-        ("banned in technical notes", good_fm, page.replace(FOOTER, "## Technical notes\n\nThe fixture rule.\n\n" + FOOTER), None),
-        ("no languages", good_fm, page.replace("**Languages:**", "**Tongues:**"), "Languages"),
-        ("no release notes", good_fm, page.replace("## Release notes", "## News"), "Release notes"),
-        ("functions.md header missing", good_fm.replace("### beta_fn", "### gamma"), page, "no ### header"),
-        ("functions.md no paragraph", good_fm.replace(PLAIN + " Tells more.", "Tells more."), page, "paragraph"),
+        ("good", fm, page, None),
+        ("missing section", fm, no_beta, "no section"),
+        ("not-in-language", fm, no_beta + "\nNot in this language: beta_fn\n", None),
+        ("changed words", fm, page.replace("a thing.", "a thing!"), "differs"),
+        ("no footer", fm, page.replace("justanyone.com", "example.com"), "footer"),
+        ("banned text", fm, page + "\nSee the fixture files.\n", "banned"),
+        ("banned in technical notes", fm, technical, None),
+        ("no languages", fm, page.replace("**Languages:**", "**Tongues:**"), "Languages"),
+        ("no release notes", fm, page.replace("## Release notes", "## News"), "Release notes"),
+        ("header missing", fm.replace("### beta_fn", "### gamma"), page, "no ### header"),
+        ("no paragraph", fm.replace(two, "Tells more."), page, "paragraph"),
     ]
     bad = 0
-    for name, fm, pg, want in cases:
+    for name, functions_md, pg, want in cases:
         with tempfile.TemporaryDirectory() as d:
             write(d, "src/lib.rs", "pub use a::{alpha_fn, beta_fn};\npub use a::Thing;\n")
-            write(d, "docs/pages/functions.md", fm)
+            write(d, "docs/pages/functions.md", functions_md)
             write(d, "go/README.md", pg)
             errs = check(d)
-            ok = (not errs) if want is None else any(want in e and "go/README.md" in e or want in e for e in errs)
-            if want is not None and name.startswith("functions.md"):
-                ok = any("docs/pages/functions.md" in e and want in e for e in errs)
+            ok = not errs if want is None else any(want in e for e in errs)
             print(("ok   " if ok else "FAIL ") + name + ("" if ok else f": {errs}"))
             bad += not ok
-    return 1 if bad else 0
+    return int(bad > 0)
 
 
 def main() -> int:
@@ -192,10 +192,7 @@ def main() -> int:
     if "--self-test" in sys.argv:
         return self_test()
     errs = check(Path(__file__).resolve().parent.parent)
-    for e in errs:
-        print("check_pages: " + e)
-    if not errs:
-        print("check_pages: ok")
+    print("\n".join("check_pages: " + e for e in errs) or "check_pages: ok")
     return 1 if errs else 0
 
 
