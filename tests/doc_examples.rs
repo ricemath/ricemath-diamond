@@ -325,7 +325,9 @@ fn ex_choi_from_kraus() -> Result<String, ricemath_diamond::Error> {
         let kraus = [keep, zero, zero, keep, zero, flip, flip, zero];
         let mut j = [Complex::zero(); 16];
         choi_from_kraus(2, 2, &kraus, &mut j)?;
-        let diagonal: Vec<f64> = (0..4).map(|i| j.get(i * 4 + i).map_or(0.0, |z| z.re)).collect();
+        let diagonal: Vec<f64> = (0..4)
+            .map(|i| j.get(i * 4 + i).map_or(0.0, |z| z.re))
+            .collect();
         println!("{diagonal:?}");
         Ok::<(), ricemath_diamond::Error>(())
     };
@@ -593,7 +595,10 @@ fn example_outputs() -> Vec<(&'static str, Result<String, ricemath_diamond::Erro
         ("hermitian_eigenvalues", ex_hermitian_eigenvalues()),
         ("hermitian_eigen", ex_hermitian_eigen()),
         ("psd_sqrt", ex_psd_sqrt()),
-        ("unitary_diamond_from_phases", ex_unitary_diamond_from_phases()),
+        (
+            "unitary_diamond_from_phases",
+            ex_unitary_diamond_from_phases(),
+        ),
         ("unitary_diamond_qubit", ex_unitary_diamond_qubit()),
         ("pauli_diagonal_diamond", ex_pauli_diagonal_diamond()),
         ("pauli_channel_diamond", ex_pauli_channel_diamond()),
@@ -609,8 +614,14 @@ fn example_outputs() -> Vec<(&'static str, Result<String, ricemath_diamond::Erro
         ("diamond_distance_bounds", ex_diamond_distance_bounds()),
         ("diamond_lower_at", ex_diamond_lower_at()),
         ("diamond_lower_product", ex_diamond_lower_product()),
-        ("unitary_discrimination_from_phases", ex_unitary_discrimination_from_phases()),
-        ("unitary_discrimination_qubit", ex_unitary_discrimination_qubit()),
+        (
+            "unitary_discrimination_from_phases",
+            ex_unitary_discrimination_from_phases(),
+        ),
+        (
+            "unitary_discrimination_qubit",
+            ex_unitary_discrimination_qubit(),
+        ),
         ("pauli_twirl", ex_pauli_twirl()),
         ("average_gate_fidelity", ex_average_gate_fidelity()),
     ]
@@ -644,7 +655,11 @@ fn readme_example_outputs_match_the_printed_results() {
     // Given each README example, when it runs, then it gives the result that the README shows.
     let readme = readme_examples();
     let outputs = example_outputs();
-    assert_eq!(readme.len(), outputs.len(), "one runnable copy for each example");
+    assert_eq!(
+        readme.len(),
+        outputs.len(),
+        "one runnable copy for each example"
+    );
     for ((code, shown), (name, printed)) in readme.iter().zip(outputs) {
         let printed = printed.unwrap_or_else(|error| panic!("{name} gave {error}"));
         assert_eq!(shown, &printed, "printed result of {name}");
@@ -660,10 +675,16 @@ fn readme_rust_blocks_match_runnable_tests() {
         .filter(|c| !c.is_whitespace())
         .collect();
     let examples = readme_examples();
-    assert!(examples.len() >= 24, "quick start and one example for each function");
+    assert!(
+        examples.len() >= 24,
+        "quick start and one example for each function"
+    );
     for (code, _) in examples {
         let body: String = code.chars().filter(|c| !c.is_whitespace()).collect();
-        assert!(tests.contains(&body), "README example differs from its test");
+        assert!(
+            tests.contains(&body),
+            "README example differs from its test"
+        );
     }
 }
 
@@ -835,12 +856,18 @@ fn readme_and_guide_links_resolve_inside_repository() -> Result<(), Box<dyn core
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().ok_or("unclosed link")?;
             let base = "https://github.com/ricemath/ricemath-diamond/blob/main/";
-            if target.starts_with('#') || (target.starts_with("https://") && !target.starts_with(base)) {
+            if target.starts_with('#')
+                || (target.starts_with("https://") && !target.starts_with(base))
+            {
                 continue;
             }
             let target = target.strip_prefix(base).unwrap_or(target);
             let path = target.split('#').next().ok_or("missing link path")?;
-            let parent = if page == root.join("README.md") { root.as_path() } else { parent };
+            let parent = if page == root.join("README.md") {
+                root.as_path()
+            } else {
+                parent
+            };
             let resolved = parent.join(path).canonicalize()?;
             assert!(resolved.starts_with(&root), "outside repository: {target}");
         }
@@ -860,7 +887,10 @@ fn guide_index_covers_readme_tasks_and_questions() -> Result<(), Box<dyn core::e
         .and_then(|text| text.split("## Errors").next())
         .ok_or("missing task groups")?;
     let guide_base = "](https://github.com/ricemath/ricemath-diamond/blob/main/docs/guide/";
-    assert!(tasks.contains(guide_base), "the guide links are in the README");
+    assert!(
+        tasks.contains(guide_base),
+        "the guide links are in the README"
+    );
     for link in tasks.split(guide_base).skip(1) {
         let target = link.split(')').next().ok_or("unclosed task link")?;
         if target != "index.md" {

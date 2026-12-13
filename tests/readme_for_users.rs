@@ -59,7 +59,10 @@ fn readme_sections_are_in_user_order() {
     let install_text = README.get(install..quick).unwrap_or_default();
     assert!(install_text.contains("cargo add ricemath-diamond"));
     let languages = README.find("**Languages:**").unwrap_or(usize::MAX);
-    assert!(languages < install, "the Languages line comes before Install");
+    assert!(
+        languages < install,
+        "the Languages line comes before Install"
+    );
     let footer = README.find("<!-- user-page -->").unwrap_or_default();
     assert!(footer > last, "the footer is the end of the page");
     assert!(README.trim_end().ends_with("<!-- user-page -->"));
@@ -108,7 +111,10 @@ fn readme_has_a_section_with_all_parts_for_each_root_function() {
             assert!(at >= last, "{name}: {part} is out of order");
             last = at;
         }
-        assert!(section.contains(&format!("pub fn {name}<T: Float>")), "{name} call");
+        assert!(
+            section.contains(&format!("pub fn {name}<T: Float>")),
+            "{name} call"
+        );
     }
 }
 
