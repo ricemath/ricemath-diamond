@@ -4,3 +4,4 @@ Preserve the page content and acceptance criteria; run focused tests and the dec
 Reproduced Ruff PIE810 in the README link check; replaced the two prefix calls with one tuple call, preserving accepted links. Focused lint and format checks pass; page tests and the full gate are running.
 Page checker and focused formatting pass. The first focused runtime attempt failed because the native library was not built; the gate builds it before Python tests. Gate prerequisite tests, specs, user pages, Rust formatting, Clippy and lint-standard checks have passed so far.
 After the gate built the native library, all five focused README tests passed in 5.09 seconds, including every page example and output comparison. The gate has passed Python lint and is running Rust tests.
+The gate remains in the Rust test build with no new failure output. The retained lint issue and all focused page tests are resolved; waiting for the required complete gate result.
