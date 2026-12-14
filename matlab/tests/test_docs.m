@@ -26,6 +26,7 @@ function test_docs(document)
         assert(~isempty(strfind(document, ['ricemath.diamond.' names{k} '('])), ...
                ['undocumented function: ' names{k}]);
     end
+    test_examples(document);
 end
 
 function test_examples(document)
@@ -55,21 +56,17 @@ function compare_lines(expected, actual, label)
 end
 
 %!test
-%! % Given the guide, running the example proves its code, output and API coverage.
+%! % Given the guide, running its examples proves the code, output and API coverage.
 %! test_docs();
-%!test
-%! % Given each function section, running its example prints the result shown on the page.
-%! test_examples();
 %!test
 %! % Given one changed example result, the check must name the example.
 %! root = fileparts(fileparts(fileparts(which('test_docs'))));
 %! document = fileread(fullfile(root, 'docs', 'matlab.md'));
-%! document = strrep(document, 'Printed result:', 'Printed result:', 'once');
 %! start = strfind(document, 'Printed result:');
 %! tail = regexprep(document(start(1):end), '(```text\n)[^\n]*', '$1changed', 'once');
 %! caught = false;
 %! try
-%!   test_examples([document(1:start(1) - 1) tail]);
+%!   test_docs([document(1:start(1) - 1) tail]);
 %! catch err
 %!   caught = true;
 %!   assert(err.identifier, 'ricemath:docs:mismatch');
