@@ -21,7 +21,7 @@ static double element(const mxArray *arg, size_t index)
 
 static int check_error(int32_t code, const rm_diamond_error_detail *det, mxArray **err)
 {
-    if (code == 0) return 0;
+    if (code == 0) { return 0; }
     if (err == NULL) {
         char id[96];
         (void)snprintf(id, sizeof id, RM_MEX_ID "%s", rm_diamond_error_kind_name(code));
@@ -168,8 +168,8 @@ static mxArray *run(const rm_mex_entry *entry, const mxArray *const *args, mxArr
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     mxArray *err = NULL;
-    if (nlhs > 2) fail_invalid("at most two outputs are supported");
-    if (nlhs == 2) plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    if (nlhs > 2) { fail_invalid("at most two outputs are supported"); }
+    if (nlhs == 2) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
     const char *name = (nrhs >= 1 && mxIsChar(prhs[0]) != 0) ? mxArrayToString(prhs[0]) : NULL;
     if (name == NULL) {
         fail_invalid("the first argument must be a command or function name");
