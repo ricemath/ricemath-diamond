@@ -19,3 +19,4 @@ The rerun passed Go lint, race tests and cross builds. The standalone Go check t
 Read-only checks confirmed that the launcher Git wrapper corrupts the tar checksum; /usr/bin/git produces a valid archive with 57 members. I will rerun with the system Git for reads and the writable cache. No Git writes are used.
 The gate is running with system Git reads and a writable cache. No repository check was skipped or changed.
 The gate is running with system Git reads and a writable cache. No repository check was skipped or changed.
+The gate is running with system Git reads and a writable cache. No repository check was skipped or changed.
