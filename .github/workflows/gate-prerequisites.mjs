@@ -414,7 +414,7 @@ function assertSetupCoverage(calls) {
   ]) need(new RegExp(`<${name}@${version.replaceAll('.', '\\.')}>`), name);
   for (const name of ['binutils', 'build-essential', 'clang-tidy', 'cppcheck',
     'libffi-platypus-perl', 'libperl-critic-perl', 'libtest2-suite-perl', 'perltidy',
-    'python3-venv', 'octave', 'liboctave-dev', 'gcc-mingw-w64-x86-64', 'wine64']) {
+    'python3-venv', 'octave', 'liboctave-dev', 'gcc-mingw-w64-x86-64', 'wine', 'wine64']) {
     need(new RegExp(`<${name}>`), name);
   }
   for (const target of [...targets, 'x86_64-pc-windows-gnu']) need(new RegExp(`<${target}>`), target);
@@ -435,11 +435,11 @@ test('Given every gate prerequisite and Cargo.lock, when setup runs, then it ins
 });
 
 const completeSetupCalls = setupCalls();
-for (const token of completeSetupCalls.matchAll(/ <([^>]+)>/g)) {
-  const name = token[1];
-  if (!/^(?:[a-z@].*==|.*@(?:v)?[0-9]|thumbv7|wasm32|x86_64-pc)|^(?:binutils|build-essential|clang-tidy|cppcheck|libffi-platypus-perl|libperl-critic-perl|libtest2-suite-perl|perltidy|python3-venv|octave|liboctave-dev|gcc-mingw-w64-x86-64|wine64)$/.test(name)) continue;
+for (const name of new Set([...completeSetupCalls.matchAll(/ <([^>]+)>/g)].map((match) => match[1]))) {
+  if (!/^(?:[a-z@].*==|.*@(?:v)?[0-9]|thumbv7|wasm32|x86_64-pc)|^(?:binutils|build-essential|clang-tidy|cppcheck|libffi-platypus-perl|libperl-critic-perl|libtest2-suite-perl|perltidy|python3-venv|octave|liboctave-dev|gcc-mingw-w64-x86-64|wine|wine64)$/.test(name)) continue;
   test(`Given ${name} removed from setup, when coverage is checked, then it fails and names the prerequisite`, () => {
-    assert.throws(() => assertSetupCoverage(completeSetupCalls.replaceAll(` <${name}>`, '')), /setup must install/);
+    const prerequisite = name.replace(/==.*|@v?\d.*$/, '');
+    assert.throws(() => assertSetupCoverage(completeSetupCalls.replaceAll(` <${name}>`, '')), (error) => error.message.includes(`setup must install ${prerequisite}`));
   });
 }
 
