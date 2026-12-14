@@ -31,3 +31,4 @@ The gate run with the archive adapter has passed the page checks and Rust tests 
 - 2026-12-14T01:11:00Z launcher: no commit for 60 s; 1665 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/c-api.md, docs/perl.md, docs/worker-notes/demand-f20dd75964b74637bd05f2fdec5b2b0f.md, python/tests/test_readme.py, tests/doc_examples.rs, tests/readme_for_users.rs, wasm/js/README.md, wasm/tests/readme.mjs.
 The current gate run again passed all 145 Python tests (4 skipped), package lint/formatting and pyo3 Clippy. Waiting for the archive step and remaining language checks.
 The standalone Go-module check now passed with the archive adapter. WebAssembly replay passed all 1092 rows, its README tests passed, and Excel tests passed. The gate is building the XLL.
+All checks through the XLL build and lint passed. The final Wine harness stopped because /run/user/1000 is read-only. Testing with a mode-700 temporary XDG_RUNTIME_DIR before the final gate rerun.
