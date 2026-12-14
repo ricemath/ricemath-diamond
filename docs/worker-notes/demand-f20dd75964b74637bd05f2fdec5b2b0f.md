@@ -7,3 +7,4 @@ After the gate built the native library, all five focused README tests passed in
 The gate remains in the Rust test build with no new failure output. The retained lint issue and all focused page tests are resolved; waiting for the required complete gate result.
 The full gate is still compiling Rust test targets. No additional source change is needed based on the passing focused tests and lint checks.
 The default Rust test run and validation report comparison passed. The gate has moved to the no_std test build; focused README tests remain green.
+The no_std test targets are still compiling; no new failure has appeared. Waiting for the complete project gate rather than broadening the change.
