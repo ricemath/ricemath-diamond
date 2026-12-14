@@ -1,6 +1,7 @@
 package diamond
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"os"
@@ -39,28 +40,28 @@ func runPageExamples(t *testing.T, blocks []string) []string {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.RemoveAll(root) })
-	var dirs []string
+	dirs := make([]string, 0, len(blocks))
 	for i, code := range blocks {
 		if !strings.HasPrefix(code, "package main") {
 			code = fmt.Sprintf(pageWrapper, code)
 		}
 		dir := filepath.Join(root, fmt.Sprintf("p%02d", i))
-		if err := os.MkdirAll(dir, 0o755); err != nil {
+		if err := os.MkdirAll(dir, 0o750); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0o600); err != nil {
 			t.Fatal(err)
 		}
 		dirs = append(dirs, "./"+filepath.ToSlash(dir))
 	}
 	bin := filepath.Join(root, "bin")
 	args := append([]string{"build", "-o", bin + string(os.PathSeparator)}, dirs...)
-	if out, err := exec.Command("go", args...).CombinedOutput(); err != nil {
+	if out, err := exec.CommandContext(context.Background(), "go", args...).CombinedOutput(); err != nil {
 		t.Fatalf("go build of the page examples failed: %v\n%s", err, out)
 	}
-	var outputs []string
+	outputs := make([]string, 0, len(blocks))
 	for i := range blocks {
-		out, err := exec.Command(filepath.Join(bin, fmt.Sprintf("p%02d", i))).CombinedOutput()
+		out, err := exec.CommandContext(context.Background(), filepath.Join(bin, fmt.Sprintf("p%02d", i))).CombinedOutput()
 		if err != nil {
 			t.Fatalf("page example %d failed: %v\n%s", i+1, err, out)
 		}
@@ -78,7 +79,7 @@ func TestReadmeExamplesRun(t *testing.T) {
 	if len(found) != 25 {
 		t.Fatalf("README.md: %d go blocks with an output block, want 25", len(found))
 	}
-	var blocks []string
+	blocks := make([]string, 0, len(found))
 	for _, m := range found {
 		blocks = append(blocks, m[1])
 	}
@@ -90,7 +91,7 @@ func TestReadmeExamplesRun(t *testing.T) {
 			i++
 			return "```go\n" + m[1] + "```\n\n```text\n" + outputs[i-1] + "```"
 		})
-		if err := os.WriteFile("README.md", []byte(updated), 0o644); err != nil {
+		if err := os.WriteFile("README.md", []byte(updated), 0o600); err != nil {
 			t.Fatal(err)
 		}
 		return
