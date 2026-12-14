@@ -52,10 +52,10 @@ if ($update) {
 }
 
 my @labels = ( 'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method' );
-my @heads  = ( $text =~ /^\#\#\# `(\w+)`$/gmx );
+my @heads  = ( $text =~ /^\#\#\#[ ]`(\w+)`$/gmx );
 is( scalar @heads, 23, 'docs/perl.md has 23 function sections' );
 for my $name (@heads) {
-    my ($body) = $text =~ /^\#\#\# `\Q$name\E`\n(.*?)(?=^\#\#)/msx;
+    my ($body) = $text =~ /^\#\#\#[ ]`\Q$name\E`\n(.*?)(?=^\#\#)/msx;
     my $pos = 0;
     my @missing;
     for my $label (@labels) {

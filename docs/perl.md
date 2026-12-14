@@ -137,7 +137,7 @@ printf "%.6f %.6f\n", @{$values};
 ### `hermitian_eigen`
 
 - **In plain words:** Finds the eigenvalues of a matrix and also the direction that goes with each one. Use it when you need the directions, such as to build a new matrix. The directions of equal eigenvalues are not unique.
-- **Call:** `my ($values, $vectors) = hermitian_eigen($d, $a, $values, $vectors);` from `Math::RiceMath::Diamond`. It gives both lists back. For single precision, call `hermitian_eigen_f32`.
+- **Call:** `my ($values, $vectors) = @{ hermitian_eigen($d, $a, $values, $vectors) };` from `Math::RiceMath::Diamond`. It gives back one array reference that holds both lists. For single precision, call `hermitian_eigen_f32`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -157,13 +157,17 @@ use warnings;
 use Math::RiceMath::Diamond qw(hermitian_eigen);
 
 my $a = [ [ 2, 0 ], [ 1, 0 ], [ 1, 0 ], [ 2, 0 ] ];
-my ( $values, $vectors ) = hermitian_eigen( 2, $a, [ 0, 0 ], [ map { [ 0, 0 ] } 1 .. 4 ] );
+my ( $values, $vectors ) = @{ hermitian_eigen( 2, $a, [ 0, 0 ], [ map { [ 0, 0 ] } 1 .. 4 ] ) };
 printf "%.6f %.6f\n", @{$values};
 printf "%.6f %.6f\n", @{$_} for @{$vectors};
 ```
 
 ```text
-105003052115704.000000 105003054034336.000000
+1.000000 3.000000
+0.707107 0.000000
+0.707107 0.000000
+-0.707107 0.000000
+0.707107 0.000000
 ```
 
 - **Method:** Jacobi rotations on the lower triangle of the matrix, with the rotations collected for the vectors.
