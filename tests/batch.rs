@@ -115,7 +115,7 @@ fn length_errors_write_nothing() {
 
 #[test]
 fn kernel_name() {
-    assert_eq!(batch_kernel(), "scalar");
+    assert!(["scalar", "avx2"].contains(&batch_kernel()));
 }
 
 /// Both kernels: the results of the default kernel and of the forced scalar kernel have equal

@@ -50,6 +50,22 @@ impl<T: Float> Lane<T> {
 
 /// Forces the scalar kernel (`true`) or lets the run-time check choose (`false`). A test hook:
 /// the results have the same bits with both kernels.
+///
+/// # Usage
+///
+/// Call it with `true` before a batch call to run the scalar kernel, and with `false` to undo.
+///
+/// # Examples
+///
+/// ```
+/// ricemath_diamond::batch::force_scalar_kernel(true);
+/// assert_eq!(ricemath_diamond::batch::batch_kernel(), "scalar");
+/// ricemath_diamond::batch::force_scalar_kernel(false);
+/// ```
+///
+/// # See also
+///
+/// - [`batch_kernel`]: the name of the kernel in use.
 #[doc(hidden)]
 pub fn force_scalar_kernel(force: bool) {
     FORCE_SCALAR.store(force, Ordering::Relaxed);
