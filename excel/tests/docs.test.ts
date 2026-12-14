@@ -66,11 +66,16 @@ await test("Given each function section, when its formula is replayed, then the 
   const path = process.env.RICEMATH_DIAMOND_WASM;
   assert.ok(path, "RICEMATH_DIAMOND_WASM must name the wasm module");
   setEngine(await load(readFileSync(path)));
-  const pattern = /```excel\n(=[^\n]*)\n```\s*Cell value \(12 significant digits\):\s*```text\n([^`]*)```/g;
+  const pattern =
+    /```excel\n(=[^\n]*)\n```\s*Cell value \(12 significant digits\):\s*```text\n([^`]*)```/g;
   const found = [...document().matchAll(pattern)];
   assert.ok(found.length >= 38, "too few formula examples");
   for (const [index, hit] of found.entries()) {
-    assert.equal(cellText(hit[1] ?? ""), (hit[2] ?? "").trimEnd(), `formula example ${String(index + 1)}`);
+    assert.equal(
+      cellText(hit[1] ?? ""),
+      (hit[2] ?? "").trimEnd(),
+      `formula example ${String(index + 1)}`,
+    );
   }
   assert.notEqual(cellText("=DIAMOND.TRACE_NORM(2,{1,0,0,0;0,0,3,0})"), "changed");
 });
