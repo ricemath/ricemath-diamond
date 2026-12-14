@@ -32,3 +32,15 @@ may not be read or copied.
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library,
 of Numerical Recipes, of toqito, of Qiskit, of QuTiP or of an SDP solver while writing this repository.
 Nothing was downloaded.
+
+## Citations of the specifications
+
+The specifications in `spec/` record these citations. The column "Read" has one of three values: `direct` (the author read the source), `via` (taken from another source) or `none` (no source text was read). No locator was read, so each locator is `missing`.
+
+| Source | Used for | Locator | Read |
+|---|---|---|---|
+| Watrous, J., The Theory of Quantum Information | the diamond norm, the Choi representation and the semidefinite programs | missing | none |
+| Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information | the Pauli twirl and the gate fidelity | missing | none |
+| Helstrom, C. W., Quantum Detection and Estimation Theory | the discrimination of states and of unitary channels | missing | none |
+| Golub, G. H. and Van Loan, C. F., Matrix Computations | the Jacobi eigenvalue method | missing | none |
+| mpmath 1.4.1 (BSD-3-Clause) | routes O and S of the generator; documentation only | routes O and S of the generator; documentation only | none |
