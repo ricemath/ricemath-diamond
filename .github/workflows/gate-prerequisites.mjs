@@ -387,7 +387,7 @@ test('Given the release workflow, when read, then it publishes only from a v tag
 function setupCalls(text = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8')) {
   const root = mkdtempSync(join(tmpdir(), 'gate-setup-'));
   try {
-    for (const name of ['sudo', 'rustup', 'python3', 'go', 'cargo']) {
+    for (const name of ['sudo', 'npm', 'rustup', 'python3', 'go', 'cargo']) {
       writeFileSync(join(root, name), `#!/bin/bash\nprintf '%s\\n' '${name}'\nprintf ' <%s>' "$@"\nprintf '\\n'\n`, { mode: 0o755 });
     }
     const result = spawnSync('/bin/bash', ['-s'], {
