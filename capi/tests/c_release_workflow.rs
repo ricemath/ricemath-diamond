@@ -41,9 +41,17 @@ fn release_is_tag_push_only(text: &str) -> bool {
     let Some((_, release)) = text.split_once("\n  release:\n") else {
         return false;
     };
-    release.lines().any(|line| line == RELEASE_IF)
+    let job_conditions: Vec<_> = release
+        .lines()
+        .filter(|line| line.starts_with("    if:"))
+        .collect();
+    job_conditions == [RELEASE_IF]
         && release.contains("    needs: build\n")
-        && !release.contains("    if: always()")
+        && !text
+            .split_once("\n  release:\n")
+            .unwrap_or_default()
+            .0
+            .contains("gh release")
 }
 
 #[test]
@@ -54,6 +62,25 @@ fn given_workflow_when_checked_then_builds_five_targets_and_releases_only_tag_pu
         "on:\n  push:\n    tags: [\"v*\", \"c-v*\"]\n  workflow_dispatch:",
         "permissions:\n  contents: read",
         "fail-fast: false",
+        "cargo build --offline --locked --release --target",
+        "rustup target add",
+        "capi/include/ricemath_diamond.h",
+        "LICENSE-MIT",
+        "LICENSE-APACHE",
+        "NOTICE",
+        "libricemath_diamond_capi.so",
+        "libricemath_diamond_capi.a",
+        "libricemath_diamond_capi.dylib",
+        "ricemath_diamond_capi.dll.lib",
+        "ricemath_diamond_capi.lib",
+        "ubuntu-24.04-arm",
+        "macos-14",
+        "windows-latest",
+        "gzip.GzipFile",
+        "mtime=0",
+        "zipfile.ZipFile",
+        "sha256sum -c \"$archive.sha256\"",
+        "test \"${tag#v}\" = \"$version\"",
         "SHA256SUMS.txt",
         "sha256sum -c SHA256SUMS.txt",
         "gh release view",
@@ -91,6 +118,10 @@ fn given_unsafe_mutations_when_checked_then_manual_publication_and_unpinned_acti
             &text.replace(RELEASE_IF, replacement)
         ));
     }
+    assert!(!release_is_tag_push_only(&text.replace(
+        RELEASE_IF,
+        &format!("{RELEASE_IF}\n    if: always()"),
+    )));
     let unpinned = text.replace(
         "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
         "actions/checkout@v7.0.1",
