@@ -42,6 +42,10 @@ fn check<T>(p: &[T], q: &[T], out: &[Result<T, Error>]) -> Result<(), BatchError
 
 /// [`pauli::depolarizing_diamond`] for many lanes `(p[i], q[i])` with one dimension `d`.
 ///
+/// # Usage
+///
+/// `out` must have the length of `p` and `q`. The result has the units of the scalar function.
+///
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when `p`, `q` and `out` differ in length; `out` is not
@@ -55,6 +59,10 @@ fn check<T>(p: &[T], q: &[T], out: &[Result<T, Error>]) -> Result<(), BatchError
 /// depolarizing_diamond_batch(2, &[0.0, 0.5], &[1.0, 0.5], &mut out).unwrap();
 /// assert_eq!(out[0].unwrap().to_bits(), depolarizing_diamond(2, 0.0_f64, 1.0).unwrap().to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`pauli::depolarizing_diamond`]: the scalar function.
 pub fn depolarizing_diamond_batch<T: Float>(
     d: usize,
     p: &[T],
@@ -67,6 +75,10 @@ pub fn depolarizing_diamond_batch<T: Float>(
 }
 
 /// [`pauli::dephasing_diamond`] for many lanes `(p[i], q[i])` with one dimension `d`.
+///
+/// # Usage
+///
+/// `out` must have the length of `p` and `q`. The result has the units of the scalar function.
 ///
 /// # Errors
 ///
@@ -81,6 +93,10 @@ pub fn depolarizing_diamond_batch<T: Float>(
 /// dephasing_diamond_batch(2, &[0.0], &[1.0], &mut out).unwrap();
 /// assert_eq!(out[0].unwrap().to_bits(), dephasing_diamond(2, 0.0_f64, 1.0).unwrap().to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`pauli::dephasing_diamond`]: the scalar function.
 pub fn dephasing_diamond_batch<T: Float>(
     d: usize,
     p: &[T],
@@ -95,6 +111,10 @@ pub fn dephasing_diamond_batch<T: Float>(
 /// [`discrim::depolarizing_discrimination`] for many lanes `(p[i], q[i])` with one `prior`
 /// and one dimension `d`.
 ///
+/// # Usage
+///
+/// `out` must have the length of `p` and `q`. The result is a probability for each lane.
+///
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when `p`, `q` and `out` differ in length; `out` is not
@@ -108,6 +128,10 @@ pub fn dephasing_diamond_batch<T: Float>(
 /// depolarizing_discrimination_batch(0.5, 2, &[0.5], &[0.5], &mut out).unwrap();
 /// assert_eq!(out[0].unwrap().to_bits(), 0.5_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`discrim::depolarizing_discrimination`]: the scalar function.
 pub fn depolarizing_discrimination_batch<T: Float>(
     prior: T,
     d: usize,

@@ -7,11 +7,19 @@ pub(crate) const CHUNK: usize = 64;
 
 /// The name of the kernel in use: always the scalar one in this build.
 ///
+/// # Usage
+///
+/// Call it to see which lane kernel runs.
+///
 /// # Examples
 ///
 /// ```
 /// assert_eq!(ricemath_diamond::batch::batch_kernel(), "scalar");
 /// ```
+///
+/// # See also
+///
+/// - [`super::depolarizing_diamond_batch`]: a batch function.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     "scalar"
