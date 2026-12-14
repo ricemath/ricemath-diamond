@@ -79,6 +79,7 @@ fn given_workflow_when_checked_then_builds_five_targets_and_releases_only_tag_pu
         "gzip.GzipFile",
         "mtime=0",
         "zipfile.ZipFile",
+        r#"newline="\n""#,
         "sha256sum -c \"$archive.sha256\"",
         "test \"${tag#v}\" = \"$version\"",
         "SHA256SUMS.txt",
