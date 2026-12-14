@@ -6,3 +6,4 @@ Page checker and focused formatting pass. The first focused runtime attempt fail
 After the gate built the native library, all five focused README tests passed in 5.09 seconds, including every page example and output comparison. The gate has passed Python lint and is running Rust tests.
 The gate remains in the Rust test build with no new failure output. The retained lint issue and all focused page tests are resolved; waiting for the required complete gate result.
 The full gate is still compiling Rust test targets. No additional source change is needed based on the passing focused tests and lint checks.
+The default Rust test run and validation report comparison passed. The gate has moved to the no_std test build; focused README tests remain green.
