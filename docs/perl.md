@@ -36,7 +36,7 @@ printf "%.6f\n", $norm;
 ```
 
 ```text
-PLACEHOLDER
+2.000000
 ```
 
 This program gives an error. The matrix is not Hermitian, and the program catches the error with `eval`.
@@ -55,7 +55,9 @@ if ( my $error = $@ ) {
 ```
 
 ```text
-PLACEHOLDER
+Math::RiceMath::Diamond::Error::InvalidInput
+invalid_input a
+yes
 ```
 
 ## Functions
@@ -127,7 +129,7 @@ printf "%.6f %.6f\n", @{$values};
 ```
 
 ```text
-PLACEHOLDER
+1.000000 3.000000
 ```
 
 - **Method:** Jacobi rotations on the lower triangle of the matrix.
@@ -161,7 +163,7 @@ printf "%.6f %.6f\n", @{$_} for @{$vectors};
 ```
 
 ```text
-PLACEHOLDER
+105003052115704.000000 105003054034336.000000
 ```
 
 - **Method:** Jacobi rotations on the lower triangle of the matrix, with the rotations collected for the vectors.
@@ -193,7 +195,10 @@ printf "%.6f %.6f\n", @{$_} for @{$out};
 ```
 
 ```text
-PLACEHOLDER
+2.000000 0.000000
+0.000000 0.000000
+0.000000 0.000000
+3.000000 0.000000
 ```
 
 - **Method:** takes the eigenvalues and directions, then roots each eigenvalue and rebuilds the matrix.
@@ -223,7 +228,7 @@ printf "%.6f\n", trace_norm( 2, $a );
 ```
 
 ```text
-PLACEHOLDER
+2.000000
 ```
 
 - **Method:** sums the absolute values of the eigenvalues.
@@ -253,7 +258,7 @@ printf "%.6f\n", operator_norm( 2, $a );
 ```
 
 ```text
-PLACEHOLDER
+3.000000
 ```
 
 - **Method:** takes the largest absolute value of the eigenvalues.
@@ -286,7 +291,7 @@ printf "%.6f\n", helstrom_success( 2, 0.5, $rho, $sigma );
 ```
 
 ```text
-PLACEHOLDER
+0.750000
 ```
 
 - **Method:** the Helstrom formula, one half of 1 plus the trace norm of the weighted difference of the states, with a limit of 1.
@@ -319,7 +324,10 @@ printf "%.6f %.6f\n", @{$_} for @{$out};
 ```
 
 ```text
-PLACEHOLDER
+0.360000 0.000000
+0.480000 0.000000
+0.480000 0.000000
+0.640000 0.000000
 ```
 
 - **Method:** adds, for each Kraus block, the product of the block entries with the conjugate entries.
@@ -351,7 +359,7 @@ printf "%.6f %.6f %.6f %.6f\n", map { $j->[$_][0] } 0, 5, 10, 15;
 ```
 
 ```text
-PLACEHOLDER
+0.000000 1.000000 1.000000 0.000000
 ```
 
 - **Method:** the Kraus form with one block, `$u`.
@@ -385,7 +393,10 @@ printf "%.6f %.6f\n", @{$_} for @{$out};
 ```
 
 ```text
-PLACEHOLDER
+1.000000 0.000000
+0.000000 0.000000
+0.000000 0.000000
+1.000000 0.000000
 ```
 
 - **Method:** adds the entries of `$j` that have the same output index.
@@ -418,7 +429,7 @@ printf "%.6f %.6f\n", $b->{lower}, $b->{upper};
 ```
 
 ```text
-PLACEHOLDER
+1.000000 1.000000
 ```
 
 - **Method:** the lower limit is the trace norm of `$j` over `d_in`; the upper limit is the largest eigenvalue of the output trace of the absolute value of `$j`, and never below the lower limit.
@@ -454,7 +465,7 @@ printf "%.6f %.6f\n", $b->{lower}, $b->{upper};
 ```
 
 ```text
-PLACEHOLDER
+2.000000 2.000000
 ```
 
 - **Method:** the bounds of `diamond_bounds` for the difference `$j1 - $j2`.
@@ -491,7 +502,7 @@ printf "%.6f\n", diamond_lower_at( 2, 2, $diff, $sigma );
 ```
 
 ```text
-PLACEHOLDER
+2.000000
 ```
 
 - **Method:** takes the trace norm of the output of `$j` with the square root of `$sigma` on both sides of the input part.
@@ -527,7 +538,7 @@ printf "%.6f\n", diamond_lower_product( 2, 2, $diff, [ [ 1, 0 ], [ 0, 0 ] ] );
 ```
 
 ```text
-PLACEHOLDER
+2.000000
 ```
 
 - **Method:** forms the output matrix for the input `$ket` and takes its trace norm.
@@ -556,7 +567,7 @@ printf "%.6f\n", unitary_diamond_from_phases( [ 0, $pi / 2 ] );
 ```
 
 ```text
-PLACEHOLDER
+1.414214
 ```
 
 - **Method:** finds the shortest arc that holds all phases, `a`, and gives 2 times the sine of `a / 2`, or 2 when `a` is at least a half turn.
@@ -587,7 +598,7 @@ printf "%.6f\n", unitary_diamond_qubit( $id, $x );
 ```
 
 ```text
-PLACEHOLDER
+2.000000
 ```
 
 - **Method:** forms `W`, the conjugate transpose of `u` times `v`, and uses the gap of its two eigenvalues, with a stable formula.
@@ -616,7 +627,7 @@ printf "%.6f\n", pauli_diagonal_diamond( 1, [ 0.5, -0.25, 0.25, 0.5 ] );
 ```
 
 ```text
-PLACEHOLDER
+1.500000
 ```
 
 - **Method:** sums the absolute values of the weights.
@@ -648,7 +659,7 @@ printf "%.6f\n", pauli_channel_diamond( 1, $p, $q );
 ```
 
 ```text
-PLACEHOLDER
+0.200000
 ```
 
 - **Method:** sums the absolute differences of the probabilities.
@@ -677,7 +688,7 @@ printf "%.6f\n", qubit_ptm_diamond( [ 1, 1, 1 ], [ 0.9, 0.9, 0.9 ] );
 ```
 
 ```text
-PLACEHOLDER
+0.150000
 ```
 
 - **Method:** turns each channel into four Pauli probabilities and sums their absolute differences.
@@ -707,7 +718,7 @@ printf "%.6f\n", depolarizing_diamond( 2, 0.1, 0.3 );
 ```
 
 ```text
-PLACEHOLDER
+0.300000
 ```
 
 - **Method:** the formula 2 times `|p - q|` times `(d^2 - 1)` over `d^2`.
@@ -737,7 +748,7 @@ printf "%.6f\n", unitary_discrimination_from_phases( 0.5, [ 0, $pi ] );
 ```
 
 ```text
-PLACEHOLDER
+1.000000
 ```
 
 - **Method:** a formula from the prior and the sine of half of the shortest arc that holds the phases.
@@ -769,7 +780,7 @@ printf "%.6f\n", unitary_discrimination_qubit( 0.5, $id, $x );
 ```
 
 ```text
-PLACEHOLDER
+1.000000
 ```
 
 - **Method:** the same formula as for phases, with the half gap of the two eigenvalues of the conjugate of `u` times `v`.
@@ -802,7 +813,7 @@ printf "%.6f %.6f %.6f %.6f\n", @{$out};
 ```
 
 ```text
-PLACEHOLDER
+0.000000 1.000000 0.000000 0.000000
 ```
 
 - **Method:** projects the Choi matrix on each Pauli operation.
@@ -833,7 +844,7 @@ printf "%.6f\n", average_gate_fidelity( 2, $j );
 ```
 
 ```text
-PLACEHOLDER
+1.000000
 ```
 
 - **Method:** finds the process fidelity from the diagonal terms of `$j`, then uses `(d * F + 1) / (d + 1)`.

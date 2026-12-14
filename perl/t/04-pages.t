@@ -33,7 +33,7 @@ for my $i ( 0 .. $#found ) {
     open my $out, '>', $file or croak "$file: $!";
     print {$out} $found[$i][0] or croak "$file: $!";
     close $out                 or croak "$file: $!";
-    open my $run, '-|', $^X, "-I$lib", $file or croak "run $file: $!";
+    open my $run, '-|', $^X, ( map { "-I$_" } $lib, @INC ), $file or croak "run $file: $!";
     my $got = do { local $/ = undef; <$run> };
     close $run or croak "example $i failed: $?";
     push @outputs, $got;
