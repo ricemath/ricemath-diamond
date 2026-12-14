@@ -1,5 +1,7 @@
 # Excel XLL add-in
 
+The main Excel page, with every function in plain words, is [docs/excel.md](https://github.com/ricemath/ricemath-diamond/blob/main/docs/excel.md). This page keeps the install steps and the technical text of the XLL.
+
 ## Status
 
 The XLL in `excel-xll/` is a native add-in for 64-bit Excel for Windows only.
