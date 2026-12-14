@@ -382,3 +382,59 @@ test('Given the release workflow, when read, then it publishes only from a v tag
   const ci = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
   for (const line of ci.split('\n').filter((l) => /uses:/.test(l))) assert.equal(check.includes(line.trim()), true, line);
 });
+
+// Exercise setup without installing packages or using the network.
+function setupCalls(text = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8')) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-setup-'));
+  try {
+    for (const name of ['sudo', 'rustup', 'python3', 'go', 'cargo']) {
+      writeFileSync(join(root, name), `#!/bin/bash\nprintf '%s\\n' '${name}'\nprintf ' <%s>' "$@"\nprintf '\\n'\n`, { mode: 0o755 });
+    }
+    const result = spawnSync('/bin/bash', ['-s'], {
+      cwd: repo,
+      input: text.replace(/^cd .*$/m, ':'),
+      env: { ...process.env, PATH: `${root}:/usr/bin:/bin` },
+      encoding: 'utf8', timeout: 5000,
+    });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    return result.stdout;
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function assertSetupCoverage(calls) {
+  const need = (pattern, name) => assert.match(calls, pattern, `setup must install ${name}`);
+  for (const name of ['maturin', 'setuptools', 'wheel', 'pytest', 'ruff', 'miss_hit']) {
+    need(new RegExp(`<${name}==[0-9]+\\.[0-9]+\\.[0-9]+>`), name);
+  }
+  for (const [name, version] of [
+    ['typescript', '5.9.3'], ['eslint', '9.39.5'], ['typescript-eslint', '8.74.0'],
+    ['prettier', '3.10.1'], ['@types/node', '22.20.7'],
+  ]) need(new RegExp(`<${name}@${version.replaceAll('.', '\\.')}>`), name);
+  for (const name of ['binutils', 'build-essential', 'clang-tidy', 'cppcheck',
+    'libffi-platypus-perl', 'libperl-critic-perl', 'libtest2-suite-perl', 'perltidy',
+    'python3-venv', 'octave', 'liboctave-dev', 'gcc-mingw-w64-x86-64', 'wine64']) {
+    need(new RegExp(`<${name}>`), name);
+  }
+  for (const target of [...targets, 'x86_64-pc-windows-gnu']) need(new RegExp(`<${target}>`), target);
+  for (const tool of ['mvdan.cc/gofumpt', 'golang.org/x/tools/cmd/goimports',
+    'honnef.co/go/tools/cmd/staticcheck', 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint']) {
+    assert.ok(calls.split('\n').some((line) => line.startsWith(` <install> <${tool}@v`) && /@v\d+\.\d+\.\d+>/.test(line)), `setup must install ${tool}`);
+  }
+  const locks = spawnSync('git', ['ls-files', '-z', '--', 'Cargo.lock', '**/Cargo.lock'], { cwd: repo, encoding: 'utf8' });
+  assert.equal(locks.status, 0, locks.stderr);
+  for (const lock of locks.stdout.split('\0').filter(Boolean)) {
+    const manifest = lock.replace(/Cargo\.lock$/, 'Cargo.toml');
+    assert.ok(calls.includes(` <fetch> <--locked> <--manifest-path> <${manifest}>`), `setup must fetch ${manifest}`);
+  }
+}
+
+test('Given every gate prerequisite and Cargo.lock, when setup runs, then it installs tools with pins and fetches every manifest', () => {
+  assertSetupCoverage(setupCalls());
+});
+
+test('Given maturin removed from setup, when coverage is checked, then it fails and names maturin', () => {
+  const calls = setupCalls();
+  assert.throws(() => assertSetupCoverage(calls.replace(/ <maturin==[^>]+>/g, '')), /setup must install maturin/);
+});
