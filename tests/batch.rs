@@ -63,11 +63,12 @@ fn fixture_rows_f32() {
 #[test]
 fn lane_counts() {
     for n in [0_usize, 1, 63, 64, 65, 200] {
-        let p: Vec<f64> = (0..n).map(|i| (i % 7) as f64 / 7.0).collect();
-        let q: Vec<f64> = (0..n).map(|i| (i % 5) as f64 / 5.0).collect();
+        let k = |i: usize, m: u8| u8::try_from(i % usize::from(m)).unwrap();
+        let p: Vec<f64> = (0..n).map(|i| f64::from(k(i, 7)) / 7.0).collect();
+        let q: Vec<f64> = (0..n).map(|i| f64::from(k(i, 5)) / 5.0).collect();
         check_lanes(3, &p, &q);
-        let p32: Vec<f32> = p.iter().map(|&v| v as f32).collect();
-        let q32: Vec<f32> = q.iter().map(|&v| v as f32).collect();
+        let p32: Vec<f32> = (0..n).map(|i| f32::from(k(i, 7)) / 7.0).collect();
+        let q32: Vec<f32> = (0..n).map(|i| f32::from(k(i, 5)) / 5.0).collect();
         check_lanes(3, &p32, &q32);
     }
 }

@@ -53,7 +53,7 @@ fn check<T>(p: &[T], q: &[T], out: &[Result<T, Error>]) -> Result<(), BatchError
 /// use ricemath_diamond::{depolarizing_diamond, batch::depolarizing_diamond_batch};
 /// let mut out = [Ok(0.0_f64); 2];
 /// depolarizing_diamond_batch(2, &[0.0, 0.5], &[1.0, 0.5], &mut out).unwrap();
-/// assert_eq!(out[0].unwrap().to_bits(), depolarizing_diamond(2, 0.0, 1.0).unwrap().to_bits());
+/// assert_eq!(out[0].unwrap().to_bits(), depolarizing_diamond(2, 0.0_f64, 1.0).unwrap().to_bits());
 /// ```
 pub fn depolarizing_diamond_batch<T: Float>(
     d: usize,
@@ -79,7 +79,7 @@ pub fn depolarizing_diamond_batch<T: Float>(
 /// use ricemath_diamond::{pauli::dephasing_diamond, batch::dephasing_diamond_batch};
 /// let mut out = [Ok(0.0_f64); 1];
 /// dephasing_diamond_batch(2, &[0.0], &[1.0], &mut out).unwrap();
-/// assert_eq!(out[0].unwrap().to_bits(), dephasing_diamond(2, 0.0, 1.0).unwrap().to_bits());
+/// assert_eq!(out[0].unwrap().to_bits(), dephasing_diamond(2, 0.0_f64, 1.0).unwrap().to_bits());
 /// ```
 pub fn dephasing_diamond_batch<T: Float>(
     d: usize,
