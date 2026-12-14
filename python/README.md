@@ -23,6 +23,7 @@ import pyrmathdiamond
 
 You do not need Rust. A wheel holds the compiled code and has no other dependency.
 The [Python guide](https://github.com/ricemath/ricemath-diamond/blob/main/docs/python.md) has the build from source and the technical notes.
+Read also the [install guide](https://github.com/ricemath/ricemath-diamond/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-diamond/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-diamond/blob/main/docs/python-notes.md).
 
 ## Quick start
 
