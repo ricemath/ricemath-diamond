@@ -92,7 +92,7 @@ func TestDocsGoDetectsOutputChanges(t *testing.T) {
 	}
 }
 
-var readmeSections = []string{"# diamond", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence"}
+var readmeSections = []string{"# diamond, for Go", "## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes"}
 
 func goFile(t *testing.T, name string) string {
 	t.Helper()
