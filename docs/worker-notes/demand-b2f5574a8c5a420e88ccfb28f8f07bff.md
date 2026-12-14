@@ -4,3 +4,4 @@ I will test prerequisite coverage and run the full project gate.
 Changes will stay in workflow files, plus this required work record.
 The new setup coverage test failed on missing maturin before the fix. All 62 prerequisite tests now pass. Setup fetches every tracked lockfile and adds wheel, MATLAB, Excel and XLL prerequisites. Next I will run the offline gate.
 The gate passed workflow checks and Rust clippy. Setup coverage includes all tracked lockfiles. I am checking exact version pins and missing-tool regression cases while the gate builds.
+All 95 prerequisite cases pass, including removal of each package, Go tool and target, and removal of each manifest fetch. Node is now pinned to 22.22.1 in both gate workflows. The full gate has reached Rust tests.
