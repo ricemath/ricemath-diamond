@@ -189,7 +189,7 @@ test('Given tools/gate.sh, when it is read, then only specified Excel and XLL sk
   assert.equal(gateText.includes('rustup target list | grep'), false);
   const listed = gateText.match(/for tool in ([^;]+);/)[1].trim().split(/\s+/);
   assert.deepEqual(listed, tools);
-  for (const target of targets) assert.equal(gateText.includes(`require_target ${target}`), true);
+  assert.deepEqual([...gateText.matchAll(/^require_target (\S+)$/gm)].map((match) => match[1]), targets);
 });
 
 for (const missing of ['compiler', 'target', 'wine']) {
@@ -298,7 +298,7 @@ test('Given the CI workflow, when read, then push and pull requests run setup, p
   assert.match(workflow, /^jobs:\n  gate:\n    runs-on: ubuntu-24\.04$/m);
   assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
   assert.equal(workflow.includes('dtolnay/rust-toolchain'), false);
-  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /node-version: 22\.22\.1/);
   assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
   assert.match(workflow, /- run: bash \.github\/workflows\/gate-setup\.sh\n\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\n\s+- run: nice -n 10 tools\/gate\.sh/);
   const pins = runPin(repo);
@@ -382,3 +382,72 @@ test('Given the release workflow, when read, then it publishes only from a v tag
   const ci = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
   for (const line of ci.split('\n').filter((l) => /uses:/.test(l))) assert.equal(check.includes(line.trim()), true, line);
 });
+
+// Exercise setup without installing packages or using the network.
+function setupCalls(text = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8')) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-setup-'));
+  try {
+    for (const name of ['sudo', 'npm', 'rustup', 'python3', 'go', 'cargo']) {
+      writeFileSync(join(root, name), `#!/bin/bash\nprintf '%s\\n' '${name}'\nprintf ' <%s>' "$@"\nprintf '\\n'\n`, { mode: 0o755 });
+    }
+    const result = spawnSync('/bin/bash', ['-s'], {
+      cwd: repo,
+      input: text.replace(/^cd .*$/m, ':'),
+      env: { ...process.env, PATH: `${root}:/usr/bin:/bin` },
+      encoding: 'utf8', timeout: 5000,
+    });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    return result.stdout;
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function assertSetupCoverage(calls) {
+  const installs = calls.split('\n').filter((line) => line.includes(' <install>')).join('\n');
+  const need = (pattern, name) => assert.match(installs, pattern, `setup must install ${name}`);
+  for (const name of ['maturin', 'setuptools', 'wheel', 'pytest', 'ruff', 'miss_hit']) {
+    need(new RegExp(`<${name}==[0-9]+\\.[0-9]+\\.[0-9]+>`), name);
+  }
+  for (const [name, version] of [
+    ['typescript', '5.9.3'], ['eslint', '9.39.5'], ['typescript-eslint', '8.74.0'],
+    ['prettier', '3.10.1'], ['@types/node', '22.20.7'],
+  ]) need(new RegExp(`<${name}@${version.replaceAll('.', '\\.')}>`), name);
+  for (const name of ['binutils', 'build-essential', 'clang-tidy', 'cppcheck',
+    'libffi-platypus-perl', 'libperl-critic-perl', 'libtest2-suite-perl', 'perltidy',
+    'python3-venv', 'octave', 'liboctave-dev', 'gcc-mingw-w64-x86-64', 'wine', 'wine64']) {
+    need(new RegExp(`<${name}>`), name);
+  }
+  for (const target of [...targets, 'x86_64-pc-windows-gnu']) {
+    assert.ok(calls.split('\n').some((line) => line.startsWith(' <target> <add>') && line.includes(` <${target}>`)), `setup must install ${target}`);
+  }
+  for (const tool of ['mvdan.cc/gofumpt', 'golang.org/x/tools/cmd/goimports',
+    'honnef.co/go/tools/cmd/staticcheck', 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint']) {
+    assert.ok(calls.split('\n').some((line) => line.startsWith(` <install> <${tool}@v`) && /@v\d+\.\d+\.\d+>/.test(line)), `setup must install ${tool}`);
+  }
+  const locks = spawnSync('git', ['ls-files', '-z', '--', 'Cargo.lock', '**/Cargo.lock'], { cwd: repo, encoding: 'utf8' });
+  assert.equal(locks.status, 0, locks.stderr);
+  for (const lock of locks.stdout.split('\0').filter(Boolean)) {
+    const manifest = lock.replace(/Cargo\.lock$/, 'Cargo.toml');
+    assert.ok(calls.includes(` <fetch> <--locked> <--manifest-path> <${manifest}>`), `setup must fetch ${manifest}`);
+  }
+}
+
+test('Given every gate prerequisite and Cargo.lock, when setup runs, then it installs tools with pins and fetches every manifest', () => {
+  assertSetupCoverage(setupCalls());
+});
+
+const completeSetupCalls = setupCalls();
+for (const name of new Set([...completeSetupCalls.matchAll(/ <([^>]+)>/g)].map((match) => match[1]))) {
+  if (!/^(?:[a-z@].*==|.*@(?:v)?[0-9]|thumbv7|wasm32|x86_64-pc)|^(?:binutils|build-essential|clang-tidy|cppcheck|libffi-platypus-perl|libperl-critic-perl|libtest2-suite-perl|perltidy|python3-venv|octave|liboctave-dev|gcc-mingw-w64-x86-64|wine|wine64)$/.test(name)) continue;
+  test(`Given ${name} removed from setup, when coverage is checked, then it fails and names the prerequisite`, () => {
+    const prerequisite = name.replace(/==.*|@v?\d.*$/, '');
+    assert.throws(() => assertSetupCoverage(completeSetupCalls.replaceAll(` <${name}>`, '')), (error) => error.message.includes(`setup must install ${prerequisite}`));
+  });
+}
+
+for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+  test(`Given no fetch for ${manifest}, when coverage is checked, then it fails and names the manifest`, () => {
+    assert.throws(() => assertSetupCoverage(completeSetupCalls.replaceAll(` <${manifest}>`, '')), new RegExp(`setup must fetch ${manifest.replaceAll('.', '\\.')}`));
+  });
+}
