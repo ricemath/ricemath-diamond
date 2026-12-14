@@ -189,7 +189,7 @@ test('Given tools/gate.sh, when it is read, then only specified Excel and XLL sk
   assert.equal(gateText.includes('rustup target list | grep'), false);
   const listed = gateText.match(/for tool in ([^;]+);/)[1].trim().split(/\s+/);
   assert.deepEqual(listed, tools);
-  for (const target of targets) assert.equal(gateText.includes(`require_target ${target}`), true);
+  assert.deepEqual([...gateText.matchAll(/^require_target (\S+)$/gm)].map((match) => match[1]), targets);
 });
 
 for (const missing of ['compiler', 'target', 'wine']) {
@@ -404,7 +404,8 @@ function setupCalls(text = readFileSync(join(repo, '.github/workflows/gate-setup
 }
 
 function assertSetupCoverage(calls) {
-  const need = (pattern, name) => assert.match(calls, pattern, `setup must install ${name}`);
+  const installs = calls.split('\n').filter((line) => line.includes(' <install>')).join('\n');
+  const need = (pattern, name) => assert.match(installs, pattern, `setup must install ${name}`);
   for (const name of ['maturin', 'setuptools', 'wheel', 'pytest', 'ruff', 'miss_hit']) {
     need(new RegExp(`<${name}==[0-9]+\\.[0-9]+\\.[0-9]+>`), name);
   }
@@ -417,7 +418,9 @@ function assertSetupCoverage(calls) {
     'python3-venv', 'octave', 'liboctave-dev', 'gcc-mingw-w64-x86-64', 'wine', 'wine64']) {
     need(new RegExp(`<${name}>`), name);
   }
-  for (const target of [...targets, 'x86_64-pc-windows-gnu']) need(new RegExp(`<${target}>`), target);
+  for (const target of [...targets, 'x86_64-pc-windows-gnu']) {
+    assert.ok(calls.split('\n').some((line) => line.startsWith(' <target> <add>') && line.includes(` <${target}>`)), `setup must install ${target}`);
+  }
   for (const tool of ['mvdan.cc/gofumpt', 'golang.org/x/tools/cmd/goimports',
     'honnef.co/go/tools/cmd/staticcheck', 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint']) {
     assert.ok(calls.split('\n').some((line) => line.startsWith(` <install> <${tool}@v`) && /@v\d+\.\d+\.\d+>/.test(line)), `setup must install ${tool}`);

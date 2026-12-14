@@ -7,3 +7,5 @@ The gate passed workflow checks and Rust clippy. Setup coverage includes all tra
 All 95 prerequisite cases pass, including removal of each package, Go tool and target, and removal of each manifest fetch. Node is now pinned to 22.22.1 in both gate workflows. The full gate has reached Rust tests.
 Coverage now checks that each removal names the missing prerequisite. Wine includes its command wrapper. The local system is Ubuntu 26.04; its apt versions cannot establish valid fixed package versions for Ubuntu 24.04. I will not copy those versions into setup.
 Workspace tests and validation passed. The gate is building no_std tests. Exact Ubuntu 24.04 apt pins need package metadata that is not available offline; current setup retains distribution package selection until those versions can be verified.
+All 95 prerequisite tests still pass. The checks distinguish package installs from fetches and verify the full required Rust target list. No gate step or library code was changed.
+The no_std tests passed. Rust documentation checks are running. All new source files remain under the authorized workflow folder; the required work record is the only added document.
