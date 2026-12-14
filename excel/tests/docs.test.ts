@@ -4,6 +4,9 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
+import { load } from "../../wasm/js/diamond.js";
+import { setEngine } from "../src/engine.ts";
+import * as functions from "../src/functions.ts";
 
 const root = resolve(import.meta.dirname, "../..");
 const marker = "<!-- expected output of excel/examples/example.ts -->";
@@ -25,18 +28,51 @@ function compareLines(actual: string, expected: string): void {
 await test("Given the Excel document, when read, then owner steps and all required sections exist", (): void => {
   const doc = document();
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(doc.includes(`## ${section}\n`), section);
   }
+  for (const section of ["How it works", "Build and sideload", "Lint and tests", "Example"]) {
+    assert.ok(doc.includes(`### ${section}\n`), section);
+  }
   assert.match(doc, /Owner steps/);
   assert.doesNotMatch(doc, /TODO/);
+});
+function cellText(formula: string): string {
+  const call = /^=DIAMOND\.([A-Z0-9_]+)\((.*)\)$/s.exec(formula);
+  assert.ok(call?.[1] !== undefined && call[2] !== undefined, formula);
+  const list = call[2].replaceAll("{", "[[").replaceAll("}", "]]").replaceAll(";", "],[");
+  const args = JSON.parse(`[${list}]`) as unknown[];
+  const name = call[1].toLowerCase() as keyof typeof functions;
+  const fn = functions[name] as unknown as (...rest: unknown[]) => number | number[][];
+  try {
+    const value = fn(...args);
+    if (typeof value === "number") return value.toPrecision(12);
+    return value.map((row) => row.map((x) => x.toPrecision(12)).join(", ")).join("; ");
+  } catch (error: unknown) {
+    if (!(error instanceof Error)) throw error;
+    return error.message;
+  }
+}
+await test("Given each function section, when its formula is replayed, then the cell value matches the page", async (): Promise<void> => {
+  const path = process.env.RICEMATH_DIAMOND_WASM;
+  assert.ok(path, "RICEMATH_DIAMOND_WASM must name the wasm module");
+  setEngine(await load(readFileSync(path)));
+  const pattern = /```excel\n(=[^\n]*)\n```\s*Cell value \(12 significant digits\):\s*```text\n([^`]*)```/g;
+  const found = [...document().matchAll(pattern)];
+  assert.ok(found.length >= 38, "too few formula examples");
+  for (const [index, hit] of found.entries()) {
+    assert.equal(cellText(hit[1] ?? ""), (hit[2] ?? "").trimEnd(), `formula example ${String(index + 1)}`);
+  }
+  assert.notEqual(cellText("=DIAMOND.TRACE_NORM(2,{1,0,0,0;0,0,3,0})"), "changed");
 });
 await test("Given the wasm module, when the example runs, then each documented output line matches", (): void => {
   const path = process.env.RICEMATH_DIAMOND_WASM;
