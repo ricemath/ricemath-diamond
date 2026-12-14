@@ -15,3 +15,4 @@ Full Python binding suite passed: 145 passed, 4 skipped. The pyo3 Clippy check a
 The wheel release build is compiling its dependencies and extension offline. No further failure has appeared; the page and metadata remain unchanged from the existing implementation.
 The wheel built successfully and its 11 replay tests passed. C header, symbol, no_std and 573 smoke checks passed. The gate has advanced to Go checks.
 The gate stopped in Go staticcheck because its default home cache is read-only. This is an environment issue; rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp, without changing repository settings.
+- 2026-12-14T00:58:06Z launcher: no commit for 60 s; 891 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/c-api.md, docs/perl.md, docs/worker-notes/demand-f20dd75964b74637bd05f2fdec5b2b0f.md, python/tests/test_readme.py, tests/doc_examples.rs, tests/readme_for_users.rs, wasm/js/README.md, wasm/tests/readme.mjs.
