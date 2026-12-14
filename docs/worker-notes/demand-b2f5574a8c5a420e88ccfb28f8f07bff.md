@@ -12,3 +12,4 @@ The no_std tests passed. Rust documentation checks are running. All new source f
 - 2026-12-14T18:56:36Z launcher: no commit for 62 s; 433 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release.yml, docs/worker-notes/demand-b2f5574a8c5a420e88ccfb28f8f07bff.md.
 The offline gate is still running. I am waiting for its next checks before handover.
 The offline gate is still running. I am waiting for its next checks before handover.
+Python tests, wheel replay, C checks and early Go checks passed. Staticcheck stopped because its default cache is read-only in the sandbox. I will rerun the unchanged gate with XDG_CACHE_HOME under target/.
