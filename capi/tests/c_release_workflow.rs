@@ -13,10 +13,14 @@ const TARGETS: [&str; 5] = [
 ];
 const RELEASE_IF: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
 
-fn workflow() -> std::io::Result<String> {
-    fs::read_to_string(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"),
-    )
+fn read_repo_file(path: &str) -> std::io::Result<String> {
+    fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(path))
+}
+
+fn assert_contract(text: &str, required: &[&str]) {
+    for item in required.iter().chain(TARGETS.iter()) {
+        assert!(text.contains(item), "missing contract item: {item}");
+    }
 }
 
 fn pins_are_full_hashes(text: &str) -> bool {
@@ -38,7 +42,7 @@ fn pins_are_full_hashes(text: &str) -> bool {
 }
 
 fn release_is_tag_push_only(text: &str) -> bool {
-    let Some((_, release)) = text.split_once("\n  release:\n") else {
+    let Some((build, release)) = text.split_once("\n  release:\n") else {
         return false;
     };
     let job_conditions: Vec<_> = release
@@ -47,58 +51,49 @@ fn release_is_tag_push_only(text: &str) -> bool {
         .collect();
     job_conditions == [RELEASE_IF]
         && release.contains("    needs: build\n")
-        && !text
-            .split_once("\n  release:\n")
-            .unwrap_or_default()
-            .0
-            .contains("gh release")
+        && !build.contains("gh release")
 }
 
 #[test]
 fn given_workflow_when_checked_then_builds_five_targets_and_releases_only_tag_pushes()
 -> std::io::Result<()> {
-    let text = workflow()?;
-    for required in [
-        "on:\n  push:\n    tags: [\"v*\", \"c-v*\"]\n  workflow_dispatch:",
-        "permissions:\n  contents: read",
-        "fail-fast: false",
-        "cargo build --offline --locked --release --target",
-        "rustup target add",
-        "capi/include/ricemath_diamond.h",
-        "LICENSE-MIT",
-        "LICENSE-APACHE",
-        "NOTICE",
-        "libricemath_diamond_capi.so",
-        "libricemath_diamond_capi.a",
-        "libricemath_diamond_capi.dylib",
-        "ricemath_diamond_capi.dll.lib",
-        "ricemath_diamond_capi.lib",
-        "ubuntu-24.04-arm",
-        "macos-14",
-        "windows-latest",
-        "gzip.GzipFile",
-        "mtime=0",
-        "zipfile.ZipFile",
-        r#"newline="\n""#,
-        "sha256sum -c \"$archive.sha256\"",
-        "test \"${tag#v}\" = \"$version\"",
-        "SHA256SUMS.txt",
-        "sha256sum -c SHA256SUMS.txt",
-        "gh release view",
-        "gh release create",
-        "gh release upload",
-        "--clobber",
-        "contents: write",
-        "secrets.GITHUB_TOKEN",
-    ] {
-        assert!(
-            text.contains(required),
-            "missing workflow contract: {required}"
-        );
-    }
-    for target in TARGETS {
-        assert!(text.contains(target), "missing target: {target}");
-    }
+    let text = read_repo_file(".github/workflows/c-release.yml")?;
+    assert_contract(
+        &text,
+        &[
+            "on:\n  push:\n    tags: [\"v*\", \"c-v*\"]\n  workflow_dispatch:",
+            "permissions:\n  contents: read",
+            "fail-fast: false",
+            "cargo build --offline --locked --release --target",
+            "rustup target add",
+            "capi/include/ricemath_diamond.h",
+            "LICENSE-MIT",
+            "LICENSE-APACHE",
+            "NOTICE",
+            "libricemath_diamond_capi.so",
+            "libricemath_diamond_capi.a",
+            "libricemath_diamond_capi.dylib",
+            "ricemath_diamond_capi.dll.lib",
+            "ricemath_diamond_capi.lib",
+            "ubuntu-24.04-arm",
+            "macos-14",
+            "windows-latest",
+            "gzip.GzipFile",
+            "mtime=0",
+            "zipfile.ZipFile",
+            r#"newline="\n""#,
+            "sha256sum -c \"$archive.sha256\"",
+            "test \"${tag#v}\" = \"$version\"",
+            "SHA256SUMS.txt",
+            "sha256sum -c SHA256SUMS.txt",
+            "gh release view",
+            "gh release create",
+            "gh release upload",
+            "--clobber",
+            "contents: write",
+            "secrets.GITHUB_TOKEN",
+        ],
+    );
     assert!(pins_are_full_hashes(&text));
     assert!(release_is_tag_push_only(&text));
     Ok(())
@@ -107,7 +102,7 @@ fn given_workflow_when_checked_then_builds_five_targets_and_releases_only_tag_pu
 #[test]
 fn given_unsafe_mutations_when_checked_then_manual_publication_and_unpinned_actions_fail()
 -> std::io::Result<()> {
-    let text = workflow()?;
+    let text = read_repo_file(".github/workflows/c-release.yml")?;
     for replacement in [
         "    if: github.event_name == 'workflow_dispatch'",
         "    if: startsWith(github.ref, 'refs/tags/v')",
@@ -134,20 +129,15 @@ fn given_unsafe_mutations_when_checked_then_manual_publication_and_unpinned_acti
 #[test]
 fn given_c_docs_when_read_then_archive_names_targets_and_verification_are_present()
 -> std::io::Result<()> {
-    let docs = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../docs/c-api.md"))?;
-    for required in [
-        "## Prebuilt archives",
-        "https://github.com/ricemath/ricemath-diamond/releases",
-        "ricemath-diamond-capi-<version>-<target>",
-        "sha256sum -c SHA256SUMS.txt",
-    ] {
-        assert!(
-            docs.contains(required),
-            "missing archive documentation: {required}"
-        );
-    }
-    for target in TARGETS {
-        assert!(docs.contains(target), "missing documented target: {target}");
-    }
+    let docs = read_repo_file("docs/c-api.md")?;
+    assert_contract(
+        &docs,
+        &[
+            "## Prebuilt archives",
+            "https://github.com/ricemath/ricemath-diamond/releases",
+            "ricemath-diamond-capi-<version>-<target>",
+            "sha256sum -c SHA256SUMS.txt",
+        ],
+    );
     Ok(())
 }
