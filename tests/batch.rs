@@ -2,12 +2,13 @@
 
 mod common;
 
-use ricemath_diamond::discrim::depolarizing_discrimination;
-use ricemath_diamond::pauli::{dephasing_diamond, depolarizing_diamond};
-use ricemath_diamond::{
-    BatchError, Error, Float, batch_kernel, dephasing_diamond_batch, depolarizing_diamond_batch,
+use ricemath_diamond::batch::{
+    batch_kernel, dephasing_diamond_batch, depolarizing_diamond_batch,
     depolarizing_discrimination_batch,
 };
+use ricemath_diamond::discrim::depolarizing_discrimination;
+use ricemath_diamond::pauli::{dephasing_diamond, depolarizing_diamond};
+use ricemath_diamond::{BatchError, Error, Float};
 
 fn same<T: Float>(a: Result<T, Error>, b: Result<T, Error>) -> bool {
     match (a, b) {
