@@ -1,6 +1,7 @@
 package diamond
 
 import (
+	"flag"
 	"fmt"
 	"os"
 	"os/exec"
@@ -10,8 +11,10 @@ import (
 	"testing"
 )
 
+var updatePages = flag.Bool("update-pages", false, "write the real output of each README example into README.md")
+
 // pageExamples pairs each go block of README.md with the text block after it.
-var pageExamples = regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```")
+var pageExamples = regexp.MustCompile("```go\n([^`]*)```\n\n```text\n([^`]*)```")
 
 const pageWrapper = `package main
 
@@ -80,7 +83,7 @@ func TestReadmeExamplesRun(t *testing.T) {
 		blocks = append(blocks, m[1])
 	}
 	outputs := runPageExamples(t, blocks)
-	if os.Getenv("RICEMATH_UPDATE_PAGES") == "1" {
+	if *updatePages {
 		i := 0
 		updated := pageExamples.ReplaceAllStringFunc(readme, func(s string) string {
 			m := pageExamples.FindStringSubmatch(s)
