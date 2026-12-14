@@ -113,7 +113,7 @@ def test_readme_text_is_fit_for_pypi() -> None:
     links = re.findall(r"\]\(([^)]*)\)", README)
     links += re.findall(r"(?m)^\[[^\]]+\]:\s*(\S+)", README)
     assert links
-    assert [x for x in links if not (x.startswith("https://") or x.startswith("#"))] == []
+    assert [x for x in links if not x.startswith(("https://", "#"))] == []
     anchors = set(re.findall(r"(?m)^### `(\w+)`$", README))
     assert [x for x in links if x.startswith("#") and x[1:] not in anchors] == []
     assert README.rstrip().endswith("<!-- user-page -->")
