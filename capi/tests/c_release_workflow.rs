@@ -45,18 +45,16 @@ fn release_is_tag_push_only(text: &str) -> bool {
     let Some((build, release)) = text.split_once("\n  release:\n") else {
         return false;
     };
-    let job_conditions: Vec<_> = release
+    release
         .lines()
         .filter(|line| line.starts_with("    if:"))
-        .collect();
-    job_conditions == [RELEASE_IF]
+        .eq([RELEASE_IF])
         && release.contains("    needs: build\n")
         && !build.contains("gh release")
 }
 
 #[test]
-fn given_workflow_when_checked_then_builds_five_targets_and_releases_only_tag_pushes()
--> std::io::Result<()> {
+fn workflow_builds_five_targets_and_releases_only_tag_pushes() -> std::io::Result<()> {
     let text = read_repo_file(".github/workflows/c-release.yml")?;
     assert_contract(
         &text,
@@ -100,24 +98,20 @@ fn given_workflow_when_checked_then_builds_five_targets_and_releases_only_tag_pu
 }
 
 #[test]
-fn given_unsafe_mutations_when_checked_then_manual_publication_and_unpinned_actions_fail()
--> std::io::Result<()> {
+fn unsafe_mutations_reject_manual_publication_and_unpinned_actions() -> std::io::Result<()> {
     let text = read_repo_file(".github/workflows/c-release.yml")?;
     for replacement in [
         "    if: github.event_name == 'workflow_dispatch'",
         "    if: startsWith(github.ref, 'refs/tags/v')",
         "    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'",
         "    if: always()",
+        &format!("{RELEASE_IF}\n    if: always()"),
         "",
     ] {
         assert!(!release_is_tag_push_only(
             &text.replace(RELEASE_IF, replacement)
         ));
     }
-    assert!(!release_is_tag_push_only(&text.replace(
-        RELEASE_IF,
-        &format!("{RELEASE_IF}\n    if: always()"),
-    )));
     let unpinned = text.replace(
         "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
         "actions/checkout@v7.0.1",
@@ -127,8 +121,7 @@ fn given_unsafe_mutations_when_checked_then_manual_publication_and_unpinned_acti
 }
 
 #[test]
-fn given_c_docs_when_read_then_archive_names_targets_and_verification_are_present()
--> std::io::Result<()> {
+fn c_docs_include_archive_names_targets_and_verification() -> std::io::Result<()> {
     let docs = read_repo_file("docs/c-api.md")?;
     assert_contract(
         &docs,
