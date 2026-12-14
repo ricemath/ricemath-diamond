@@ -52,16 +52,13 @@ func runPageExamples(t *testing.T, blocks []string) []string {
 		if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		dirs = append(dirs, "./"+filepath.ToSlash(dir))
+		dirs = append(dirs, dir)
 	}
-	bin := filepath.Join(root, "bin")
-	args := append([]string{"build", "-o", bin + string(os.PathSeparator)}, dirs...)
-	if out, err := exec.CommandContext(context.Background(), "go", args...).CombinedOutput()
-		t.Fatalf("go build of the page examples failed: %v\n%s", err, out)
-	}
-	outputs := make([]string, 0, len(blocks))
-	for i := range blocks {
-		out, err := exec.CommandContext(context.Background(), filepath.Join(bin, fmt.Sprintf("p%02d", i))).CombinedOutput()
+	outputs := make([]string, 0, len(dirs))
+	for i, dir := range dirs {
+		cmd := exec.CommandContext(context.Background(), "go", "run", ".")
+		cmd.Dir = dir
+		out, err := cmd.CombinedOutput()
 		if err != nil {
 			t.Fatalf("page example %d failed: %v\n%s", i+1, err, out)
 		}
