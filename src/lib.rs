@@ -62,7 +62,8 @@
 //! assert!((q - d).abs() < 1e-15);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 mod complex;
 mod error;

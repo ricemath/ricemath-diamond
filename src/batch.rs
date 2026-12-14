@@ -7,8 +7,12 @@
 
 mod kernel;
 
+use kernel::Lane;
 pub use kernel::batch_kernel;
+#[doc(hidden)]
+pub use kernel::force_scalar_kernel;
 
+use crate::error::check_dim;
 use crate::{Error, Float, discrim, pauli};
 
 /// A wrong slice length in a batch call.
@@ -70,7 +74,11 @@ pub fn depolarizing_diamond_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check(p, q, out)?;
-    kernel::run(p, q, out, |a, b| pauli::depolarizing_diamond(d, a, b));
+    let lane = check_dim("d", d).ok().map(|()| {
+        let f = T::from_usize(d * d);
+        Lane::Diamond((f - T::ONE) / f)
+    });
+    kernel::run(p, q, out, |a, b| pauli::depolarizing_diamond(d, a, b), lane);
     Ok(())
 }
 
@@ -104,7 +112,11 @@ pub fn dephasing_diamond_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check(p, q, out)?;
-    kernel::run(p, q, out, |a, b| pauli::dephasing_diamond(d, a, b));
+    let lane = check_dim("d", d).ok().map(|()| {
+        let f = T::from_usize(d);
+        Lane::Diamond((f - T::ONE) / f)
+    });
+    kernel::run(p, q, out, |a, b| pauli::dephasing_diamond(d, a, b), lane);
     Ok(())
 }
 
@@ -140,8 +152,15 @@ pub fn depolarizing_discrimination_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check(p, q, out)?;
-    kernel::run(p, q, out, |a, b| {
-        discrim::depolarizing_discrimination(prior, d, a, b)
-    });
+    let lane = check_dim("d", d)
+        .ok()
+        .map(|()| Lane::Discr(prior, T::from_usize(d * d)));
+    kernel::run(
+        p,
+        q,
+        out,
+        |a, b| discrim::depolarizing_discrimination(prior, d, a, b),
+        lane,
+    );
     Ok(())
 }

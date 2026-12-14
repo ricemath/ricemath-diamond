@@ -10,15 +10,7 @@ use core::arch::x86_64::{
 };
 
 use crate::Float;
-
-/// The shared arguments of a lane kernel.
-#[derive(Clone, Copy, Debug)]
-pub(crate) enum Lane<T> {
-    /// `(g + g) * k` with `g = |p - q|`.
-    Diamond(T),
-    /// The depolarizing discrimination with `prior` and `f = d * d`.
-    Discr(T, T),
-}
+use crate::batch::kernel::Lane;
 
 /// True when the processor has AVX2.
 pub(crate) fn available() -> bool {
@@ -82,7 +74,8 @@ macro_rules! kernels {
         fn $discr(a: [$ty; 3], p: &[$ty], q: &[$ty], o: &mut [$ty]) -> usize {
             let [prior, f, one] = a;
             let (pv, fv, ov) = ($set1(prior), $set1(f), $set1(one));
-            let (vv, sign, half): ($vec, $vec, $vec) = ($set1(one - prior), $set1(-0.0), $set1(0.5));
+            let (vv, sign, half): ($vec, $vec, $vec) =
+                ($set1(one - prior), $set1(-0.0), $set1(0.5));
             let mut done = 0;
             for ((pc, qc), oc) in p
                 .chunks_exact($n)
@@ -109,13 +102,35 @@ macro_rules! kernels {
 }
 
 kernels!(
-    f64, __m256d, 4, _mm256_set1_pd, _mm256_loadu_pd, _mm256_storeu_pd, _mm256_add_pd,
-    _mm256_sub_pd, _mm256_mul_pd, _mm256_div_pd, _mm256_min_pd, _mm256_andnot_pd, diamond_f64,
+    f64,
+    __m256d,
+    4,
+    _mm256_set1_pd,
+    _mm256_loadu_pd,
+    _mm256_storeu_pd,
+    _mm256_add_pd,
+    _mm256_sub_pd,
+    _mm256_mul_pd,
+    _mm256_div_pd,
+    _mm256_min_pd,
+    _mm256_andnot_pd,
+    diamond_f64,
     discr_f64
 );
 kernels!(
-    f32, __m256, 8, _mm256_set1_ps, _mm256_loadu_ps, _mm256_storeu_ps, _mm256_add_ps,
-    _mm256_sub_ps, _mm256_mul_ps, _mm256_div_ps, _mm256_min_ps, _mm256_andnot_ps, diamond_f32,
+    f32,
+    __m256,
+    8,
+    _mm256_set1_ps,
+    _mm256_loadu_ps,
+    _mm256_storeu_ps,
+    _mm256_add_ps,
+    _mm256_sub_ps,
+    _mm256_mul_ps,
+    _mm256_div_ps,
+    _mm256_min_ps,
+    _mm256_andnot_ps,
+    diamond_f32,
     discr_f32
 );
 

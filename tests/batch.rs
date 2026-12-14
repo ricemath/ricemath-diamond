@@ -117,3 +117,66 @@ fn length_errors_write_nothing() {
 fn kernel_name() {
     assert_eq!(batch_kernel(), "scalar");
 }
+
+/// Both kernels: the results of the default kernel and of the forced scalar kernel have equal
+/// bits, also for bad lanes. One test, so no other test sees the hook change.
+#[test]
+fn kernels_have_equal_bits() {
+    let n = 203;
+    let k = |i: usize, m: u8| u8::try_from(i % usize::from(m)).unwrap();
+    let mut p: Vec<f64> = (0..n).map(|i| f64::from(k(i, 11)) / 11.0).collect();
+    let mut q: Vec<f64> = (0..n).map(|i| f64::from(k(i, 13)) / 13.0).collect();
+    p[5] = f64::NAN;
+    q[70] = 2.0;
+    p[130] = -0.5;
+    let (p32, q32): (Vec<f32>, Vec<f32>) = (
+        p.iter().map(|&v| v as f32).collect(),
+        q.iter().map(|&v| v as f32).collect(),
+    );
+    let run = |force: bool| {
+        ricemath_diamond::batch::force_scalar_kernel(force);
+        let mut o = (
+            vec![Ok(0.0_f64); n],
+            vec![Ok(0.0_f64); n],
+            vec![Ok(0.0_f64); n],
+        );
+        let mut o32 = (
+            vec![Ok(0.0_f32); n],
+            vec![Ok(0.0_f32); n],
+            vec![Ok(0.0_f32); n],
+        );
+        for d in [0_usize, 1, 3] {
+            depolarizing_diamond_batch(d, &p, &q, &mut o.0).unwrap();
+            dephasing_diamond_batch(d, &p, &q, &mut o.1).unwrap();
+            depolarizing_discrimination_batch(0.3, d, &p, &q, &mut o.2).unwrap();
+            depolarizing_diamond_batch(d, &p32, &q32, &mut o32.0).unwrap();
+            dephasing_diamond_batch(d, &p32, &q32, &mut o32.1).unwrap();
+            depolarizing_discrimination_batch(0.3, d, &p32, &q32, &mut o32.2).unwrap();
+        }
+        (o, o32, batch_kernel())
+    };
+    let (a, a32, name) = run(false);
+    let (s, s32, forced) = run(true);
+    ricemath_diamond::batch::force_scalar_kernel(false);
+    assert_eq!(forced, "scalar");
+    if cfg!(all(
+        feature = "simd",
+        target_arch = "x86_64",
+        feature = "std"
+    )) && std::is_x86_feature_detected!("avx2")
+    {
+        assert_eq!(name, "avx2");
+    }
+    for i in 0..n {
+        for (x, y) in [(a.0[i], s.0[i]), (a.1[i], s.1[i]), (a.2[i], s.2[i])] {
+            assert!(same(x, y), "f64 lane {i}");
+        }
+        for (x, y) in [
+            (a32.0[i], s32.0[i]),
+            (a32.1[i], s32.1[i]),
+            (a32.2[i], s32.2[i]),
+        ] {
+            assert!(same(x, y), "f32 lane {i}");
+        }
+    }
+}
