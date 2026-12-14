@@ -32,11 +32,12 @@ for my $i ( 0 .. $#found ) {
     my $file = "$dir/example$i.pl";
     open my $out, '>', $file or croak "$file: $!";
     print {$out} $found[$i][0] or croak "$file: $!";
-    close $out or croak "$file: $!";
+    close $out                 or croak "$file: $!";
     open my $run, '-|', $^X, "-I$lib", $file or croak "run $file: $!";
     my $got = do { local $/ = undef; <$run> };
     close $run or croak "example $i failed: $?";
     push @outputs, $got;
+
     if ( !$update ) {
         is( $got, $found[$i][1], "example " . ( $i + 1 ) . ' prints what the page shows' );
     }
@@ -47,7 +48,7 @@ if ($update) {
     $text =~ s{$pair}{"```perl\n$found[$n][0]```\n\n```text\n" . $outputs[$n++] . '```'}gex;
     open my $out, '>', $page or croak "$page: $!";
     print {$out} $text or croak "$page: $!";
-    close $out or croak "$page: $!";
+    close $out         or croak "$page: $!";
 }
 
 my @labels = ( 'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method' );
