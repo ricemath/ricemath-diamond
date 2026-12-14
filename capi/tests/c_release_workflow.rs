@@ -1,7 +1,5 @@
 //! Offline contract checks for C archive builds and tag-only release publication.
-#[cfg(test)]
-#[path = "../../tests/common/mod.rs"]
-mod common;
+#![cfg(test)]
 
 use std::fs;
 use std::path::Path;
@@ -16,7 +14,9 @@ const TARGETS: [&str; 5] = [
 const RELEASE_IF: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
 
 fn workflow() -> std::io::Result<String> {
-    fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"))
+    fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"),
+    )
 }
 
 fn pins_are_full_hashes(text: &str) -> bool {
@@ -63,7 +63,10 @@ fn given_workflow_when_checked_then_builds_five_targets_and_releases_only_tag_pu
         "contents: write",
         "secrets.GITHUB_TOKEN",
     ] {
-        assert!(text.contains(required), "missing workflow contract: {required}");
+        assert!(
+            text.contains(required),
+            "missing workflow contract: {required}"
+        );
     }
     for target in TARGETS {
         assert!(text.contains(target), "missing target: {target}");
@@ -84,7 +87,9 @@ fn given_unsafe_mutations_when_checked_then_manual_publication_and_unpinned_acti
         "    if: always()",
         "",
     ] {
-        assert!(!release_is_tag_push_only(&text.replace(RELEASE_IF, replacement)));
+        assert!(!release_is_tag_push_only(
+            &text.replace(RELEASE_IF, replacement)
+        ));
     }
     let unpinned = text.replace(
         "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
@@ -97,16 +102,17 @@ fn given_unsafe_mutations_when_checked_then_manual_publication_and_unpinned_acti
 #[test]
 fn given_c_docs_when_read_then_archive_names_targets_and_verification_are_present()
 -> std::io::Result<()> {
-    let docs = fs::read_to_string(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../docs/c-api.md"),
-    )?;
+    let docs = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../docs/c-api.md"))?;
     for required in [
         "## Prebuilt archives",
         "https://github.com/ricemath/ricemath-diamond/releases",
         "ricemath-diamond-capi-<version>-<target>",
         "sha256sum -c SHA256SUMS.txt",
     ] {
-        assert!(docs.contains(required), "missing archive documentation: {required}");
+        assert!(
+            docs.contains(required),
+            "missing archive documentation: {required}"
+        );
     }
     for target in TARGETS {
         assert!(docs.contains(target), "missing documented target: {target}");

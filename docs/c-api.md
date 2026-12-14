@@ -37,6 +37,48 @@ LD_LIBRARY_PATH=target/release ./prog
 - Version: 0.1.1 of the crate. Platform: Linux is tested. The header needs a C99 compiler.
 - Include line: `#include "ricemath_diamond.h"`.
 
+## Prebuilt archives
+
+Download archives from [GitHub Releases](https://github.com/ricemath/ricemath-diamond/releases).
+Each archive contains a C99 header in `include/` and libraries in `lib/`.
+It also contains `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+
+The archive name is `ricemath-diamond-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-diamond-capi-<version>-<target>.zip`.
+These targets are supported:
+
+| Target | Shared library | Static library |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | `.so` | `.a` |
+| `aarch64-unknown-linux-gnu` | `.so` | `.a` |
+| `x86_64-apple-darwin` | `.dylib` | `.a` |
+| `aarch64-apple-darwin` | `.dylib` | `.a` |
+| `x86_64-pc-windows-msvc` | `.dll` with `.dll.lib` import library | `.lib`, when produced |
+
+Download `SHA256SUMS.txt` from the same release.
+Put all five archives and `SHA256SUMS.txt` in one directory.
+Run this command in that directory:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK` before use.
+If you download only one archive, check its line in `SHA256SUMS.txt`.
+Use `shasum -a 256` on macOS or `Get-FileHash -Algorithm SHA256` in PowerShell.
+Compare the result with that line.
+
+Extract the archive for your target.
+Use its `include/` and `lib/` paths in your compiler command.
+Linux archives use glibc from Ubuntu 24.04.
+macOS archives require macOS 11.0 or later.
+Windows archives use the MSVC ABI.
+
+Tag pushes for `v<version>` or `c-v<version>` build release assets.
+The tag version must match both Cargo package versions.
+A manual workflow run builds artifacts for inspection.
+It does not attach files to a release.
+
 ## Quick start
 
 A program that gets a result:
