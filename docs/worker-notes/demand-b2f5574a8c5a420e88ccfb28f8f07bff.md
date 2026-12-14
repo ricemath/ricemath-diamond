@@ -16,3 +16,4 @@ Python tests, wheel replay, C checks and early Go checks passed. Staticcheck sto
 The gate rerun is active with a writable cache. I am checking its result before handover.
 The gate rerun is active with a writable cache. I am checking its result before handover.
 The rerun passed Go lint, race tests and cross builds. The standalone Go check then stopped because git archive output was not a tar archive. I will check this read-only command without weakening the gate.
+Read-only checks confirmed that the launcher Git wrapper corrupts the tar checksum; /usr/bin/git produces a valid archive with 57 members. I will rerun with the system Git for reads and the writable cache. No Git writes are used.
