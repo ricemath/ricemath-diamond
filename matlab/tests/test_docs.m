@@ -28,6 +28,22 @@ function test_docs(document)
     end
 end
 
+function test_examples(document)
+    % TEST_EXAMPLES  Run each page example and compare its printed result.
+    %   Each example is a matlab block followed by "Printed result:" and a text block.
+    %   Errors: ricemath:docs:mismatch names the first changed line.
+    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    if nargin == 0
+        document = fileread(fullfile(root, 'docs', 'matlab.md'));
+    end
+    pattern = '```matlab\n([^`]*)```\s*Printed result:\s*```text\n([^`]*)```';
+    blocks = regexp(document, pattern, 'tokens');
+    assert(numel(blocks) >= 38, 'too few examples on the page');
+    for k = 1:numel(blocks)
+        compare_lines(blocks{k}{2}, evalc(blocks{k}{1}), sprintf('page example %d', k));
+    end
+end
+
 function compare_lines(expected, actual, label)
     expected = strsplit(expected, sprintf('\n'), 'CollapseDelimiters', false);
     actual = strsplit(actual, sprintf('\n'), 'CollapseDelimiters', false);
@@ -41,6 +57,24 @@ end
 %!test
 %! % Given the guide, running the example proves its code, output and API coverage.
 %! test_docs();
+%!test
+%! % Given each function section, running its example prints the result shown on the page.
+%! test_examples();
+%!test
+%! % Given one changed example result, the check must name the example.
+%! root = fileparts(fileparts(fileparts(which('test_docs'))));
+%! document = fileread(fullfile(root, 'docs', 'matlab.md'));
+%! document = strrep(document, 'Printed result:', 'Printed result:', 'once');
+%! start = strfind(document, 'Printed result:');
+%! tail = regexprep(document(start(1):end), '(```text\n)[^\n]*', '$1changed', 'once');
+%! caught = false;
+%! try
+%!   test_examples([document(1:start(1) - 1) tail]);
+%! catch err
+%!   caught = true;
+%!   assert(err.identifier, 'ricemath:docs:mismatch');
+%! end
+%! assert(caught);
 %!test
 %! % Given one changed output line, validation must name that line.
 %! root = fileparts(fileparts(fileparts(which('test_docs'))));
