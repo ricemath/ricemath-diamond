@@ -56,12 +56,12 @@ func runPageExamples(t *testing.T, blocks []string) []string {
 	}
 	bin := filepath.Join(root, "bin")
 	args := append([]string{"build", "-o", bin + string(os.PathSeparator)}, dirs...)
-	if out, err := exec.CommandContext(context.Background(), "go", args...).CombinedOutput() //nolint:gosec // test runs the Go tool on generated page examples; err != nil {
+	if out, err := exec.CommandContext(context.Background(), "go", args...).CombinedOutput()
 		t.Fatalf("go build of the page examples failed: %v\n%s", err, out)
 	}
 	outputs := make([]string, 0, len(blocks))
 	for i := range blocks {
-		out, err := exec.CommandContext(context.Background(), filepath.Join(bin, fmt.Sprintf("p%02d", i))).CombinedOutput() //nolint:gosec // test runs the program it just built
+		out, err := exec.CommandContext(context.Background(), filepath.Join(bin, fmt.Sprintf("p%02d", i))).CombinedOutput()
 		if err != nil {
 			t.Fatalf("page example %d failed: %v\n%s", i+1, err, out)
 		}
