@@ -3,3 +3,4 @@ A generator (kept outside the repo) builds the 37 function sections from docs/pa
 Example outputs come from Octave (MEX) and from node (excel functions over the wasm), never typed by hand.
 Tests: matlab/tests/test_docs.m and excel/tests/docs.test.ts run every example block and compare the printed result.
 - t6: started; building wasm and capi in background.
+- 2026-12-14T00:14:03Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-7c8beae548e64ad191dbe8b6fa2445f7.md.
