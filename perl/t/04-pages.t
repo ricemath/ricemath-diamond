@@ -66,3 +66,4 @@ for my $name (@heads) {
 }
 
 done_testing;
+1;
