@@ -86,7 +86,8 @@ func main() {
 ```
 
 ```text
-PLACEHOLDER
+true true
+a
 ```
 
 ## Functions
@@ -158,7 +159,7 @@ fmt.Printf("%.6f\n", values)
 ```
 
 ```text
-PLACEHOLDER
+[1.000000 3.000000]
 ```
 
 - **Method:** Jacobi rotations on the lower triangle of the matrix.
@@ -192,7 +193,8 @@ fmt.Printf("%.6f\n%.6f\n", values, vectors)
 ```
 
 ```text
-PLACEHOLDER
+[1.000000 3.000000]
+[{0.707107 0.000000} {0.707107 0.000000} {-0.707107 0.000000} {0.707107 0.000000}]
 ```
 
 - **Method:** Jacobi rotations on the lower triangle of the matrix, with the rotations collected for the vectors.
@@ -224,7 +226,7 @@ fmt.Printf("%.6f\n", out)
 ```
 
 ```text
-PLACEHOLDER
+[{2.000000 0.000000} {0.000000 0.000000} {0.000000 0.000000} {3.000000 0.000000}]
 ```
 
 - **Method:** takes the eigenvalues and directions, then roots each eigenvalue and rebuilds the matrix.
@@ -255,7 +257,7 @@ fmt.Printf("%.6f\n", norm)
 ```
 
 ```text
-PLACEHOLDER
+2.000000
 ```
 
 - **Method:** sums the absolute values of the eigenvalues.
@@ -286,7 +288,7 @@ fmt.Printf("%.6f\n", norm)
 ```
 
 ```text
-PLACEHOLDER
+3.000000
 ```
 
 - **Method:** takes the largest absolute value of the eigenvalues.
@@ -320,7 +322,7 @@ fmt.Printf("%.6f\n", p)
 ```
 
 ```text
-PLACEHOLDER
+0.750000
 ```
 
 - **Method:** the Helstrom formula, one half of 1 plus the trace norm of the weighted difference of the states, with a limit of 1.
@@ -353,7 +355,7 @@ fmt.Printf("%.6f\n", out)
 ```
 
 ```text
-PLACEHOLDER
+[{0.360000 0.000000} {0.480000 0.000000} {0.480000 0.000000} {0.640000 0.000000}]
 ```
 
 - **Method:** adds, for each Kraus block, the product of the block entries with the conjugate entries.
@@ -385,7 +387,7 @@ fmt.Printf("%.6f %.6f %.6f %.6f\n", j[0].Re, j[5].Re, j[10].Re, j[15].Re)
 ```
 
 ```text
-PLACEHOLDER
+0.000000 1.000000 1.000000 0.000000
 ```
 
 - **Method:** the Kraus form with one block, `u`.
@@ -422,7 +424,7 @@ fmt.Printf("%.6f\n", out)
 ```
 
 ```text
-PLACEHOLDER
+[{1.000000 0.000000} {0.000000 0.000000} {0.000000 0.000000} {1.000000 0.000000}]
 ```
 
 - **Method:** adds the entries of `j` that have the same output index.
@@ -460,7 +462,7 @@ fmt.Printf("%.6f %.6f\n", b.Lower, b.Upper)
 ```
 
 ```text
-PLACEHOLDER
+1.000000 1.000000
 ```
 
 - **Method:** the lower limit is the trace norm of `j` over `dIn`; the upper limit is the largest eigenvalue of the output trace of the absolute value of `j`, and never below the lower limit.
@@ -503,7 +505,7 @@ fmt.Printf("%.6f %.6f\n", b.Lower, b.Upper)
 ```
 
 ```text
-PLACEHOLDER
+2.000000 2.000000
 ```
 
 - **Method:** the bounds of `NewDiamondBounds` for the difference `j1 - j2`.
@@ -551,7 +553,7 @@ fmt.Printf("%.6f\n", low)
 ```
 
 ```text
-PLACEHOLDER
+2.000000
 ```
 
 - **Method:** takes the trace norm of the output of `j` with the square root of `sigma` on both sides of the input part.
@@ -598,7 +600,7 @@ fmt.Printf("%.6f\n", low)
 ```
 
 ```text
-PLACEHOLDER
+2.000000
 ```
 
 - **Method:** forms the output matrix for the input `ket` and takes its trace norm.
@@ -626,7 +628,7 @@ fmt.Printf("%.6f\n", d)
 ```
 
 ```text
-PLACEHOLDER
+1.414214
 ```
 
 - **Method:** finds the shortest arc that holds all phases, `a`, and gives 2 times the sine of `a / 2`, or 2 when `a` is at least a half turn.
@@ -658,7 +660,7 @@ fmt.Printf("%.6f\n", d)
 ```
 
 ```text
-PLACEHOLDER
+2.000000
 ```
 
 - **Method:** forms `W`, the conjugate transpose of `u` times `v`, and uses the gap of its two eigenvalues, with a stable formula.
@@ -687,7 +689,7 @@ fmt.Printf("%.6f\n", d)
 ```
 
 ```text
-PLACEHOLDER
+1.500000
 ```
 
 - **Method:** sums the absolute values of the weights.
@@ -719,7 +721,7 @@ fmt.Printf("%.6f\n", d)
 ```
 
 ```text
-PLACEHOLDER
+0.200000
 ```
 
 - **Method:** sums the absolute differences of the probabilities.
@@ -748,7 +750,7 @@ fmt.Printf("%.6f\n", d)
 ```
 
 ```text
-PLACEHOLDER
+0.150000
 ```
 
 - **Method:** turns each channel into four Pauli probabilities and sums their absolute differences.
@@ -778,7 +780,7 @@ fmt.Printf("%.6f\n", dist)
 ```
 
 ```text
-PLACEHOLDER
+0.300000
 ```
 
 - **Method:** the formula 2 times `|p - q|` times `(d^2 - 1)` over `d^2`.
@@ -807,7 +809,7 @@ fmt.Printf("%.6f\n", p)
 ```
 
 ```text
-PLACEHOLDER
+1.000000
 ```
 
 - **Method:** a formula from the prior and the sine of half of the shortest arc that holds the phases.
@@ -840,7 +842,7 @@ fmt.Printf("%.6f\n", p)
 ```
 
 ```text
-PLACEHOLDER
+1.000000
 ```
 
 - **Method:** the same formula as for phases, with the half gap of the two eigenvalues of the conjugate of `u` times `v`.
@@ -876,7 +878,7 @@ fmt.Printf("%.6f\n", out)
 ```
 
 ```text
-PLACEHOLDER
+[0.000000 1.000000 0.000000 0.000000]
 ```
 
 - **Method:** projects the Choi matrix on each Pauli operation.
@@ -911,7 +913,7 @@ fmt.Printf("%.6f\n", f)
 ```
 
 ```text
-PLACEHOLDER
+1.000000
 ```
 
 - **Method:** finds the process fidelity from the diagonal terms of `j`, then uses `(d * F + 1) / (d + 1)`.
