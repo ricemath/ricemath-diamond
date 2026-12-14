@@ -3,3 +3,4 @@ Write tests/batch.rs, src/batch.rs, src/batch/kernel.rs; export from lib.rs; run
 Left out: eigen and norm functions (iterative, early stop), phase functions (sin, cos), Choi builders (matrix output).
 Wrote code and tests; focused tests and clippy pass. Next: gate, commit.
 - 2026-12-14T18:53:16Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-86a7ce68b9f04f4ea82a77e67a4cae97.md, src/batch.rs, src/batch/kernel.rs, src/lib.rs, tests/batch.rs.
+- 2026-12-14T18:54:17Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-86a7ce68b9f04f4ea82a77e67a4cae97.md, src/batch.rs, src/batch/kernel.rs, src/lib.rs, tests/batch.rs.
