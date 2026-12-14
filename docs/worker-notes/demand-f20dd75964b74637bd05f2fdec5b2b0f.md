@@ -14,3 +14,4 @@ The gate is preparing/running the Python binding checks with no new error output
 Full Python binding suite passed: 145 passed, 4 skipped. The pyo3 Clippy check also passed. The gate is building and replaying the Python wheel before the other binding checks.
 The wheel release build is compiling its dependencies and extension offline. No further failure has appeared; the page and metadata remain unchanged from the existing implementation.
 The wheel built successfully and its 11 replay tests passed. C header, symbol, no_std and 573 smoke checks passed. The gate has advanced to Go checks.
+The gate stopped in Go staticcheck because its default home cache is read-only. This is an environment issue; rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp, without changing repository settings.
