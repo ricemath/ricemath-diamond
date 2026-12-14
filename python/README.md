@@ -549,7 +549,7 @@ Limits for the diamond norm of any channel.
   | `d_out` | `int` | count | The output size, a count from 1 to 16. | The product `d_in * d_out` is at most 16. |
   | `j` | `Cs` | none | The Choi matrix with no scaling, `(d_in * d_out)^2` complex numbers, Hermitian, row by row. | See the meaning. |
 
-- **Result:** type `DiamondBounds`. A `DiamondBounds` value with a `lower` and an `upper` number, with no unit. The two numbers can differ. The result is a `DiamondBounds` object with the fields `lower` and `upper` (both `float`).
+- **Result:** type `DiamondBounds`. A `DiamondBounds` value with a `lower` and an `upper` number, with no unit. The two numbers can differ. The fields are `lower` and `upper`, both `float`.
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): an input is not valid. Cause: `d_in` or `d_out` is out of range, or the product is more than 16; `j` has the wrong length, a number that is not finite or is not Hermitian. What to correct: read the `name` and `reason` attributes of the exception, and send a valid value for that input.
   - `NoValueError` (also an `ArithmeticError`): the numeric method gives no value. Cause: the iteration does not converge. What to correct: check the scale of the numbers in the input.
@@ -586,7 +586,7 @@ Limits for the diamond norm of any channel.
   | `j1` | `Cs` | none | The first Choi matrix with no scaling, Hermitian, `(d_in * d_out)^2` complex numbers. | See the meaning. |
   | `j2` | `Cs` | none | The second Choi matrix, in the same form. | See the meaning. |
 
-- **Result:** type `DiamondBounds`. A `DiamondBounds` value with a `lower` and an `upper` number, with no unit. Equal inputs give 0 and 0. The result is a `DiamondBounds` object with the fields `lower` and `upper` (both `float`).
+- **Result:** type `DiamondBounds`. A `DiamondBounds` value with a `lower` and an `upper` number, with no unit. Equal inputs give 0 and 0. The fields are `lower` and `upper`, both `float`.
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): an input is not valid. Cause: `d_in` or `d_out` is out of range, or the product is more than 16; `j1` or `j2` has the wrong length, a number that is not finite or is not Hermitian. What to correct: read the `name` and `reason` attributes of the exception, and send a valid value for that input.
   - `NoValueError` (also an `ArithmeticError`): the numeric method gives no value. Cause: the iteration does not converge. What to correct: check the scale of the numbers in the input.
@@ -1426,6 +1426,7 @@ True
 - A matrix is a flat list in row-major order.
 - An output list is a writable list that you supply. The function fills it and returns it.
 - An `_f32` function rounds the inputs to binary32. It returns the binary32 results as Python `float` or `complex` values.
+- In the signatures, `Reals` is a sequence of `float` values and `Cs` is a sequence of `complex` values. `OutReals` and `OutCs` are writable lists of `float` and `complex` values.
 - A result with two bounds is a `DiamondBounds` object with the fields `lower` and `upper`.
 
 ## Accuracy
