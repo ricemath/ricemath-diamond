@@ -298,7 +298,7 @@ test('Given the CI workflow, when read, then push and pull requests run setup, p
   assert.match(workflow, /^jobs:\n  gate:\n    runs-on: ubuntu-24\.04$/m);
   assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
   assert.equal(workflow.includes('dtolnay/rust-toolchain'), false);
-  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /node-version: 22\.22\.1/);
   assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
   assert.match(workflow, /- run: bash \.github\/workflows\/gate-setup\.sh\n\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\n\s+- run: nice -n 10 tools\/gate\.sh/);
   const pins = runPin(repo);
@@ -434,7 +434,17 @@ test('Given every gate prerequisite and Cargo.lock, when setup runs, then it ins
   assertSetupCoverage(setupCalls());
 });
 
-test('Given maturin removed from setup, when coverage is checked, then it fails and names maturin', () => {
-  const calls = setupCalls();
-  assert.throws(() => assertSetupCoverage(calls.replace(/ <maturin==[^>]+>/g, '')), /setup must install maturin/);
-});
+const completeSetupCalls = setupCalls();
+for (const token of completeSetupCalls.matchAll(/ <([^>]+)>/g)) {
+  const name = token[1];
+  if (!/^(?:[a-z@].*==|.*@(?:v)?[0-9]|thumbv7|wasm32|x86_64-pc)|^(?:binutils|build-essential|clang-tidy|cppcheck|libffi-platypus-perl|libperl-critic-perl|libtest2-suite-perl|perltidy|python3-venv|octave|liboctave-dev|gcc-mingw-w64-x86-64|wine64)$/.test(name)) continue;
+  test(`Given ${name} removed from setup, when coverage is checked, then it fails and names the prerequisite`, () => {
+    assert.throws(() => assertSetupCoverage(completeSetupCalls.replaceAll(` <${name}>`, '')), /setup must install/);
+  });
+}
+
+for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+  test(`Given no fetch for ${manifest}, when coverage is checked, then it fails and names the manifest`, () => {
+    assert.throws(() => assertSetupCoverage(completeSetupCalls.replaceAll(` <${manifest}>`, '')), new RegExp(`setup must fetch ${manifest.replaceAll('.', '\\.')}`));
+  });
+}
