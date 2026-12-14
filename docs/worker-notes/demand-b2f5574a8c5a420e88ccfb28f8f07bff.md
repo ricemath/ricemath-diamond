@@ -22,3 +22,9 @@ The gate is running with system Git reads and a writable cache. No repository ch
 The gate is running with system Git reads and a writable cache. No repository check was skipped or changed.
 The gate is running with system Git reads and a writable cache. No repository check was skipped or changed.
 All checks through XLL compilation and lint passed. Wine could not create its socket under the read-only runtime directory. I will test the final harness with XDG_RUNTIME_DIR in /tmp, then rerun the full gate with the same environment.
+Pinned workflow tools: Rust 1.100.1 with clippy and rustfmt; Node 22.22.1; Go 1.26.11. Rust targets: thumbv7em-none-eabihf, wasm32-unknown-unknown, x86_64-pc-windows-gnu.
+Pinned npm tools: TypeScript 5.9.3, ESLint 9.39.5, typescript-eslint 8.74.0, Prettier 3.10.1, @types/node 22.20.7.
+Pinned Python tools: ruff 0.17.6, pytest 9.2.0, maturin 1.16.0, setuptools 78.1.1, wheel 0.46.3, miss_hit 0.9.44.
+Pinned Go tools: gofumpt 0.8.0, goimports 0.31.0, staticcheck 0.8.2, golangci-lint 2.15.0. All tracked Cargo.lock files are fetched with --locked.
+Ubuntu apt packages still need exact verified pins: binutils, build-essential, clang-tidy, cppcheck, libffi-platypus-perl, libperl-critic-perl, libtest2-suite-perl, perltidy, python3-venv, octave, liboctave-dev, gcc-mingw-w64-x86-64, wine, wine64. I will request Ubuntu 24.04 package metadata as offline input.
+Final validation: 95 prerequisite tests pass; bash and Node syntax checks pass; diff check passes. The full gate reached the last Wine harness after passing every earlier check. It did not reach GATE GREEN because the Wine socket directory is read-only, including with XDG_RUNTIME_DIR set to /tmp. No gate step was weakened. Remaining work is verified apt pins and a final gate run in an environment where Wine can create its socket.
