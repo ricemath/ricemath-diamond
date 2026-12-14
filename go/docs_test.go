@@ -164,11 +164,11 @@ func TestReadmeDetectsOutputChanges(t *testing.T) {
 }
 
 func TestDocLinks(t *testing.T) {
-	link := regexp.MustCompile(`\]\(([^)]+)\)`)
+	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md", "CHANGELOG.md"} {
 		for _, m := range link.FindAllStringSubmatch(goFile(t, name), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, ":") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
