@@ -15,3 +15,4 @@ The offline gate is still running. I am waiting for its next checks before hando
 Python tests, wheel replay, C checks and early Go checks passed. Staticcheck stopped because its default cache is read-only in the sandbox. I will rerun the unchanged gate with XDG_CACHE_HOME under target/.
 The gate rerun is active with a writable cache. I am checking its result before handover.
 The gate rerun is active with a writable cache. I am checking its result before handover.
+The rerun passed Go lint, race tests and cross builds. The standalone Go check then stopped because git archive output was not a tar archive. I will check this read-only command without weakening the gate.
