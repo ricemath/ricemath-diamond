@@ -21,3 +21,4 @@ The gate is running with system Git reads and a writable cache. No repository ch
 The gate is running with system Git reads and a writable cache. No repository check was skipped or changed.
 The gate is running with system Git reads and a writable cache. No repository check was skipped or changed.
 The gate is running with system Git reads and a writable cache. No repository check was skipped or changed.
+All checks through XLL compilation and lint passed. Wine could not create its socket under the read-only runtime directory. I will test the final harness with XDG_RUNTIME_DIR in /tmp, then rerun the full gate with the same environment.
