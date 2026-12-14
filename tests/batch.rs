@@ -130,8 +130,8 @@ fn kernels_have_equal_bits() {
     q[70] = 2.0;
     p[130] = -0.5;
     let (p32, q32): (Vec<f32>, Vec<f32>) = (
-        p.iter().map(|&v| v as f32).collect(),
-        q.iter().map(|&v| v as f32).collect(),
+        p.iter().map(|&v| <f32 as Float>::from_f64(v)).collect(),
+        q.iter().map(|&v| <f32 as Float>::from_f64(v)).collect(),
     );
     let run = |force: bool| {
         ricemath_diamond::batch::force_scalar_kernel(force);

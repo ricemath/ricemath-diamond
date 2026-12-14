@@ -144,9 +144,13 @@ pub(crate) fn compute<T: Float>(lane: Lane<T>, p: &[T], q: &[T], o: &mut [T]) ->
         Lane::Diamond(k) => (true, [k, T::ZERO, T::ZERO]),
         Lane::Discr(prior, f) => (false, [prior, f, T::ONE]),
     };
-    if core::mem::size_of::<T>() == 8 {
+    if size_of::<T>() == 8 {
         // SAFETY: `Float` is sealed to f32 and f64; size 8 means f64.
-        let (p, q, a) = unsafe { (cast::<T, f64>(p), cast::<T, f64>(q), cast::<T, f64>(&a)) };
+        let p = unsafe { cast::<T, f64>(p) };
+        // SAFETY: as above, for `q`.
+        let q = unsafe { cast::<T, f64>(q) };
+        // SAFETY: as above, for the arguments.
+        let a = unsafe { cast::<T, f64>(&a) };
         // SAFETY: as above, for the output slice.
         let o = unsafe { cast_mut::<T, f64>(o) };
         let &[a0, a1, a2] = a else { return 0 };
@@ -159,7 +163,11 @@ pub(crate) fn compute<T: Float>(lane: Lane<T>, p: &[T], q: &[T], o: &mut [T]) ->
         }
     } else {
         // SAFETY: `Float` is sealed to f32 and f64; size 4 means f32.
-        let (p, q, a) = unsafe { (cast::<T, f32>(p), cast::<T, f32>(q), cast::<T, f32>(&a)) };
+        let p = unsafe { cast::<T, f32>(p) };
+        // SAFETY: as above, for `q`.
+        let q = unsafe { cast::<T, f32>(q) };
+        // SAFETY: as above, for the arguments.
+        let a = unsafe { cast::<T, f32>(&a) };
         // SAFETY: as above, for the output slice.
         let o = unsafe { cast_mut::<T, f32>(o) };
         let &[a0, a1, a2] = a else { return 0 };
