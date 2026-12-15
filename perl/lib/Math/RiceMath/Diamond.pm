@@ -140,21 +140,11 @@ Makes the Choi matrix of a channel from its Kraus operators.
 
 Inputs:
 
-=over 4
+C<$d_in> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d_in>
+C<$d_out> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$d_out>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$kraus>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$kraus> is array reference of C<[re, im]> pairs, row by row.
 
 Returns the filled array reference C<$out>.
 
@@ -167,7 +157,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(choi_from_kraus);
     my $result = choi_from_kraus($d_in, $d_out, $kraus, $out);
 
-The C<_f32> twin is C<choi_from_kraus_f32>.
+=head2 choi_from_kraus_f32
+
+The single-precision twin of L</choi_from_kraus>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(choi_from_kraus_f32);
+    my $result = choi_from_kraus_f32($d_in, $d_out, $kraus, $out);
 
 =head2 choi_of_unitary
 
@@ -177,17 +173,9 @@ Makes the Choi matrix of one gate.
 
 Inputs:
 
-=over 4
+C<$d> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$u>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$u> is array reference of C<[re, im]> pairs, row by row.
 
 Returns the filled array reference C<$out>.
 
@@ -200,7 +188,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(choi_of_unitary);
     my $result = choi_of_unitary($d, $u, $out);
 
-The C<_f32> twin is C<choi_of_unitary_f32>.
+=head2 choi_of_unitary_f32
+
+The single-precision twin of L</choi_of_unitary>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(choi_of_unitary_f32);
+    my $result = choi_of_unitary_f32($d, $u, $out);
 
 =head2 choi_output_trace
 
@@ -210,21 +204,11 @@ Sums out the output part of a Choi matrix.
 
 Inputs:
 
-=over 4
+C<$d_in> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d_in>
+C<$d_out> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$d_out>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$j>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$j> is array reference of C<[re, im]> pairs, row by row.
 
 Returns the filled array reference C<$out>.
 
@@ -237,7 +221,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(choi_output_trace);
     my $result = choi_output_trace($d_in, $d_out, $j, $out);
 
-The C<_f32> twin is C<choi_output_trace_f32>.
+=head2 choi_output_trace_f32
+
+The single-precision twin of L</choi_output_trace>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(choi_output_trace_f32);
+    my $result = choi_output_trace_f32($d_in, $d_out, $j, $out);
 
 =head2 hermitian_eigenvalues
 
@@ -247,17 +237,9 @@ Finds the eigenvalues of a Hermitian matrix, from the smallest to the largest.
 
 Inputs:
 
-=over 4
+C<$d> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$a>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$a> is array reference of C<[re, im]> pairs, row by row.
 
 Returns the filled array reference C<$values>.
 
@@ -270,7 +252,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(hermitian_eigenvalues);
     my $result = hermitian_eigenvalues($d, $a, $values);
 
-The C<_f32> twin is C<hermitian_eigenvalues_f32>.
+=head2 hermitian_eigenvalues_f32
+
+The single-precision twin of L</hermitian_eigenvalues>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(hermitian_eigenvalues_f32);
+    my $result = hermitian_eigenvalues_f32($d, $a, $values);
 
 =head2 hermitian_eigen
 
@@ -280,17 +268,9 @@ Finds the eigenvalues and the eigenvectors of a Hermitian matrix.
 
 Inputs:
 
-=over 4
+C<$d> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$a>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$a> is array reference of C<[re, im]> pairs, row by row.
 
 Returns the filled array references C<$values>, C<$vectors>.
 Each array is filled and returned.
@@ -304,7 +284,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(hermitian_eigen);
     my $result = hermitian_eigen($d, $a, $values, $vectors);
 
-The C<_f32> twin is C<hermitian_eigen_f32>.
+=head2 hermitian_eigen_f32
+
+The single-precision twin of L</hermitian_eigen>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(hermitian_eigen_f32);
+    my $result = hermitian_eigen_f32($d, $a, $values, $vectors);
 
 =head2 psd_sqrt
 
@@ -314,17 +300,9 @@ Finds the square root of a matrix that has no negative eigenvalue.
 
 Inputs:
 
-=over 4
+C<$d> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$a>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$a> is array reference of C<[re, im]> pairs, row by row.
 
 Returns the filled array reference C<$out>.
 
@@ -337,7 +315,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(psd_sqrt);
     my $result = psd_sqrt($d, $a, $out);
 
-The C<_f32> twin is C<psd_sqrt_f32>.
+=head2 psd_sqrt_f32
+
+The single-precision twin of L</psd_sqrt>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(psd_sqrt_f32);
+    my $result = psd_sqrt_f32($d, $a, $out);
 
 =head2 diamond_bounds
 
@@ -347,21 +331,11 @@ Gives a lower and an upper limit of the diamond norm of a Choi matrix.
 
 Inputs:
 
-=over 4
+C<$d_in> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d_in>
+C<$d_out> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$d_out>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$j>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$j> is array reference of C<[re, im]> pairs, row by row.
 
 Returns a hash reference with the keys C<lower> and C<upper>.
 
@@ -374,7 +348,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(diamond_bounds);
     my $result = diamond_bounds($d_in, $d_out, $j);
 
-The C<_f32> twin is C<diamond_bounds_f32>.
+=head2 diamond_bounds_f32
+
+The single-precision twin of L</diamond_bounds>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(diamond_bounds_f32);
+    my $result = diamond_bounds_f32($d_in, $d_out, $j);
 
 =head2 diamond_distance_bounds
 
@@ -384,25 +364,13 @@ Gives limits of the diamond distance of two channels.
 
 Inputs:
 
-=over 4
+C<$d_in> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d_in>
+C<$d_out> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
+C<$j1> is array reference of C<[re, im]> pairs, row by row.
 
-=item C<$d_out>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$j1>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=item C<$j2>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$j2> is array reference of C<[re, im]> pairs, row by row.
 
 Returns a hash reference with the keys C<lower> and C<upper>.
 
@@ -415,7 +383,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(diamond_distance_bounds);
     my $result = diamond_distance_bounds($d_in, $d_out, $j1, $j2);
 
-The C<_f32> twin is C<diamond_distance_bounds_f32>.
+=head2 diamond_distance_bounds_f32
+
+The single-precision twin of L</diamond_distance_bounds>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(diamond_distance_bounds_f32);
+    my $result = diamond_distance_bounds_f32($d_in, $d_out, $j1, $j2);
 
 =head2 trace_norm
 
@@ -425,17 +399,9 @@ Finds the trace norm of a matrix: the sum of the absolute eigenvalues.
 
 Inputs:
 
-=over 4
+C<$d> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$a>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$a> is array reference of C<[re, im]> pairs, row by row.
 
 Returns a number.
 
@@ -448,7 +414,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(trace_norm);
     my $result = trace_norm($d, $a);
 
-The C<_f32> twin is C<trace_norm_f32>.
+=head2 trace_norm_f32
+
+The single-precision twin of L</trace_norm>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(trace_norm_f32);
+    my $result = trace_norm_f32($d, $a);
 
 =head2 operator_norm
 
@@ -458,17 +430,9 @@ Finds the operator norm of a matrix: the largest absolute eigenvalue.
 
 Inputs:
 
-=over 4
+C<$d> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$a>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$a> is array reference of C<[re, im]> pairs, row by row.
 
 Returns a number.
 
@@ -481,7 +445,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(operator_norm);
     my $result = operator_norm($d, $a);
 
-The C<_f32> twin is C<operator_norm_f32>.
+=head2 operator_norm_f32
+
+The single-precision twin of L</operator_norm>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(operator_norm_f32);
+    my $result = operator_norm_f32($d, $a);
 
 =head2 helstrom_success
 
@@ -491,25 +461,13 @@ Finds the best chance to name one of two states.
 
 Inputs:
 
-=over 4
+C<$d> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d>
+C<$prior> is real number.
 
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
+C<$rho> is array reference of C<[re, im]> pairs, row by row.
 
-=item C<$prior>
-
-real number.
-
-=item C<$rho>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=item C<$sigma>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$sigma> is array reference of C<[re, im]> pairs, row by row.
 
 Returns a number.
 
@@ -522,7 +480,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(helstrom_success);
     my $result = helstrom_success($d, $prior, $rho, $sigma);
 
-The C<_f32> twin is C<helstrom_success_f32>.
+=head2 helstrom_success_f32
+
+The single-precision twin of L</helstrom_success>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(helstrom_success_f32);
+    my $result = helstrom_success_f32($d, $prior, $rho, $sigma);
 
 =head2 schatten_norm
 
@@ -532,21 +496,11 @@ Finds a Schatten norm of a matrix.
 
 Inputs:
 
-=over 4
+C<$d> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d>
+C<$a> is array reference of C<[re, im]> pairs, row by row.
 
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$a>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=item C<$p>
-
-real number.
-
-=back
+C<$p> is real number.
 
 Returns a number.
 
@@ -559,7 +513,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(schatten_norm);
     my $result = schatten_norm($d, $a, $p);
 
-The C<_f32> twin is C<schatten_norm_f32>.
+=head2 schatten_norm_f32
+
+The single-precision twin of L</schatten_norm>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(schatten_norm_f32);
+    my $result = schatten_norm_f32($d, $a, $p);
 
 =head2 state_fidelity
 
@@ -569,21 +529,11 @@ Finds the fidelity of two states.
 
 Inputs:
 
-=over 4
+C<$d> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d>
+C<$rho> is array reference of C<[re, im]> pairs, row by row.
 
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$rho>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=item C<$sigma>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$sigma> is array reference of C<[re, im]> pairs, row by row.
 
 Returns a number.
 
@@ -596,7 +546,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(state_fidelity);
     my $result = state_fidelity($d, $rho, $sigma);
 
-The C<_f32> twin is C<state_fidelity_f32>.
+=head2 state_fidelity_f32
+
+The single-precision twin of L</state_fidelity>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(state_fidelity_f32);
+    my $result = state_fidelity_f32($d, $rho, $sigma);
 
 =head2 pauli_diagonal_diamond
 
@@ -606,17 +562,9 @@ Finds the diamond norm of weighted Pauli operations.
 
 Inputs:
 
-=over 4
+C<$n> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$n>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$c>
-
-array reference of real numbers.
-
-=back
+C<$c> is array reference of real numbers.
 
 Returns a number.
 
@@ -629,7 +577,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(pauli_diagonal_diamond);
     my $result = pauli_diagonal_diamond($n, $c);
 
-The C<_f32> twin is C<pauli_diagonal_diamond_f32>.
+=head2 pauli_diagonal_diamond_f32
+
+The single-precision twin of L</pauli_diagonal_diamond>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(pauli_diagonal_diamond_f32);
+    my $result = pauli_diagonal_diamond_f32($n, $c);
 
 =head2 pauli_channel_diamond
 
@@ -639,21 +593,11 @@ Finds the diamond distance of two Pauli channels.
 
 Inputs:
 
-=over 4
+C<$n> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$n>
+C<$p> is array reference of real numbers.
 
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$p>
-
-array reference of real numbers.
-
-=item C<$q>
-
-array reference of real numbers.
-
-=back
+C<$q> is array reference of real numbers.
 
 Returns a number.
 
@@ -666,7 +610,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(pauli_channel_diamond);
     my $result = pauli_channel_diamond($n, $p, $q);
 
-The C<_f32> twin is C<pauli_channel_diamond_f32>.
+=head2 pauli_channel_diamond_f32
+
+The single-precision twin of L</pauli_channel_diamond>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(pauli_channel_diamond_f32);
+    my $result = pauli_channel_diamond_f32($n, $p, $q);
 
 =head2 qubit_ptm_diamond
 
@@ -676,17 +626,9 @@ Finds the diamond distance of two one-qubit Pauli channels.
 
 Inputs:
 
-=over 4
+C<$a> is array reference of real numbers.
 
-=item C<$a>
-
-array reference of real numbers.
-
-=item C<$b>
-
-array reference of real numbers.
-
-=back
+C<$b> is array reference of real numbers.
 
 Returns a number.
 
@@ -699,7 +641,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(qubit_ptm_diamond);
     my $result = qubit_ptm_diamond($a, $b);
 
-The C<_f32> twin is C<qubit_ptm_diamond_f32>.
+=head2 qubit_ptm_diamond_f32
+
+The single-precision twin of L</qubit_ptm_diamond>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(qubit_ptm_diamond_f32);
+    my $result = qubit_ptm_diamond_f32($a, $b);
 
 =head2 depolarizing_diamond
 
@@ -709,21 +657,11 @@ Finds the diamond distance of two depolarizing channels.
 
 Inputs:
 
-=over 4
+C<$d> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d>
+C<$p> is real number.
 
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$p>
-
-real number.
-
-=item C<$q>
-
-real number.
-
-=back
+C<$q> is real number.
 
 Returns a number.
 
@@ -736,7 +674,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(depolarizing_diamond);
     my $result = depolarizing_diamond($d, $p, $q);
 
-The C<_f32> twin is C<depolarizing_diamond_f32>.
+=head2 depolarizing_diamond_f32
+
+The single-precision twin of L</depolarizing_diamond>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(depolarizing_diamond_f32);
+    my $result = depolarizing_diamond_f32($d, $p, $q);
 
 =head2 weyl_channel_diamond
 
@@ -746,21 +690,11 @@ Finds the diamond distance of Weyl channels.
 
 Inputs:
 
-=over 4
+C<$d> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d>
+C<$p> is array reference of real numbers.
 
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$p>
-
-array reference of real numbers.
-
-=item C<$q>
-
-array reference of real numbers.
-
-=back
+C<$q> is array reference of real numbers.
 
 Returns a number.
 
@@ -773,7 +707,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(weyl_channel_diamond);
     my $result = weyl_channel_diamond($d, $p, $q);
 
-The C<_f32> twin is C<weyl_channel_diamond_f32>.
+=head2 weyl_channel_diamond_f32
+
+The single-precision twin of L</weyl_channel_diamond>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(weyl_channel_diamond_f32);
+    my $result = weyl_channel_diamond_f32($d, $p, $q);
 
 =head2 dephasing_diamond
 
@@ -783,21 +723,11 @@ Finds the diamond distance of dephasing channels.
 
 Inputs:
 
-=over 4
+C<$d> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d>
+C<$p> is real number.
 
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$p>
-
-real number.
-
-=item C<$q>
-
-real number.
-
-=back
+C<$q> is real number.
 
 Returns a number.
 
@@ -810,7 +740,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(dephasing_diamond);
     my $result = dephasing_diamond($d, $p, $q);
 
-The C<_f32> twin is C<dephasing_diamond_f32>.
+=head2 dephasing_diamond_f32
+
+The single-precision twin of L</dephasing_diamond>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(dephasing_diamond_f32);
+    my $result = dephasing_diamond_f32($d, $p, $q);
 
 =head2 weyl_channel_choi
 
@@ -820,17 +756,9 @@ Makes the Choi matrix of a Weyl channel.
 
 Inputs:
 
-=over 4
+C<$d> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$p>
-
-array reference of real numbers.
-
-=back
+C<$p> is array reference of real numbers.
 
 Returns the filled array reference C<$out>.
 
@@ -843,7 +771,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(weyl_channel_choi);
     my $result = weyl_channel_choi($d, $p, $out);
 
-The C<_f32> twin is C<weyl_channel_choi_f32>.
+=head2 weyl_channel_choi_f32
+
+The single-precision twin of L</weyl_channel_choi>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(weyl_channel_choi_f32);
+    my $result = weyl_channel_choi_f32($d, $p, $out);
 
 =head2 pauli_twirl
 
@@ -853,17 +787,9 @@ Finds the Pauli channel with the same average error.
 
 Inputs:
 
-=over 4
+C<$n> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$n>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$j>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$j> is array reference of C<[re, im]> pairs, row by row.
 
 Returns the filled array reference C<$out>.
 
@@ -876,7 +802,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(pauli_twirl);
     my $result = pauli_twirl($n, $j, $out);
 
-The C<_f32> twin is C<pauli_twirl_f32>.
+=head2 pauli_twirl_f32
+
+The single-precision twin of L</pauli_twirl>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(pauli_twirl_f32);
+    my $result = pauli_twirl_f32($n, $j, $out);
 
 =head2 average_gate_fidelity
 
@@ -886,17 +818,9 @@ Finds how close a channel is to doing nothing.
 
 Inputs:
 
-=over 4
+C<$d> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$j>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$j> is array reference of C<[re, im]> pairs, row by row.
 
 Returns a number.
 
@@ -909,7 +833,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(average_gate_fidelity);
     my $result = average_gate_fidelity($d, $j);
 
-The C<_f32> twin is C<average_gate_fidelity_f32>.
+=head2 average_gate_fidelity_f32
+
+The single-precision twin of L</average_gate_fidelity>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(average_gate_fidelity_f32);
+    my $result = average_gate_fidelity_f32($d, $j);
 
 =head2 pauli_transfer_matrix
 
@@ -919,17 +849,9 @@ Finds the Pauli transfer matrix of a channel.
 
 Inputs:
 
-=over 4
+C<$n> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$n>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$j>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$j> is array reference of C<[re, im]> pairs, row by row.
 
 Returns the filled array reference C<$out>.
 
@@ -942,7 +864,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(pauli_transfer_matrix);
     my $result = pauli_transfer_matrix($n, $j, $out);
 
-The C<_f32> twin is C<pauli_transfer_matrix_f32>.
+=head2 pauli_transfer_matrix_f32
+
+The single-precision twin of L</pauli_transfer_matrix>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(pauli_transfer_matrix_f32);
+    my $result = pauli_transfer_matrix_f32($n, $j, $out);
 
 =head2 process_fidelity
 
@@ -952,17 +880,9 @@ Finds the process fidelity of a channel.
 
 Inputs:
 
-=over 4
+C<$d> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$j>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$j> is array reference of C<[re, im]> pairs, row by row.
 
 Returns a number.
 
@@ -975,7 +895,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(process_fidelity);
     my $result = process_fidelity($d, $j);
 
-The C<_f32> twin is C<process_fidelity_f32>.
+=head2 process_fidelity_f32
+
+The single-precision twin of L</process_fidelity>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(process_fidelity_f32);
+    my $result = process_fidelity_f32($d, $j);
 
 =head2 unitarity
 
@@ -985,17 +911,9 @@ Finds the unitarity of a channel.
 
 Inputs:
 
-=over 4
+C<$n> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$n>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$j>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$j> is array reference of C<[re, im]> pairs, row by row.
 
 Returns a number.
 
@@ -1008,7 +926,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(unitarity);
     my $result = unitarity($n, $j);
 
-The C<_f32> twin is C<unitarity_f32>.
+=head2 unitarity_f32
+
+The single-precision twin of L</unitarity>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(unitarity_f32);
+    my $result = unitarity_f32($n, $j);
 
 =head2 unitary_diamond_from_phases
 
@@ -1018,13 +942,7 @@ Finds the diamond distance of two gates from phases.
 
 Inputs:
 
-=over 4
-
-=item C<$phases>
-
-array reference of real numbers.
-
-=back
+C<$phases> is array reference of real numbers.
 
 Returns a number.
 
@@ -1037,7 +955,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(unitary_diamond_from_phases);
     my $result = unitary_diamond_from_phases($phases);
 
-The C<_f32> twin is C<unitary_diamond_from_phases_f32>.
+=head2 unitary_diamond_from_phases_f32
+
+The single-precision twin of L</unitary_diamond_from_phases>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(unitary_diamond_from_phases_f32);
+    my $result = unitary_diamond_from_phases_f32($phases);
 
 =head2 unitary_diamond_qubit
 
@@ -1047,17 +971,9 @@ Finds the diamond distance of two one-qubit gates.
 
 Inputs:
 
-=over 4
+C<$u> is array reference of C<[re, im]> pairs, row by row.
 
-=item C<$u>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=item C<$v>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$v> is array reference of C<[re, im]> pairs, row by row.
 
 Returns a number.
 
@@ -1070,7 +986,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(unitary_diamond_qubit);
     my $result = unitary_diamond_qubit($u, $v);
 
-The C<_f32> twin is C<unitary_diamond_qubit_f32>.
+=head2 unitary_diamond_qubit_f32
+
+The single-precision twin of L</unitary_diamond_qubit>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(unitary_diamond_qubit_f32);
+    my $result = unitary_diamond_qubit_f32($u, $v);
 
 =head2 unitary_discrimination_from_phases
 
@@ -1080,17 +1002,9 @@ Finds the best guess chance for two gates, from phases.
 
 Inputs:
 
-=over 4
+C<$prior> is real number.
 
-=item C<$prior>
-
-real number.
-
-=item C<$phases>
-
-array reference of real numbers.
-
-=back
+C<$phases> is array reference of real numbers.
 
 Returns a number.
 
@@ -1103,7 +1017,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(unitary_discrimination_from_phases);
     my $result = unitary_discrimination_from_phases($prior, $phases);
 
-The C<_f32> twin is C<unitary_discrimination_from_phases_f32>.
+=head2 unitary_discrimination_from_phases_f32
+
+The single-precision twin of L</unitary_discrimination_from_phases>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(unitary_discrimination_from_phases_f32);
+    my $result = unitary_discrimination_from_phases_f32($prior, $phases);
 
 =head2 unitary_discrimination_qubit
 
@@ -1113,21 +1033,11 @@ Finds the best guess chance for two one-qubit gates.
 
 Inputs:
 
-=over 4
+C<$prior> is real number.
 
-=item C<$prior>
+C<$u> is array reference of C<[re, im]> pairs, row by row.
 
-real number.
-
-=item C<$u>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=item C<$v>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$v> is array reference of C<[re, im]> pairs, row by row.
 
 Returns a number.
 
@@ -1140,7 +1050,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(unitary_discrimination_qubit);
     my $result = unitary_discrimination_qubit($prior, $u, $v);
 
-The C<_f32> twin is C<unitary_discrimination_qubit_f32>.
+=head2 unitary_discrimination_qubit_f32
+
+The single-precision twin of L</unitary_discrimination_qubit>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(unitary_discrimination_qubit_f32);
+    my $result = unitary_discrimination_qubit_f32($prior, $u, $v);
 
 =head2 unitary_diamond_copies_from_phases
 
@@ -1150,17 +1066,9 @@ Finds the diamond distance of two gates used many times, from phases.
 
 Inputs:
 
-=over 4
+C<$phases> is array reference of real numbers.
 
-=item C<$phases>
-
-array reference of real numbers.
-
-=item C<$copies>
-
-integer count.
-
-=back
+C<$copies> is integer count.
 
 Returns a number.
 
@@ -1173,7 +1081,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(unitary_diamond_copies_from_phases);
     my $result = unitary_diamond_copies_from_phases($phases, $copies);
 
-The C<_f32> twin is C<unitary_diamond_copies_from_phases_f32>.
+=head2 unitary_diamond_copies_from_phases_f32
+
+The single-precision twin of L</unitary_diamond_copies_from_phases>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(unitary_diamond_copies_from_phases_f32);
+    my $result = unitary_diamond_copies_from_phases_f32($phases, $copies);
 
 =head2 unitary_discrimination_copies_from_phases
 
@@ -1183,21 +1097,11 @@ Finds the best guess chance for two gates used many times, from phases.
 
 Inputs:
 
-=over 4
+C<$prior> is real number.
 
-=item C<$prior>
+C<$phases> is array reference of real numbers.
 
-real number.
-
-=item C<$phases>
-
-array reference of real numbers.
-
-=item C<$copies>
-
-integer count.
-
-=back
+C<$copies> is integer count.
 
 Returns a number.
 
@@ -1210,7 +1114,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(unitary_discrimination_copies_from_phases);
     my $result = unitary_discrimination_copies_from_phases($prior, $phases, $copies);
 
-The C<_f32> twin is C<unitary_discrimination_copies_from_phases_f32>.
+=head2 unitary_discrimination_copies_from_phases_f32
+
+The single-precision twin of L</unitary_discrimination_copies_from_phases>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(unitary_discrimination_copies_from_phases_f32);
+    my $result = unitary_discrimination_copies_from_phases_f32($prior, $phases, $copies);
 
 =head2 copies_for_perfect_discrimination
 
@@ -1220,13 +1130,7 @@ Finds how many uses of a gate give a perfect guess.
 
 Inputs:
 
-=over 4
-
-=item C<$phases>
-
-array reference of real numbers.
-
-=back
+C<$phases> is array reference of real numbers.
 
 Returns an integer.
 
@@ -1239,7 +1143,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(copies_for_perfect_discrimination);
     my $result = copies_for_perfect_discrimination($phases);
 
-The C<_f32> twin is C<copies_for_perfect_discrimination_f32>.
+=head2 copies_for_perfect_discrimination_f32
+
+The single-precision twin of L</copies_for_perfect_discrimination>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(copies_for_perfect_discrimination_f32);
+    my $result = copies_for_perfect_discrimination_f32($phases);
 
 =head2 pauli_channel_discrimination
 
@@ -1249,25 +1159,13 @@ Finds the best guess chance for two Pauli channels.
 
 Inputs:
 
-=over 4
+C<$prior> is real number.
 
-=item C<$prior>
+C<$n> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-real number.
+C<$p> is array reference of real numbers.
 
-=item C<$n>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$p>
-
-array reference of real numbers.
-
-=item C<$q>
-
-array reference of real numbers.
-
-=back
+C<$q> is array reference of real numbers.
 
 Returns a number.
 
@@ -1280,7 +1178,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(pauli_channel_discrimination);
     my $result = pauli_channel_discrimination($prior, $n, $p, $q);
 
-The C<_f32> twin is C<pauli_channel_discrimination_f32>.
+=head2 pauli_channel_discrimination_f32
+
+The single-precision twin of L</pauli_channel_discrimination>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(pauli_channel_discrimination_f32);
+    my $result = pauli_channel_discrimination_f32($prior, $n, $p, $q);
 
 =head2 depolarizing_discrimination
 
@@ -1290,25 +1194,13 @@ Finds the best guess chance for two depolarizing channels.
 
 Inputs:
 
-=over 4
+C<$prior> is real number.
 
-=item C<$prior>
+C<$d> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-real number.
+C<$p> is real number.
 
-=item C<$d>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$p>
-
-real number.
-
-=item C<$q>
-
-real number.
-
-=back
+C<$q> is real number.
 
 Returns a number.
 
@@ -1321,7 +1213,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(depolarizing_discrimination);
     my $result = depolarizing_discrimination($prior, $d, $p, $q);
 
-The C<_f32> twin is C<depolarizing_discrimination_f32>.
+=head2 depolarizing_discrimination_f32
+
+The single-precision twin of L</depolarizing_discrimination>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(depolarizing_discrimination_f32);
+    my $result = depolarizing_discrimination_f32($prior, $d, $p, $q);
 
 =head2 qubit_ptm_discrimination
 
@@ -1331,21 +1229,11 @@ Finds the best guess chance for two one-qubit Pauli channels.
 
 Inputs:
 
-=over 4
+C<$prior> is real number.
 
-=item C<$prior>
+C<$a> is array reference of real numbers.
 
-real number.
-
-=item C<$a>
-
-array reference of real numbers.
-
-=item C<$b>
-
-array reference of real numbers.
-
-=back
+C<$b> is array reference of real numbers.
 
 Returns a number.
 
@@ -1358,7 +1246,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(qubit_ptm_discrimination);
     my $result = qubit_ptm_discrimination($prior, $a, $b);
 
-The C<_f32> twin is C<qubit_ptm_discrimination_f32>.
+=head2 qubit_ptm_discrimination_f32
+
+The single-precision twin of L</qubit_ptm_discrimination>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(qubit_ptm_discrimination_f32);
+    my $result = qubit_ptm_discrimination_f32($prior, $a, $b);
 
 =head2 diamond_lower_at
 
@@ -1368,25 +1262,13 @@ Gives a lower limit of the diamond norm for one input state.
 
 Inputs:
 
-=over 4
+C<$d_in> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d_in>
+C<$d_out> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
+C<$j> is array reference of C<[re, im]> pairs, row by row.
 
-=item C<$d_out>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$j>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=item C<$sigma>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$sigma> is array reference of C<[re, im]> pairs, row by row.
 
 Returns a number.
 
@@ -1399,7 +1281,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(diamond_lower_at);
     my $result = diamond_lower_at($d_in, $d_out, $j, $sigma);
 
-The C<_f32> twin is C<diamond_lower_at_f32>.
+=head2 diamond_lower_at_f32
+
+The single-precision twin of L</diamond_lower_at>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(diamond_lower_at_f32);
+    my $result = diamond_lower_at_f32($d_in, $d_out, $j, $sigma);
 
 =head2 diamond_lower_product
 
@@ -1409,25 +1297,13 @@ Gives a lower limit of the diamond norm for one pure input state.
 
 Inputs:
 
-=over 4
+C<$d_in> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-=item C<$d_in>
+C<$d_out> is integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
 
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
+C<$j> is array reference of C<[re, im]> pairs, row by row.
 
-=item C<$d_out>
-
-integer size (matrix side at most 16; for a Choi matrix d_in * d_out is at most 16).
-
-=item C<$j>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=item C<$ket>
-
-array reference of C<[re, im]> pairs, row by row.
-
-=back
+C<$ket> is array reference of C<[re, im]> pairs, row by row.
 
 Returns a number.
 
@@ -1440,7 +1316,13 @@ Usage example:
     use Math::RiceMath::Diamond qw(diamond_lower_product);
     my $result = diamond_lower_product($d_in, $d_out, $j, $ket);
 
-The C<_f32> twin is C<diamond_lower_product_f32>.
+=head2 diamond_lower_product_f32
+
+The single-precision twin of L</diamond_lower_product>.
+It takes the same arguments, gives the same kind of result, and throws the same errors.
+
+    use Math::RiceMath::Diamond qw(diamond_lower_product_f32);
+    my $result = diamond_lower_product_f32($d_in, $d_out, $j, $ket);
 
 =head1 ERRORS
 
