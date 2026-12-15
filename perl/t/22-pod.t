@@ -23,20 +23,28 @@ sub slurp {
 }
 
 my @files;
-File::Find::find( { wanted => sub { push @files, $File::Find::name if /\.pm\z/x }, no_chdir => 1 }, $lib );
+File::Find::find( { wanted => sub { push @files, $File::Find::name if /\.pm\z/x }, no_chdir => 1 },
+    $lib );
 ok( scalar @files, 'the lib folder has .pm files' );
 for my $file ( sort @files ) {
     my $checker = Pod::Checker->new( -warnings => 2 );
     open my $null, '>', File::Spec->devnull or croak "devnull: $!";
     $checker->parse_from_file( $file, $null );
     close $null or croak "devnull: $!";
-    is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "$file: no POD errors or warnings" );
+    is( [ $checker->num_errors, $checker->num_warnings ],
+        [ 0,                    0 ],
+        "$file: no POD errors or warnings"
+    );
 }
 
-my $text    = slurp($pm);
-my @want    = ( 'NAME', 'VERSION', 'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION', 'EXPORTS', 'FUNCTIONS',
-    'ERRORS', 'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE' );
-my @heads   = $text =~ /^=head1[ ]+(.+?)[ ]*$/gmx;
+my $text = slurp($pm);
+my @want = (
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+    'COPYRIGHT AND LICENSE'
+);
+my @heads = $text =~ /^=head1[ ]+(.+?)[ ]*$/gmx;
 is( \@heads, \@want, 'the 13 required =head1 sections exist, in order' );
 like( $text, qr{https://justanyone\.com}x, 'the POD names https://justanyone.com' );
 
@@ -50,7 +58,7 @@ for my $name (@names) {
     ok( defined $body && $body =~ /\S/x, "$name: the =head2 section has text" ) or last;
 }
 
-my ($syn) = $text =~ /^=head1[ ]+SYNOPSIS\n(.*?)^=head1/msx;
+my ($syn)  = $text           =~ /^=head1[ ]+SYNOPSIS\n(.*?)^=head1/msx;
 my ($code) = ( $syn // q{} ) =~ /\A\s*((?:(?:[ ]{4}|\t)[^\n]*\n|\n)+)/x;
 ok( defined $code && $code =~ /\S/x, 'the SYNOPSIS has a code block' );
 $code //= q{};
