@@ -152,8 +152,11 @@ pub fn depolarizing_discrimination_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check(p, q, out)?;
-    kernel::run(p, q, out, |a, b| {
-        discrim::depolarizing_discrimination(prior, d, a, b)
-    });
+    let f = |a, b| discrim::depolarizing_discrimination(prior, d, a, b);
+    #[cfg(feature = "simd")]
+    if crate::simd::discrim(prior, d, p, q, out, &f) {
+        return Ok(());
+    }
+    kernel::run(p, q, out, f);
     Ok(())
 }

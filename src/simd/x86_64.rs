@@ -57,12 +57,38 @@ macro_rules! kernels {
     };
 }
 
-kernels!(k64, f64, 4, [a0, a1, a2, a3], _mm256_setr_pd, _mm256_set1_pd, _mm256_sub_pd,
-    _mm256_add_pd, _mm256_mul_pd, _mm256_div_pd, _mm256_andnot_pd, _mm256_min_pd,
-    _mm256_storeu_pd, __m256d);
-kernels!(k32, f32, 8, [a0, a1, a2, a3, a4, a5, a6, a7], _mm256_setr_ps, _mm256_set1_ps,
-    _mm256_sub_ps, _mm256_add_ps, _mm256_mul_ps, _mm256_div_ps, _mm256_andnot_ps, _mm256_min_ps,
-    _mm256_storeu_ps, __m256);
+kernels!(
+    k64,
+    f64,
+    4,
+    [a0, a1, a2, a3],
+    _mm256_setr_pd,
+    _mm256_set1_pd,
+    _mm256_sub_pd,
+    _mm256_add_pd,
+    _mm256_mul_pd,
+    _mm256_div_pd,
+    _mm256_andnot_pd,
+    _mm256_min_pd,
+    _mm256_storeu_pd,
+    __m256d
+);
+kernels!(
+    k32,
+    f32,
+    8,
+    [a0, a1, a2, a3, a4, a5, a6, a7],
+    _mm256_setr_ps,
+    _mm256_set1_ps,
+    _mm256_sub_ps,
+    _mm256_add_ps,
+    _mm256_mul_ps,
+    _mm256_div_ps,
+    _mm256_andnot_ps,
+    _mm256_min_ps,
+    _mm256_storeu_ps,
+    __m256
+);
 
 /// Converts a full group of lanes to the kernel type `X`; none when the group is short.
 fn group<T: Float, X: Float, const N: usize>(c: &[T]) -> Option<[X; N]> {

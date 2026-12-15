@@ -67,7 +67,15 @@ pub(crate) fn pauli<T: Float, F: Fn(T, T) -> Result<T, Error>>(
         return false;
     }
     let f = T::from_usize(size);
-    run(p, q, out, &Op::Pauli { k: (f - T::ONE) / f }, scalar)
+    run(
+        p,
+        q,
+        out,
+        &Op::Pauli {
+            k: (f - T::ONE) / f,
+        },
+        scalar,
+    )
 }
 
 /// Runs the depolarizing discrimination lane function; false when the scalar kernel is needed.
