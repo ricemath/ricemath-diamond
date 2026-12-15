@@ -3,14 +3,13 @@
 
 use super::Op;
 use crate::{Error, Float};
-use core::arch::x86_64::*;
 
 /// Makes the kernels of one lane type. The functions need AVX2: the caller checked it.
 macro_rules! kernels {
     ($m:ident, $ty:ty, $n:literal, [$($l:ident),*], $setr:ident, $set1:ident, $sub:ident,
-     $add:ident, $mul:ident, $div:ident, $andnot:ident, $min:ident, $store:ident, $reg:ty) => {
+     $add:ident, $mul:ident, $div:ident, $andnot:ident, $min:ident, $store:ident, $reg:ident) => {
         mod $m {
-            use super::*;
+            use core::arch::x86_64::{$setr, $set1, $sub, $add, $mul, $div, $andnot, $min, $store, $reg};
 
             #[target_feature(enable = "avx2")]
             fn load(a: &[$ty; $n]) -> $reg {
