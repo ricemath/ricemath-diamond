@@ -945,7 +945,7 @@ The Perl module calls the same C library as the other bindings. The library uses
 
 ## Lint and tests
 
-The gate (`tools/gate.sh`) checks the Perl part in these steps: `perl -c` and `podchecker` on each file, `perlcritic` at severity 3 with `perl/.perlcriticrc`, `perltidy` with no change, and `prove -I perl/lib -r perl/t` with the C library built. The tests include the replay of every fixture row, the examples of this page, and a check that the distribution builds.
+The gate (`tools/gate.sh`) checks the Perl part in these steps: `perl -c` and `podchecker` on each file, `perlcritic` at severity 3 with `perl/.perlcriticrc`, `perltidy` with no change, and `prove -I perl/lib -r perl/t` with the C library built. The tests include the replay of every reference row, the examples of this page, and a check that the distribution builds.
 
 A rule may be switched off for one line only, with this syntax and a reason:
 
