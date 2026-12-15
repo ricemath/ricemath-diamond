@@ -39,6 +39,14 @@ python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytes
 python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+require_target aarch64-unknown-linux-gnu
+require_tool aarch64-linux-gnu-gcc
+if command -v qemu-aarch64 >/dev/null 2>&1; then
+  QEMU=qemu-aarch64
+else
+  require_tool qemu-aarch64-static
+  QEMU=qemu-aarch64-static
+fi
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -290,22 +298,14 @@ node --test tests/simd_gate.mjs
 
 # ARM64 SIMD checks begin.
 step "ARM64 NEON clippy and emulated batch tests"
-if [[ "$(rustup target list --installed)" == *aarch64-unknown-linux-gnu* ]]; then
-  cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
-  cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --all-targets -- -D warnings
-  if command -v qemu-aarch64 >/dev/null 2>&1 && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
-    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
-    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L ${QEMU_LD_PREFIX:-/usr/aarch64-linux-gnu}" \
-      cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch --test batch_simd
-    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
-    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L ${QEMU_LD_PREFIX:-/usr/aarch64-linux-gnu}" \
-      cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch --test batch_simd
-  else
-    echo "SKIPPED: ARM64 batch tests need qemu-aarch64 and aarch64-linux-gnu-gcc"
-  fi
-else
-  echo "SKIPPED: ARM64 SIMD checks need the aarch64-unknown-linux-gnu Rust target"
-fi
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --all-targets -- -D warnings
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L ${QEMU_LD_PREFIX:-/usr/aarch64-linux-gnu}" \
+  cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch --test batch_simd
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L ${QEMU_LD_PREFIX:-/usr/aarch64-linux-gnu}" \
+  cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch --test batch_simd
 # ARM64 SIMD checks end.
 
 step "validation report is current"
