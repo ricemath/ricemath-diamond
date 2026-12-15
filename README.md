@@ -32,7 +32,7 @@ ricemath-diamond = "0.1"
 - Supported platforms: any platform that Rust supports, with or without the standard library. The results have the same bits on every platform.
 - For `no_std`, set `default-features = false` on this dependency.
 - Releases on crates.io: 0.1.0 (2026-12-07) and 0.1.1 (2026-12-08).
-- Perl binding (not on CPAN, built from a checkout): see [docs/perl.md](docs/perl.md).
+- Perl binding (not on CPAN, built from a checkout): see [docs/perl.md](https://github.com/ricemath/ricemath-diamond/blob/main/docs/perl.md).
 
 Import what you need from the crate root, for example:
 
