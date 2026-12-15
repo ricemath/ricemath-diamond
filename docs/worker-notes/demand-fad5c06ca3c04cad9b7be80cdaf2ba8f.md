@@ -7,3 +7,4 @@ The full gate passed prerequisite tests, ARM64-aware policy tests, fixture check
 - 2026-12-15T04:05:30Z launcher: no commit for 60 s; 184 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-fad5c06ca3c04cad9b7be80cdaf2ba8f.md, tests/simd_gate.mjs.
 Workspace tests are still building under the full gate. The focused ARM64 tests and all seven gate regression tests remain green; waiting for the required complete gate result.
 The full gate is still active with no new failure output. Waiting for workspace tests before the ARM64 and binding steps.
+Workspace tests and doctests passed. The full gate has moved to host SIMD tests, followed by ARM64 checks in both std and no_std modes.
