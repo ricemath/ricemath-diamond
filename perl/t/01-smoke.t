@@ -37,8 +37,9 @@ ok( version::is_strict($Math::RiceMath::Diamond::VERSION), 'VERSION is strict' )
 
 # Given a native library, core functions run. Else skip with a diagnostic.
 my $lib = eval { Math::RiceMath::Diamond::FFI::find_library() };
-if ( !$lib ) {
-    diag('no native library found: live FFI calls skipped');
+my $have_ffi = eval { require FFI::Platypus; 1 };
+if ( !$lib || !$have_ffi ) {
+    diag('no native library or FFI::Platypus found: live FFI calls skipped');
 }
 else {
     Math::RiceMath::Diamond->import(qw(trace_norm depolarizing_diamond));
