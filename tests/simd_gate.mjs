@@ -1,6 +1,6 @@
 //! The ARM64 gate checks available tools and needs every ARM64 tool and never skips.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
@@ -9,7 +9,7 @@ const section = gate.split("# ARM64 SIMD checks begin.\n")[1]?.split("# ARM64 SI
 assert.ok(section);
 
 function run(fail = false) {
-  // Shell functions isolate the optional step without invoking a compiler or emulator.
+  // Shell functions isolate the mandatory step without invoking a compiler or emulator.
   return execFileSync("bash", ["-c", `
 set -euo pipefail
 J='-j 2'
@@ -42,8 +42,50 @@ test("Given a failed ARM64 check, when the step runs, then the gate fails", () =
   assert.throws(() => run(true));
 });
 
-test("Given the gate, when it is read, then it requires each ARM64 tool by name", () => {
-  for (const name of ["aarch64-unknown-linux-gnu", "aarch64-linux-gnu-gcc", "qemu-aarch64-static"]) {
-    assert.ok(gate.includes(`require_`) && gate.includes(name), name);
-  }
-});
+const helpers = gate.slice(gate.indexOf("fail() {"), gate.indexOf("for tool in "));
+const prerequisites = gate.slice(
+  gate.indexOf("for target in aarch64-unknown-linux-gnu;"),
+  gate.indexOf('step "gate prerequisite regression tests"'),
+);
+assert.ok(helpers && prerequisites);
+
+function requireArm64(missing) {
+  return spawnSync("bash", ["-c", `
+set -euo pipefail
+${helpers}
+rustup() {
+  if [ "$MISSING" != target ]; then echo aarch64-unknown-linux-gnu; fi
+}
+command() {
+  case "$2:$MISSING" in
+    aarch64-linux-gnu-gcc:compiler|qemu-aarch64:primary|qemu-aarch64:emulator|qemu-aarch64-static:emulator) return 1 ;;
+    *) return 0 ;;
+  esac
+}
+${prerequisites}
+printf 'emulator=%s\\n' "$QEMU"
+`], { encoding: "utf8", env: { ...process.env, MISSING: missing }, timeout: 5000 });
+}
+
+for (const [missing, name] of [
+  ["target", "Rust target aarch64-unknown-linux-gnu"],
+  ["compiler", "tool aarch64-linux-gnu-gcc"],
+  ["emulator", "tool qemu-aarch64-static"],
+]) {
+  test(`Given no ARM64 ${missing}, when prerequisites run, then the gate fails and names it`, () => {
+    const result = requireArm64(missing);
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.ok(result.stderr.includes(`gate: ERROR: required ${name} is not installed`));
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|emulator=/);
+  });
+}
+
+for (const [missing, emulator] of [["none", "qemu-aarch64"], ["primary", "qemu-aarch64-static"]]) {
+  test(`Given ${emulator}, when prerequisites run, then the gate selects it`, () => {
+    const result = requireArm64(missing);
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(result.stdout, `emulator=${emulator}\n`);
+  });
+}
