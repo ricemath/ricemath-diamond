@@ -25,10 +25,10 @@ open my $run, '-|', $^X, ( map {"-I$_"} $lib, @INC ), $script or croak "run: $!"
 my $got = do { local $/ = undef; <$run> };
 close $run or croak "example failed: $?";
 
-my $marker = qr{<!--[ ]expected[ ]output[ ]of[ ]perl/examples/example[.]pl[ ]-->\n}x;
-my ($shown) = $page =~ /$marker```text\n(.*?)```/sx;
-= $page
-    =~ /<!--[ ]expected[ ]output[ ]of[ ]perl\/examples\/example[.]pl[ ]-->\n```text\n(.*?)```/sx;
+my $marker  = '<!-- expected output of perl/examples/example.pl -->';
+my $mpos    = index $page, $marker;
+my $after   = $mpos < 0 ? q{} : substr $page, $mpos + length $marker;
+my ($shown) = $after =~ /\A\n```text\n(.*?)```/sx;
 ok( defined $shown, 'the page has the marker and a text block' );
 my @want = split /\n/x, $shown // q{};
 my @have = split /\n/x, $got;
@@ -36,7 +36,8 @@ for my $i ( 0 .. ( $#want > $#have ? $#want : $#have ) ) {
     is( $have[$i], $want[$i], 'output line ' . ( $i + 1 ) . ' equals the page' );
 }
 
-my ($code) = $page =~ /```perl\n((?:(?!```).)*)```\n\n$marker/sx;
+my $before = $mpos < 0 ? q{} : substr $page, 0, $mpos;
+my ($code) = $before =~ /.*```perl\n(.*?)```\n\n\z/sx;
 is( $code, $source, 'the perl block of the page equals perl/examples/example.pl' );
 
 require Math::RiceMath::Diamond;
