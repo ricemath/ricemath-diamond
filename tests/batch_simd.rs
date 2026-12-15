@@ -72,6 +72,38 @@ fn both<T: Float>() {
     }
 }
 
+// Exercise full vectors with extreme values, signed zeros, subnormals and invalid lanes.
+fn edges<T: Float>() {
+    let values = [
+        T::ZERO,
+        -T::ZERO,
+        T::ONE,
+        T::MIN_POSITIVE,
+        T::MAX,
+        -T::MAX,
+        T::from_f64(f64::from_bits(1)),
+        T::from_f64(f64::from(f32::from_bits(1))),
+        T::NAN,
+        T::INFINITY,
+        -T::INFINITY,
+    ];
+    for a in values {
+        for b in values {
+            let p = [a; 17];
+            let q = [b; 17];
+            for d in [1, 3, 16] {
+                force_scalar_kernel(true);
+                let scalar = run(d, T::from_f64(0.3), &p, &q);
+                force_scalar_kernel(false);
+                let fast = run(d, T::from_f64(0.3), &p, &q);
+                for (x, y) in scalar.iter().zip(&fast) {
+                    assert!(same(x, y), "edge d {d} a {a:?} b {b:?}");
+                }
+            }
+        }
+    }
+}
+
 #[test]
 fn kernels_have_equal_bits() {
     force_scalar_kernel(true);
@@ -90,4 +122,6 @@ fn kernels_have_equal_bits() {
     assert_eq!(batch_kernel(), want);
     both::<f64>();
     both::<f32>();
+    edges::<f64>();
+    edges::<f32>();
 }
