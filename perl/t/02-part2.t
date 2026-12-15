@@ -5,6 +5,9 @@ use Test2::V0;
 use Carp qw(croak);
 use Math::RiceMath::Diamond;
 
+plan( skip_all => 'fixture results required' )
+    if !$ENV{RICEMATH_DIAMOND_RESULTS} && !-f 'target/perl/fixture_results.tsv';
+
 # Rust bits generated once by wasm/examples/fixture_results.rs; two inputs per precision.
 
 sub complex_list {

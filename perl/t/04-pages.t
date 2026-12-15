@@ -13,6 +13,8 @@ my $root   = -d 'perl' ? q{.} : q{..};
 my $page   = "$root/docs/perl.md";
 my $lib    = File::Spec->rel2abs("$root/perl/lib");
 
+plan( skip_all => 'repository checkout required' ) if !-f $page;
+
 open my $fh, '<', $page or croak "$page: $!";
 my $text = do { local $/ = undef; <$fh> };
 close $fh;
