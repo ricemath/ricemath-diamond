@@ -10,15 +10,15 @@ use File::Find;
 my $root = -d 'perl'       ? 'perl' : '.';
 my $top  = $root eq 'perl' ? q{.}   : q{..};
 
+my $generated = qr{\A(?:META\.(?:yml|json)|MYMETA\..*)\z}x;
+my $built     = qr{\A(?:Makefile(?:\.old)?|pm_to_blib|blib/.*)\z}x;
 my %on_disk;
 find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             ( my $rel = $File::Find::name ) =~ s{\A\Q$root\E/}{}x;
-            return
-                if $rel
-                =~ m{\A(?:META\.(?:yml|json)|MYMETA\..*|Makefile|Makefile\.old|pm_to_blib|blib/.*)\z}x;
+            return if $rel =~ $generated || $rel =~ $built;
             $on_disk{$rel} = 1;
         },
     },
