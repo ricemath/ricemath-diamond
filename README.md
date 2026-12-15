@@ -10,7 +10,7 @@ It also calculates Pauli twirls and the average gate fidelity.
 
 - `no_std` support: disable the default `std` feature.
 - No allocation: results go into slices that you supply.
-- No unsafe code in the Rust crate.
+- No unsafe code with the default features.
 - Works with `f32` and `f64`.
 - The same bits on every platform: all transcendental math goes through `libm`, the only dependency.
 
@@ -38,6 +38,23 @@ Import what you need from the crate root, for example:
 ```text
 use ricemath_diamond::{unitary_diamond_from_phases, Complex, Error};
 ```
+
+### SIMD batches
+
+Enable the optional `simd` feature in your dependency:
+
+```toml
+ricemath-diamond = { version = "0.1", features = ["simd"] }
+```
+
+It gives AVX2 kernels on x86-64 and NEON kernels on ARM64 for the three
+functions in `ricemath_diamond::batch`. Each result has the same bits as the scalar function.
+The feature is off by default. With `std`, AVX2 is detected at run time.
+Without AVX2, the scalar kernel runs. ARM64 uses NEON.
+For `no_std` on x86-64, compile with `-C target-feature=+avx2` to use AVX2.
+The SIMD kernels use unsafe code with checked slice bounds.
+See the [batch measurements](https://github.com/ricemath/ricemath-diamond/blob/main/docs/benchmarks.md)
+for measured costs and the command to repeat them.
 
 ## Quick start
 
