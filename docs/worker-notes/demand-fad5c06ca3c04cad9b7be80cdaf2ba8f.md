@@ -22,3 +22,4 @@ Writable caches resolved the environment failure: staticcheck and golangci-lint 
 Go race tests passed for the main and cgo packages. The full gate continues through the remaining Go and binding checks.
 Go benchmarks passed. The gate has reached cross builds for ARM64, Windows, WebAssembly, and big-endian targets.
 The rerun passed Go lint, race tests, benchmarks, and cross builds. The standalone Go export then failed because git archive produced an invalid tar stream; inspecting that environment failure before choosing a fix.
+Confirmed the launcher Git wrapper returns a truncated archive (12,288 bytes); /usr/bin/git returns a valid 57-member archive. Rerun the full gate with a temporary shell function using /usr/bin/git only for read-only archive, plus writable caches. No gate source change is needed.
