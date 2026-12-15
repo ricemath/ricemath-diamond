@@ -14,9 +14,28 @@ The module is not on CPAN. It is in this repository, in no package registry. The
 
 The module calls the C library of this project (`docs/c-api.md`) through `FFI::Platypus`. It has no C or XS code of its own. So the Perl results have the same bits as the Rust results, and the module needs no compiler apart from the one that builds the C library.
 
+## Install
+
+Install the module from CPAN with `cpanm`. The module calls a C library, so you also need that library. Install it in one of two ways.
+
+1. Download a prebuilt C library from the releases page: `https://github.com/ricemath/ricemath-diamond/releases`. Set the environment variable `RICEMATH_DIAMOND_LIB` to the path of the file. Or copy the file to a folder that your system searches for shared libraries.
+2. Install the library in the system. Then the module finds it without extra settings.
+
+Then install the module:
+
+```sh
+cpanm Math::RiceMath::Diamond
+```
+
+The MetaCPAN page of the module is `https://metacpan.org/pod/Math::RiceMath::Diamond`.
+
+To build the C library from source, see the next section.
+
 ## Setup
 
-The module is not on CPAN. It is in this repository, in no package registry. Build it from a checkout. You need Perl 5.20 or later, a Rust toolchain, and the Perl module `FFI::Platypus` 2.00 or later.
+Use this section to build the C library and the module from a checkout of the repository.
+
+The module is on CPAN. To use a copy from this repository, build it from a checkout. You need Perl 5.20 or later, a Rust toolchain, and the Perl module `FFI::Platypus` 2.00 or later.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-diamond
