@@ -56,11 +56,15 @@ SKIP: {
     open my $wf, '<', $workflow or croak "$workflow: $!";
     my $yml = do { local $/ = undef; <$wf> };
     close $wf or croak "$workflow: $!";
-    like( $yml, qr{^\s*-\s*"v\*"}mx,       'the workflow triggers on v* tags' );
-    like( $yml, qr{^\s*-\s*"perl-v\*"}mx,  'the workflow triggers on perl-v* tags' );
+    like( $yml, qr{^\s*-\s*"v\*"}mx,          'the workflow triggers on v* tags' );
+    like( $yml, qr{^\s*-\s*"perl-v\*"}mx,     'the workflow triggers on perl-v* tags' );
     like( $yml, qr{^\s*workflow_dispatch:}mx, 'the workflow has workflow_dispatch' );
-    like( $yml, qr{environment:\s*cpan}x,  'the publish job uses environment cpan' );
-    like( $yml, qr{fastapi\.metacpan\.org/v1/release/}x, 'the workflow checks MetaCPAN for duplicates' );
+    like( $yml, qr{environment:\s*cpan}x,     'the publish job uses environment cpan' );
+    like(
+        $yml,
+        qr{fastapi\.metacpan\.org/v1/release/}x,
+        'the workflow checks MetaCPAN for duplicates'
+    );
     like( $yml, qr{cpan-upload\s+-u\s+"\$PAUSE_USER"}x, 'the workflow uploads with cpan-upload' );
     my $push_gate = qr{if:\s*github\.event_name\s*==\s*'push'}x;
     my $tag_gate  = qr{startsWith\(github\.ref,\s*'refs/tags/v'\)}x;

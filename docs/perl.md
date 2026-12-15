@@ -35,7 +35,7 @@ To build the C library from source, see the next section.
 
 Use this section to build the C library and the module from a checkout of the repository.
 
-The module is not on CPAN. It is in this repository, in no package registry. Build it from a checkout. You need Perl 5.20 or later, a Rust toolchain, and the Perl module `FFI::Platypus` 2.00 or later.
+The module is on CPAN. To use a copy from this repository, build it from a checkout. You need Perl 5.20 or later, a Rust toolchain, and the Perl module `FFI::Platypus` 2.00 or later.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-diamond
