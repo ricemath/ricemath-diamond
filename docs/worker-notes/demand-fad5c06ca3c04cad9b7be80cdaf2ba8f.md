@@ -14,3 +14,4 @@ ARM64 QEMU batch tests passed with and without std, including f32 and f64 bit eq
 Host no_std tests, documentation, and microcontroller build passed. The full gate has reached binding checks; no failures reported.
 The full gate is running Python binding tests. Output shows passing tests and the existing optional skips; all ARM64 tests are already green.
 Python binding tests passed (145 passed, 4 existing skips), and pyo3 clippy passed. The gate is building and replaying the wheel next.
+Wheel replay passed all 11 tests. C header checks, no_std static build, exported-symbol checks, and 573 C smoke checks passed. The gate has reached Go checks.
