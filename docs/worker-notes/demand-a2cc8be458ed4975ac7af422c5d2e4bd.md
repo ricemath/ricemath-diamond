@@ -1,1 +1,2 @@
 - Plan: cpan.yml exists; check gate failure, fix workflow/docs/00-dist.t, run gate.
+- 2026-12-15T15:35:31Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-a2cc8be458ed4975ac7af422c5d2e4bd.md.
