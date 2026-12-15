@@ -33,3 +33,5 @@ Perl passed 453 tests. MATLAB and Octave checks passed, including replay with ze
 Excel checks and all 26 replay tests passed. The gate is building the Windows XLL library for its final checks.
 The XLL static library and cross build passed. Final XLL lint, harness, and replay checks are next.
 The gate reached the final XLL harness. Wine failed because /run/user/1000 is read-only. Testing with a private XDG_RUNTIME_DIR under /tmp before the last full-gate rerun.
+The private XDG_RUNTIME_DIR did not change Wine server placement: it still needs the read-only /run/user/1000/wine directory. All code and tests for this task are complete; ARM64 std/no_std QEMU and clippy passed. The full gate passed through XLL lint and is blocked only at the final Wine harness by sandbox permissions.
+Stopped with no further source changes. Added behavioral ARM64 prerequisite tests and corrected required-tool wording; the existing NEON kernels needed no fixes. Final remaining validation: the XLL Wine harness and final GATE GREEN line in an environment with a writable Wine runtime directory.
