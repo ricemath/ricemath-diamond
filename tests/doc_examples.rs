@@ -91,7 +91,8 @@ fn ex_hermitian_eigen() -> Result<String, ricemath_diamond::Error> {
         let mut values = [0.0_f64; 2];
         let mut vectors = [Complex::zero(); 4];
         hermitian_eigen(2, &a, &mut values, &mut vectors)?;
-        // Column k of the row-major matrix is the vector for values[k]. Show the real parts.
+        // Column k of the row-major matrix is the vector for values[k]. Show
+        // the real parts.
         let real_parts: Vec<f64> = vectors.iter().map(|z| z.re).collect();
         println!("{values:?} {real_parts:?}");
         Ok::<(), ricemath_diamond::Error>(())
@@ -132,7 +133,8 @@ fn ex_unitary_diamond_from_phases() -> Result<String, ricemath_diamond::Error> {
     }
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::unitary_diamond_from_phases;
-        // The identity gate against a gate that turns the phase by a quarter turn.
+        // The identity gate against a gate that turns the phase by a quarter
+        // turn.
         let phases = [0.0_f64, core::f64::consts::FRAC_PI_2];
         let distance = unitary_diamond_from_phases(&phases)?;
         println!("{distance:.6}");
@@ -317,7 +319,8 @@ fn ex_choi_from_kraus() -> Result<String, ricemath_diamond::Error> {
     }
     let mut run = || -> Result<(), ricemath_diamond::Error> {
         use ricemath_diamond::{Complex, choi_from_kraus};
-        // A bit-flip channel: keep the qubit with weight 0.9, flip it with weight 0.1.
+        // A bit-flip channel: keep the qubit with weight 0.9, flip it with
+        // weight 0.1.
         let zero = Complex::<f64>::zero();
         let one = Complex::<f64>::one();
         let keep = one.scale(0.9_f64.sqrt());
@@ -670,17 +673,19 @@ fn readme_example_outputs_match_the_printed_results() {
 #[test]
 fn readme_rust_blocks_match_runnable_tests() {
     // Given the README, when an example block changes, then its compiled copy must match.
-    let tests: String = include_str!("doc_examples.rs")
-        .chars()
-        .filter(|c| !c.is_whitespace())
-        .collect();
+    // The narrower README layout can add a trailing comma to a broken import list.
+    let squeeze = |text: &str| {
+        let joined: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+        joined.replace(",}", "}")
+    };
+    let tests = squeeze(include_str!("doc_examples.rs"));
     let examples = readme_examples();
     assert!(
         examples.len() >= 24,
         "quick start and one example for each function"
     );
     for (code, _) in examples {
-        let body: String = code.chars().filter(|c| !c.is_whitespace()).collect();
+        let body = squeeze(&code);
         assert!(
             tests.contains(&body),
             "README example differs from its test"
@@ -697,7 +702,7 @@ fn readme_indexes_every_root_function() {
         if let Some((_, names)) = statement.split_once("::{") {
             for name in names.trim_end_matches('}').split(',').map(str::trim) {
                 if name.starts_with(char::is_lowercase) {
-                    let row = format!("| `{name}` |");
+                    let row = format!("\n- [`{name}`](#{name}): returns ");
                     assert_eq!(readme.matches(&row).count(), 1, "index entry for {name}");
                 }
             }
