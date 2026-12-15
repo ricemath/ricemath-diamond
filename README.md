@@ -170,9 +170,9 @@ pub fn hermitian_eigenvalues<T: Float>(
 
 - **Inputs:**
 
-- `d` (`usize`, count): the matrix size. Limits: 1 to 16.
-- `a` (`&[Complex<T>]`, matrix unit): the Hermitian matrix, row by row. Limits: length `d * d`; finite entries; Hermitian.
-- `values` (`&mut [T]`, same as the input): room for the result. Limits: length at least `d`.
+  - `d` (`usize`, count): the matrix size. Limits: 1 to 16.
+  - `a` (`&[Complex<T>]`, matrix unit): the Hermitian matrix, row by row. Limits: length `d * d`; finite entries; Hermitian.
+  - `values` (`&mut [T]`, same as the input): room for the result. Limits: length at least `d`.
 
 - **Result:** type `()`. The struct `Complex<T>` has two public fields: `re: T`, the real part, and `im: T`, the imaginary part. Build one with `Complex::new(re, im)`, `Complex::zero()` or `Complex::one()`. the eigenvalues in `values`, in rising order, in the unit of `a`.
 
@@ -218,10 +218,10 @@ pub fn hermitian_eigen<T: Float>(
 
 - **Inputs:**
 
-- `d` (`usize`, count): the matrix size. Limits: 1 to 16.
-- `a` (`&[Complex<T>]`, matrix unit): the Hermitian matrix, row by row. Limits: length `d * d`; finite entries; Hermitian.
-- `values` (`&mut [T]`, same as the input): room for the result. Limits: length at least `d`.
-- `vectors` (`&mut [Complex<T>]`, none): room for the result. Limits: length at least `d * d`.
+  - `d` (`usize`, count): the matrix size. Limits: 1 to 16.
+  - `a` (`&[Complex<T>]`, matrix unit): the Hermitian matrix, row by row. Limits: length `d * d`; finite entries; Hermitian.
+  - `values` (`&mut [T]`, same as the input): room for the result. Limits: length at least `d`.
+  - `vectors` (`&mut [Complex<T>]`, none): room for the result. Limits: length at least `d * d`.
 
 - **Result:** type `()`. the eigenvalues in `values`, in rising order. Column `k` of `vectors` is the direction for `values[k]`. The directions have length 1 and are at right angles.
 
@@ -269,9 +269,9 @@ pub fn psd_sqrt<T: Float>(
 
 - **Inputs:**
 
-- `d` (`usize`, count): the matrix size. Limits: 1 to 16.
-- `a` (`&[Complex<T>]`, matrix unit): the positive semidefinite matrix, row by row. Limits: length `d * d`; finite entries; Hermitian; no eigenvalue below the small negative limit.
-- `out` (`&mut [Complex<T>]`, square root of the matrix unit): room for the result. Limits: length at least `d * d`.
+  - `d` (`usize`, count): the matrix size. Limits: 1 to 16.
+  - `a` (`&[Complex<T>]`, matrix unit): the positive semidefinite matrix, row by row. Limits: length `d * d`; finite entries; Hermitian; no eigenvalue below the small negative limit.
+  - `out` (`&mut [Complex<T>]`, square root of the matrix unit): room for the result. Limits: length at least `d * d`.
 
 - **Result:** type `()`. the root matrix in `out`. Its unit is the square root of the unit of `a`. Very small eigenvalues count as zero.
 
@@ -313,7 +313,7 @@ pub fn unitary_diamond_from_phases<T: Float>(
 
 - **Inputs:**
 
-- `phases` (`&[T]`, rad): eigenphases of the first gate's conjugate times the second gate. Limits: length 1 to 16; finite angles.
+  - `phases` (`&[T]`, rad): eigenphases of the first gate's conjugate times the second gate. Limits: length 1 to 16; finite angles.
 
 - **Result:** type `T`. the diamond distance, a number from 0 to 2, with no unit.
 
@@ -354,8 +354,8 @@ pub fn unitary_diamond_qubit<T: Float>(
 
 - **Inputs:**
 
-- `u` (`&[Complex<T>]`, none): the first gate, a 2 by 2 matrix, row by row. Limits: length 4; finite; unitary within 2^-12 per entry.
-- `v` (`&[Complex<T>]`, none): the second gate, a 2 by 2 matrix, row by row. Limits: length 4; finite; unitary within 2^-12 per entry.
+  - `u` (`&[Complex<T>]`, none): the first gate, a 2 by 2 matrix, row by row. Limits: length 4; finite; unitary within 2^-12 per entry.
+  - `v` (`&[Complex<T>]`, none): the second gate, a 2 by 2 matrix, row by row. Limits: length 4; finite; unitary within 2^-12 per entry.
 
 - **Result:** type `T`. the diamond distance, a number from 0 to 2, with no unit. A global phase does not change it.
 
@@ -398,8 +398,8 @@ pub fn pauli_diagonal_diamond<T: Float>(
 
 - **Inputs:**
 
-- `n` (`usize`, count): the number of qubits. Limits: 1 to 4.
-- `c` (`&[T]`, none): the Pauli weights, in the order I, X, Y, Z for each qubit. Limits: length `4^n`; finite; may be negative.
+  - `n` (`usize`, count): the number of qubits. Limits: 1 to 4.
+  - `c` (`&[T]`, none): the Pauli weights, in the order I, X, Y, Z for each qubit. Limits: length `4^n`; finite; may be negative.
 
 - **Result:** type `T`. the sum of the absolute values of the weights, with no unit.
 
@@ -440,9 +440,9 @@ pub fn pauli_channel_diamond<T: Float>(
 
 - **Inputs:**
 
-- `n` (`usize`, count): the number of qubits. Limits: 1 to 4.
-- `p` (`&[T]`, none): the probabilities of the first channel, in the order I, X, Y, Z for each qubit. Limits: length `4^n`; each from 0 to 1.
-- `q` (`&[T]`, none): the probabilities of the second channel. Limits: length `4^n`; each from 0 to 1.
+  - `n` (`usize`, count): the number of qubits. Limits: 1 to 4.
+  - `p` (`&[T]`, none): the probabilities of the first channel, in the order I, X, Y, Z for each qubit. Limits: length `4^n`; each from 0 to 1.
+  - `q` (`&[T]`, none): the probabilities of the second channel. Limits: length `4^n`; each from 0 to 1.
 
 - **Result:** type `T`. the diamond distance, with no unit. It is the sum of `|p - q|` over all entries. The sums of `p` and `q` are not checked.
 
@@ -479,8 +479,8 @@ pub fn qubit_ptm_diamond<T: Float>(a: &[T], b: &[T]) -> Result<T, Error>
 
 - **Inputs:**
 
-- `a` (`&[T]`, none): the X, Y and Z diagonal entries of the first channel. Limits: length 3; finite.
-- `b` (`&[T]`, none): the X, Y and Z diagonal entries of the second channel. Limits: length 3; finite.
+  - `a` (`&[T]`, none): the X, Y and Z diagonal entries of the first channel. Limits: length 3; finite.
+  - `b` (`&[T]`, none): the X, Y and Z diagonal entries of the second channel. Limits: length 3; finite.
 
 - **Result:** type `T`. the diamond distance, with no unit. The function does not check that the channels are physical.
 
@@ -521,9 +521,9 @@ pub fn depolarizing_diamond<T: Float>(
 
 - **Inputs:**
 
-- `d` (`usize`, count): the system size (the dimension, not the number of qubits). Limits: 1 to 16.
-- `p` (`T`, none): the weight of the first channel. Limits: finite.
-- `q` (`T`, none): the weight of the second channel. Limits: finite.
+  - `d` (`usize`, count): the system size (the dimension, not the number of qubits). Limits: 1 to 16.
+  - `p` (`T`, none): the weight of the first channel. Limits: finite.
+  - `q` (`T`, none): the weight of the second channel. Limits: finite.
 
 - **Result:** type `T`. the diamond distance, with no unit. It is 0 when `d` is 1.
 
@@ -561,8 +561,8 @@ pub fn trace_norm<T: Float>(
 
 - **Inputs:**
 
-- `d` (`usize`, count): the matrix size. Limits: 1 to 16.
-- `a` (`&[Complex<T>]`, matrix unit): the Hermitian matrix, row by row. Limits: length `d * d`; finite entries; Hermitian.
+  - `d` (`usize`, count): the matrix size. Limits: 1 to 16.
+  - `a` (`&[Complex<T>]`, matrix unit): the Hermitian matrix, row by row. Limits: length `d * d`; finite entries; Hermitian.
 
 - **Result:** type `T`. one number, 0 or more, in the unit of `a`.
 
@@ -603,8 +603,8 @@ pub fn operator_norm<T: Float>(
 
 - **Inputs:**
 
-- `d` (`usize`, count): the matrix size. Limits: 1 to 16.
-- `a` (`&[Complex<T>]`, matrix unit): the Hermitian matrix, row by row. Limits: length `d * d`; finite entries; Hermitian.
+  - `d` (`usize`, count): the matrix size. Limits: 1 to 16.
+  - `a` (`&[Complex<T>]`, matrix unit): the Hermitian matrix, row by row. Limits: length `d * d`; finite entries; Hermitian.
 
 - **Result:** type `T`. one number, 0 or more, in the unit of `a`.
 
@@ -647,10 +647,10 @@ pub fn helstrom_success<T: Float>(
 
 - **Inputs:**
 
-- `d` (`usize`, count): the state size. Limits: 1 to 16.
-- `prior` (`T`, none): your first guess for the first channel or state. Limits: from 0 to 1, finite.
-- `rho` (`&[Complex<T>]`, none): the first state, row by row. Limits: length `d * d`; finite; Hermitian; you must give trace 1 and no negative eigenvalue.
-- `sigma` (`&[Complex<T>]`, none): the second state, row by row. Limits: length `d * d`; finite; Hermitian; same conditions as `rho`.
+  - `d` (`usize`, count): the state size. Limits: 1 to 16.
+  - `prior` (`T`, none): your first guess for the first channel or state. Limits: from 0 to 1, finite.
+  - `rho` (`&[Complex<T>]`, none): the first state, row by row. Limits: length `d * d`; finite; Hermitian; you must give trace 1 and no negative eigenvalue.
+  - `sigma` (`&[Complex<T>]`, none): the second state, row by row. Limits: length `d * d`; finite; Hermitian; same conditions as `rho`.
 
 - **Result:** type `T`. the best success probability, a number from 0 to 1. Only the shape of the inputs is checked. You must give states with trace 1 and no negative eigenvalue.
 
@@ -697,10 +697,10 @@ pub fn choi_from_kraus<T: Float>(
 
 - **Inputs:**
 
-- `d_in` (`usize`, count): the input size. Limits: 1 to 16.
-- `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
-- `kraus` (`&[Complex<T>]`, none): the Kraus operators: blocks of `d_out` rows and `d_in` columns, row by row. Limits: one or more whole blocks; finite.
-- `out` (`&mut [Complex<T>]`, none): room for the result. Limits: length at least `(d_in * d_out)^2`.
+  - `d_in` (`usize`, count): the input size. Limits: 1 to 16.
+  - `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
+  - `kraus` (`&[Complex<T>]`, none): the Kraus operators: blocks of `d_out` rows and `d_in` columns, row by row. Limits: one or more whole blocks; finite.
+  - `out` (`&mut [Complex<T>]`, none): room for the result. Limits: length at least `(d_in * d_out)^2`.
 
 - **Result:** type `()`. the Choi matrix in `out`, with no scaling. The function does not check that the channel keeps the trace.
 
@@ -750,9 +750,9 @@ pub fn choi_of_unitary<T: Float>(
 
 - **Inputs:**
 
-- `d` (`usize`, count): the gate size. Limits: 1 to 16; `d * d` at most 16.
-- `u` (`&[Complex<T>]`, none): the unitary, row by row. Limits: length `d * d`; finite; unitary within 2^-12 per entry.
-- `out` (`&mut [Complex<T>]`, none): room for the result. Limits: length at least `d^4`.
+  - `d` (`usize`, count): the gate size. Limits: 1 to 16; `d * d` at most 16.
+  - `u` (`&[Complex<T>]`, none): the unitary, row by row. Limits: length `d * d`; finite; unitary within 2^-12 per entry.
+  - `out` (`&mut [Complex<T>]`, none): room for the result. Limits: length at least `d^4`.
 
 - **Result:** type `()`. the Choi matrix in `out`, with no scaling. Its trace is `d`.
 
@@ -799,10 +799,10 @@ pub fn choi_output_trace<T: Float>(
 
 - **Inputs:**
 
-- `d_in` (`usize`, count): the input size. Limits: 1 to 16.
-- `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
-- `j` (`&[Complex<T>]`, matrix unit): the Choi matrix, row by row. Limits: length `(d_in * d_out)^2`; finite.
-- `out` (`&mut [Complex<T>]`, same as the input): room for the result. Limits: length at least `d_in * d_in`.
+  - `d_in` (`usize`, count): the input size. Limits: 1 to 16.
+  - `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
+  - `j` (`&[Complex<T>]`, matrix unit): the Choi matrix, row by row. Limits: length `(d_in * d_out)^2`; finite.
+  - `out` (`&mut [Complex<T>]`, same as the input): room for the result. Limits: length at least `d_in * d_in`.
 
 - **Result:** type `()`. a `d_in` by `d_in` matrix in `out`. It is the identity for a Choi matrix with no scaling of a channel that keeps the trace.
 
@@ -849,9 +849,9 @@ pub fn diamond_bounds<T: Float>(
 
 - **Inputs:**
 
-- `d_in` (`usize`, count): the input size. Limits: 1 to 16.
-- `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
-- `j` (`&[Complex<T>]`, none): the Choi matrix, row by row. Limits: length `(d_in * d_out)^2`; finite; Hermitian.
+  - `d_in` (`usize`, count): the input size. Limits: 1 to 16.
+  - `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
+  - `j` (`&[Complex<T>]`, none): the Choi matrix, row by row. Limits: length `(d_in * d_out)^2`; finite; Hermitian.
 
 - **Result:** type `DiamondBounds<T>`. The struct `DiamondBounds<T>` has two public fields: `lower: T` is the lower bound `||J||_1 / d_in`, and `upper: T` is the upper bound `lambda_max(Tr_out |J|)`. Both have no unit. a `DiamondBounds` value with a `lower` and an `upper` number, with no unit. The two numbers can differ.
 
@@ -897,10 +897,10 @@ pub fn diamond_distance_bounds<T: Float>(
 
 - **Inputs:**
 
-- `d_in` (`usize`, count): the input size. Limits: 1 to 16.
-- `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
-- `j1` (`&[Complex<T>]`, none): the first Choi matrix, row by row. Limits: length `(d_in * d_out)^2`; finite; Hermitian.
-- `j2` (`&[Complex<T>]`, none): the second Choi matrix, row by row. Limits: length `(d_in * d_out)^2`; finite; Hermitian.
+  - `d_in` (`usize`, count): the input size. Limits: 1 to 16.
+  - `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
+  - `j1` (`&[Complex<T>]`, none): the first Choi matrix, row by row. Limits: length `(d_in * d_out)^2`; finite; Hermitian.
+  - `j2` (`&[Complex<T>]`, none): the second Choi matrix, row by row. Limits: length `(d_in * d_out)^2`; finite; Hermitian.
 
 - **Result:** type `DiamondBounds<T>`. a `DiamondBounds` value with a `lower` and an `upper` number, with no unit. Equal inputs give 0 and 0.
 
@@ -951,10 +951,10 @@ pub fn diamond_lower_at<T: Float>(
 
 - **Inputs:**
 
-- `d_in` (`usize`, count): the input size. Limits: 1 to 16.
-- `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
-- `j` (`&[Complex<T>]`, none): the Choi matrix of the difference of two channels, row by row. Limits: length `(d_in * d_out)^2`; finite; Hermitian.
-- `sigma` (`&[Complex<T>]`, none): the input state, row by row. Limits: length `d_in * d_in`; finite; Hermitian; trace 1 within 2^-12; no clearly negative eigenvalue.
+  - `d_in` (`usize`, count): the input size. Limits: 1 to 16.
+  - `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
+  - `j` (`&[Complex<T>]`, none): the Choi matrix of the difference of two channels, row by row. Limits: length `(d_in * d_out)^2`; finite; Hermitian.
+  - `sigma` (`&[Complex<T>]`, none): the input state, row by row. Limits: length `d_in * d_in`; finite; Hermitian; trace 1 within 2^-12; no clearly negative eigenvalue.
 
 - **Result:** type `T`. one number with no unit. It is a lower limit; it can be below the true value.
 
@@ -1008,10 +1008,10 @@ pub fn diamond_lower_product<T: Float>(
 
 - **Inputs:**
 
-- `d_in` (`usize`, count): the input size. Limits: 1 to 16.
-- `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
-- `j` (`&[Complex<T>]`, none): the Choi matrix of the difference of two channels, row by row. Limits: length `(d_in * d_out)^2`; finite; Hermitian.
-- `ket` (`&[Complex<T>]`, none): the amplitudes of the pure input state. Limits: length `d_in`; finite; squared length 1 within 2^-12.
+  - `d_in` (`usize`, count): the input size. Limits: 1 to 16.
+  - `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
+  - `j` (`&[Complex<T>]`, none): the Choi matrix of the difference of two channels, row by row. Limits: length `(d_in * d_out)^2`; finite; Hermitian.
+  - `ket` (`&[Complex<T>]`, none): the amplitudes of the pure input state. Limits: length `d_in`; finite; squared length 1 within 2^-12.
 
 - **Result:** type `T`. one number with no unit. It is a lower limit; it can be below the true value.
 
@@ -1063,8 +1063,8 @@ pub fn unitary_discrimination_from_phases<T: Float>(
 
 - **Inputs:**
 
-- `prior` (`T`, none): your first guess for the first channel or state. Limits: from 0 to 1, finite.
-- `phases` (`&[T]`, rad): eigenphases of the first gate's conjugate times the second gate. Limits: length 1 to 16; finite angles.
+  - `prior` (`T`, none): your first guess for the first channel or state. Limits: from 0 to 1, finite.
+  - `phases` (`&[T]`, rad): eigenphases of the first gate's conjugate times the second gate. Limits: length 1 to 16; finite angles.
 
 - **Result:** type `T`. the best success probability, from 0 to 1. For equal gates, it is the larger of the prior and 1 minus the prior.
 
@@ -1104,9 +1104,9 @@ pub fn unitary_discrimination_qubit<T: Float>(
 
 - **Inputs:**
 
-- `prior` (`T`, none): your first guess for the first channel or state. Limits: from 0 to 1, finite.
-- `u` (`&[Complex<T>]`, none): the first gate, a 2 by 2 matrix, row by row. Limits: length 4; finite; unitary within 2^-12 per entry.
-- `v` (`&[Complex<T>]`, none): the second gate, a 2 by 2 matrix, row by row. Limits: length 4; finite; unitary within 2^-12 per entry.
+  - `prior` (`T`, none): your first guess for the first channel or state. Limits: from 0 to 1, finite.
+  - `u` (`&[Complex<T>]`, none): the first gate, a 2 by 2 matrix, row by row. Limits: length 4; finite; unitary within 2^-12 per entry.
+  - `v` (`&[Complex<T>]`, none): the second gate, a 2 by 2 matrix, row by row. Limits: length 4; finite; unitary within 2^-12 per entry.
 
 - **Result:** type `T`. the best success probability, from 0 to 1.
 
@@ -1150,9 +1150,9 @@ pub fn pauli_twirl<T: Float>(
 
 - **Inputs:**
 
-- `n` (`usize`, count): the number of qubits. Limits: 1 or 2.
-- `j` (`&[Complex<T>]`, none): the Choi matrix of the channel, row by row. Limits: length `d^4` with `d = 2^n`; finite; Hermitian.
-- `out` (`&mut [T]`, none): room for the result. Limits: length at least `4^n`.
+  - `n` (`usize`, count): the number of qubits. Limits: 1 or 2.
+  - `j` (`&[Complex<T>]`, none): the Choi matrix of the channel, row by row. Limits: length `d^4` with `d = 2^n`; finite; Hermitian.
+  - `out` (`&mut [T]`, none): room for the result. Limits: length at least `4^n`.
 
 - **Result:** type `()`. the probabilities in `out`, in the order I, X, Y, Z for each qubit. They have no unit. The function does not check that the channel is valid.
 
@@ -1199,8 +1199,8 @@ pub fn average_gate_fidelity<T: Float>(
 
 - **Inputs:**
 
-- `d` (`usize`, count): the system size (the dimension, not the number of qubits). Limits: 1 to 4.
-- `j` (`&[Complex<T>]`, none): the Choi matrix of the channel, row by row. Limits: length `d^4`; finite; Hermitian.
+  - `d` (`usize`, count): the system size (the dimension, not the number of qubits). Limits: 1 to 4.
+  - `j` (`&[Complex<T>]`, none): the Choi matrix of the channel, row by row. Limits: length `d^4`; finite; Hermitian.
 
 - **Result:** type `T`. a number with no unit, up to 1. The function does not check that the channel is valid.
 
