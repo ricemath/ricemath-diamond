@@ -6,7 +6,7 @@ use crate::{Error, Float};
 pub(crate) const CHUNK: usize = 64;
 
 /// The name of the kernel in use: `"avx2"` when the feature `simd` is on, the processor has AVX2
-/// and the scalar kernel is not forced; else `"scalar"`.
+/// and the scalar kernel is not forced; `"neon"` on ARM64 with that feature; else `"scalar"`.
 ///
 /// # Usage
 ///
@@ -16,7 +16,7 @@ pub(crate) const CHUNK: usize = 64;
 ///
 /// ```
 /// let name = ricemath_diamond::batch::batch_kernel();
-/// assert!(name == "scalar" || name == "avx2");
+/// assert!(name == "scalar" || name == "avx2" || name == "neon");
 /// ```
 ///
 /// # See also
@@ -27,6 +27,10 @@ pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::avx2() {
         return "avx2";
+    }
+    #[cfg(feature = "simd")]
+    if crate::simd::neon() {
+        return "neon";
     }
     "scalar"
 }
