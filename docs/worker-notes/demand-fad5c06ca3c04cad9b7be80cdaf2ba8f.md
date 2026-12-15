@@ -17,3 +17,4 @@ Python binding tests passed (145 passed, 4 existing skips), and pyo3 clippy pass
 Wheel replay passed all 11 tests. C header checks, no_std static build, exported-symbol checks, and 573 C smoke checks passed. The gate has reached Go checks.
 The gate stopped at staticcheck because its default cache is read-only in the sandbox. Rerunning the unchanged full gate with cache environment variables set to writable /tmp directories.
 The complete gate rerun is progressing with writable caches. Cached Rust tests are passing again; the prior failure was a staticcheck cache permission error.
+The rerun passed Rust and Python tests again and is approaching the Go check with writable cache paths.
