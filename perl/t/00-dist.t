@@ -62,11 +62,10 @@ SKIP: {
     like( $yml, qr{environment:\s*cpan}x,  'the publish job uses environment cpan' );
     like( $yml, qr{fastapi\.metacpan\.org/v1/release/}x, 'the workflow checks MetaCPAN for duplicates' );
     like( $yml, qr{cpan-upload\s+-u\s+"\$PAUSE_USER"}x, 'the workflow uploads with cpan-upload' );
-    like(
-        $yml,
-        qr{if:\s*github\.event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github\.ref,\s*'refs/tags/v'\)}x,
-        'the publish job runs only on a tag push',
-    );
+    my $push_gate = qr{if:\s*github\.event_name\s*==\s*'push'}x;
+    my $tag_gate  = qr{startsWith\(github\.ref,\s*'refs/tags/v'\)}x;
+    like( $yml, $push_gate, 'the publish job runs only on a push' );
+    like( $yml, $tag_gate,  'the publish job runs only on a tag push' );
     unlike( $yml, qr{pull_request}x, 'the workflow has no pull_request trigger' );
 }
 
