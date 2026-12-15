@@ -102,10 +102,10 @@ TSCONFIG_OPTIONS = {
 # Marker texts are built from parts, so that this file does not hold them itself.
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
-FORBID = "#![cfg_attr(not(feature = \"simd\"), forbid(" + "unsafe_code))]"
-DENY = "#![cfg_attr(feature = \"simd\", deny(" + "unsafe_code))]"
+FORBID = '#![cfg_attr(not(feature = "simd"), forbid(' + "unsafe_code))]"
+DENY = '#![cfg_attr(feature = "simd", deny(' + "unsafe_code))]"
 PLAIN_DENY = "#![deny(" + "unsafe_code)]"
-SIMD_CFG = "#[cfg(feature = \"simd\")]"
+SIMD_CFG = '#[cfg(feature = "simd")]'
 UNSAFE_EXPECT = re.compile(r"expect\s*\(\s*unsafe_code\b")
 # Match strings first so punctuation and lint names in reasons remain literal text.
 STRING = r'"(?:\\.|[^"\\])*"'
@@ -164,9 +164,8 @@ def unsafe_policy(root: pathlib.Path, faults: list[str]) -> None:
     """Check the unsafe-code lines of src/lib.rs and the one expect on mod simd."""
     lib = root / "src" / "lib.rs"
     lines = [ln.strip() for ln in lib.read_text(encoding="utf-8").splitlines()]
-    for want in (FORBID, DENY):
-        if lines.count(want) != 1:
-            faults.append("src/lib.rs: needs exactly one " + want)
+    faults.extend("src/lib.rs: needs exactly one " + want
+                  for want in (FORBID, DENY) if lines.count(want) != 1)
     if PLAIN_DENY in lines:
         faults.append("src/lib.rs: holds the plain deny of unsafe_code")
     hits = [str(p.relative_to(root)) for p in files(root, {".rs"})

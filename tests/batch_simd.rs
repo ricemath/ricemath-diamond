@@ -9,20 +9,17 @@ use ricemath_diamond::{Error, Float};
 
 fn lanes<T: Float>(n: usize, seed: u64) -> (Vec<T>, Vec<T>) {
     let mut s = seed;
-    let mut next = move || {
-        s ^= s << 13;
-        s ^= s >> 7;
-        s ^= s << 17;
-        (s >> 11) as f64 / (1_u64 << 53) as f64
-    };
     let odd = [f64::NAN, f64::INFINITY, -0.0, 1.5, -0.25, 1.0, 0.0];
     let mut all: Vec<f64> = (0..2 * n)
         .map(|i| {
-            let r = next();
-            if i % 11 == 7 {
-                odd[(r * 7.0) as usize % 7]
-            } else {
-                r
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            let bits = u32::try_from(s >> 32).unwrap_or(0);
+            let pick = usize::try_from(s % 7).unwrap_or(0);
+            match (i % 11 == 7, odd.get(pick)) {
+                (true, Some(&v)) => v,
+                _ => f64::from(bits) / 4_294_967_296.0,
             }
         })
         .collect();
