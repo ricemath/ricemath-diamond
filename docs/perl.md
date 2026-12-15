@@ -958,6 +958,7 @@ A rule may be switched off for one line only, with this syntax and a reason:
 The script `perl/examples/example.pl` calls five functions and catches one error. The test `perl/t/20-docs.t` runs it and compares its output with the block after the marker.
 
 ```perl
+package main;
 use strict;
 use warnings;
 use Math::RiceMath::Diamond
@@ -978,6 +979,8 @@ if ( my $error = $@ ) {
     printf "error %s %s\n", $error->kind_name, $error->field;
     print $error->isa('Math::RiceMath::Diamond::Error') ? "isa yes\n" : "isa no\n";
 }
+
+1;
 ```
 
 <!-- expected output of perl/examples/example.pl -->

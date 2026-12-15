@@ -25,8 +25,9 @@ open my $run, '-|', $^X, ( map {"-I$_"} $lib, @INC ), $script or croak "run: $!"
 my $got = do { local $/ = undef; <$run> };
 close $run or croak "example failed: $?";
 
-my ($shown)
-    = $page
+my $marker = qr{<!--[ ]expected[ ]output[ ]of[ ]perl/examples/example[.]pl[ ]-->\n}x;
+my ($shown) = $page =~ /$marker```text\n(.*?)```/sx;
+= $page
     =~ /<!--[ ]expected[ ]output[ ]of[ ]perl\/examples\/example[.]pl[ ]-->\n```text\n(.*?)```/sx;
 ok( defined $shown, 'the page has the marker and a text block' );
 my @want = split /\n/x, $shown // q{};
@@ -35,11 +36,15 @@ for my $i ( 0 .. ( $#want > $#have ? $#want : $#have ) ) {
     is( $have[$i], $want[$i], 'output line ' . ( $i + 1 ) . ' equals the page' );
 }
 
-my ($code) = $page =~ /```perl\n((?:(?!```).)*)```\n\n<!--[ ]expected/sx;
+my ($code) = $page =~ /```perl\n((?:(?!```).)*)```\n\n$marker/sx;
 is( $code, $source, 'the perl block of the page equals perl/examples/example.pl' );
 
 require Math::RiceMath::Diamond;
+
+# Each function has a twin with the end _f32; the page names the twin once, in the API section.
 my @names = @Math::RiceMath::Diamond::EXPORT_OK;
+ok( index( $page, '_f32' ) >= 0, 'the page names the _f32 twins' );
+@names = grep { !/_f32\z/x } @names;
 ok( scalar @names, 'the module exports names' );
 is( [ grep { index( $page, "`$_`" ) < 0 && index( $page, "`$_(" ) < 0 } @names ],
     [], 'the page names every name of @EXPORT_OK' );

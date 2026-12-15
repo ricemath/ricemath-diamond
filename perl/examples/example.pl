@@ -1,3 +1,4 @@
+package main;
 use strict;
 use warnings;
 use Math::RiceMath::Diamond
@@ -18,3 +19,5 @@ if ( my $error = $@ ) {
     printf "error %s %s\n", $error->kind_name, $error->field;
     print $error->isa('Math::RiceMath::Diamond::Error') ? "isa yes\n" : "isa no\n";
 }
+
+1;
