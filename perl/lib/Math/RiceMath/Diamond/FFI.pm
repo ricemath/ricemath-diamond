@@ -32,19 +32,88 @@ sub records {
     return;
 }
 
-sub load {
-    return $ffi if $ffi;
+sub library_names {
+    my ($os) = @_;
+    $os //= $^O;
+    return ( 'ricemath_diamond_capi.dll', 'libricemath_diamond_capi.dll' ) if $os eq 'MSWin32';
+    return ('libricemath_diamond_capi.dylib')                              if $os eq 'darwin';
+    return ('libricemath_diamond_capi.so');
+}
+
+sub _first_in {
+    my ( $dirs, $names ) = @_;
+    for my $dir ( grep { defined && length } @{$dirs} ) {
+        for my $name ( @{$names} ) {
+            my $file = File::Spec->catfile( $dir, $name );
+            return $file if -f $file;
+        }
+    }
+    return;
+}
+
+sub _alien_path {
+    my ($names) = @_;
+    my @dirs;
+    eval {
+        require Alien::RiceMath;
+        push @dirs, Alien::RiceMath->dynamic_libs if Alien::RiceMath->can('dynamic_libs');
+        1;
+    } or return;
+    for my $file (@dirs) {
+        return $file if -f $file;
+    }
+    return;
+}
+
+sub _checklib_path {
+    my ($names) = @_;
+    my $found;
+    eval {
+        require FFI::CheckLib;
+        $found = FFI::CheckLib::find_lib( lib => 'ricemath_diamond_capi' );
+        1;
+    } or return;
+    return $found && -f $found ? $found : undef;
+}
+
+sub find_library {
+    my ( $os, $env ) = @_;
+    $os  //= $^O;
+    $env //= \%ENV;
+    my @names = library_names($os);
+    my $given = $env->{RICEMATH_DIAMOND_LIB};
+    if ( defined $given && length $given ) {
+        return $given if -f $given;
+        Math::RiceMath::Diamond::Error::LibraryNotFound->throw(
+            message => "library not found: RICEMATH_DIAMOND_LIB=$given is not a file" );
+    }
+    my $found = _alien_path( \@names );
+    return $found if $found;
+    my @share = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Diamond' ) }
+        grep { !ref } @INC;
+    $found = _first_in( \@share, \@names );
+    return $found if $found;
+    $found = _checklib_path( \@names );
+    return $found if $found;
+    my $sep = $os eq 'MSWin32' ? q{;} : q{:};
+    my @dirs = map { split /\Q$sep\E/x, $_ }
+        grep { defined } @{$env}{qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH)};
+    push @dirs, split /\Q$sep\E/x, $env->{PATH} // q{} if $os eq 'MSWin32';
+    push @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
+    $found = _first_in( \@dirs, \@names );
+    return $found if $found;
     my $root = dirname(
         dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) ) );
-    my $default = File::Spec->catfile( $root, 'target', 'release',
-        'libricemath_diamond_capi' . ( $^O eq 'darwin' ? '.dylib' : '.so' ) );
-    my $given = $ENV{RICEMATH_DIAMOND_LIB};
-    my $path  = $given // $default;
-    Math::RiceMath::Diamond::Error::LibraryNotFound->throw(
-              message => "library not found: RICEMATH_DIAMOND_LIB="
-            . ( $given // '(unset)' )
-            . "; default $default" )
-        if !-f $path;
+    $found = _first_in( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
+    return $found if $found;
+    Math::RiceMath::Diamond::Error::LibraryNotFound->throw( message =>
+            "library not found: set RICEMATH_DIAMOND_LIB to $names[0] or download a prebuilt archive from https://github.com/ricemath/ricemath-diamond/releases"
+    );
+}
+
+sub load {
+    return $ffi if $ffi;
+    my $path = find_library();
     require FFI::Platypus;
     FFI::Platypus->VERSION('2.00');
     require FFI::Platypus::Buffer;
