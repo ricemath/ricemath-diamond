@@ -6,7 +6,8 @@ use Carp qw(croak);
 use File::Spec;
 
 # Tests run from the repository root (prove -I perl/lib -r perl/t).
-my $root   = -d 'perl' ? q{.} : q{..};
+my $root = -d 'perl' ? q{.} : q{..};
+plan( skip_all => 'repository checkout required' ) if !-d "$root/.git" && !-f "$root/.git";
 my $lib    = File::Spec->rel2abs("$root/perl/lib");
 my $script = "$root/perl/examples/example.pl";
 

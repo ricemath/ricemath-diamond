@@ -7,6 +7,10 @@ use IPC::Open3 qw(open3);
 use Symbol     qw(gensym);
 use lib "$Bin/lib";
 
+if ( !$ENV{RICEMATH_DIAMOND_RESULTS} && !-d "$Bin/../../.git" && !-f "$Bin/../../.git" ) {
+    plan( skip_all => 'repository checkout required' );
+}
+
 # Given no results path, fail before loading the native library.
 my $path = $ENV{RICEMATH_DIAMOND_RESULTS}
     // die "RICEMATH_DIAMOND_RESULTS must name the native fixture results\n";

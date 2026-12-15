@@ -8,6 +8,7 @@ use File::Temp qw(tempdir);
 
 # Tests run from the repository root (prove -I perl/lib -r perl/t).
 my $root = -d 'perl' ? 'perl' : q{.};
+plan( skip_all => 'repository checkout required' ) if !-d 'perl' || ( !-d '.git' && !-f '.git' );
 
 my $have_make = system('make --version >/dev/null 2>&1') == 0;
 skip_all('make is not installed') if !$have_make;
@@ -28,6 +29,7 @@ for my $cmd ( [ $^X, 'Makefile.PL' ], [ 'make', 'distcheck' ], [ 'make', 'dist' 
 chdir $here or croak "chdir: $!";
 my @tar = glob "$src/*.tar.gz";
 is( scalar @tar, 1, 'make dist made one tarball' );
+is( [ map { s{.*/}{}rx } @tar ], ['Math-RiceMath-Diamond-v0.1.1.tar.gz'], 'tarball name' );
 
 done_testing;
 1;
