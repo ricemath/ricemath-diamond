@@ -30,3 +30,6 @@ Python tests and wheel replay passed again. The final rerun is continuing throug
 C and Go lint, race tests, benchmarks, and cross builds passed. The standalone Go module check is running with the valid archive stream.
 The standalone Go module check passed with the archive workaround. WebAssembly replay passed 1,092 equal-bit rows. Perl syntax, documentation, and lint checks passed; binding tests continue.
 Perl passed 453 tests. MATLAB and Octave checks passed, including replay with zero differences. The gate has reached Excel checks.
+Excel checks and all 26 replay tests passed. The gate is building the Windows XLL library for its final checks.
+The XLL static library and cross build passed. Final XLL lint, harness, and replay checks are next.
+The gate reached the final XLL harness. Wine failed because /run/user/1000 is read-only. Testing with a private XDG_RUNTIME_DIR under /tmp before the last full-gate rerun.
