@@ -39,7 +39,9 @@ python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytes
 python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
-require_target aarch64-unknown-linux-gnu
+for target in aarch64-unknown-linux-gnu; do
+  require_target "$target"
+done
 require_tool aarch64-linux-gnu-gcc
 if command -v qemu-aarch64 >/dev/null 2>&1; then
   QEMU=qemu-aarch64
