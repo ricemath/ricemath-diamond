@@ -1,4 +1,4 @@
-package main;
+package main;    ## no critic (Modules::ProhibitExcessMainComplexity) -- Flat test script with one skip guard.
 use strict;
 use warnings;
 use Test2::V0;
