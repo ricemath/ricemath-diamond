@@ -285,6 +285,29 @@ step "cargo clippy and test with --features simd (AVX2 kernels, scalar kernel fo
 cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
 cargo test --offline --locked $J --features simd
 
+step "ARM64 SIMD gate regression tests"
+node --test tests/simd_gate.mjs
+
+# ARM64 SIMD checks begin.
+step "ARM64 NEON clippy and emulated batch tests"
+if [[ "$(rustup target list --installed)" == *aarch64-unknown-linux-gnu* ]]; then
+  cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
+  cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --all-targets -- -D warnings
+  if command -v qemu-aarch64 >/dev/null 2>&1 && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L ${QEMU_LD_PREFIX:-/usr/aarch64-linux-gnu}" \
+      cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch --test batch_simd
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L ${QEMU_LD_PREFIX:-/usr/aarch64-linux-gnu}" \
+      cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch --test batch_simd
+  else
+    echo "SKIPPED: ARM64 batch tests need qemu-aarch64 and aarch64-linux-gnu-gcc"
+  fi
+else
+  echo "SKIPPED: ARM64 SIMD checks need the aarch64-unknown-linux-gnu Rust target"
+fi
+# ARM64 SIMD checks end.
+
 step "validation report is current"
 cargo run --offline --locked $J --example validation_report | diff - docs/validation-report.json
 

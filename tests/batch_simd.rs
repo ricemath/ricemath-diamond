@@ -55,7 +55,7 @@ fn same<T: Float>(x: &Out<T>, y: &Out<T>) -> bool {
 }
 
 fn both<T: Float>() {
-    for n in [0, 1, 3, 4, 5, 8, 9, 63, 64, 65, 130] {
+    for n in [0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 63, 64, 65, 130] {
         for d in [0, 1, 2, 4, 9_999] {
             for prior in [0.5, 0.25, 0.0, 1.0, 1.5] {
                 let (p, q) = lanes::<T>(n, 0x9E37_79B9 + n as u64);
