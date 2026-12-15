@@ -8,6 +8,8 @@
 mod kernel;
 
 pub use kernel::batch_kernel;
+#[cfg(feature = "simd")]
+pub use kernel::force_scalar_kernel;
 
 use crate::{Error, Float, discrim, pauli};
 
@@ -70,7 +72,12 @@ pub fn depolarizing_diamond_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check(p, q, out)?;
-    kernel::run(p, q, out, |a, b| pauli::depolarizing_diamond(d, a, b));
+    let f = |a, b| pauli::depolarizing_diamond(d, a, b);
+    #[cfg(feature = "simd")]
+    if crate::simd::pauli(d.saturating_mul(d), p, q, out, &f) {
+        return Ok(());
+    }
+    kernel::run(p, q, out, f);
     Ok(())
 }
 
@@ -104,7 +111,12 @@ pub fn dephasing_diamond_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check(p, q, out)?;
-    kernel::run(p, q, out, |a, b| pauli::dephasing_diamond(d, a, b));
+    let f = |a, b| pauli::dephasing_diamond(d, a, b);
+    #[cfg(feature = "simd")]
+    if crate::simd::pauli(d, p, q, out, &f) {
+        return Ok(());
+    }
+    kernel::run(p, q, out, f);
     Ok(())
 }
 

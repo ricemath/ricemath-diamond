@@ -19,7 +19,7 @@ pub(crate) enum Op<T> {
 
 impl<T: Float> Op<T> {
     /// True when the lane `(a, b)` is valid, so that the vector code gives the scalar bits.
-    #[cfg_attr(not(target_arch = "x86_64"), allow(dead_code))]
+    #[cfg(target_arch = "x86_64")]
     pub(crate) fn valid(&self, a: T, b: T) -> bool {
         let unit = |v: T| v >= T::ZERO && v <= T::ONE;
         let finite = a.is_finite() && b.is_finite();
