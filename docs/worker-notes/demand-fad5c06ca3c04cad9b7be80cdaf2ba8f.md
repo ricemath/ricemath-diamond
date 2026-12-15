@@ -5,3 +5,5 @@ The merged work already contains the NEON kernels and mandatory tool checks. Che
 ARM64 clippy and QEMU batch tests passed. Replaced the weak tool-name assertion with missing-target, missing-compiler, missing-emulator, and emulator-selection behavior tests; all seven gate tests pass. Corrected the changelog to say the tools are required.
 The full gate passed prerequisite tests, ARM64-aware policy tests, fixture checks, formatting, host clippy, and lint-policy self-tests. It is now checking the language bindings; no kernel fix has been needed.
 - 2026-12-15T04:05:30Z launcher: no commit for 60 s; 184 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-fad5c06ca3c04cad9b7be80cdaf2ba8f.md, tests/simd_gate.mjs.
+Workspace tests are still building under the full gate. The focused ARM64 tests and all seven gate regression tests remain green; waiting for the required complete gate result.
+The full gate is still active with no new failure output. Waiting for workspace tests before the ARM64 and binding steps.
