@@ -1,0 +1,1 @@
+- Plan: cpan.yml exists; check gate failure, fix workflow/docs/00-dist.t, run gate.
