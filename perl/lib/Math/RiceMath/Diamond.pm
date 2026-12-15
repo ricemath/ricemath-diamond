@@ -1,7 +1,7 @@
 package Math::RiceMath::Diamond;
 use strict;
 use warnings;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 use Exporter 'import';
 use Math::RiceMath::Diamond::FFI;
 our @EXPORT_OK;
