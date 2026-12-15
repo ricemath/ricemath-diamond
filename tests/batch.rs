@@ -117,7 +117,7 @@ fn length_errors_write_nothing() {
 fn kernel_name() {
     let name = batch_kernel();
     if cfg!(feature = "simd") {
-        assert!(name == "scalar" || name == "avx2");
+        assert!(name == "scalar" || name == "avx2" || name == "neon");
     } else {
         assert_eq!(name, "scalar");
     }

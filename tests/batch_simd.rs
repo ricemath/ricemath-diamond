@@ -5,6 +5,9 @@ use ricemath_diamond::batch::{
     batch_kernel, dephasing_diamond_batch, depolarizing_diamond_batch,
     depolarizing_discrimination_batch, force_scalar_kernel,
 };
+#[cfg(test)]
+mod common;
+
 use ricemath_diamond::{Error, Float};
 
 fn lanes<T: Float>(n: usize, seed: u64) -> (Vec<T>, Vec<T>) {
@@ -52,7 +55,7 @@ fn same<T: Float>(x: &Out<T>, y: &Out<T>) -> bool {
 }
 
 fn both<T: Float>() {
-    for n in [0, 1, 3, 4, 5, 8, 9, 63, 64, 65, 130] {
+    for n in [0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 63, 64, 65, 130] {
         for d in [0, 1, 2, 4, 9_999] {
             for prior in [0.5, 0.25, 0.0, 1.0, 1.5] {
                 let (p, q) = lanes::<T>(n, 0x9E37_79B9 + n as u64);
@@ -69,17 +72,56 @@ fn both<T: Float>() {
     }
 }
 
+// Exercise full vectors with extreme values, signed zeros, subnormals and invalid lanes.
+fn edges<T: Float>() {
+    let values = [
+        T::ZERO,
+        -T::ZERO,
+        T::ONE,
+        T::MIN_POSITIVE,
+        T::MAX,
+        -T::MAX,
+        T::from_f64(f64::from_bits(1)),
+        T::from_f64(f64::from(f32::from_bits(1))),
+        T::NAN,
+        T::INFINITY,
+        -T::INFINITY,
+    ];
+    for a in values {
+        for b in values {
+            let p = [a; 17];
+            let q = [b; 17];
+            for d in [1, 3, 16] {
+                force_scalar_kernel(true);
+                let scalar = run(d, T::from_f64(0.3), &p, &q);
+                force_scalar_kernel(false);
+                let fast = run(d, T::from_f64(0.3), &p, &q);
+                for (x, y) in scalar.iter().zip(&fast) {
+                    assert!(same(x, y), "edge d {d} a {a:?} b {b:?}");
+                }
+            }
+        }
+    }
+}
+
 #[test]
 fn kernels_have_equal_bits() {
     force_scalar_kernel(true);
     assert_eq!(batch_kernel(), "scalar");
     force_scalar_kernel(false);
-    let want = if cfg!(target_arch = "x86_64") && std::is_x86_feature_detected!("avx2") {
+    #[cfg(target_arch = "x86_64")]
+    let want = if std::is_x86_feature_detected!("avx2") {
         "avx2"
     } else {
         "scalar"
     };
+    #[cfg(target_arch = "aarch64")]
+    let want = "neon";
+    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+    let want = "scalar";
     assert_eq!(batch_kernel(), want);
     both::<f64>();
     both::<f32>();
+    edges::<f64>();
+    edges::<f32>();
 }

@@ -1,6 +1,8 @@
 //! SIMD lane kernels of the batch functions. The scalar functions are the definition: each lane
 //! gets the bits of the scalar function. A lane that is not valid is left to the scalar function.
 
+#[cfg(target_arch = "aarch64")]
+mod aarch64;
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 
@@ -19,7 +21,7 @@ pub(crate) enum Op<T> {
 
 impl<T: Float> Op<T> {
     /// True when the lane `(a, b)` is valid, so that the vector code gives the scalar bits.
-    #[cfg(target_arch = "x86_64")]
+    #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
     pub(crate) fn valid(&self, a: T, b: T) -> bool {
         let unit = |v: T| v >= T::ZERO && v <= T::ONE;
         let finite = a.is_finite() && b.is_finite();
@@ -52,6 +54,11 @@ pub(crate) fn avx2() -> bool {
     {
         false
     }
+}
+
+/// True when NEON kernels run. ARM64 always has NEON.
+pub(crate) fn neon() -> bool {
+    cfg!(target_arch = "aarch64") && !FORCE_SCALAR.load(Ordering::Relaxed)
 }
 
 /// Runs the lane function `(g + g) * ((f - 1) / f)`; false when the scalar kernel is needed.
@@ -109,7 +116,22 @@ fn run<T: Float, F: Fn(T, T) -> Result<T, Error>>(
     true
 }
 
-#[cfg(not(target_arch = "x86_64"))]
+#[cfg(target_arch = "aarch64")]
+fn run<T: Float, F: Fn(T, T) -> Result<T, Error>>(
+    p: &[T],
+    q: &[T],
+    out: &mut [Result<T, Error>],
+    op: &Op<T>,
+    scalar: &F,
+) -> bool {
+    if !neon() {
+        return false;
+    }
+    aarch64::run(p, q, out, op, scalar);
+    true
+}
+
+#[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn run<T: Float, F: Fn(T, T) -> Result<T, Error>>(
     _p: &[T],
     _q: &[T],
