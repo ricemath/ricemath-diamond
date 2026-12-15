@@ -1,0 +1,94 @@
+# CPAN distribution of Math::RiceMath::Diamond (perl/). The test job builds the C library, builds the
+# tarball, unpacks it outside the repository and tests it. The publish job uploads the tarball to PAUSE
+# on a `v*` or `perl-v*` tag push. It runs in environment `cpan` and skips a version that MetaCPAN
+# already lists. A manual run (workflow_dispatch) tests only and never uploads.
+name: cpan
+
+on:
+  push:
+    tags:
+      - "v*"
+      - "perl-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: build and test the CPAN tarball
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-diamond-capi
+      - name: Install Perl modules
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build the tarball
+        working-directory: perl
+        run: perl Makefile.PL && make distcheck && make dist
+      - name: Unpack the tarball outside the repository and test it
+        env:
+          RICEMATH_DIAMOND_LIB: ${{ github.workspace }}/target/release/libricemath_diamond_capi.so
+        run: |
+          set -eu
+          unpack_dir=$(mktemp -d)
+          tar -xzf perl/Math-RiceMath-Diamond-*.tar.gz -C "$unpack_dir"
+          cd "$unpack_dir"/Math-RiceMath-Diamond-*/
+          perl Makefile.PL
+          make test
+      - name: Upload the tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cpan-tarball
+          path: perl/Math-RiceMath-Diamond-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: upload to CPAN
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: cpan-tarball
+          path: dist
+      - name: Check the tag matches the tarball version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          tag_ver=${TAG#perl-}
+          tag_ver=${tag_ver#v}
+          file=$(ls dist/Math-RiceMath-Diamond-*.tar.gz)
+          file_ver=$(basename "$file" .tar.gz)
+          file_ver=${file_ver#Math-RiceMath-Diamond-}
+          file_ver=${file_ver#v}
+          if [ "$tag_ver" != "$file_ver" ]; then
+            echo "tag version $tag_ver does not match tarball version $file_ver" >&2
+            exit 1
+          fi
+          echo "VERSION=$tag_ver" >> "$GITHUB_ENV"
+      - name: Skip when MetaCPAN already has this release
+        run: |
+          set -eu
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Diamond-${VERSION}")
+          if [ "$code" = "200" ]; then
+            echo "Math-RiceMath-Diamond-${VERSION} is already on MetaCPAN. Nothing to upload."
+            exit 0
+          fi
+          echo "MetaCPAN answered $code. The release is new."
+          echo "NEW_RELEASE=1" >> "$GITHUB_ENV"
+      - name: Install CPAN::Uploader
+        if: env.NEW_RELEASE == '1'
+        run: cpanm --notest CPAN::Uploader
+      - name: Upload to PAUSE
+        if: env.NEW_RELEASE == '1'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: |
+          set -eu
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-Diamond-*.tar.gz
