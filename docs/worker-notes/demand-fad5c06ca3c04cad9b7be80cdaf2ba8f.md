@@ -15,3 +15,4 @@ Host no_std tests, documentation, and microcontroller build passed. The full gat
 The full gate is running Python binding tests. Output shows passing tests and the existing optional skips; all ARM64 tests are already green.
 Python binding tests passed (145 passed, 4 existing skips), and pyo3 clippy passed. The gate is building and replaying the wheel next.
 Wheel replay passed all 11 tests. C header checks, no_std static build, exported-symbol checks, and 573 C smoke checks passed. The gate has reached Go checks.
+The gate stopped at staticcheck because its default cache is read-only in the sandbox. Rerunning the unchanged full gate with cache environment variables set to writable /tmp directories.
