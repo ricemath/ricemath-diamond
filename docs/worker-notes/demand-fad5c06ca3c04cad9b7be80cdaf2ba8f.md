@@ -20,3 +20,4 @@ The complete gate rerun is progressing with writable caches. Cached Rust tests a
 The rerun passed Rust and Python tests again and is approaching the Go check with writable cache paths.
 Writable caches resolved the environment failure: staticcheck and golangci-lint passed with zero issues. The gate is running Go race tests and benchmarks.
 Go race tests passed for the main and cgo packages. The full gate continues through the remaining Go and binding checks.
+Go benchmarks passed. The gate has reached cross builds for ARM64, Windows, WebAssembly, and big-endian targets.
