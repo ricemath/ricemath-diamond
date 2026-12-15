@@ -25,3 +25,4 @@ The rerun passed Go lint, race tests, benchmarks, and cross builds. The standalo
 Confirmed the launcher Git wrapper returns a truncated archive (12,288 bytes); /usr/bin/git returns a valid 57-member archive. Rerun the full gate with a temporary shell function using /usr/bin/git only for read-only archive, plus writable caches. No gate source change is needed.
 The full gate rerun is active with the binary-safe read-only archive command and writable caches. Waiting for the final gate result.
 The gate rerun continues through cached checks without failures. Both environment workarounds are limited to this shell invocation.
+Rust, ARM64, documentation, and microcontroller checks passed in the final rerun. Python binding tests are running before the remaining language steps.
