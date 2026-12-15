@@ -16,7 +16,9 @@ find(
         wanted   => sub {
             return if !-f $File::Find::name;
             ( my $rel = $File::Find::name ) =~ s{\A\Q$root\E/}{}x;
-            return if $rel =~ m{\A(?:META\.(?:yml|json)|MYMETA\..*)\z}x;
+            return
+                if $rel
+                =~ m{\A(?:META\.(?:yml|json)|MYMETA\..*|Makefile|Makefile\.old|pm_to_blib|blib/.*)\z}x;
             $on_disk{$rel} = 1;
         },
     },
@@ -28,6 +30,8 @@ my %listed;
 while ( my $line = <$fh> ) {
     chomp $line;
     next if $line !~ /\S/x;
+    $line         =~ s/\s{2,}.*\z//x;
+    next if $line =~ m{\AMETA\.(?:yml|json)\z}x;
     $listed{$line} = 1;
 }
 close $fh;
