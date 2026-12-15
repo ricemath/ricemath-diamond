@@ -295,6 +295,9 @@ step "cargo clippy and test with --features simd (AVX2 kernels, scalar kernel fo
 cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
 cargo test --offline --locked $J --features simd
 
+step "SIMD benchmark document and README checks"
+cargo test --offline --locked $J --features simd --bench batch
+
 step "ARM64 SIMD gate regression tests"
 node --test tests/simd_gate.mjs
 
