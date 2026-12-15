@@ -5,6 +5,9 @@ use ricemath_diamond::batch::{
     batch_kernel, dephasing_diamond_batch, depolarizing_diamond_batch,
     depolarizing_discrimination_batch, force_scalar_kernel,
 };
+#[cfg(test)]
+mod common;
+
 use ricemath_diamond::{Error, Float};
 
 fn lanes<T: Float>(n: usize, seed: u64) -> (Vec<T>, Vec<T>) {
@@ -74,11 +77,16 @@ fn kernels_have_equal_bits() {
     force_scalar_kernel(true);
     assert_eq!(batch_kernel(), "scalar");
     force_scalar_kernel(false);
-    let want = if cfg!(target_arch = "x86_64") && std::is_x86_feature_detected!("avx2") {
+    #[cfg(target_arch = "x86_64")]
+    let want = if std::is_x86_feature_detected!("avx2") {
         "avx2"
     } else {
         "scalar"
     };
+    #[cfg(target_arch = "aarch64")]
+    let want = "neon";
+    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+    let want = "scalar";
     assert_eq!(batch_kernel(), want);
     both::<f64>();
     both::<f32>();
