@@ -5,3 +5,4 @@
 - Edited docs/perl.md Setup stale 'not on CPAN' line; rerunning gate.
 - 2026-12-15T15:41:04Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-a2cc8be458ed4975ac7af422c5d2e4bd.md, perl/t/00-dist.t.
 - 2026-12-15T15:42:05Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-a2cc8be458ed4975ac7af422c5d2e4bd.md, perl/t/00-dist.t.
+- 2026-12-15T15:43:05Z launcher: no commit for 60 s; 544 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-a2cc8be458ed4975ac7af422c5d2e4bd.md, perl/t/00-dist.t.
