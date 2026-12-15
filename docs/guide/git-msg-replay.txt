@@ -1,0 +1,6 @@
+DIAMOND-PERL-4: map C status positions to transport positions in Replay.pm
+
+The replay compares the status after mapping the C parameter position to the
+position in the transport order that the native producer counts.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
