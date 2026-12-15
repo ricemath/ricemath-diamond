@@ -232,6 +232,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: plain words, Languages line, footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -312,8 +316,8 @@ step "Python: wheel build (maturin, pyo3), install and replay"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing; the wheel step builds with it"
 rm -rf target/wheels target/wheel-venv
 (cd python && CARGO_BUILD_JOBS=2 maturin build --release --offline --locked -o ../target/wheels)
-wheels=(target/wheels/pyrmathdiamond-0.1.1-cp311-abi3-*.whl)
-[ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathdiamond-0.1.1-cp311-abi3-*.whl in target/wheels"
+wheels=(target/wheels/pyrmathdiamond-0.1.2-cp311-abi3-*.whl)
+[ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathdiamond-0.1.2-cp311-abi3-*.whl in target/wheels"
 [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
 python3 -I -c 'import sys, zipfile; names = set(zipfile.ZipFile(sys.argv[1]).namelist()); need = {"pyrmathdiamond/_native_pyo3.abi3.so", "pyrmathdiamond/_functions.py", "pyrmathdiamond/_native.py"}; sys.exit(0 if need <= names else 1)' "${wheels[0]}" \
   || fail "the wheel does not hold the pyo3 module pyrmathdiamond/_native_pyo3.abi3.so and the ctypes layer"
@@ -452,23 +456,23 @@ bad=$(grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_s
 bad="$bad$(grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\([^,]+,[^,]+,[^,)]*[A-Za-z]' || true)"
 if [ -n "$bad" ]; then printf 'lint exception without a reason:\n%s\n' "$bad"; exit 1; fi
 for t in mh_style mh_lint mh_metric; do
-  if have "$t"; then
+  if command -v "$t" >/dev/null 2>&1; then
     if "$t" --help | grep -q -- '--ci'; then "$t" --ci matlab
     else "$t" matlab; fi
   fi
 done
 
 step "MATLAB: MEX gateway C lint"
-if have mkoctfile; then
+if command -v mkoctfile >/dev/null 2>&1; then
   OCT_INC="$(mkoctfile -p OCTINCLUDEDIR)"
   M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
   gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -isystem "$OCT_INC" -c matlab/src/mex_core.c -o /dev/null
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$OCT_INC"; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -I "$OCT_INC" matlab/src/mex_core.c; fi
+  if command -v clang-tidy >/dev/null 2>&1; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$OCT_INC"; fi
+  if command -v cppcheck >/dev/null 2>&1; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -I "$OCT_INC" matlab/src/mex_core.c; fi
 fi
 
 step "MATLAB: mkoctfile --mex build and Octave tests"
-if have octave && have mkoctfile; then
+if command -v octave >/dev/null 2>&1 && command -v mkoctfile >/dev/null 2>&1; then
   cargo build --offline --locked $J --release -p ricemath-diamond-capi
   mkdir -p target/matlab
   CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_diamond_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_diamond_mex.mex

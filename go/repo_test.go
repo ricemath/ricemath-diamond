@@ -1,6 +1,7 @@
 package diamond
 
 import (
+	"bytes"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -68,7 +69,7 @@ func TestFixtureCopiesMatch(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if string(want) != string(got) {
+		if !bytes.Equal(want, got) {
 			t.Errorf("%s differs from tests/fixtures/%s", entry.Name(), entry.Name())
 		}
 	}

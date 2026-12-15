@@ -92,7 +92,7 @@ func TestDocsGoDetectsOutputChanges(t *testing.T) {
 	}
 }
 
-var readmeSections = []string{"# diamond", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence"}
+var readmeSections = []string{"# diamond, for Go", "## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes"}
 
 func goFile(t *testing.T, name string) string {
 	t.Helper()
@@ -164,11 +164,11 @@ func TestReadmeDetectsOutputChanges(t *testing.T) {
 }
 
 func TestDocLinks(t *testing.T) {
-	link := regexp.MustCompile(`\]\(([^)]+)\)`)
+	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md", "CHANGELOG.md"} {
 		for _, m := range link.FindAllStringSubmatch(goFile(t, name), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, ":") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
@@ -183,7 +183,7 @@ func TestDocLinks(t *testing.T) {
 func TestChangelogTopVersion(t *testing.T) {
 	log := goFile(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(log)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("CHANGELOG.md: top version %v, want %s", m, Version)
 	}
 	if !strings.Contains(log, "go/v<version>") {

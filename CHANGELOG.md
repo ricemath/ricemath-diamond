@@ -1,26 +1,50 @@
-# Changelog
+# Release notes
 
 ## Unreleased
 
-- Python package `python/ricemath_diamond/`: ctypes bindings, equal-bit fixture replay and thread tests, checked example and `docs/python.md` (not published; no wheel).
+- Go package `go/`: build it from a checkout (see `docs/go.md`). `go get` does not work yet.
+- C library `capi/` (static and shared library, no_std build, generated header `capi/include/ricemath_diamond.h`, 23 functions in f64 and f32, error codes that keep no state, error details owned by the caller). Build it from a checkout.
+- Perl, MATLAB and Octave, and Excel interfaces: they are in this repository and in no package registry. Build them from a checkout.
+- Plain-language pages for the library and for every function in `docs/pages/`.
 
-- C library `capi/` (static and shared library, no_std build, generated header `capi/include/ricemath_diamond.h`, 23 functions in f64 and f32, stateless error codes, caller-owned error details, not published).
-- WebAssembly module `wasm/` (37 functions in f64 and f32, plain C ABI, no import) and JavaScript wrapper `wasm/js/` with types, Node example and fixture replay in the gate, not published.
+## pyrmathdiamond 0.1.2 for Python (2026-12-14)
 
-## 0.1.0
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
-First release, prepared and not yet published. Diamond-norm math for `f32` and `f64` without an SDP
-solver; `no_std`, no allocation, no unsafe code; the only dependency is `libm`.
+## ricemath-diamond 0.1.2 for Rust (2026-12-14)
 
-Shared API: the sealed `Float` trait, `Complex`, `Error`, `DiamondBounds`, `MAX_DIM` and `VERSION`. All
-23 of the 37 functions are exported at the crate root; all 37 are exported from their modules.
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New module `batch`: `depolarizing_diamond_batch`, `dephasing_diamond_batch` and `depolarizing_discrimination_batch` compute many lanes in one call. Each lane has the same bits or the same error as one call of the plain function. `batch_kernel` gives the name of the kernel. Slices of different lengths give the error `BatchError`.
+- No change to the other functions or their results.
+
+## pyrmathdiamond 0.1.1 for Python (2026-12-11)
+
+- First Python release, on PyPI as `pyrmathdiamond`.
+- Python bindings (ctypes) for the 23 functions of the crate root, with a checked example.
+- The guide is in `docs/python.md`.
+
+## @ricemath/diamond 0.1.1 for JavaScript and TypeScript (2026-12-12)
+
+- First JavaScript release, on npm as `@ricemath/diamond`.
+- WebAssembly module (37 functions in f64 and f32, plain C interface, no import) with a JavaScript wrapper and TypeScript types.
+- A Node example.
+
+## ricemath-diamond 0.1.1 for Rust (2026-12-08)
+
+- Version 0.1.1 of the crate on crates.io. The functions are the same as in 0.1.0.
+
+## ricemath-diamond 0.1.0 for Rust (2026-12-07)
+
+First release. Diamond-norm math for `f32` and `f64` without an SDP solver; `no_std`, no allocation, no unsafe code; the only dependency is `libm`.
+
+Shared API: the sealed `Float` trait, `Complex`, `Error`, `DiamondBounds`, `MAX_DIM` and `VERSION`. 23 of the 37 functions are exported at the crate root; all 37 are exported from their modules.
 
 Functions by module:
 
 - `eigen`: `hermitian_eigenvalues`, `hermitian_eigen`, `psd_sqrt`.
 - `unitary`: `unitary_diamond_from_phases`, `unitary_diamond_qubit`.
-- `pauli`: `pauli_diagonal_diamond`, `pauli_channel_diamond`, `qubit_ptm_diamond`,
-  `depolarizing_diamond`.
+- `pauli`: `pauli_diagonal_diamond`, `pauli_channel_diamond`, `qubit_ptm_diamond`, `depolarizing_diamond`.
 - `norms`: `trace_norm`, `operator_norm`, `helstrom_success`.
 - `choi`: `choi_from_kraus`, `choi_of_unitary`, `choi_output_trace`.
 - `bounds`: `diamond_bounds`, `diamond_distance_bounds`.
@@ -28,6 +52,4 @@ Functions by module:
 - `discrim`: `unitary_discrimination_from_phases`, `unitary_discrimination_qubit`.
 - `twirl`: `pauli_twirl`, `average_gate_fidelity`.
 
-Checks: fixtures of all 23 functions from an mpmath oracle, an independent mpmath route and numpy
-values; property tests; the validation report `docs/validation-report.json` (made by
-`examples/validation_report.rs` and compared in the gate); fixture, spec and lint checks in the gate.
+Accuracy: the results are compared with an independent high-precision calculation and with numpy. The validation report is `docs/validation-report.json`.

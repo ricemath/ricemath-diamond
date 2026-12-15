@@ -70,6 +70,7 @@ mod float;
 mod matrix;
 mod types;
 
+pub mod batch;
 pub mod bounds;
 pub mod choi;
 pub mod discrim;
@@ -85,6 +86,7 @@ pub use error::Error;
 pub use float::Float;
 pub use types::{DiamondBounds, MAX_DIM};
 
+pub use batch::BatchError;
 pub use bounds::{diamond_bounds, diamond_distance_bounds};
 pub use choi::{choi_from_kraus, choi_of_unitary, choi_output_trace};
 pub use discrim::{unitary_discrimination_from_phases, unitary_discrimination_qubit};
@@ -106,6 +108,6 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() {
-        assert_eq!(super::VERSION, "0.1.1");
+        assert_eq!(super::VERSION, "0.1.2");
     }
 }
