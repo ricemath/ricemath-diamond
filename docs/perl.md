@@ -6,7 +6,15 @@ The module `Math::RiceMath::Diamond` calculates diamond-norm distances between q
 
 Some machines change a small quantum system in a known way. Examples are a quantum computer gate and a noisy wire. Two such machines can look alike and still act a little differently. This library gives a number for how different they are. A small number means that nothing can tell them apart easily. A large number means that a test can tell them apart almost every time.
 
-## Install
+## Status
+
+The module is not on CPAN. It is in this repository, in no package registry. The version is the version of the Rust crate.
+
+## Why this route
+
+The module calls the C library of this project (`docs/c-api.md`) through `FFI::Platypus`. It has no C or XS code of its own. So the Perl results have the same bits as the Rust results, and the module needs no compiler apart from the one that builds the C library.
+
+## Setup
 
 The module is not on CPAN. It is in this repository, in no package registry. Build it from a checkout. You need Perl 5.20 or later, a Rust toolchain, and the Perl module `FFI::Platypus` 2.00 or later.
 
@@ -853,6 +861,50 @@ printf "%.6f\n", average_gate_fidelity( 2, $j );
 
 - **Method:** finds the process fidelity from the diagonal terms of `$j`, then uses `(d * F + 1) / (d + 1)`.
 
+## API
+
+Every function has a twin with the end `_f32` for single precision. A list that is named as filled is a list that you made with the right size. Each function section above has the units and the limits.
+
+| Function | Arguments | Result |
+|---|---|---|
+| `choi_from_kraus` | `$d_in`, `$d_out`, `$kraus`, `$out` | `$out` filled and returned |
+| `choi_of_unitary` | `$d`, `$u`, `$out` | `$out` filled and returned |
+| `choi_output_trace` | `$d_in`, `$d_out`, `$j`, `$out` | `$out` filled and returned |
+| `hermitian_eigenvalues` | `$d`, `$a`, `$values` | `$values` filled and returned |
+| `hermitian_eigen` | `$d`, `$a`, `$values`, `$vectors` | `$values` filled and returned and `$vectors` filled and returned |
+| `psd_sqrt` | `$d`, `$a`, `$out` | `$out` filled and returned |
+| `diamond_bounds` | `$d_in`, `$d_out`, `$j` | hash with `lower` and `upper` |
+| `diamond_distance_bounds` | `$d_in`, `$d_out`, `$j1`, `$j2` | hash with `lower` and `upper` |
+| `trace_norm` | `$d`, `$a` | number |
+| `operator_norm` | `$d`, `$a` | number |
+| `helstrom_success` | `$d`, `$prior`, `$rho`, `$sigma` | number |
+| `schatten_norm` | `$d`, `$a`, `$p` | number |
+| `state_fidelity` | `$d`, `$rho`, `$sigma` | number |
+| `pauli_diagonal_diamond` | `$n`, `$c` | number |
+| `pauli_channel_diamond` | `$n`, `$p`, `$q` | number |
+| `qubit_ptm_diamond` | `$a`, `$b` | number |
+| `depolarizing_diamond` | `$d`, `$p`, `$q` | number |
+| `weyl_channel_diamond` | `$d`, `$p`, `$q` | number |
+| `dephasing_diamond` | `$d`, `$p`, `$q` | number |
+| `weyl_channel_choi` | `$d`, `$p`, `$out` | `$out` filled and returned |
+| `pauli_twirl` | `$n`, `$j`, `$out` | `$out` filled and returned |
+| `average_gate_fidelity` | `$d`, `$j` | number |
+| `pauli_transfer_matrix` | `$n`, `$j`, `$out` | `$out` filled and returned |
+| `process_fidelity` | `$d`, `$j` | number |
+| `unitarity` | `$n`, `$j` | number |
+| `unitary_diamond_from_phases` | `$phases` | number |
+| `unitary_diamond_qubit` | `$u`, `$v` | number |
+| `unitary_discrimination_from_phases` | `$prior`, `$phases` | number |
+| `unitary_discrimination_qubit` | `$prior`, `$u`, `$v` | number |
+| `unitary_diamond_copies_from_phases` | `$phases`, `$copies` | number |
+| `unitary_discrimination_copies_from_phases` | `$prior`, `$phases`, `$copies` | number |
+| `copies_for_perfect_discrimination` | `$phases` | integer |
+| `pauli_channel_discrimination` | `$prior`, `$n`, `$p`, `$q` | number |
+| `depolarizing_discrimination` | `$prior`, `$d`, `$p`, `$q` | number |
+| `qubit_ptm_discrimination` | `$prior`, `$a`, `$b` | number |
+| `diamond_lower_at` | `$d_in`, `$d_out`, `$j`, `$sigma` | number |
+| `diamond_lower_product` | `$d_in`, `$d_out`, `$j`, `$ket` | number |
+
 ## Errors
 
 A function that fails throws an object. Catch it with `eval`:
@@ -890,6 +942,54 @@ A number is a Perl number. A complex number is an array reference `[re, im]`. A 
 ## Accuracy
 
 The Perl module calls the same C library as the other bindings. The library uses the Rust code. Each Perl result was compared with the result of the Rust code for the same inputs, in single and in double precision. The tests accept a result that is inside the tolerance of its row, the same tolerance as in the Rust tests.
+
+## Lint and tests
+
+The gate (`tools/gate.sh`) checks the Perl part in these steps: `perl -c` and `podchecker` on each file, `perlcritic` at severity 3 with `perl/.perlcriticrc`, `perltidy` with no change, and `prove -I perl/lib -r perl/t` with the C library built. The tests include the replay of every fixture row, the examples of this page, and a check that the distribution builds.
+
+A rule may be switched off for one line only, with this syntax and a reason:
+
+```text
+## no critic (Policy::Name) -- reason
+```
+
+## Example
+
+The script `perl/examples/example.pl` calls five functions and catches one error. The test `perl/t/20-docs.t` runs it and compares its output with the block after the marker.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Diamond
+    qw(trace_norm hermitian_eigenvalues depolarizing_diamond unitary_diamond_from_phases qubit_ptm_diamond);
+
+my $norm = trace_norm( 2, [ [ 1, 0 ], [ 0, 0 ], [ 0, 0 ], [ -1, 0 ] ] );
+printf "trace_norm %.6f\n", $norm;
+
+my $values = hermitian_eigenvalues( 2, [ [ 2, 0 ], [ 1, 0 ], [ 1, 0 ], [ 2, 0 ] ], [ 0, 0 ] );
+printf "eigenvalues %.6f %.6f\n", @{$values};
+
+printf "depolarizing %.6f\n", depolarizing_diamond( 2, 0.1, 0.2 );
+printf "phases %.6f\n",       unitary_diamond_from_phases( [ 0, 1.0 ] );
+printf "ptm %.6f\n",          qubit_ptm_diamond( [ 1, 1, 1 ], [ 1, 0.9, 0.9 ] );
+
+my $bad = eval { hermitian_eigenvalues( 2, [ [ 1, 0 ], [ 2, 0 ], [ 0, 0 ], [ 1, 0 ] ], [ 0, 0 ] ) };
+if ( my $error = $@ ) {
+    printf "error %s %s\n", $error->kind_name, $error->field;
+    print $error->isa('Math::RiceMath::Diamond::Error') ? "isa yes\n" : "isa no\n";
+}
+```
+
+<!-- expected output of perl/examples/example.pl -->
+```text
+trace_norm 2.000000
+eigenvalues 1.000000 3.000000
+depolarizing 0.150000
+phases 0.958851
+ptm 0.100000
+error invalid_input a
+isa yes
+```
 
 ## Release notes
 
