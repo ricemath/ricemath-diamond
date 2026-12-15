@@ -19,3 +19,4 @@ The gate stopped at staticcheck because its default cache is read-only in the sa
 The complete gate rerun is progressing with writable caches. Cached Rust tests are passing again; the prior failure was a staticcheck cache permission error.
 The rerun passed Rust and Python tests again and is approaching the Go check with writable cache paths.
 Writable caches resolved the environment failure: staticcheck and golangci-lint passed with zero issues. The gate is running Go race tests and benchmarks.
+Go race tests passed for the main and cgo packages. The full gate continues through the remaining Go and binding checks.
