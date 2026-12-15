@@ -13,3 +13,4 @@ Host SIMD tests passed. All seven ARM64 gate regression tests passed inside the 
 ARM64 QEMU batch tests passed with and without std, including f32 and f64 bit equality. The validation report matches. The remaining full-gate checks cover host no_std and language bindings.
 Host no_std tests, documentation, and microcontroller build passed. The full gate has reached binding checks; no failures reported.
 The full gate is running Python binding tests. Output shows passing tests and the existing optional skips; all ARM64 tests are already green.
+Python binding tests passed (145 passed, 4 existing skips), and pyo3 clippy passed. The gate is building and replaying the wheel next.
