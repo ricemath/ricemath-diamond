@@ -62,14 +62,25 @@
 //! assert!((q - d).abs() < 1e-15);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 mod complex;
 mod error;
 mod float;
 mod matrix;
+#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
 mod types;
 
+pub mod batch;
 pub mod bounds;
 pub mod choi;
 pub mod discrim;
@@ -85,6 +96,7 @@ pub use error::Error;
 pub use float::Float;
 pub use types::{DiamondBounds, MAX_DIM};
 
+pub use batch::BatchError;
 pub use bounds::{diamond_bounds, diamond_distance_bounds};
 pub use choi::{choi_from_kraus, choi_of_unitary, choi_output_trace};
 pub use discrim::{unitary_discrimination_from_phases, unitary_discrimination_qubit};

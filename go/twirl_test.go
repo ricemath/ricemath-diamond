@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-diamond-rust/go/internal/fixture"
+	"ricemath.com/diamond/internal/fixture"
 )
 
 func twirlReplay[T Float](function string) replayFunc[T] {
@@ -62,7 +62,7 @@ func twirlReplays[T Float](t *testing.T) {
 			if is32[T]() {
 				file = "ptm_f32.tsv"
 			}
-			table = must(fixture.Read("../tests/data/" + file))
+			table = must(fixture.Read(repoPath(t, "tests/data/"+file)))
 		}
 		r, failures := replayRows(table, c.name, twirlReplay[T](c.name))
 		t.Logf("%s %T: %+v", c.name, T(0), r)

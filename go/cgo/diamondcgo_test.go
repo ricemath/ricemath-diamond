@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package diamondcgo
 
@@ -9,7 +9,6 @@ import (
 	"go/parser"
 	"go/token"
 	"math"
-	"os"
 	"reflect"
 	"regexp"
 	"runtime"
@@ -18,8 +17,8 @@ import (
 	"sync"
 	"testing"
 
-	diamond "github.com/ricemath/ricemath-diamond-rust/go"
-	"github.com/ricemath/ricemath-diamond-rust/go/internal/fixture"
+	diamond "ricemath.com/diamond"
+	"ricemath.com/diamond/internal/fixture"
 )
 
 type functions struct{ go64, c64, go32, c32 any }
@@ -74,6 +73,15 @@ func complexes(a []float64) []diamond.Complex[float64] {
 	return z
 }
 func cut(a []float64, n int) (head, tail []float64) { n = min(n, len(a)); return a[:n], a[n:] }
+
+// asError converts a non-nil reflected error result, with a checked assertion.
+func asError(v reflect.Value) error {
+	if err, ok := v.Interface().(error); ok {
+		return err
+	}
+	return fmt.Errorf("value of type %s is not an error", v.Type())
+}
+
 func flatten(v reflect.Value) []float64 {
 	switch {
 	case v.Kind() == reflect.Float32 || v.Kind() == reflect.Float64:
@@ -204,7 +212,7 @@ func call(name string, f any, ints string, a []float64) ([]float64, error) {
 	out := fn.Call(args)
 	last := out[len(out)-1]
 	if !last.IsNil() {
-		return nil, last.Interface().(error)
+		return nil, asError(last)
 	}
 	if output >= 0 {
 		return flatten(args[output].Slice(0, n)), nil
@@ -238,7 +246,7 @@ func TestAgreement(t *testing.T) {
 			if precision == 32 {
 				file, eps = "values_f32.tsv", 0x1p-23
 			}
-			table, err := fixture.Read("../../tests/fixtures/" + file)
+			table, err := fixture.Read("../testdata/fixtures/" + file)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -336,7 +344,7 @@ func TestConcurrentCalls(t *testing.T) {
 
 func firstGood(b *testing.B, name string) (values []float64, ints string) {
 	b.Helper()
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
+	table, err := fixture.Read("../testdata/fixtures/values.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -386,16 +394,10 @@ func BenchmarkChoiFromKrausCgo(b *testing.B) { benchChoi(b, ChoiFromKraus) }
 // Given every declared cgo function, when replaying native core rows in both
 // precisions, then every output bit (including eigenvectors) and error field agrees.
 func TestNativeReplay(t *testing.T) {
-	source, err := os.ReadFile("../../wasm/src/lib.rs")
-	if err != nil {
-		t.Fatal(err)
-	}
+	source := repoFile(t, "wasm/src/lib.rs")
 	names := regexp.MustCompile(`c"([a-z_]+)"`).FindAllStringSubmatch(strings.Split(string(source), "];\n")[0], -1)
 	// The gate generates this transcript before running the Go suite.
-	data, err := os.ReadFile("../../target/python/fixture_results.tsv")
-	if err != nil {
-		t.Fatal("native fixture_results transcript required:", err)
-	}
+	data := repoFile(t, "target/python/fixture_results.tsv")
 	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
 	if lines[len(lines)-1] != fmt.Sprintf("END %d", len(lines)-1) {
 		t.Fatal("missing or incorrect END count")
@@ -494,7 +496,7 @@ func nativeResult(name string, f any, d, e int, a []float64) ([]float64, error) 
 	}
 	out := fn.Call(args)
 	if last := out[len(out)-1]; !last.IsNil() {
-		return nil, last.Interface().(error)
+		return nil, asError(last)
 	}
 	if output < 0 {
 		return flatten(out[0]), nil
@@ -592,7 +594,7 @@ func TestStatusClasses(t *testing.T) {
 		})
 		var err error
 		if !out[0].IsNil() {
-			err = out[0].Interface().(error)
+			err = asError(out[0])
 		}
 		if tc.code&255 <= 2 {
 			if tc.code == 0 && err != nil {

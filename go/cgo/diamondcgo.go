@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package diamondcgo
 
@@ -14,7 +14,7 @@ import (
 	"strings"
 	"unsafe"
 
-	diamond "github.com/ricemath/ricemath-diamond-rust/go"
+	diamond "ricemath.com/diamond"
 )
 
 // pointer crosses the C boundary only for pointer-free real and complex slices.

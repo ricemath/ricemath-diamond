@@ -39,6 +39,16 @@ python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytes
 python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+for target in aarch64-unknown-linux-gnu; do
+  require_target "$target"
+done
+require_tool aarch64-linux-gnu-gcc
+if command -v qemu-aarch64 >/dev/null 2>&1; then
+  QEMU=qemu-aarch64
+else
+  require_tool qemu-aarch64-static
+  QEMU=qemu-aarch64-static
+fi
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -60,6 +70,10 @@ done
 step "workflow action pins: full sha, and the publish action names a real commit"
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test
+
+step "npm.yml: npm-v tag publishes from environment npm, a manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
 step "wheels.yml: py-v trigger, publish job, id-token only in publish"
 python3 -I - <<'PY'
@@ -228,6 +242,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: plain words, Languages line, footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -264,7 +282,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -272,6 +290,28 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+
+step "cargo clippy and test with --features simd (AVX2 kernels, scalar kernel forced)"
+cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
+cargo test --offline --locked $J --features simd
+
+step "SIMD benchmark document and README checks"
+cargo test --offline --locked $J --features simd --bench batch
+
+step "ARM64 SIMD gate regression tests"
+node --test tests/simd_gate.mjs
+
+# ARM64 SIMD checks begin.
+step "ARM64 NEON clippy and emulated batch tests"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --all-targets -- -D warnings
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L ${QEMU_LD_PREFIX:-/usr/aarch64-linux-gnu}" \
+  cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch --test batch_simd
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L ${QEMU_LD_PREFIX:-/usr/aarch64-linux-gnu}" \
+  cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch --test batch_simd
+# ARM64 SIMD checks end.
 
 step "validation report is current"
 cargo run --offline --locked $J --example validation_report | diff - docs/validation-report.json
@@ -355,12 +395,17 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
-(cd go && go build ./... && go vet ./...)
+for copy in go/testdata/fixtures/*; do
+  orig="tests/fixtures/$(basename "$copy")"
+  cmp -s "$copy" "$orig" || fail "$copy differs from $orig"
+done
+(cd go && go build ./... && go vet -tags ricemath_capi ./...)
 
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
@@ -369,17 +414,23 @@ for tool in gofumpt goimports; do
 done
 
 step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && staticcheck -tags ricemath_capi ./...)
+(cd go && golangci-lint run --build-tags ricemath_capi ./...)
 
 step "Go: tests with the race detector, benchmarks once"
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+
+step "Go: the module alone (a copy of go/ outside the repository)"
+tmp=$(mktemp -d)
+git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+(cd "$tmp/go" && env -u RICEMATH_REPO_TESTS CGO_ENABLED=0 bash -c 'test "$(go list -m)" = ricemath.com/diamond && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff')
+rm -rf "$tmp"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 mkdir -p target/wasm
@@ -437,23 +488,23 @@ bad=$(grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_s
 bad="$bad$(grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\([^,]+,[^,]+,[^,)]*[A-Za-z]' || true)"
 if [ -n "$bad" ]; then printf 'lint exception without a reason:\n%s\n' "$bad"; exit 1; fi
 for t in mh_style mh_lint mh_metric; do
-  if have "$t"; then
+  if command -v "$t" >/dev/null 2>&1; then
     if "$t" --help | grep -q -- '--ci'; then "$t" --ci matlab
     else "$t" matlab; fi
   fi
 done
 
 step "MATLAB: MEX gateway C lint"
-if have mkoctfile; then
+if command -v mkoctfile >/dev/null 2>&1; then
   OCT_INC="$(mkoctfile -p OCTINCLUDEDIR)"
   M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
   gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -isystem "$OCT_INC" -c matlab/src/mex_core.c -o /dev/null
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$OCT_INC"; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -I "$OCT_INC" matlab/src/mex_core.c; fi
+  if command -v clang-tidy >/dev/null 2>&1; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$OCT_INC"; fi
+  if command -v cppcheck >/dev/null 2>&1; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -I "$OCT_INC" matlab/src/mex_core.c; fi
 fi
 
 step "MATLAB: mkoctfile --mex build and Octave tests"
-if have octave && have mkoctfile; then
+if command -v octave >/dev/null 2>&1 && command -v mkoctfile >/dev/null 2>&1; then
   cargo build --offline --locked $J --release -p ricemath-diamond-capi
   mkdir -p target/matlab
   CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_diamond_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_diamond_mex.mex
@@ -503,5 +554,52 @@ if [ -f excel/tools/addin.mjs ]; then
   if command -v node >/dev/null 2>&1 && command -v tsc >/dev/null 2>&1; then node excel/tools/addin.mjs build target/excel/dist
   else echo "SKIPPED: node or tsc"; fi
 else echo "SKIPPED: excel/tools/addin.mjs"; fi
+
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+xll_ready() {
+  if ! command -v "$XLL_CC" >/dev/null 2>&1; then echo "SKIPPED: $XLL_CC"; return 1; fi
+  if ! rustup target list --installed | grep -qx "$XLL_TARGET"; then echo "SKIPPED: Rust target $XLL_TARGET"; return 1; fi
+}
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Werror -Icapi/include -Iexcel-xll/src"
+step "XLL: capi static library (windows-gnu)"
+if xll_ready; then
+  xll_start=$SECONDS
+  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-diamond-capi
+  echo "XLL static library: $((SECONDS-xll_start)) s"
+fi
+step "XLL: cross build with -Werror"
+if xll_ready; then
+  xll_start=$SECONDS
+  mkdir -p target/xll
+  XLL_LIB="target/$XLL_TARGET/release/libricemath_diamond_capi.a"
+  NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-diamond-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -n 1)
+  NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+  "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_diamond.xll
+  "$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c excel-xll/tests/replay.c excel-xll/tests/docs.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+  echo "XLL cross build: $((SECONDS-xll_start)) s"
+fi
+step "XLL: clang-tidy and cppcheck"
+if xll_ready; then
+  xll_start=$SECONDS
+  XLL_SYS=$("$XLL_CC" -print-sysroot)
+  if [ -z "$XLL_SYS" ]; then XLL_SYS=/usr/x86_64-w64-mingw32; fi
+  if command -v clang-tidy >/dev/null 2>&1; then
+    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c excel-xll/tests/docs.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_SYS/include"
+  else echo "SKIPPED: clang-tidy"; fi
+  if command -v cppcheck >/dev/null 2>&1; then
+    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c excel-xll/tests/docs.c
+  else echo "SKIPPED: cppcheck"; fi
+  echo "XLL lint: $((SECONDS-xll_start)) s"
+fi
+step "XLL: UDF harness under wine"
+if xll_ready; then
+  if command -v wine >/dev/null 2>&1; then
+    xll_start=$SECONDS
+    cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/xll/fixture_results.tsv
+    WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_diamond.xll target/xll/fixture_results.tsv tests/fixtures
+    echo "XLL wine harness: $((SECONDS-xll_start)) s"
+  else echo "SKIPPED: wine"; fi
+fi
 
 printf '\nGATE GREEN\n'

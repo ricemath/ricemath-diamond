@@ -13,6 +13,8 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Golub, G. H. and Van Loan, C. F., Matrix Computations | as published | book (cite) | text | the Jacobi method; not read for the seed (`read: none`) |
 | toqito, Qiskit `quantum_info`, Clarabel | not installed | MIT, Apache-2.0, Apache-2.0 | documentation | named by the plan as references and as a solver; not installed, not read, not called |
 
+| Microsoft Learn, Excel C API reference | accessed 2026-12-06 | [CC BY 4.0](https://github.com/MicrosoftDocs/office-developer-client-docs/blob/main/LICENSE); [Learn terms](https://learn.microsoft.com/en-us/legal/termsofuse), explicit documentation licence controls | public reference pages only: XLOPER12, xlfRegister, xlGetName, xlFree, xlCoerce, xlAutoOpen, Excel12v, xlAddInManagerInfo12 | interface facts for independent 64-bit Windows declarations; no SDK file or sample implementation read or copied; reference root: https://learn.microsoft.com/en-us/office/client-developer/excel/excel-xll-sdk-api-function-reference |
+
 The Rust code is written new from the mathematical definitions and the short proofs in `PLAN.md`
 (sections "Unitary channels" and "Bounds"). The method details (the direct `sin(a / 2)` of the shortest
 arc, the stable qubit form `(w_00 - w_11)^2 + 4 w_01 w_10`, the bounds through `|J|` and the partial
@@ -30,3 +32,15 @@ may not be read or copied.
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library,
 of Numerical Recipes, of toqito, of Qiskit, of QuTiP or of an SDP solver while writing this repository.
 Nothing was downloaded.
+
+## Citations of the specifications
+
+The specifications in `spec/` record these citations. The column "Read" has one of three values: `direct` (the author read the source), `via` (taken from another source) or `none` (no source text was read). No locator was read, so each locator is `missing`.
+
+| Source | Used for | Locator | Read |
+|---|---|---|---|
+| Watrous, J., The Theory of Quantum Information | the diamond norm, the Choi representation and the semidefinite programs | missing | none |
+| Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information | the Pauli twirl and the gate fidelity | missing | none |
+| Helstrom, C. W., Quantum Detection and Estimation Theory | the discrimination of states and of unitary channels | missing | none |
+| Golub, G. H. and Van Loan, C. F., Matrix Computations | the Jacobi eigenvalue method | missing | none |
+| mpmath 1.4.1 (BSD-3-Clause) | routes O and S of the generator; documentation only | routes O and S of the generator; documentation only | none |

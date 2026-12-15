@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-diamond-rust/go/internal/fixture"
+	"ricemath.com/diamond/internal/fixture"
 )
 
 func TestDiamondBoundsTypes(t *testing.T) {
@@ -23,7 +23,7 @@ func TestDiamondBoundsFixtureReplay(t *testing.T) {
 
 func replayBounds[T Float](t *testing.T, name string) {
 	t.Helper()
-	table, err := fixture.Read("../tests/fixtures/" + name)
+	table, err := fixture.Read("testdata/fixtures/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}

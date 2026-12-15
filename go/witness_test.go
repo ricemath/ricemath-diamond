@@ -1,8 +1,6 @@
 package diamond
 
 import (
-	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -23,7 +21,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	count := 0
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"bounds", "choi", "discrim", "eigen", "norms", "pauli", "twirl", "unitary", "witness"} {
-		data := must(os.ReadFile(filepath.Clean("../src/" + module + ".rs")))
+		data := repoFile(t, "src/"+module+".rs")
 		source := strings.SplitN(string(data), "#[cfg(test)]", 2)[0]
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
 			count++
