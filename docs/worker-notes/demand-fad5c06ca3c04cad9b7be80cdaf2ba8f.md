@@ -28,3 +28,4 @@ The gate rerun continues through cached checks without failures. Both environmen
 Rust, ARM64, documentation, and microcontroller checks passed in the final rerun. Python binding tests are running before the remaining language steps.
 Python tests and wheel replay passed again. The final rerun is continuing through C and Go checks.
 C and Go lint, race tests, benchmarks, and cross builds passed. The standalone Go module check is running with the valid archive stream.
+The standalone Go module check passed with the archive workaround. WebAssembly replay passed 1,092 equal-bit rows. Perl syntax, documentation, and lint checks passed; binding tests continue.
