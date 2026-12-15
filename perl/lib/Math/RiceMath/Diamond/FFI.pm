@@ -95,9 +95,9 @@ sub find_library {
     return $found if $found;
     $found = _checklib_path( \@names );
     return $found if $found;
-    my $sep = $os eq 'MSWin32' ? q{;} : q{:};
+    my $sep  = $os eq 'MSWin32' ? q{;} : q{:};
     my @dirs = map { split /\Q$sep\E/x, $_ }
-        grep { defined } @{$env}{qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH)};
+        grep {defined} @{$env}{qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH)};
     push @dirs, split /\Q$sep\E/x, $env->{PATH} // q{} if $os eq 'MSWin32';
     push @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
     $found = _first_in( \@dirs, \@names );
@@ -109,6 +109,7 @@ sub find_library {
     Math::RiceMath::Diamond::Error::LibraryNotFound->throw( message =>
             "library not found: set RICEMATH_DIAMOND_LIB to $names[0] or download a prebuilt archive from https://github.com/ricemath/ricemath-diamond/releases"
     );
+    return;
 }
 
 sub load {

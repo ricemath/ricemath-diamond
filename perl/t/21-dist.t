@@ -28,8 +28,8 @@ for my $cmd ( [ $^X, 'Makefile.PL' ], [ 'make', 'distcheck' ], [ 'make', 'dist' 
 }
 chdir $here or croak "chdir: $!";
 my @tar = glob "$src/*.tar.gz";
-is( scalar @tar, 1, 'make dist made one tarball' );
-is( [ map { s{.*/}{}rx } @tar ], ['Math-RiceMath-Diamond-v0.1.1.tar.gz'], 'tarball name' );
+is( scalar @tar,               1, 'make dist made one tarball' );
+is( [ map {s{.*/}{}rx} @tar ], ['Math-RiceMath-Diamond-v0.1.1.tar.gz'], 'tarball name' );
 
 done_testing;
 1;
