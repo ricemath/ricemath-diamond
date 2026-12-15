@@ -9,3 +9,4 @@ Workspace tests are still building under the full gate. The focused ARM64 tests 
 The full gate is still active with no new failure output. Waiting for workspace tests before the ARM64 and binding steps.
 Workspace tests and doctests passed. The full gate has moved to host SIMD tests, followed by ARM64 checks in both std and no_std modes.
 The gate is building the next test configuration. No failures reported; waiting for its result.
+Host SIMD tests passed. All seven ARM64 gate regression tests passed inside the gate. ARM64 clippy passed in both modes, and QEMU std batch tests passed; no_std QEMU tests are building.
