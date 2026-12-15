@@ -102,7 +102,11 @@ TSCONFIG_OPTIONS = {
 # Marker texts are built from parts, so that this file does not hold them itself.
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
-FORBID = "#![forbid(" + "unsafe_code)]"
+FORBID = '#![cfg_attr(not(feature = "simd"), forbid(' + "unsafe_code))]"
+DENY = '#![cfg_attr(feature = "simd", deny(' + "unsafe_code))]"
+PLAIN_DENY = "#![deny(" + "unsafe_code)]"
+SIMD_CFG = '#[cfg(feature = "simd")]'
+UNSAFE_EXPECT = re.compile(r"expect\s*\(\s*unsafe_code\b")
 # Match strings first so punctuation and lint names in reasons remain literal text.
 STRING = r'"(?:\\.|[^"\\])*"'
 ATTR = re.compile(r"#!?\[((?:" + STRING + r"|[^\]])*)\]", re.DOTALL)
@@ -153,9 +157,30 @@ def rule_1(root: pathlib.Path, faults: list[str]) -> None:
             faults.append(f"{rel}: needs [lints] with workspace = true only")
         if re.search(r"^\[lints\.", text, re.MULTILINE):
             faults.append(f"{rel}: has its own [lints.*] table")
+    unsafe_policy(root, faults)
+
+
+def unsafe_policy(root: pathlib.Path, faults: list[str]) -> None:
+    """Check the unsafe-code lines of src/lib.rs and the one expect on mod simd."""
     lib = root / "src" / "lib.rs"
-    if FORBID not in lib.read_text(encoding="utf-8"):
-        faults.append("src/lib.rs: needs " + FORBID)
+    lines = [ln.strip() for ln in lib.read_text(encoding="utf-8").splitlines()]
+    faults.extend("src/lib.rs: needs exactly one " + want
+                  for want in (FORBID, DENY) if lines.count(want) != 1)
+    if PLAIN_DENY in lines:
+        faults.append("src/lib.rs: holds the plain deny of unsafe_code")
+    hits = [str(p.relative_to(root)) for p in files(root, {".rs"})
+            if p.relative_to(root).parts[0] == "src"
+            and UNSAFE_EXPECT.search(p.read_text(encoding="utf-8"))]
+    if hits != ["src/lib.rs"]:
+        faults.append("src: the only expect(unsafe_code) is on mod simd; in src/lib.rs, found "
+                      + repr(hits))
+    elif "mod simd;" not in lines:
+        faults.append("src/lib.rs: needs mod simd;")
+    else:
+        at = lines.index("mod simd;")
+        before = " ".join(lines[max(0, at - 12):at])
+        if SIMD_CFG not in before or not UNSAFE_EXPECT.search(before):
+            faults.append("src/lib.rs: mod simd; needs " + SIMD_CFG + " and expect(unsafe_code)")
 
 
 def rule_2(root: pathlib.Path, faults: list[str]) -> None:
@@ -332,6 +357,12 @@ def self_test() -> list[str]:
              'const _Z: u8 = 0;\n', "an expect without a reason in cfg_attr"),
             (lib, lambda t: t + '\n#[cfg_attr(any(), expect(dead_code, reason = "x"), '
              'allow(unused))]\nconst _Z: u8 = 0;\n', "an allow after an expect"),
+            (lib, lambda t: t.replace(FORBID + "\n", ""), "a missing forbid line"),
+            (lib, lambda t: t.replace(DENY + "\n", ""), "a missing deny line"),
+            (lib, lambda t: t.replace(DENY, PLAIN_DENY), "the old plain deny"),
+            (lib, lambda t: t.replace(SIMD_CFG + "\n", "", 1), "a missing simd cfg"),
+            (copy / "src" / "batch.rs", lambda t: t + '\n#[expect(unsafe_code, reason = "x")]\n'
+             'const _W: u8 = 0;\n', "an unsafe_code expect in another file"),
         ]
         for path, change, what in changes:
             before = path.read_text(encoding="utf-8")

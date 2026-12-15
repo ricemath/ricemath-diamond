@@ -5,7 +5,8 @@ use crate::{Error, Float};
 /// The most lanes that one chunk holds.
 pub(crate) const CHUNK: usize = 64;
 
-/// The name of the kernel in use: always the scalar one in this build.
+/// The name of the kernel in use: `"avx2"` when the feature `simd` is on, the processor has AVX2
+/// and the scalar kernel is not forced; else `"scalar"`.
 ///
 /// # Usage
 ///
@@ -14,7 +15,8 @@ pub(crate) const CHUNK: usize = 64;
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_diamond::batch::batch_kernel(), "scalar");
+/// let name = ricemath_diamond::batch::batch_kernel();
+/// assert!(name == "scalar" || name == "avx2");
 /// ```
 ///
 /// # See also
@@ -22,7 +24,33 @@ pub(crate) const CHUNK: usize = 64;
 /// - [`super::depolarizing_diamond_batch`]: a batch function.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    if crate::simd::avx2() {
+        return "avx2";
+    }
     "scalar"
+}
+
+/// Forces the scalar kernel (`true`) or lets the processor decide (`false`). A test hook.
+///
+/// # Usage
+///
+/// Call it to compare the scalar kernel with the SIMD kernel. The setting is global.
+///
+/// # Examples
+///
+/// ```
+/// ricemath_diamond::batch::force_scalar_kernel(true);
+/// assert_eq!(ricemath_diamond::batch::batch_kernel(), "scalar");
+/// ricemath_diamond::batch::force_scalar_kernel(false);
+/// ```
+///
+/// # See also
+///
+/// - [`batch_kernel`]: the name of the kernel in use.
+#[cfg(feature = "simd")]
+pub fn force_scalar_kernel(on: bool) {
+    crate::simd::force_scalar(on);
 }
 
 /// Runs `f` on each lane pair, in chunks of at most [`CHUNK`] lanes. The caller checked the lengths.
