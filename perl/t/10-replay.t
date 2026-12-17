@@ -55,3 +55,5 @@ sub check_unset_variable {
     unlike( $stdout, qr/^ok\s/mx, 'unset variable cannot report a passing replay' );
     return;
 }
+
+1;
