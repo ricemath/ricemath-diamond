@@ -80,7 +80,8 @@ sub run_examples {
 sub write_examples {
     my ( $page_path, $page_text, $pair_re, $examples, $got_outputs ) = @_;
     my $n = 0;
-    $page_text =~ s{$pair_re}{"```perl\n$examples->[$n][0]```\n\n```text\n" . $got_outputs->[$n++] . '```'}gex;
+    $page_text
+        =~ s{$pair_re}{"```perl\n$examples->[$n][0]```\n\n```text\n" . $got_outputs->[$n++] . '```'}gex;
     open my $out, '>', $page_path or croak "$page_path: $!";
     print {$out} $page_text or croak "$page_path: $!";
     close $out              or croak "$page_path: $!";
