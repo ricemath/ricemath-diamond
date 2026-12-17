@@ -4,16 +4,17 @@ use warnings;
 use Test2::V0;
 use Carp qw(croak);
 use File::Spec;
+use FindBin qw($Bin);
+use lib "$Bin/lib";
+use NativeLib;
 
 # Tests run from the repository root (prove -I perl/lib -r perl/t).
 my $root = -d 'perl' ? q{.} : q{..};
 plan( skip_all => 'repository checkout required' ) if !-d "$root/.git" && !-f "$root/.git";
 
 # Given no native library or no FFI::Platypus, the examples cannot run: skip with the reason.
-my $have_native
-    = eval { require Math::RiceMath::Diamond::FFI; Math::RiceMath::Diamond::FFI::find_library(); 1 }
-    && eval { require FFI::Platypus; 1 };
-plan( skip_all => 'native library and FFI::Platypus required' ) if !$have_native;
+my $why = NativeLib::skip_reason();
+plan( skip_all => $why ) if $why;
 my $lib    = File::Spec->rel2abs("$root/perl/lib");
 my $script = "$root/perl/examples/example.pl";
 

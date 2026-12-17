@@ -12,7 +12,7 @@ This package is the JavaScript and TypeScript form of the library. It has types 
 npm install @ricemath/diamond
 ```
 
-- Version: 0.1.1 (released 2026-12-12 on npm).
+- Version: 0.1.2.
 - Node 22 or later, or a browser with WebAssembly.
 - The package is an ES module only. It has no `require` entry.
 - Import line: `import { load, DiamondError } from '@ricemath/diamond';`

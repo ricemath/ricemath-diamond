@@ -22,7 +22,7 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
-To install it as an Octave package, build the archive and install it. `build_pkg` writes `ricemath-diamond-0.1.1.tar.gz` in a folder outside the checkout:
+To install it as an Octave package, build the archive and install it. `build_pkg` writes `ricemath-diamond-0.1.2.tar.gz` in a folder outside the checkout:
 
 ```octave
 addpath('matlab/pkg');
@@ -1280,7 +1280,7 @@ disp(ricemath.diamond.version());
 Printed result:
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** returns the version text that the Rust core holds.
@@ -1393,7 +1393,7 @@ The package copies the results of the Rust core and does not round them in doubl
 
 ## Release notes
 
-- Unreleased: `ricemath.diamond` for MATLAB and Octave is in this repository, in no package registry. Build it from a checkout. It has 37 functions in double and single precision, and the Octave package `ricemath-diamond-0.1.1.tar.gz`.
+- Unreleased: `ricemath.diamond` for MATLAB and Octave is in this repository, in no package registry. Build it from a checkout. It has 37 functions in double and single precision, and the Octave package `ricemath-diamond-0.1.2.tar.gz`.
 
 The full list of changes is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-diamond/blob/main/CHANGELOG.md).
 
