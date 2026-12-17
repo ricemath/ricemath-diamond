@@ -13,3 +13,9 @@ sub skip_reason {
 }
 
 1;
+__END__
+=head1 NAME
+
+NativeLib - skip reason when the C library or FFI::Platypus is absent
+
+=cut
