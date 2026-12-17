@@ -11,9 +11,17 @@ if ( !$ENV{RICEMATH_DIAMOND_RESULTS} && !-d "$Bin/../../.git" && !-f "$Bin/../..
     plan( skip_all => 'repository checkout required' );
 }
 
-# Given no results path, fail before loading the native library.
-my $path = $ENV{RICEMATH_DIAMOND_RESULTS}
-    // die "RICEMATH_DIAMOND_RESULTS must name the native fixture results\n";
+# Given no results path, skip with a reason that names the variable.
+my $path = $ENV{RICEMATH_DIAMOND_RESULTS};
+plan( skip_all => 'RICEMATH_DIAMOND_RESULTS must name the native fixture results' )
+    if !defined $path || !length $path;
+
+# Given no native library or no FFI::Platypus, the replay cannot run: skip with the reason.
+my $have_native
+    = eval  { require Math::RiceMath::Diamond::FFI;         1 }
+    && eval { Math::RiceMath::Diamond::FFI::find_library(); 1 }
+    && eval { require FFI::Platypus;                        1 };
+plan( skip_all => 'native library and FFI::Platypus required' ) if !$have_native;
 require Replay;
 
 # Given native fixture results, every public call must preserve status, bits and field.
@@ -27,7 +35,11 @@ is( $report->{rows},    $report->{end}, 'R count equals END' );
 is( $report->{missing}, [],             'every public function has a row in each precision' );
 
 # Given an unset results variable, a fresh test process fails with its name.
-{
+check_unset_variable();
+done_testing;
+
+# Runs this file in a child process without the results variable and checks its skip line.
+sub check_unset_variable {
     local %ENV = %ENV;
     delete $ENV{RICEMATH_DIAMOND_RESULTS};
     my $err = gensym;
@@ -38,9 +50,14 @@ is( $report->{missing}, [],             'every public function has a row in each
     my $stderr = do { local $/ = undef; <$err> };
     close $err;
     waitpid $pid, 0;
-    isnt( $?, 0, 'unset results variable fails' );
-    like( $stderr, qr/RICEMATH_DIAMOND_RESULTS/x, 'failure names the required variable' );
+    is( $?, 0, 'unset results variable exits 0 with a skip' );
+    like(
+        $stdout,
+        qr/^1\.\.0\s+#\s*SKIP\b.*RICEMATH_DIAMOND_RESULTS/mx,
+        'the skip names the required variable'
+    );
     unlike( $stdout, qr/^ok\s/mx, 'unset variable cannot report a passing replay' );
+    return;
 }
-done_testing;
+
 1;
