@@ -59,7 +59,7 @@ jobs:
         run: cargo build --offline --locked --release --target "${{ matrix.target }}" -p ricemath-diamond-capi
       - name: Stage libraries, header and licences
         id: stage
-        shell: ${{ matrix.python }} {0}
+        shell: python {0}
         env:
           TARGET: ${{ matrix.target }}
           SHARED: ${{ matrix.shared }}
@@ -121,7 +121,7 @@ jobs:
           & ./stage/smoke-shared.exe
           if ($LASTEXITCODE -ne 0) { throw "C smoke execution failed" }
       - name: Pack reproducible archive and verify its checksum
-        shell: ${{ matrix.python }} {0}
+        shell: python {0}
         env:
           ARCHIVE_NAME: ${{ steps.stage.outputs.name }}
         run: |
