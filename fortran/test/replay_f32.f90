@@ -1,6 +1,11 @@
 ! The tests in c_float precision.
 module replay_f32
-  use ricemath_diamond, &
+  use ricemath_diamond, only: &
+    rm_diamond_error_detail, &
+    rm_diamond_error_kind, &
+    rm_diamond_text, &
+    RM_DIAMOND_NO_VALUE, &
+    RM_DIAMOND_INVALID_INPUT, &
     bounds_t => rm_diamond_bounds_f32, &
     rm_diamond_average_gate_fidelity => rm_diamond_average_gate_fidelity_f32, &
     rm_diamond_choi_from_kraus => rm_diamond_choi_from_kraus_f32, &

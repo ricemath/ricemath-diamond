@@ -95,8 +95,10 @@ contains
     call numbers(ints, iv)
     call numbers(args, av)
     call numbers(oracle, o)
-    read (scale_text, *) scale
-    read (k_text, *) k
+    scale = 0
+    k = 0
+    if (scale_text /= '-') read (scale_text, *) scale
+    if (k_text /= '-') read (k_text, *) k
     a = real(av, wp)
     n = size(a, kind=c_size_t)
     d = 0
@@ -192,7 +194,7 @@ contains
       st = rm_diamond_pauli_diagonal_diamond(d, a, n, x, detail)
       y = [x]
     case ('pauli_channel_diamond', 'qubit_ptm_diamond')
-      half = int(n / 2)
+      half = int(min(n, 4_c_size_t**min(d, 4_c_size_t)))
       if (name == 'qubit_ptm_diamond') half = min(3, int(n))
       y = a(:half)
       rest = a(half + 1:)
