@@ -1,0 +1,3 @@
+# The folder of the C library (libricemath_diamond_capi). Set RICEMATH_DIAMOND_LIBDIR to change it.
+RICEMATH_DIAMOND_LIBDIR ?= ../../target/release
+PKG_LIBS = -L$(RICEMATH_DIAMOND_LIBDIR) -lricemath_diamond_capi -Wl,-rpath,$(RICEMATH_DIAMOND_LIBDIR)
