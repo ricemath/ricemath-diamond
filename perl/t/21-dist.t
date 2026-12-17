@@ -35,16 +35,17 @@ is( [ map {s{.*/}{}rx} @tar ], ['Math-RiceMath-Diamond-v0.1.2.tar.gz'], 'tarball
 # passes and prints why the native tests are skipped.
 SKIP: {
     skip( 'no tarball', 3 ) if @tar != 1;
-    local @ENV{qw(RICEMATH_DIAMOND_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH PERL_MM_OPT)};
-    delete @ENV{qw(RICEMATH_DIAMOND_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH PERL_MM_OPT)};
+    local %ENV = %ENV;
+    delete @ENV{qw(RICEMATH_DIAMOND_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH)};
     my $out = "$tmp/unpacked";
     mkdir $out                                     or croak "mkdir: $!";
     system( 'tar', '-xzf', @tar, '-C', $out ) == 0 or croak 'tar failed';
     my ($dist) = glob "$out/*";
     chdir $dist or croak "chdir: $!";
     is( system("'$^X' Makefile.PL >'$tmp/log' 2>&1"), 0, 'Makefile.PL works in the tarball' );
-    my $text   = qx{make test 2>&1};
-    my $status = $?;
+    open my $run, '-|', 'make test 2>&1' or croak "make: $!";
+    my $text   = do { local $/ = undef; <$run> };
+    my $status = close($run) ? 0 : 1;
     my $found  = system( $^X, '-Ilib', '-MMath::RiceMath::Diamond::FFI',
         '-e', 'exit !eval { Math::RiceMath::Diamond::FFI::find_library(); 1 }' ) == 0;
     chdir $here                                         or croak "chdir: $!";
