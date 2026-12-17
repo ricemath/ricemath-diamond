@@ -15,7 +15,7 @@ LANGUAGES = (
     f"[JavaScript and TypeScript]({BASE}wasm/js/README.md) | [C]({BASE}docs/c-api.md) | "
     f"[R (under construction)]({UC}r) | [Perl]({BASE}docs/perl.md) | "
     f"[Java (under construction)]({UC}java) | [Ada (under construction)]({UC}ada) | "
-    f"[Kotlin (under construction)]({UC}kotlin) | [Fortran (under construction)]({UC}fortran) | "
+    f"[Kotlin (under construction)]({UC}kotlin) | [Fortran]({BASE}fortran/README.md) | "
     f"[MATLAB and Octave]({BASE}docs/matlab.md) | [C# and .NET (under construction)]({UC}csharp) | "
     f"[Excel]({BASE}docs/excel.md) | [PHP (under construction)]({UC}php) | "
     f"[Swift (under construction)]({UC}swift) | [Visual Basic (under construction)]({UC}vb)"
@@ -31,7 +31,7 @@ FOOTER = (
 MARKER = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md"]
 NO_RELEASE_NOTES = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 PLAIN = "**In plain words:**"
 
