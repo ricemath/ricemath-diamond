@@ -2,6 +2,9 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use FindBin qw($Bin);
+use lib "$Bin/lib";
+use NativeLib;
 use Math::RiceMath::Diamond::FFI;
 
 # Given each platform name, the file names follow the platform rule.
@@ -36,10 +39,9 @@ require Math::RiceMath::Diamond;
 ok( version::is_strict($Math::RiceMath::Diamond::VERSION), 'VERSION is strict' );
 
 # Given a native library, core functions run. Else skip with a diagnostic.
-my $lib      = eval { Math::RiceMath::Diamond::FFI::find_library() };
-my $have_ffi = eval { require FFI::Platypus; 1 };
+my $why = NativeLib::skip_reason();
 SKIP: {
-    skip( 'no native library or FFI::Platypus found', 2 ) if !$lib || !$have_ffi;
+    skip( $why, 2 ) if $why;
     Math::RiceMath::Diamond->import(qw(trace_norm depolarizing_diamond));
     my $norm
         = Math::RiceMath::Diamond::trace_norm( 2, [ [ 1, 0 ], [ 0, 0 ], [ 0, 0 ], [ -1, 0 ] ] );

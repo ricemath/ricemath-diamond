@@ -1,7 +1,7 @@
 Package: ricemathdiamond
 Type: Package
 Title: Diamond Norm of Quantum Channels
-Version: 0.1.1
+Version: 0.1.2
 Description: Calculates the diamond norm of quantum channels and related values.
     It gives the trace norm, the Helstrom success probability, the state fidelity,
     Pauli and Weyl channel values, and unitary discrimination values.

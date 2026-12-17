@@ -3,15 +3,17 @@ use strict;
 use warnings;
 use Test2::V0;
 use Carp qw(croak);
+use FindBin qw($Bin);
+use lib "$Bin/lib";
+use NativeLib;
 use Math::RiceMath::Diamond;
+
+# Given no native library or no FFI::Platypus, the calls cannot run: skip with the reason.
+my $why = NativeLib::skip_reason();
+plan( skip_all => $why ) if $why;
 
 plan( skip_all => 'fixture results required' )
     if !$ENV{RICEMATH_DIAMOND_RESULTS} && !-f 'target/perl/fixture_results.tsv';
-
-# Given no native library or no FFI::Platypus, the calls cannot run: skip with the reason.
-my $have_native = eval { Math::RiceMath::Diamond::FFI::find_library(); 1 }
-    && eval { require FFI::Platypus; 1 };
-plan( skip_all => 'native library and FFI::Platypus required' ) if !$have_native;
 
 # Rust bits generated once by wasm/examples/fixture_results.rs; two inputs per precision.
 

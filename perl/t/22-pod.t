@@ -7,6 +7,9 @@ use File::Find;
 use File::Spec;
 use File::Temp qw(tempfile);
 use Pod::Checker;
+use FindBin qw($Bin);
+use lib "$Bin/lib";
+use NativeLib;
 
 # Runs in the repository (prove -I perl/lib -r perl/t) and in an unpacked tarball (make test).
 my $base = -d 'perl/lib' ? 'perl' : -d 'lib' ? q{.} : q{..};
@@ -69,7 +72,7 @@ like( $code, qr/\bprintf?\b/x, 'the SYNOPSIS prints a result' );
 SKIP: {
     my $have_lib = defined $ENV{RICEMATH_DIAMOND_LIB} && length $ENV{RICEMATH_DIAMOND_LIB};
     $have_lib ||= eval { Math::RiceMath::Diamond::trace_norm( 1, [ [ 1, 0 ] ] ); 1 };
-    skip 'no native library on this machine', 2 if !$have_lib;
+    skip( NativeLib::skip_reason() // 'the native library cannot be used', 2 ) if !$have_lib;
     my ( $fh, $script ) = tempfile( 'synopsis-XXXXXX', SUFFIX => '.pl', TMPDIR => 1, UNLINK => 1 );
     print {$fh} $code;
     close $fh or croak "close: $!";

@@ -1,5 +1,9 @@
 Revision history for Math::RiceMath::Diamond
 
+v0.1.2
+    - Version 0.1.2, the same as the crate.
+    - Without the native library, the tests that need it are skipped with the reason.
+
 v0.1.1
     - Version string is a strict CPAN version.
     - The loader finds the native library on Linux, macOS and Windows.

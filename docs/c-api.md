@@ -34,7 +34,7 @@ LD_LIBRARY_PATH=target/release ./prog
 ```
 
 
-- Version: 0.1.1 of the crate. Platform: Linux is tested. The header needs a C99 compiler.
+- Version: 0.1.2 of the crate. Platform: Linux is tested. The header needs a C99 compiler.
 - Include line: `#include "ricemath_diamond.h"`.
 
 ## Prebuilt archives
