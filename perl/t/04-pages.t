@@ -33,30 +33,8 @@ while ( $text =~ /$pair/gx ) {
 # Two programs in Quick start, and 23 function sections.
 is( scalar @found, 25, 'docs/perl.md has 25 examples with an output block' );
 
-my $dir = tempdir( CLEANUP => 1 );
-my @outputs;
-for my $i ( 0 .. $#found ) {
-    my $file = "$dir/example$i.pl";
-    open my $out, '>', $file or croak "$file: $!";
-    print {$out} $found[$i][0] or croak "$file: $!";
-    close $out                 or croak "$file: $!";
-    open my $run, '-|', $^X, ( map {"-I$_"} $lib, @INC ), $file or croak "run $file: $!";
-    my $got = do { local $/ = undef; <$run> };
-    close $run or croak "example $i failed: $?";
-    push @outputs, $got;
-
-    if ( !$update ) {
-        is( $got, $found[$i][1], "example " . ( $i + 1 ) . ' prints what the page shows' );
-    }
-}
-
-if ($update) {
-    my $n = 0;
-    $text =~ s{$pair}{"```perl\n$found[$n][0]```\n\n```text\n" . $outputs[$n++] . '```'}gex;
-    open my $out, '>', $page or croak "$page: $!";
-    print {$out} $text or croak "$page: $!";
-    close $out         or croak "$page: $!";
-}
+my @outputs = run_examples( \@found, $lib, $update );
+write_examples( $page, $text, $pair, \@found, \@outputs ) if $update;
 
 my @labels = ( 'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method' );
 my @heads  = ( $text =~ /^\#\#\#[ ]`(\w+)`$/gmx );
@@ -74,4 +52,38 @@ for my $name (@heads) {
 }
 
 done_testing;
+
+# Runs each example in its own perl process and checks its output unless updating the page.
+sub run_examples {
+    my ( $found, $lib, $update ) = @_;
+    my $dir = tempdir( CLEANUP => 1 );
+    my @outputs;
+    for my $i ( 0 .. $#{$found} ) {
+        my $file = "$dir/example$i.pl";
+        open my $out, '>', $file or croak "$file: $!";
+        print {$out} $found->[$i][0] or croak "$file: $!";
+        close $out                   or croak "$file: $!";
+        open my $run, '-|', $^X, ( map {"-I$_"} $lib, @INC ), $file or croak "run $file: $!";
+        my $got = do { local $/ = undef; <$run> };
+        close $run or croak "example $i failed: $?";
+        push @outputs, $got;
+
+        if ( !$update ) {
+            is( $got, $found->[$i][1], "example " . ( $i + 1 ) . ' prints what the page shows' );
+        }
+    }
+    return @outputs;
+}
+
+# Writes the real output of each example back into the page.
+sub write_examples {
+    my ( $page, $text, $pair, $found, $outputs ) = @_;
+    my $n = 0;
+    $text =~ s{$pair}{"```perl\n$found->[$n][0]```\n\n```text\n" . $outputs->[$n++] . '```'}gex;
+    open my $out, '>', $page or croak "$page: $!";
+    print {$out} $text or croak "$page: $!";
+    close $out         or croak "$page: $!";
+    return;
+}
+
 1;

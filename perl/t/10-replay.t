@@ -36,7 +36,6 @@ is( $report->{missing}, [],             'every public function has a row in each
 # Given an unset results variable, a fresh test process fails with its name.
 check_unset_variable();
 done_testing;
-1;
 
 # Runs this file in a child process without the results variable and checks its skip line.
 sub check_unset_variable {
