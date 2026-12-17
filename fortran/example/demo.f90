@@ -15,8 +15,8 @@ program demo
   if (status /= RM_DIAMOND_OK) error stop 'unexpected error'
   print '(a, f8.6)', 'distance: ', distance
 
-  ! A chance above 1 is rejected. The program goes on.
-  status = rm_diamond_depolarizing_diamond(2_c_size_t, 2.0_c_double, 0.5_c_double, &
+  ! A dimension above 16 is rejected. The program goes on.
+  status = rm_diamond_depolarizing_diamond(17_c_size_t, 0.2_c_double, 0.5_c_double, &
                                            distance, detail)
   print '(a, a)', 'kind:     ', rm_diamond_kind_text(status)
   print '(a, a)', 'argument: ', rm_diamond_text(detail%field)
