@@ -1,0 +1,14 @@
+Package: ricemathdiamond
+Type: Package
+Title: Diamond Norm of Quantum Channels
+Version: 0.1.1
+Description: Calculates the diamond norm of quantum channels and related values.
+    It gives the trace norm, the Helstrom success probability, the state fidelity,
+    Pauli and Weyl channel values, and unitary discrimination values.
+    It calls the ricemath-diamond C library.
+License: MIT + file LICENSE
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"))
+URL: https://github.com/ricemath/ricemath-diamond/tree/main/r
+Encoding: UTF-8
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
