@@ -31,12 +31,12 @@ jobs:
             static: libricemath_diamond_capi.a
             python: python3
           - target: x86_64-apple-darwin
-            os: macos-14
+            os: macos-15-intel
             shared: libricemath_diamond_capi.dylib
             static: libricemath_diamond_capi.a
             python: python3
           - target: aarch64-apple-darwin
-            os: macos-14
+            os: macos-15
             shared: libricemath_diamond_capi.dylib
             static: libricemath_diamond_capi.a
             python: python3
