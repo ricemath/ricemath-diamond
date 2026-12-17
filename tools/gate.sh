@@ -27,7 +27,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -49,6 +49,10 @@ else
   require_tool qemu-aarch64-static
   QEMU=qemu-aarch64-static
 fi
+# After the checks above: their regression tests give the gate fake tools only for those.
+for tool in fpm gfortran; do
+  require_tool "$tool"
+done
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
