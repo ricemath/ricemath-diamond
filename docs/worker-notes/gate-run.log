@@ -2840,3 +2840,15 @@ perl/t/22-pod.t source OK
 perl/t/lib/Replay.pm source OK
 
 == Perl: perltidy -st shows no change
+--- perl/t/04-pages.t	2026-12-17 02:32:06.443092421 -0600
++++ -	2026-12-17 02:33:39.766902772 -0600
+@@ -80,7 +80,8 @@
+ sub write_examples {
+     my ( $page_path, $page_text, $pair_re, $examples, $got_outputs ) = @_;
+     my $n = 0;
+-    $page_text =~ s{$pair_re}{"```perl\n$examples->[$n][0]```\n\n```text\n" . $got_outputs->[$n++] . '```'}gex;
++    $page_text
++        =~ s{$pair_re}{"```perl\n$examples->[$n][0]```\n\n```text\n" . $got_outputs->[$n++] . '```'}gex;
+     open my $out, '>', $page_path or croak "$page_path: $!";
+     print {$out} $page_text or croak "$page_path: $!";
+     close $out              or croak "$page_path: $!";
