@@ -2707,3 +2707,136 @@ All checks passed!
 📡 Using build options features, bindings from pyproject.toml
     Finished `release` profile [optimized] target(s) in 0.05s
 📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathdiamond-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+...........                                                              [100%]
+11 passed in 0.32s
+
+== C library: header is valid C99 and C++11
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: header names equal the exported symbols
+
+== C library: C99 smoke test
+573 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/diamond	5.350s
+ok  	ricemath.com/diamond/cgo	1.956s
+?   	ricemath.com/diamond/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/diamond	0.006s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/diamond/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkUnitaryDiscriminationFromPhasesGo-88     	       1	      8485 ns/op
+BenchmarkUnitaryDiscriminationFromPhasesCgo-88    	       1	     32728 ns/op
+BenchmarkChoiFromKrausGo-88                       	       1	      2213 ns/op
+BenchmarkChoiFromKrausCgo-88                      	       1	     14066 ns/op
+PASS
+ok  	ricemath.com/diamond/cgo	0.015s
+?   	ricemath.com/diamond/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/diamond	3.274s
+?   	ricemath.com/diamond/cgo	[no test files]
+?   	ricemath.com/diamond/internal/fixture	[no test files]
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.03s
+types check: 3 value exports and 37 functions equal
+wasm replay: 1092 fixture rows with equal bits
+TAP version 13
+# Subtest: the sections are in the order of the row
+ok 1 - the sections are in the order of the row
+  ---
+  duration_ms: 2.946923
+  type: 'test'
+  ...
+# Subtest: every link starts with https://
+ok 2 - every link starts with https://
+  ---
+  duration_ms: 3.801924
+  type: 'test'
+  ...
+# Subtest: no line names ricemath-diamond-rust, and a line that does is named
+ok 3 - no line names ricemath-diamond-rust, and a line that does is named
+  ---
+  duration_ms: 0.651844
+  type: 'test'
+  ...
+# Subtest: every function of the package has a section
+ok 4 - every function of the package has a section
+  ---
+  duration_ms: 1.887148
+  type: 'test'
+  ...
+# Subtest: each example block runs and prints the text block after it
+ok 5 - each example block runs and prints the text block after it
+  ---
+  duration_ms: 2684.193804
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2806.830746
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Diamond/Error.pm syntax OK
+perl/lib/Math/RiceMath/Diamond/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Diamond.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/04-pages.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/lib/Math/RiceMath/Diamond/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Diamond/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Diamond.pm pod syntax OK.
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Diamond/Error.pm source OK
+perl/lib/Math/RiceMath/Diamond/FFI.pm source OK
+perl/lib/Math/RiceMath/Diamond.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/04-pages.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
