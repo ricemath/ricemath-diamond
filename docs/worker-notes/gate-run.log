@@ -2613,3 +2613,113 @@ test choi_bounds_both_precisions ... ok
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
 
    Doc-tests ricemath_diamond
+
+running 52 tests
+test src/batch.rs - batch::dephasing_diamond_batch (line 97) ... ok
+test src/batch.rs - batch::depolarizing_diamond_batch (line 58) ... ok
+test src/batch.rs - batch::depolarizing_discrimination_batch (line 137) ... ok
+test src/batch/kernel.rs - batch::kernel::batch_kernel (line 17) ... ok
+test src/choi.rs - choi::choi_of_unitary (line 197) ... ok
+test src/bounds.rs - bounds::diamond_bounds (line 68) ... ok
+test src/bounds.rs - bounds::diamond_distance_bounds (line 119) ... ok
+test src/choi.rs - choi::choi_from_kraus (line 145) ... ok
+test src/choi.rs - choi::choi_output_trace (line 254) ... ok
+test src/complex.rs - complex::Complex<T>::abs (line 182) ... ok
+test src/complex.rs - complex::Complex<T>::conj (line 129) ... ok
+test src/complex.rs - complex::Complex<T>::new (line 31) ... ok
+test src/complex.rs - complex::Complex<T>::is_finite (line 235) ... ok
+test src/complex.rs - complex::Complex<T>::real (line 56) ... ok
+test src/complex.rs - complex::Complex<T>::norm_sqr (line 157) ... ok
+test src/complex.rs - complex::Complex<T>::one (line 105) ... ok
+test src/complex.rs - complex::Complex<T>::scale (line 207) ... ok
+test src/complex.rs - complex::Complex<T>::zero (line 81) ... ok
+test src/discrim.rs - discrim::depolarizing_discrimination (line 333) ... ok
+test src/discrim.rs - discrim::copies_for_perfect_discrimination (line 180) ... ok
+test src/discrim.rs - discrim::pauli_channel_discrimination (line 287) ... ok
+test src/discrim.rs - discrim::unitary_diamond_copies_from_phases (line 143) ... ok
+test src/discrim.rs - discrim::unitary_discrimination_copies_from_phases (line 159) ... ok
+test src/discrim.rs - discrim::qubit_ptm_discrimination (line 371) ... ok
+test src/discrim.rs - discrim::unitary_discrimination_from_phases (line 62) ... ok
+test src/discrim.rs - discrim::unitary_discrimination_qubit (line 100) ... ok
+test src/eigen.rs - eigen::hermitian_eigenvalues (line 52) ... ok
+test src/eigen.rs - eigen::psd_sqrt (line 161) ... ok
+test src/lib.rs - (line 37) ... ok
+test src/lib.rs - (line 54) ... ok
+test src/eigen.rs - eigen::hermitian_eigen (line 106) ... ok
+test src/norms.rs - norms::helstrom_success (line 139) ... ok
+test src/norms.rs - norms::operator_norm (line 95) ... ok
+test src/norms.rs - norms::state_fidelity (line 243) ... ok
+test src/norms.rs - norms::schatten_norm (line 190) ... ok
+test src/pauli.rs - pauli::dephasing_diamond (line 261) ... ok
+test src/norms.rs - norms::trace_norm (line 61) ... ok
+test src/pauli.rs - pauli::depolarizing_diamond (line 216) ... ok
+test src/pauli.rs - pauli::pauli_diagonal_diamond (line 97) ... ok
+test src/pauli.rs - pauli::pauli_channel_diamond (line 134) ... ok
+test src/pauli.rs - pauli::weyl_channel_choi (line 286) ... ok
+test src/pauli.rs - pauli::qubit_ptm_diamond (line 176) ... ok
+test src/twirl.rs - twirl::average_gate_fidelity (line 119) ... ok
+test src/twirl.rs - twirl::pauli_transfer_matrix (line 173) ... ok
+test src/twirl.rs - twirl::process_fidelity (line 224) ... ok
+test src/pauli.rs - pauli::weyl_channel_diamond (line 241) ... ok
+test src/twirl.rs - twirl::unitarity (line 271) ... ok
+test src/unitary.rs - unitary::unitary_diamond_from_phases (line 58) ... ok
+test src/twirl.rs - twirl::pauli_twirl (line 66) ... ok
+test src/unitary.rs - unitary::unitary_diamond_qubit (line 96) ... ok
+test src/witness.rs - witness::diamond_lower_product (line 182) ... ok
+test src/witness.rs - witness::diamond_lower_at (line 77) ... ok
+
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.63s; merged doctests compilation took 0.62s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-136987-d12e35c6139a4db8bb48f53754d566f0/demand-f7a6bafabcf844e4b84e9f66c6c7c1b5-20261217-022301/work/target/doc/ricemath_diamond/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== Python bindings: lint and format
+All checks passed!
+20 files already formatted
+
+== Python bindings: pytest
+..........................ssss.......................................... [ 48%]
+........................................................................ [ 96%]
+.....                                                                    [100%]
+145 passed, 4 skipped in 17.30s
+
+== Python pyo3 package: clippy
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+    Checking pyrmathdiamond-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136987-d12e35c6139a4db8bb48f53754d566f0/demand-f7a6bafabcf844e4b84e9f66c6c7c1b5-20261217-022301/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.08s
+
+== Python: wheel build (maturin, pyo3), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+    Finished `release` profile [optimized] target(s) in 0.04s
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathdiamond-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+...........                                                              [100%]
+11 passed in 0.26s
+
+== C library: header is valid C99 and C++11
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: header names equal the exported symbols
+
+== C library: C99 smoke test
+573 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
