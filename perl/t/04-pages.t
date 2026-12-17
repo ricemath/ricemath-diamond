@@ -15,6 +15,11 @@ my $lib    = File::Spec->rel2abs("$root/perl/lib");
 
 plan( skip_all => 'repository checkout required' ) if !-f $page;
 
+# Given no native library or no FFI::Platypus, the examples cannot run: skip with the reason.
+my $have_native = eval { Math::RiceMath::Diamond::FFI::find_library(); 1 }
+    && eval { require FFI::Platypus; 1 };
+plan( skip_all => 'native library and FFI::Platypus required' ) if !$have_native;
+
 open my $fh, '<', $page or croak "$page: $!";
 my $text = do { local $/ = undef; <$fh> };
 close $fh;
