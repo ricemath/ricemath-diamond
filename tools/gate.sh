@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 # Tool folders this gate used to append later, once, before any build.
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -27,7 +27,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -394,6 +394,22 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+
+step "Fortran: module matches the C header"
+python3 -I fortran/tools/gen_module.py --check
+
+step "Fortran: build and tests against the static C library, example output as in fortran/README.md"
+# fpm does not relink when only the library changes; a folder named by its hash makes it do so.
+fortran_lib="target/fortran/$(sha256sum target/release/libricemath_diamond_capi.a | cut -c1-16)"
+mkdir -p "$fortran_lib"
+cp target/release/libricemath_diamond_capi.a "$fortran_lib/"
+fortran_args=(--flag "-std=f2018 -fcheck=all" --c-flag "-I$PWD/capi/include -Wall -Wextra -Werror" --link-flag "-L$PWD/$fortran_lib")
+(cd fortran && fpm test "${fortran_args[@]}")
+(cd fortran && fpm run --example demo "${fortran_args[@]}") | grep -E '^(distance|kind|argument|reason):' > target/fortran/demo.actual
+awk '/<!-- program of fortran\/example\/demo.f90 -->/ { marked=1; next } marked && /^```fortran$/ { block=1; next } block && /^```$/ { exit } block { print }' fortran/README.md > target/fortran/readme-program
+awk '/<!-- expected output of fortran\/example\/demo.f90 -->/ { marked=1; next } marked && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' fortran/README.md > target/fortran/readme-expected
+diff -u target/fortran/readme-program fortran/example/demo.f90
+diff -u target/fortran/readme-expected target/fortran/demo.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
