@@ -7,3 +7,4 @@ Plan: add tests/float_lint_expect.rs for the two lint criteria, then run clippy,
 - 2026-12-17T05:23:59Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-ee294d4a83bb462c93e7b81ae32c53ba.md, tests/float_lint_expect.rs.
 - 2026-12-17T05:25:00Z launcher: no commit for 60 s; 334 s elapsed. Files changed so far: docs/worker-notes/demand-ee294d4a83bb462c93e7b81ae32c53ba.md, tests/float_lint_expect.rs.
 - 2026-12-17T05:26:01Z launcher: no commit for 60 s; 396 s elapsed. Files changed so far: docs/worker-notes/demand-ee294d4a83bb462c93e7b81ae32c53ba.md, tests/float_lint_expect.rs.
+- Done: new tests pass, clippy -D warnings and check_lints.py pass, tools/gate.sh is GATE GREEN. Nothing remains.
