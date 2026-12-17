@@ -35,7 +35,7 @@
            05  O                      COMP-2 OCCURS 3000.
        01  IV                         BINARY-LONG OCCURS 4.
        01  NA                         BINARY-LONG.
-       01  NO                         BINARY-LONG.
+       01  NOV                         BINARY-LONG.
        01  NI                         BINARY-LONG.
        01  I                          BINARY-LONG.
        01  ROWS                       BINARY-LONG VALUE 0.
@@ -116,15 +116,15 @@
                    COMPUTE A(NA) = FUNCTION NUMVAL-F(TOKEN)
                END-PERFORM
            END-IF
-           MOVE 0 TO NO
+           MOVE 0 TO NOV
            IF F-ERR = "-"
                MOVE 1 TO PTR
                PERFORM UNTIL PTR > 25000 OR F-O(PTR:1) = SPACE
                    MOVE SPACES TO TOKEN
                    UNSTRING F-O DELIMITED BY ";" OR SPACE
                        INTO TOKEN WITH POINTER PTR
-                   ADD 1 TO NO
-                   COMPUTE O(NO) = FUNCTION NUMVAL-F(TOKEN)
+                   ADD 1 TO NOV
+                   COMPUTE O(NOV) = FUNCTION NUMVAL-F(TOKEN)
                END-PERFORM
            END-IF
            COMPUTE SCALE-V = FUNCTION NUMVAL-F(F-SCALE)
@@ -136,8 +136,8 @@
            END-PERFORM.
        CALL-ROW.
       *> Sizes. LA is the length in entries of the first array, LB of the second.
-           COMPUTE LO = NO / 2
-           IF NO = 0 MOVE 256 TO LO END-IF
+           COMPUTE LO = NOV / 2
+           IF NOV = 0 MOVE 256 TO LO END-IF
            EVALUATE F-FN
            WHEN "pauli_diagonal_diamond"
                MOVE NA TO LA
@@ -350,7 +350,7 @@
                ELSE
                    COMPUTE BOUND = K-V * EPS * SCALE-V
                    MOVE 0 TO DIFF
-                   PERFORM VARYING I FROM 1 BY 1 UNTIL I > NO
+                   PERFORM VARYING I FROM 1 BY 1 UNTIL I > NOV
                        COMPUTE T = FUNCTION ABS(Y(I) - O(I))
                        IF T > DIFF MOVE T TO DIFF END-IF
                    END-PERFORM
