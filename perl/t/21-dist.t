@@ -31,7 +31,6 @@ my @tar = glob "$src/*.tar.gz";
 is( scalar @tar,               1, 'make dist made one tarball' );
 is( [ map {s{.*/}{}rx} @tar ], ['Math-RiceMath-Diamond-v0.1.2.tar.gz'], 'tarball name' );
 
-
 # Given no library variable, when make test runs in the unpacked tarball, then it
 # passes and prints why the native tests are skipped.
 SKIP: {
@@ -39,17 +38,16 @@ SKIP: {
     local @ENV{qw(RICEMATH_DIAMOND_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH PERL_MM_OPT)};
     delete @ENV{qw(RICEMATH_DIAMOND_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH PERL_MM_OPT)};
     my $out = "$tmp/unpacked";
-    mkdir $out                            or croak "mkdir: $!";
+    mkdir $out                                     or croak "mkdir: $!";
     system( 'tar', '-xzf', @tar, '-C', $out ) == 0 or croak 'tar failed';
     my ($dist) = glob "$out/*";
     chdir $dist or croak "chdir: $!";
     is( system("'$^X' Makefile.PL >'$tmp/log' 2>&1"), 0, 'Makefile.PL works in the tarball' );
     my $text   = qx{make test 2>&1};
     my $status = $?;
-    my $found
-        = system( $^X, '-Ilib', '-MMath::RiceMath::Diamond::FFI', '-e',
-        'exit !eval { Math::RiceMath::Diamond::FFI::find_library(); 1 }' ) == 0;
-    chdir $here or croak "chdir: $!";
+    my $found  = system( $^X, '-Ilib', '-MMath::RiceMath::Diamond::FFI',
+        '-e', 'exit !eval { Math::RiceMath::Diamond::FFI::find_library(); 1 }' ) == 0;
+    chdir $here                                         or croak "chdir: $!";
     is( $status, 0, 'make test passes in the tarball' ) or diag($text);
     skip( 'a native library is installed on this machine', 1 ) if $found;
     like(

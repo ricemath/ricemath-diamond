@@ -2,7 +2,7 @@ package main;    ## no critic (Modules::ProhibitExcessMainComplexity) -- Flat te
 use strict;
 use warnings;
 use Test2::V0;
-use Carp qw(croak);
+use Carp    qw(croak);
 use FindBin qw($Bin);
 use lib "$Bin/lib";
 use NativeLib;
