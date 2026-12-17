@@ -39,7 +39,11 @@ func runPageExamples(t *testing.T, blocks []string) []string {
 	if err := os.RemoveAll(root); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = os.RemoveAll(root) })
+	t.Cleanup(func() {
+		if err := os.RemoveAll(root); err != nil {
+			t.Errorf("remove %s: %v", root, err)
+		}
+	})
 	dirs := make([]string, 0, len(blocks))
 	for i, code := range blocks {
 		if !strings.HasPrefix(code, "package main") {

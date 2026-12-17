@@ -31,12 +31,12 @@ jobs:
             static: libricemath_diamond_capi.a
             python: python3
           - target: x86_64-apple-darwin
-            os: macos-14
+            os: macos-15
             shared: libricemath_diamond_capi.dylib
             static: libricemath_diamond_capi.a
             python: python3
           - target: aarch64-apple-darwin
-            os: macos-14
+            os: macos-15
             shared: libricemath_diamond_capi.dylib
             static: libricemath_diamond_capi.a
             python: python3
@@ -59,7 +59,7 @@ jobs:
         run: cargo build --offline --locked --release --target "${{ matrix.target }}" -p ricemath-diamond-capi
       - name: Stage libraries, header and licences
         id: stage
-        shell: ${{ matrix.python }} {0}
+        shell: python {0}
         env:
           TARGET: ${{ matrix.target }}
           SHARED: ${{ matrix.shared }}
@@ -121,7 +121,7 @@ jobs:
           & ./stage/smoke-shared.exe
           if ($LASTEXITCODE -ne 0) { throw "C smoke execution failed" }
       - name: Pack reproducible archive and verify its checksum
-        shell: ${{ matrix.python }} {0}
+        shell: python {0}
         env:
           ARCHIVE_NAME: ${{ steps.stage.outputs.name }}
         run: |
@@ -205,7 +205,7 @@ jobs:
             test -s "$archive"
             sha256sum -c "$archive.sha256"
           done
-          sha256sum "${archives[@]}" > SHA256SUMS.txt
+          sha256sum ${archives[@]+"${archives[@]}"} > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
       - name: Attach archives and checksums to the tag release
         working-directory: dist

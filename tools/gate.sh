@@ -39,6 +39,16 @@ python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytes
 python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+for target in aarch64-unknown-linux-gnu; do
+  require_target "$target"
+done
+require_tool aarch64-linux-gnu-gcc
+if command -v qemu-aarch64 >/dev/null 2>&1; then
+  QEMU=qemu-aarch64
+else
+  require_tool qemu-aarch64-static
+  QEMU=qemu-aarch64-static
+fi
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -281,6 +291,28 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "cargo clippy and test with --features simd (AVX2 kernels, scalar kernel forced)"
+cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
+cargo test --offline --locked $J --features simd
+
+step "SIMD benchmark document and README checks"
+cargo test --offline --locked $J --features simd --bench batch
+
+step "ARM64 SIMD gate regression tests"
+node --test tests/simd_gate.mjs
+
+# ARM64 SIMD checks begin.
+step "ARM64 NEON clippy and emulated batch tests"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --all-targets -- -D warnings
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L ${QEMU_LD_PREFIX:-/usr/aarch64-linux-gnu}" \
+  cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch --test batch_simd
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L ${QEMU_LD_PREFIX:-/usr/aarch64-linux-gnu}" \
+  cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch --test batch_simd
+# ARM64 SIMD checks end.
+
 step "validation report is current"
 cargo run --offline --locked $J --example validation_report | diff - docs/validation-report.json
 
@@ -447,6 +479,16 @@ cargo build --offline --locked $J --release -p ricemath-diamond-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_DIAMOND_LIB="$PWD/target/release/libricemath_diamond_capi.so" RICEMATH_DIAMOND_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone tarball test outside the repository"
+perl_lib="$PWD/target/release/libricemath_diamond_capi.so"
+test -f "$perl_lib" || perl_lib="$PWD/target/release/libricemath_diamond_capi.dylib"
+perl_src=$(mktemp -d)
+perl_out=$(mktemp -d)
+cp -R perl/. "$perl_src/"
+(cd "$perl_src" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$perl_src/Math-RiceMath-Diamond-v0.1.1.tar.gz" -C "$perl_out"
+(cd "$perl_out/Math-RiceMath-Diamond-v0.1.1" && perl Makefile.PL && RICEMATH_DIAMOND_LIB="$perl_lib" make test)
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

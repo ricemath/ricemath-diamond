@@ -10,7 +10,7 @@ It also calculates Pauli twirls and the average gate fidelity.
 
 - `no_std` support: disable the default `std` feature.
 - No allocation: results go into slices that you supply.
-- No unsafe code in the Rust crate.
+- No unsafe code with the default features.
 - Works with `f32` and `f64`.
 - The same bits on every platform: all transcendental math goes through `libm`, the only dependency.
 
@@ -31,7 +31,8 @@ ricemath-diamond = "0.1"
 - Supported Rust: version 1.85 or newer (edition 2024).
 - Supported platforms: any platform that Rust supports, with or without the standard library. The results have the same bits on every platform.
 - For `no_std`, set `default-features = false` on this dependency.
-- Releases on crates.io: 0.1.0 (2026-12-07), 0.1.1 (2026-12-08) and 0.1.2 (2026-12-14).
+- Releases on crates.io: 0.1.0 (2026-12-07) and 0.1.1 (2026-12-08).
+- Perl binding: install with `cpanm Math::RiceMath::Diamond`. See [docs/perl.md](https://github.com/ricemath/ricemath-diamond/blob/main/docs/perl.md).
 
 Import what you need from the crate root, for example:
 
@@ -39,13 +40,32 @@ Import what you need from the crate root, for example:
 use ricemath_diamond::{unitary_diamond_from_phases, Complex, Error};
 ```
 
+### SIMD batches
+
+Enable the optional `simd` feature in your dependency:
+
+```toml
+ricemath-diamond = { version = "0.1", features = ["simd"] }
+```
+
+It gives AVX2 kernels on x86-64 and NEON kernels on ARM64 for the three
+functions in `ricemath_diamond::batch`. Each result has the same bits as the scalar function.
+The feature is off by default. With `std`, AVX2 is detected at run time.
+Without AVX2, the scalar kernel runs. ARM64 uses NEON.
+For `no_std` on x86-64, compile with `-C target-feature=+avx2` to use AVX2.
+The SIMD kernels use unsafe code with checked slice bounds.
+See the [batch measurements](https://github.com/ricemath/ricemath-diamond/blob/main/docs/benchmarks.md)
+for measured costs and the command to repeat them.
+
 ## Quick start
 
 This program compares the identity channel with a T gate. It gets a result.
 Put the code in a function that returns `Result<(), ricemath_diamond::Error>`:
 
 ```rust
-use ricemath_diamond::{unitary_diamond_from_phases, unitary_discrimination_from_phases};
+use ricemath_diamond::{
+    unitary_diamond_from_phases, unitary_discrimination_from_phases,
+};
 // Compare the identity channel with a T gate.
 let phases = [0.0_f64, core::f64::consts::FRAC_PI_4];
 let distance = unitary_diamond_from_phases(&phases)?;
@@ -94,31 +114,29 @@ Dimensions and qubit counts are counts.
 A function with a matrix output writes it to a slice that you supply, and returns `Result<(), Error>`.
 A function with a scalar or bound result also returns `Result`.
 
-| Function | Returns or writes (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| `hermitian_eigenvalues` | Eigenvalues (matrix units) | `d`, Hermitian `a` (matrix units) | Ascending order; cyclic complex Jacobi method. [Section](#hermitian_eigenvalues). |
-| `hermitian_eigen` | Eigenvalues (matrix units), eigenvectors (dimensionless) | `d`, Hermitian `a` (matrix units) | Eigenvectors are columns of a row-major matrix. [Section](#hermitian_eigen). |
-| `psd_sqrt` | Matrix square root (sqrt of matrix units) | `d`, positive semidefinite `a` (matrix units) | Small eigenvalues use the cutoff below. [Section](#psd_sqrt). |
-| `unitary_diamond_from_phases` | Diamond distance (dimensionless) | Eigenphases of `U^dagger V` (rad) | Shortest arc on the unit circle; you supply the phases. [Section](#unitary_diamond_from_phases). |
-| `unitary_diamond_qubit` | Diamond distance (dimensionless) | Two qubit unitaries (dimensionless) | Closed form from two matrices. [Section](#unitary_diamond_qubit). |
-| `pauli_diagonal_diamond` | Diamond norm (dimensionless) | `n`, Pauli coefficients `c` (dimensionless) | Sum of absolute coefficients; 1 to 4 qubits. [Section](#pauli_diagonal_diamond). |
-| `pauli_channel_diamond` | Diamond distance (dimensionless) | `n`, probabilities `p`, `q` (dimensionless) | Sum of absolute differences; 1 to 4 qubits. [Section](#pauli_channel_diamond). |
-| `qubit_ptm_diamond` | Diamond distance (dimensionless) | Two Pauli transfer diagonals (dimensionless) | Three entries each: X, Y, Z; diagonal channels only. [Section](#qubit_ptm_diamond). |
-| `depolarizing_diamond` | Diamond distance (dimensionless) | `d`, strengths `p`, `q` (dimensionless) | Convention: `rho -> (1-p) rho + p Tr(rho) I/d`. [Section](#depolarizing_diamond). |
-| `trace_norm` | Trace norm (matrix units) | `d`, Hermitian `a` (matrix units) | Sum of absolute eigenvalues. [Section](#trace_norm). |
-| `operator_norm` | Operator norm (matrix units) | `d`, Hermitian `a` (matrix units) | Largest absolute eigenvalue. [Section](#operator_norm). |
-| `helstrom_success` | Success probability (dimensionless) | `d`, prior, states `rho`, `sigma` (dimensionless) | Helstrom state discrimination; you make sure that the states are physical. [Section](#helstrom_success). |
-| `choi_from_kraus` | Choi matrix (dimensionless for a channel) | `d_in`, `d_out`, Kraus operators (dimensionless) | Consecutive row-major `d_out` by `d_in` blocks. [Section](#choi_from_kraus). |
-| `choi_of_unitary` | Choi matrix (dimensionless) | `d`, unitary `u` (dimensionless) | Requires `d*d <= MAX_DIM`. [Section](#choi_of_unitary). |
-| `choi_output_trace` | Output partial trace (input matrix units) | `d_in`, `d_out`, Choi matrix (matrix units) | For a trace-preserving map, the result is the identity. [Section](#choi_output_trace). |
-| `diamond_bounds` | `DiamondBounds { lower, upper }` (dimensionless) | Dimensions, Hermitian Choi matrix (dimensionless) | The bounds are equal for Pauli-diagonal maps. [Section](#diamond_bounds). |
-| `diamond_distance_bounds` | Distance bounds (dimensionless) | Dimensions, two Hermitian Choi matrices (dimensionless) | Applies the bounds to the difference. [Section](#diamond_distance_bounds). |
-| `diamond_lower_at` | Norm lower bound (dimensionless) | Dimensions, Choi matrix, reference state `sigma` (dimensionless) | Allows entangled inputs; `sigma = I/d_in` gives the basic lower bound. [Section](#diamond_lower_at). |
-| `diamond_lower_product` | Norm lower bound (dimensionless) | Dimensions, Choi matrix, normalized ket (dimensionless) | Uses a pure product input. [Section](#diamond_lower_product). |
-| `unitary_discrimination_from_phases` | Success probability (dimensionless) | Prior (dimensionless), eigenphases (rad) | Best discrimination of two unitary channels. [Section](#unitary_discrimination_from_phases). |
-| `unitary_discrimination_qubit` | Success probability (dimensionless) | Prior, two qubit unitaries (dimensionless) | Matrix form of unitary channel discrimination. [Section](#unitary_discrimination_qubit). |
-| `pauli_twirl` | Pauli probabilities (dimensionless) | `n`, channel Choi matrix (dimensionless) | One or two qubits; Pauli order I, X, Y, Z. [Section](#pauli_twirl). |
-| `average_gate_fidelity` | Average gate fidelity (dimensionless) | `d`, channel Choi matrix (dimensionless) | Against the identity; this meaning requires a trace-preserving channel. [Section](#average_gate_fidelity). |
+- [`hermitian_eigenvalues`](#hermitian_eigenvalues): returns or writes Eigenvalues (matrix units); inputs `d`, Hermitian `a` (matrix units). Ascending order; cyclic complex Jacobi method.
+- [`hermitian_eigen`](#hermitian_eigen): returns or writes Eigenvalues (matrix units), eigenvectors (dimensionless); inputs `d`, Hermitian `a` (matrix units). Eigenvectors are columns of a row-major matrix.
+- [`psd_sqrt`](#psd_sqrt): returns or writes Matrix square root (sqrt of matrix units); inputs `d`, positive semidefinite `a` (matrix units). Small eigenvalues use the cutoff below.
+- [`unitary_diamond_from_phases`](#unitary_diamond_from_phases): returns or writes Diamond distance (dimensionless); inputs Eigenphases of `U^dagger V` (rad). Shortest arc on the unit circle; you supply the phases.
+- [`unitary_diamond_qubit`](#unitary_diamond_qubit): returns or writes Diamond distance (dimensionless); inputs Two qubit unitaries (dimensionless). Closed form from two matrices.
+- [`pauli_diagonal_diamond`](#pauli_diagonal_diamond): returns or writes Diamond norm (dimensionless); inputs `n`, Pauli coefficients `c` (dimensionless). Sum of absolute coefficients; 1 to 4 qubits.
+- [`pauli_channel_diamond`](#pauli_channel_diamond): returns or writes Diamond distance (dimensionless); inputs `n`, probabilities `p`, `q` (dimensionless). Sum of absolute differences; 1 to 4 qubits.
+- [`qubit_ptm_diamond`](#qubit_ptm_diamond): returns or writes Diamond distance (dimensionless); inputs Two Pauli transfer diagonals (dimensionless). Three entries each: X, Y, Z; diagonal channels only.
+- [`depolarizing_diamond`](#depolarizing_diamond): returns or writes Diamond distance (dimensionless); inputs `d`, strengths `p`, `q` (dimensionless). Convention: `rho -> (1-p) rho + p Tr(rho) I/d`.
+- [`trace_norm`](#trace_norm): returns or writes Trace norm (matrix units); inputs `d`, Hermitian `a` (matrix units). Sum of absolute eigenvalues.
+- [`operator_norm`](#operator_norm): returns or writes Operator norm (matrix units); inputs `d`, Hermitian `a` (matrix units). Largest absolute eigenvalue.
+- [`helstrom_success`](#helstrom_success): returns or writes Success probability (dimensionless); inputs `d`, prior, states `rho`, `sigma` (dimensionless). Helstrom state discrimination; you make sure that the states are physical.
+- [`choi_from_kraus`](#choi_from_kraus): returns or writes Choi matrix (dimensionless for a channel); inputs `d_in`, `d_out`, Kraus operators (dimensionless). Consecutive row-major `d_out` by `d_in` blocks.
+- [`choi_of_unitary`](#choi_of_unitary): returns or writes Choi matrix (dimensionless); inputs `d`, unitary `u` (dimensionless). Requires `d*d <= MAX_DIM`.
+- [`choi_output_trace`](#choi_output_trace): returns or writes Output partial trace (input matrix units); inputs `d_in`, `d_out`, Choi matrix (matrix units). For a trace-preserving map, the result is the identity.
+- [`diamond_bounds`](#diamond_bounds): returns or writes `DiamondBounds { lower, upper }` (dimensionless); inputs Dimensions, Hermitian Choi matrix (dimensionless). The bounds are equal for Pauli-diagonal maps.
+- [`diamond_distance_bounds`](#diamond_distance_bounds): returns or writes Distance bounds (dimensionless); inputs Dimensions, two Hermitian Choi matrices (dimensionless). Applies the bounds to the difference.
+- [`diamond_lower_at`](#diamond_lower_at): returns or writes Norm lower bound (dimensionless); inputs Dimensions, Choi matrix, reference state `sigma` (dimensionless). Allows entangled inputs; `sigma = I/d_in` gives the basic lower bound.
+- [`diamond_lower_product`](#diamond_lower_product): returns or writes Norm lower bound (dimensionless); inputs Dimensions, Choi matrix, normalized ket (dimensionless). Uses a pure product input.
+- [`unitary_discrimination_from_phases`](#unitary_discrimination_from_phases): returns or writes Success probability (dimensionless); inputs Prior (dimensionless), eigenphases (rad). Best discrimination of two unitary channels.
+- [`unitary_discrimination_qubit`](#unitary_discrimination_qubit): returns or writes Success probability (dimensionless); inputs Prior, two qubit unitaries (dimensionless). Matrix form of unitary channel discrimination.
+- [`pauli_twirl`](#pauli_twirl): returns or writes Pauli probabilities (dimensionless); inputs `n`, channel Choi matrix (dimensionless). One or two qubits; Pauli order I, X, Y, Z.
+- [`average_gate_fidelity`](#average_gate_fidelity): returns or writes Average gate fidelity (dimensionless); inputs `d`, channel Choi matrix (dimensionless). Against the identity; this meaning requires a trace-preserving channel.
 
 ### Guides
 
@@ -152,11 +170,9 @@ pub fn hermitian_eigenvalues<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | the matrix size | 1 to 16 |
-| `a` | `&[Complex<T>]` | matrix unit | the Hermitian matrix, row by row | length `d * d`; finite entries; Hermitian |
-| `values` | `&mut [T]` | same as the input | room for the result | length at least `d` |
+  - `d` (`usize`, count): the matrix size. Limits: 1 to 16.
+  - `a` (`&[Complex<T>]`, matrix unit): the Hermitian matrix, row by row. Limits: length `d * d`; finite entries; Hermitian.
+  - `values` (`&mut [T]`, same as the input): room for the result. Limits: length at least `d`.
 
 - **Result:** type `()`. The struct `Complex<T>` has two public fields: `re: T`, the real part, and `im: T`, the imaginary part. Build one with `Complex::new(re, im)`, `Complex::zero()` or `Complex::one()`. the eigenvalues in `values`, in rising order, in the unit of `a`.
 
@@ -202,12 +218,10 @@ pub fn hermitian_eigen<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | the matrix size | 1 to 16 |
-| `a` | `&[Complex<T>]` | matrix unit | the Hermitian matrix, row by row | length `d * d`; finite entries; Hermitian |
-| `values` | `&mut [T]` | same as the input | room for the result | length at least `d` |
-| `vectors` | `&mut [Complex<T>]` | none | room for the result | length at least `d * d` |
+  - `d` (`usize`, count): the matrix size. Limits: 1 to 16.
+  - `a` (`&[Complex<T>]`, matrix unit): the Hermitian matrix, row by row. Limits: length `d * d`; finite entries; Hermitian.
+  - `values` (`&mut [T]`, same as the input): room for the result. Limits: length at least `d`.
+  - `vectors` (`&mut [Complex<T>]`, none): room for the result. Limits: length at least `d * d`.
 
 - **Result:** type `()`. the eigenvalues in `values`, in rising order. Column `k` of `vectors` is the direction for `values[k]`. The directions have length 1 and are at right angles.
 
@@ -226,7 +240,8 @@ let a = [zero, one, one, zero];
 let mut values = [0.0_f64; 2];
 let mut vectors = [Complex::zero(); 4];
 hermitian_eigen(2, &a, &mut values, &mut vectors)?;
-// Column k of the row-major matrix is the vector for values[k]. Show the real parts.
+// Column k of the row-major matrix is the vector for values[k]. Show
+// the real parts.
 let real_parts: Vec<f64> = vectors.iter().map(|z| z.re).collect();
 println!("{values:?} {real_parts:?}");
 Ok::<(), ricemath_diamond::Error>(())
@@ -245,16 +260,18 @@ Ok::<(), ricemath_diamond::Error>(())
 - **Call:**
 
 ```rust
-pub fn psd_sqrt<T: Float>(d: usize, a: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>
+pub fn psd_sqrt<T: Float>(
+    d: usize,
+    a: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | the matrix size | 1 to 16 |
-| `a` | `&[Complex<T>]` | matrix unit | the positive semidefinite matrix, row by row | length `d * d`; finite entries; Hermitian; no eigenvalue below the small negative limit |
-| `out` | `&mut [Complex<T>]` | square root of the matrix unit | room for the result | length at least `d * d` |
+  - `d` (`usize`, count): the matrix size. Limits: 1 to 16.
+  - `a` (`&[Complex<T>]`, matrix unit): the positive semidefinite matrix, row by row. Limits: length `d * d`; finite entries; Hermitian; no eigenvalue below the small negative limit.
+  - `out` (`&mut [Complex<T>]`, square root of the matrix unit): room for the result. Limits: length at least `d * d`.
 
 - **Result:** type `()`. the root matrix in `out`. Its unit is the square root of the unit of `a`. Very small eigenvalues count as zero.
 
@@ -289,14 +306,14 @@ Ok::<(), ricemath_diamond::Error>(())
 - **Call:**
 
 ```rust
-pub fn unitary_diamond_from_phases<T: Float>(phases: &[T]) -> Result<T, Error>
+pub fn unitary_diamond_from_phases<T: Float>(
+    phases: &[T],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `phases` | `&[T]` | rad | eigenphases of the first gate's conjugate times the second gate | length 1 to 16; finite angles |
+  - `phases` (`&[T]`, rad): eigenphases of the first gate's conjugate times the second gate. Limits: length 1 to 16; finite angles.
 
 - **Result:** type `T`. the diamond distance, a number from 0 to 2, with no unit.
 
@@ -308,7 +325,8 @@ pub fn unitary_diamond_from_phases<T: Float>(phases: &[T]) -> Result<T, Error>
 
 ```rust
 use ricemath_diamond::unitary_diamond_from_phases;
-// The identity gate against a gate that turns the phase by a quarter turn.
+// The identity gate against a gate that turns the phase by a quarter
+// turn.
 let phases = [0.0_f64, core::f64::consts::FRAC_PI_2];
 let distance = unitary_diamond_from_phases(&phases)?;
 println!("{distance:.6}");
@@ -328,15 +346,16 @@ Ok::<(), ricemath_diamond::Error>(())
 - **Call:**
 
 ```rust
-pub fn unitary_diamond_qubit<T: Float>(u: &[Complex<T>], v: &[Complex<T>]) -> Result<T, Error>
+pub fn unitary_diamond_qubit<T: Float>(
+    u: &[Complex<T>],
+    v: &[Complex<T>],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `u` | `&[Complex<T>]` | none | the first gate, a 2 by 2 matrix, row by row | length 4; finite; unitary within 2^-12 per entry |
-| `v` | `&[Complex<T>]` | none | the second gate, a 2 by 2 matrix, row by row | length 4; finite; unitary within 2^-12 per entry |
+  - `u` (`&[Complex<T>]`, none): the first gate, a 2 by 2 matrix, row by row. Limits: length 4; finite; unitary within 2^-12 per entry.
+  - `v` (`&[Complex<T>]`, none): the second gate, a 2 by 2 matrix, row by row. Limits: length 4; finite; unitary within 2^-12 per entry.
 
 - **Result:** type `T`. the diamond distance, a number from 0 to 2, with no unit. A global phase does not change it.
 
@@ -371,15 +390,16 @@ Ok::<(), ricemath_diamond::Error>(())
 - **Call:**
 
 ```rust
-pub fn pauli_diagonal_diamond<T: Float>(n: usize, c: &[T]) -> Result<T, Error>
+pub fn pauli_diagonal_diamond<T: Float>(
+    n: usize,
+    c: &[T],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `usize` | count | the number of qubits | 1 to 4 |
-| `c` | `&[T]` | none | the Pauli weights, in the order I, X, Y, Z for each qubit | length `4^n`; finite; may be negative |
+  - `n` (`usize`, count): the number of qubits. Limits: 1 to 4.
+  - `c` (`&[T]`, none): the Pauli weights, in the order I, X, Y, Z for each qubit. Limits: length `4^n`; finite; may be negative.
 
 - **Result:** type `T`. the sum of the absolute values of the weights, with no unit.
 
@@ -411,16 +431,18 @@ Ok::<(), ricemath_diamond::Error>(())
 - **Call:**
 
 ```rust
-pub fn pauli_channel_diamond<T: Float>(n: usize, p: &[T], q: &[T]) -> Result<T, Error>
+pub fn pauli_channel_diamond<T: Float>(
+    n: usize,
+    p: &[T],
+    q: &[T],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `usize` | count | the number of qubits | 1 to 4 |
-| `p` | `&[T]` | none | the probabilities of the first channel, in the order I, X, Y, Z for each qubit | length `4^n`; each from 0 to 1 |
-| `q` | `&[T]` | none | the probabilities of the second channel | length `4^n`; each from 0 to 1 |
+  - `n` (`usize`, count): the number of qubits. Limits: 1 to 4.
+  - `p` (`&[T]`, none): the probabilities of the first channel, in the order I, X, Y, Z for each qubit. Limits: length `4^n`; each from 0 to 1.
+  - `q` (`&[T]`, none): the probabilities of the second channel. Limits: length `4^n`; each from 0 to 1.
 
 - **Result:** type `T`. the diamond distance, with no unit. It is the sum of `|p - q|` over all entries. The sums of `p` and `q` are not checked.
 
@@ -457,10 +479,8 @@ pub fn qubit_ptm_diamond<T: Float>(a: &[T], b: &[T]) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `&[T]` | none | the X, Y and Z diagonal entries of the first channel | length 3; finite |
-| `b` | `&[T]` | none | the X, Y and Z diagonal entries of the second channel | length 3; finite |
+  - `a` (`&[T]`, none): the X, Y and Z diagonal entries of the first channel. Limits: length 3; finite.
+  - `b` (`&[T]`, none): the X, Y and Z diagonal entries of the second channel. Limits: length 3; finite.
 
 - **Result:** type `T`. the diamond distance, with no unit. The function does not check that the channels are physical.
 
@@ -492,16 +512,18 @@ Ok::<(), ricemath_diamond::Error>(())
 - **Call:**
 
 ```rust
-pub fn depolarizing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error>
+pub fn depolarizing_diamond<T: Float>(
+    d: usize,
+    p: T,
+    q: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | the system size (the dimension, not the number of qubits) | 1 to 16 |
-| `p` | `T` | none | the weight of the first channel | finite |
-| `q` | `T` | none | the weight of the second channel | finite |
+  - `d` (`usize`, count): the system size (the dimension, not the number of qubits). Limits: 1 to 16.
+  - `p` (`T`, none): the weight of the first channel. Limits: finite.
+  - `q` (`T`, none): the weight of the second channel. Limits: finite.
 
 - **Result:** type `T`. the diamond distance, with no unit. It is 0 when `d` is 1.
 
@@ -531,15 +553,16 @@ Ok::<(), ricemath_diamond::Error>(())
 - **Call:**
 
 ```rust
-pub fn trace_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error>
+pub fn trace_norm<T: Float>(
+    d: usize,
+    a: &[Complex<T>],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | the matrix size | 1 to 16 |
-| `a` | `&[Complex<T>]` | matrix unit | the Hermitian matrix, row by row | length `d * d`; finite entries; Hermitian |
+  - `d` (`usize`, count): the matrix size. Limits: 1 to 16.
+  - `a` (`&[Complex<T>]`, matrix unit): the Hermitian matrix, row by row. Limits: length `d * d`; finite entries; Hermitian.
 
 - **Result:** type `T`. one number, 0 or more, in the unit of `a`.
 
@@ -572,15 +595,16 @@ Ok::<(), ricemath_diamond::Error>(())
 - **Call:**
 
 ```rust
-pub fn operator_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error>
+pub fn operator_norm<T: Float>(
+    d: usize,
+    a: &[Complex<T>],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | the matrix size | 1 to 16 |
-| `a` | `&[Complex<T>]` | matrix unit | the Hermitian matrix, row by row | length `d * d`; finite entries; Hermitian |
+  - `d` (`usize`, count): the matrix size. Limits: 1 to 16.
+  - `a` (`&[Complex<T>]`, matrix unit): the Hermitian matrix, row by row. Limits: length `d * d`; finite entries; Hermitian.
 
 - **Result:** type `T`. one number, 0 or more, in the unit of `a`.
 
@@ -623,12 +647,10 @@ pub fn helstrom_success<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | the state size | 1 to 16 |
-| `prior` | `T` | none | your first guess for the first channel or state | from 0 to 1, finite |
-| `rho` | `&[Complex<T>]` | none | the first state, row by row | length `d * d`; finite; Hermitian; you must give trace 1 and no negative eigenvalue |
-| `sigma` | `&[Complex<T>]` | none | the second state, row by row | length `d * d`; finite; Hermitian; same conditions as `rho` |
+  - `d` (`usize`, count): the state size. Limits: 1 to 16.
+  - `prior` (`T`, none): your first guess for the first channel or state. Limits: from 0 to 1, finite.
+  - `rho` (`&[Complex<T>]`, none): the first state, row by row. Limits: length `d * d`; finite; Hermitian; you must give trace 1 and no negative eigenvalue.
+  - `sigma` (`&[Complex<T>]`, none): the second state, row by row. Limits: length `d * d`; finite; Hermitian; same conditions as `rho`.
 
 - **Result:** type `T`. the best success probability, a number from 0 to 1. Only the shape of the inputs is checked. You must give states with trace 1 and no negative eigenvalue.
 
@@ -675,12 +697,10 @@ pub fn choi_from_kraus<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d_in` | `usize` | count | the input size | 1 to 16 |
-| `d_out` | `usize` | count | the output size | 1 to 16; `d_in * d_out` at most 16 |
-| `kraus` | `&[Complex<T>]` | none | the Kraus operators: blocks of `d_out` rows and `d_in` columns, row by row | one or more whole blocks; finite |
-| `out` | `&mut [Complex<T>]` | none | room for the result | length at least `(d_in * d_out)^2` |
+  - `d_in` (`usize`, count): the input size. Limits: 1 to 16.
+  - `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
+  - `kraus` (`&[Complex<T>]`, none): the Kraus operators: blocks of `d_out` rows and `d_in` columns, row by row. Limits: one or more whole blocks; finite.
+  - `out` (`&mut [Complex<T>]`, none): room for the result. Limits: length at least `(d_in * d_out)^2`.
 
 - **Result:** type `()`. the Choi matrix in `out`, with no scaling. The function does not check that the channel keeps the trace.
 
@@ -692,7 +712,8 @@ pub fn choi_from_kraus<T: Float>(
 
 ```rust
 use ricemath_diamond::{Complex, choi_from_kraus};
-// A bit-flip channel: keep the qubit with weight 0.9, flip it with weight 0.1.
+// A bit-flip channel: keep the qubit with weight 0.9, flip it with
+// weight 0.1.
 let zero = Complex::<f64>::zero();
 let one = Complex::<f64>::one();
 let keep = one.scale(0.9_f64.sqrt());
@@ -700,7 +721,9 @@ let flip = one.scale(0.1_f64.sqrt());
 let kraus = [keep, zero, zero, keep, zero, flip, flip, zero];
 let mut j = [Complex::zero(); 16];
 choi_from_kraus(2, 2, &kraus, &mut j)?;
-let diagonal: Vec<f64> = (0..4).map(|i| j.get(i * 4 + i).map_or(0.0, |z| z.re)).collect();
+let diagonal: Vec<f64> = (0..4)
+    .map(|i| j.get(i * 4 + i).map_or(0.0, |z| z.re))
+    .collect();
 println!("{diagonal:?}");
 Ok::<(), ricemath_diamond::Error>(())
 ```
@@ -727,11 +750,9 @@ pub fn choi_of_unitary<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | the gate size | 1 to 16; `d * d` at most 16 |
-| `u` | `&[Complex<T>]` | none | the unitary, row by row | length `d * d`; finite; unitary within 2^-12 per entry |
-| `out` | `&mut [Complex<T>]` | none | room for the result | length at least `d^4` |
+  - `d` (`usize`, count): the gate size. Limits: 1 to 16; `d * d` at most 16.
+  - `u` (`&[Complex<T>]`, none): the unitary, row by row. Limits: length `d * d`; finite; unitary within 2^-12 per entry.
+  - `out` (`&mut [Complex<T>]`, none): room for the result. Limits: length at least `d^4`.
 
 - **Result:** type `()`. the Choi matrix in `out`, with no scaling. Its trace is `d`.
 
@@ -749,7 +770,8 @@ let z = [one, zero, zero, -one];
 let mut j = [Complex::zero(); 16];
 choi_of_unitary(2, &z, &mut j)?;
 // The trace of the Choi matrix is d, here 2.
-let trace: f64 = (0..4).map(|i| j.get(i * 4 + i).map_or(0.0, |z| z.re)).sum();
+let trace: f64 =
+    (0..4).map(|i| j.get(i * 4 + i).map_or(0.0, |z| z.re)).sum();
 println!("{trace}");
 Ok::<(), ricemath_diamond::Error>(())
 ```
@@ -777,12 +799,10 @@ pub fn choi_output_trace<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d_in` | `usize` | count | the input size | 1 to 16 |
-| `d_out` | `usize` | count | the output size | 1 to 16; `d_in * d_out` at most 16 |
-| `j` | `&[Complex<T>]` | matrix unit | the Choi matrix, row by row | length `(d_in * d_out)^2`; finite |
-| `out` | `&mut [Complex<T>]` | same as the input | room for the result | length at least `d_in * d_in` |
+  - `d_in` (`usize`, count): the input size. Limits: 1 to 16.
+  - `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
+  - `j` (`&[Complex<T>]`, matrix unit): the Choi matrix, row by row. Limits: length `(d_in * d_out)^2`; finite.
+  - `out` (`&mut [Complex<T>]`, same as the input): room for the result. Limits: length at least `d_in * d_in`.
 
 - **Result:** type `()`. a `d_in` by `d_in` matrix in `out`. It is the identity for a Choi matrix with no scaling of a channel that keeps the trace.
 
@@ -829,11 +849,9 @@ pub fn diamond_bounds<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d_in` | `usize` | count | the input size | 1 to 16 |
-| `d_out` | `usize` | count | the output size | 1 to 16; `d_in * d_out` at most 16 |
-| `j` | `&[Complex<T>]` | none | the Choi matrix, row by row | length `(d_in * d_out)^2`; finite; Hermitian |
+  - `d_in` (`usize`, count): the input size. Limits: 1 to 16.
+  - `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
+  - `j` (`&[Complex<T>]`, none): the Choi matrix, row by row. Limits: length `(d_in * d_out)^2`; finite; Hermitian.
 
 - **Result:** type `DiamondBounds<T>`. The struct `DiamondBounds<T>` has two public fields: `lower: T` is the lower bound `||J||_1 / d_in`, and `upper: T` is the upper bound `lambda_max(Tr_out |J|)`. Both have no unit. a `DiamondBounds` value with a `lower` and an `upper` number, with no unit. The two numbers can differ.
 
@@ -879,12 +897,10 @@ pub fn diamond_distance_bounds<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d_in` | `usize` | count | the input size | 1 to 16 |
-| `d_out` | `usize` | count | the output size | 1 to 16; `d_in * d_out` at most 16 |
-| `j1` | `&[Complex<T>]` | none | the first Choi matrix, row by row | length `(d_in * d_out)^2`; finite; Hermitian |
-| `j2` | `&[Complex<T>]` | none | the second Choi matrix, row by row | length `(d_in * d_out)^2`; finite; Hermitian |
+  - `d_in` (`usize`, count): the input size. Limits: 1 to 16.
+  - `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
+  - `j1` (`&[Complex<T>]`, none): the first Choi matrix, row by row. Limits: length `(d_in * d_out)^2`; finite; Hermitian.
+  - `j2` (`&[Complex<T>]`, none): the second Choi matrix, row by row. Limits: length `(d_in * d_out)^2`; finite; Hermitian.
 
 - **Result:** type `DiamondBounds<T>`. a `DiamondBounds` value with a `lower` and an `upper` number, with no unit. Equal inputs give 0 and 0.
 
@@ -896,7 +912,9 @@ pub fn diamond_distance_bounds<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_diamond::{Complex, choi_of_unitary, diamond_distance_bounds};
+use ricemath_diamond::{
+    Complex, choi_of_unitary, diamond_distance_bounds,
+};
 let zero = Complex::<f64>::zero();
 let one = Complex::<f64>::one();
 let identity = [one, zero, zero, one];
@@ -933,12 +951,10 @@ pub fn diamond_lower_at<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d_in` | `usize` | count | the input size | 1 to 16 |
-| `d_out` | `usize` | count | the output size | 1 to 16; `d_in * d_out` at most 16 |
-| `j` | `&[Complex<T>]` | none | the Choi matrix of the difference of two channels, row by row | length `(d_in * d_out)^2`; finite; Hermitian |
-| `sigma` | `&[Complex<T>]` | none | the input state, row by row | length `d_in * d_in`; finite; Hermitian; trace 1 within 2^-12; no clearly negative eigenvalue |
+  - `d_in` (`usize`, count): the input size. Limits: 1 to 16.
+  - `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
+  - `j` (`&[Complex<T>]`, none): the Choi matrix of the difference of two channels, row by row. Limits: length `(d_in * d_out)^2`; finite; Hermitian.
+  - `sigma` (`&[Complex<T>]`, none): the input state, row by row. Limits: length `d_in * d_in`; finite; Hermitian; trace 1 within 2^-12; no clearly negative eigenvalue.
 
 - **Result:** type `T`. one number with no unit. It is a lower limit; it can be below the true value.
 
@@ -959,7 +975,8 @@ let mut j_identity = [Complex::zero(); 16];
 let mut j_z = [Complex::zero(); 16];
 choi_of_unitary(2, &identity, &mut j_identity)?;
 choi_of_unitary(2, &z, &mut j_z)?;
-let diff: Vec<Complex<f64>> = j_z.iter().zip(&j_identity).map(|(a, b)| *a - *b).collect();
+let diff: Vec<Complex<f64>> =
+    j_z.iter().zip(&j_identity).map(|(a, b)| *a - *b).collect();
 // The input state is the fully mixed state I/2.
 let half = Complex::new(0.5, 0.0);
 let sigma = [half, zero, zero, half];
@@ -991,12 +1008,10 @@ pub fn diamond_lower_product<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d_in` | `usize` | count | the input size | 1 to 16 |
-| `d_out` | `usize` | count | the output size | 1 to 16; `d_in * d_out` at most 16 |
-| `j` | `&[Complex<T>]` | none | the Choi matrix of the difference of two channels, row by row | length `(d_in * d_out)^2`; finite; Hermitian |
-| `ket` | `&[Complex<T>]` | none | the amplitudes of the pure input state | length `d_in`; finite; squared length 1 within 2^-12 |
+  - `d_in` (`usize`, count): the input size. Limits: 1 to 16.
+  - `d_out` (`usize`, count): the output size. Limits: 1 to 16; `d_in * d_out` at most 16.
+  - `j` (`&[Complex<T>]`, none): the Choi matrix of the difference of two channels, row by row. Limits: length `(d_in * d_out)^2`; finite; Hermitian.
+  - `ket` (`&[Complex<T>]`, none): the amplitudes of the pure input state. Limits: length `d_in`; finite; squared length 1 within 2^-12.
 
 - **Result:** type `T`. one number with no unit. It is a lower limit; it can be below the true value.
 
@@ -1017,7 +1032,8 @@ let mut j_identity = [Complex::zero(); 16];
 let mut j_z = [Complex::zero(); 16];
 choi_of_unitary(2, &identity, &mut j_identity)?;
 choi_of_unitary(2, &z, &mut j_z)?;
-let diff: Vec<Complex<f64>> = j_z.iter().zip(&j_identity).map(|(a, b)| *a - *b).collect();
+let diff: Vec<Complex<f64>> =
+    j_z.iter().zip(&j_identity).map(|(a, b)| *a - *b).collect();
 // The input state is the ket (|0> + |1>) / sqrt(2).
 let amplitude = Complex::new(0.5_f64.sqrt(), 0.0);
 let ket = [amplitude, amplitude];
@@ -1039,15 +1055,16 @@ Ok::<(), ricemath_diamond::Error>(())
 - **Call:**
 
 ```rust
-pub fn unitary_discrimination_from_phases<T: Float>(prior: T, phases: &[T]) -> Result<T, Error>
+pub fn unitary_discrimination_from_phases<T: Float>(
+    prior: T,
+    phases: &[T],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `prior` | `T` | none | your first guess for the first channel or state | from 0 to 1, finite |
-| `phases` | `&[T]` | rad | eigenphases of the first gate's conjugate times the second gate | length 1 to 16; finite angles |
+  - `prior` (`T`, none): your first guess for the first channel or state. Limits: from 0 to 1, finite.
+  - `phases` (`&[T]`, rad): eigenphases of the first gate's conjugate times the second gate. Limits: length 1 to 16; finite angles.
 
 - **Result:** type `T`. the best success probability, from 0 to 1. For equal gates, it is the larger of the prior and 1 minus the prior.
 
@@ -1087,11 +1104,9 @@ pub fn unitary_discrimination_qubit<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `prior` | `T` | none | your first guess for the first channel or state | from 0 to 1, finite |
-| `u` | `&[Complex<T>]` | none | the first gate, a 2 by 2 matrix, row by row | length 4; finite; unitary within 2^-12 per entry |
-| `v` | `&[Complex<T>]` | none | the second gate, a 2 by 2 matrix, row by row | length 4; finite; unitary within 2^-12 per entry |
+  - `prior` (`T`, none): your first guess for the first channel or state. Limits: from 0 to 1, finite.
+  - `u` (`&[Complex<T>]`, none): the first gate, a 2 by 2 matrix, row by row. Limits: length 4; finite; unitary within 2^-12 per entry.
+  - `v` (`&[Complex<T>]`, none): the second gate, a 2 by 2 matrix, row by row. Limits: length 4; finite; unitary within 2^-12 per entry.
 
 - **Result:** type `T`. the best success probability, from 0 to 1.
 
@@ -1126,16 +1141,18 @@ Ok::<(), ricemath_diamond::Error>(())
 - **Call:**
 
 ```rust
-pub fn pauli_twirl<T: Float>(n: usize, j: &[Complex<T>], out: &mut [T]) -> Result<(), Error>
+pub fn pauli_twirl<T: Float>(
+    n: usize,
+    j: &[Complex<T>],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `usize` | count | the number of qubits | 1 or 2 |
-| `j` | `&[Complex<T>]` | none | the Choi matrix of the channel, row by row | length `d^4` with `d = 2^n`; finite; Hermitian |
-| `out` | `&mut [T]` | none | room for the result | length at least `4^n` |
+  - `n` (`usize`, count): the number of qubits. Limits: 1 or 2.
+  - `j` (`&[Complex<T>]`, none): the Choi matrix of the channel, row by row. Limits: length `d^4` with `d = 2^n`; finite; Hermitian.
+  - `out` (`&mut [T]`, none): room for the result. Limits: length at least `4^n`.
 
 - **Result:** type `()`. the probabilities in `out`, in the order I, X, Y, Z for each qubit. They have no unit. The function does not check that the channel is valid.
 
@@ -1174,15 +1191,16 @@ Ok::<(), ricemath_diamond::Error>(())
 - **Call:**
 
 ```rust
-pub fn average_gate_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, Error>
+pub fn average_gate_fidelity<T: Float>(
+    d: usize,
+    j: &[Complex<T>],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | the system size (the dimension, not the number of qubits) | 1 to 4 |
-| `j` | `&[Complex<T>]` | none | the Choi matrix of the channel, row by row | length `d^4`; finite; Hermitian |
+  - `d` (`usize`, count): the system size (the dimension, not the number of qubits). Limits: 1 to 4.
+  - `j` (`&[Complex<T>]`, none): the Choi matrix of the channel, row by row. Limits: length `d^4`; finite; Hermitian.
 
 - **Result:** type `T`. a number with no unit, up to 1. The function does not check that the channel is valid.
 

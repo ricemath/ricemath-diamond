@@ -106,7 +106,7 @@ fn readme_has_a_section_with_all_parts_for_each_root_function() {
             "- **In plain words:** ",
             "- **Call:**",
             "- **Inputs:**",
-            "| Name | Type | Unit | Meaning | Limits |",
+            ". Limits: ",
             "- **Result:**",
             "- **Errors:**",
             "- **Example:**",
@@ -122,6 +122,26 @@ fn readme_has_a_section_with_all_parts_for_each_root_function() {
             section.contains(&format!("pub fn {name}<T: Float>")),
             "{name} call"
         );
+    }
+}
+
+#[test]
+fn readme_tables_have_at_most_three_columns() {
+    // Given README.md, when each table row is measured, then it has fewer than four columns.
+    for line in README.lines().filter(|line| line.starts_with('|')) {
+        let columns = line.matches(" | ").count() + 1;
+        assert!(columns < 4, "wide table row: {line}");
+    }
+}
+
+#[test]
+fn readme_rust_lines_fit_the_narrow_column() {
+    // Given each Rust block, when its lines are measured, then none passes 72 characters.
+    for block in README.split("```rust\n").skip(1) {
+        let code = block.split("```").next().unwrap_or_default();
+        for line in code.lines() {
+            assert!(line.chars().count() <= 72, "long line: {line}");
+        }
     }
 }
 
