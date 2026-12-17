@@ -17,9 +17,10 @@ plan( skip_all => 'RICEMATH_DIAMOND_RESULTS must name the native fixture results
     if !defined $path || !length $path;
 
 # Given no native library or no FFI::Platypus, the replay cannot run: skip with the reason.
-my $have_native = eval { require Math::RiceMath::Diamond::FFI; 1 }
+my $have_native
+    = eval  { require Math::RiceMath::Diamond::FFI;         1 }
     && eval { Math::RiceMath::Diamond::FFI::find_library(); 1 }
-    && eval { require FFI::Platypus; 1 };
+    && eval { require FFI::Platypus;                        1 };
 plan( skip_all => 'native library and FFI::Platypus required' ) if !$have_native;
 require Replay;
 
@@ -50,8 +51,11 @@ sub check_unset_variable {
     close $err;
     waitpid $pid, 0;
     is( $?, 0, 'unset results variable exits 0 with a skip' );
-    like( $stdout, qr/^1\.\.0\s+#\s*SKIP\b.*RICEMATH_DIAMOND_RESULTS/mx,
-        'the skip names the required variable' );
+    like(
+        $stdout,
+        qr/^1\.\.0\s+#\s*SKIP\b.*RICEMATH_DIAMOND_RESULTS/mx,
+        'the skip names the required variable'
+    );
     unlike( $stdout, qr/^ok\s/mx, 'unset variable cannot report a passing replay' );
     return;
 }
