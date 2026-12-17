@@ -1,0 +1,9 @@
+name = "ricemath_diamond"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Fortran binding of ricemath-diamond: distances between quantum channels."
+
+[build]
+# The C library of capi/ and the system libraries that its static form needs.
+link = ["ricemath_diamond_capi", "dl", "pthread", "m"]
