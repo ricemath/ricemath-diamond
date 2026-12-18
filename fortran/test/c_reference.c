@@ -2,6 +2,7 @@
  * test makes the same calls with the same inputs and compares the numbers. */
 #include <string.h>
 #include "ricemath_diamond.h"
+/* Prototypes: these functions are called from the Fortran test. */ void ref_extras(double *out, int32_t *status); void ref_extras_f32(double *out, int32_t *status);
 
 #define REFERENCE(NAME, SUF, REAL, CPLX)                                                       \
   void NAME(double *out, int32_t *status) {                                                    \
