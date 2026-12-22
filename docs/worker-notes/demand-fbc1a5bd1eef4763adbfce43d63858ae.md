@@ -1,3 +1,2 @@
-# Worker notes: demand-fbc1a5bd1eef4763adbfce43d63858ae
-
-- 2026-12-22T17:28:55Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+Plan: Java binding java/ over capi via FFM (Java 25 installed, --release 22). Methods are generated from the header by a throwaway script (not committed), then hand-written tests (replay of tests/fixtures, coverage, errors, threads), README page, gate steps, Languages line update.
+- 11:35 explored header, gate, check_pages, go replay; starting to write the generator.
