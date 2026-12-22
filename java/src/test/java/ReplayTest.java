@@ -134,7 +134,16 @@ public final class ReplayTest {
         if (field.equals("-")) {
             return new double[0];
         }
-        return Arrays.stream(field.split(";")).mapToDouble(Double::parseDouble).toArray();
+        return Arrays.stream(field.split(";")).mapToDouble(ReplayTest::number).toArray();
+    }
+
+    private static double number(String text) {
+        switch (text.toLowerCase(java.util.Locale.ROOT)) {
+            case "nan": return Double.NaN;
+            case "inf": case "+inf": case "infinity": return Double.POSITIVE_INFINITY;
+            case "-inf": case "-infinity": return Double.NEGATIVE_INFINITY;
+            default: return Double.parseDouble(text);
+        }
     }
 
     private static int[] ints(String field) {
