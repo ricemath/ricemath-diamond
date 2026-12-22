@@ -7,11 +7,11 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use Math::RiceMath::Diamond::FFI;
 
+my @libraries;
+my $failure;
 {
 
     package Alien::RiceMath;    ## no critic (Modules::ProhibitMultiplePackages) -- Fake Alien provider for loader tests.
-    our @libraries;
-    our $failure;
 
     sub dynamic_libs {
         die "Alien discovery failed\n" if $failure;
@@ -30,12 +30,12 @@ for my $file ( $own, $other ) {
 }
 
 # Given another library first, when Alien discovery runs, then Diamond is selected.
-local @Alien::RiceMath::libraries = ( $other, $own );
+@libraries = ( $other, $own );
 is( Math::RiceMath::Diamond::FFI::find_library( $^O, {} ),
     $own, 'Alien selects Diamond after another module' );
 
 # Given only another library, when discovery runs, then the next loader step wins.
-@Alien::RiceMath::libraries = ($other);
+@libraries = ($other);
 is( Math::RiceMath::Diamond::FFI::_alien_path( \@names ), undef, 'Alien rejects another module' );
 my $share = File::Spec->catdir( $tmp, 'auto', 'share', 'dist', 'Math-RiceMath-Diamond' );
 require File::Path;
@@ -74,7 +74,7 @@ is( Math::RiceMath::Diamond::FFI::find_library( $^O, {} ),
 }
 
 # Given Alien dies, when discovery runs, then the next loader step wins.
-local $Alien::RiceMath::failure = 1;
+$failure = 1;
 is( Math::RiceMath::Diamond::FFI::find_library( $^O, {} ),
     $shared, 'dynamic_libs exception falls through' );
 is( Math::RiceMath::Diamond::FFI::find_library( $^O, { RICEMATH_DIAMOND_LIB => $own } ),

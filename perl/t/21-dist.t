@@ -72,12 +72,11 @@ SKIP: {
 
 # Given the unpacked dist and an explicit library but no Alien, when make test
 # runs, then all native tests still pass.
-SKIP: {
-    skip( 'native library variable required', 3 ) if !defined $native || !-f $native;
-    skip( 'no tarball',                       3 ) if @tar != 1;
-    local %ENV = %ENV;
-    $ENV{RICEMATH_DIAMOND_LIB} = $native;
-    $ENV{PERL5OPT}             = "-I$src/t/lib -MWithoutAlien";
+subtest 'explicit library without Alien in the unpacked dist' => sub {
+    plan( skip_all => 'native library variable required' ) if !defined $native || !-f $native;
+    plan( skip_all => 'no tarball' )                       if @tar != 1;
+    local $ENV{RICEMATH_DIAMOND_LIB} = $native;
+    local $ENV{PERL5OPT}             = "-I$src/t/lib -MWithoutAlien";
     my ($dist) = glob "$tmp/unpacked/*";
     chdir $dist or croak "chdir: $!";
     is( system( $^X, '-e', 'exit eval { require Alien::RiceMath; 1 } ? 1 : 0' ),
@@ -85,7 +84,7 @@ SKIP: {
     is( system( $^X,    'Makefile.PL' ), 0, 'Makefile.PL works without Alien' );
     is( system( 'make', 'test' ), 0, 'make test passes with the library variable and no Alien' );
     chdir $here or croak "chdir: $!";
-}
+};
 
 done_testing;
 1;
