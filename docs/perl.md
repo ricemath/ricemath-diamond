@@ -16,16 +16,13 @@ The module calls the C library of this project (`docs/c-api.md`) through `FFI::P
 
 ## Install
 
-Install the module from CPAN with `cpanm`. The module calls a C library, so you also need that library. Install it in one of two ways.
-
-1. Download a prebuilt C library from the releases page: `https://github.com/ricemath/ricemath-diamond/releases`. Set the environment variable `RICEMATH_DIAMOND_LIB` to the path of the file. Or copy the file to a folder that your system searches for shared libraries.
-2. Install the library in the system. Then the module finds it without extra settings.
-
-Then install the module:
+Install the module with `cpanm`. It installs the C library through the runtime prerequisite `Alien::RiceMath`:
 
 ```sh
 cpanm Math::RiceMath::Diamond
 ```
+
+The loader selects the Diamond library from `Alien::RiceMath`. To use a library that you installed yourself, set `RICEMATH_DIAMOND_LIB` to its file path. This variable takes precedence over Alien discovery. You can also install a prebuilt C library from `https://github.com/ricemath/ricemath-diamond/releases` or use a system library.
 
 The MetaCPAN page of the module is `https://metacpan.org/pod/Math::RiceMath::Diamond`.
 
