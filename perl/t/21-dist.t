@@ -7,6 +7,27 @@ use Cwd        qw(abs_path getcwd);
 use File::Temp qw(tempdir);
 use JSON::PP   qw(decode_json);
 
+# Given the unpacked dist and an explicit library but no Alien, when make test
+# runs, then all native tests still pass.
+sub check_explicit_library {
+    my ( $native, $src, $tmp, $tar ) = @_;
+    subtest 'explicit library without Alien in the unpacked dist' => sub {
+        plan( skip_all => 'native library variable required' ) if !defined $native || !-f $native;
+        plan( skip_all => 'no tarball' )                       if @{$tar} != 1;
+        local $ENV{RICEMATH_DIAMOND_LIB} = $native;
+        local $ENV{PERL5OPT}             = "-I$src/t/lib -MWithoutAlien";
+        my ($dist) = glob "$tmp/unpacked/*";
+        chdir $dist or croak "chdir: $!";
+        is( system( $^X, '-e', 'exit eval { require Alien::RiceMath; 1 } ? 1 : 0' ),
+            0, 'Alien::RiceMath cannot be loaded in the test environment' );
+        is( system( $^X,    'Makefile.PL' ), 0, 'Makefile.PL works without Alien' );
+        is( system( 'make', 'test' ), 0,
+            'make test passes with the library variable and no Alien' );
+        chdir $here or croak "chdir: $!";
+    };
+    return;
+}
+
 # Tests run from the repository root (prove -I perl/lib -r perl/t).
 my $root = -d 'perl' ? 'perl' : q{.};
 plan( skip_all => 'repository checkout required' ) if !-d 'perl' || ( !-d '.git' && !-f '.git' );
@@ -71,21 +92,7 @@ SKIP: {
     );
 }
 
-# Given the unpacked dist and an explicit library but no Alien, when make test
-# runs, then all native tests still pass.
-subtest 'explicit library without Alien in the unpacked dist' => sub {
-    plan( skip_all => 'native library variable required' ) if !defined $native || !-f $native;
-    plan( skip_all => 'no tarball' )                       if @tar != 1;
-    local $ENV{RICEMATH_DIAMOND_LIB} = $native;
-    local $ENV{PERL5OPT}             = "-I$src/t/lib -MWithoutAlien";
-    my ($dist) = glob "$tmp/unpacked/*";
-    chdir $dist or croak "chdir: $!";
-    is( system( $^X, '-e', 'exit eval { require Alien::RiceMath; 1 } ? 1 : 0' ),
-        0, 'Alien::RiceMath cannot be loaded in the test environment' );
-    is( system( $^X,    'Makefile.PL' ), 0, 'Makefile.PL works without Alien' );
-    is( system( 'make', 'test' ), 0, 'make test passes with the library variable and no Alien' );
-    chdir $here or croak "chdir: $!";
-};
+check_explicit_library( $native, $src, $tmp, \@tar );
 
 done_testing;
 1;
