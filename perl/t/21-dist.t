@@ -15,6 +15,9 @@ sub check_explicit_library {
     subtest 'explicit library without Alien in the unpacked dist' => sub {
         plan( skip_all => 'native library variable required' ) if !defined $native || !-f $native;
         plan( skip_all => 'no tarball' )                       if @{$tar} != 1;
+
+        # Repository replay data is not part of the standalone distribution.
+        local $ENV{RICEMATH_DIAMOND_RESULTS};
         local $ENV{RICEMATH_DIAMOND_LIB} = $native;
         local $ENV{PERL5OPT}             = "-I$src/t/lib -MWithoutAlien";
         my ($dist) = glob "$tmp/unpacked/*";
