@@ -2,13 +2,14 @@
 
 Use: python3 -I java/gen_readme.py (from the repository root). Standard library only.
 """
+import importlib
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-import check_pages  # noqa: E402
+check_pages = importlib.import_module("check_pages")
 
 
 def camel(name: str) -> str:
