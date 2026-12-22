@@ -8,11 +8,17 @@ import java.util.OptionalLong;
 public final class DiamondException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
+    /** The error kind. */
     private final ErrorKind kind;
+    /** The name of the field in error. */
     private final String field;
+    /** The reason text. */
     private final String reason;
+    /** The index of the parameter in error. */
     private final int parameter;
+    /** The counts of the C error detail. */
     private final long[] counts;
+    /** The values of the C error detail. */
     private final double[] values;
 
     /**
