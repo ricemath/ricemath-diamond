@@ -20,6 +20,7 @@ import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** The calls into the C library. Nothing here keeps memory after a call. */
+@SuppressWarnings("restricted")
 final class Native {
     /** The property that names the library file. */
     static final String PROPERTY = "ricemath.diamond.lib";
