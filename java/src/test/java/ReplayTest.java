@@ -75,7 +75,7 @@ public final class ReplayTest {
             case "pauli_twirl": return Diamond.pauliTwirl(i[0], a);
             case "average_gate_fidelity": return one(Diamond.averageGateFidelity(i[0], a));
             case "pauli_diagonal_diamond": return one(Diamond.pauliDiagonalDiamond(i[0], a));
-            case "pauli_channel_diamond": return one(Diamond.pauliChannelDiamond(i[0], cut(a, 0, h), cut(a, h, a.length)));
+            case "pauli_channel_diamond": return one(Diamond.pauliChannelDiamond(i[0], cut(a, 0, 1 << (2 * i[0])), cut(a, 1 << (2 * i[0]), a.length)));
             case "qubit_ptm_diamond": return one(Diamond.qubitPtmDiamond(cut(a, 0, h), cut(a, h, a.length)));
             case "depolarizing_diamond": return one(Diamond.depolarizingDiamond(i[0], a[0], a[1]));
             default: throw new IllegalStateException("no Java call for fixture function " + fn);
@@ -123,7 +123,7 @@ public final class ReplayTest {
             case "pauli_twirl": return widen(Diamond.pauliTwirl(i[0], a));
             case "average_gate_fidelity": return one(Diamond.averageGateFidelity(i[0], a));
             case "pauli_diagonal_diamond": return one(Diamond.pauliDiagonalDiamond(i[0], a));
-            case "pauli_channel_diamond": return one(Diamond.pauliChannelDiamond(i[0], cut(a, 0, h), cut(a, h, a.length)));
+            case "pauli_channel_diamond": return one(Diamond.pauliChannelDiamond(i[0], cut(a, 0, 1 << (2 * i[0])), cut(a, 1 << (2 * i[0]), a.length)));
             case "qubit_ptm_diamond": return one(Diamond.qubitPtmDiamond(cut(a, 0, h), cut(a, h, a.length)));
             case "depolarizing_diamond": return one(Diamond.depolarizingDiamond(i[0], a[0], a[1]));
             default: throw new IllegalStateException("no Java call for fixture function " + fn);
