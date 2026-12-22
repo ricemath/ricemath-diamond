@@ -19,11 +19,11 @@ public final class ReplayTest {
     }
 
     private static double[] cut(double[] a, int from, int to) {
-        return Arrays.copyOfRange(a, from, to);
+        return Arrays.copyOfRange(a, Math.min(from, a.length), Math.min(to, a.length));
     }
 
     private static float[] cut(float[] a, int from, int to) {
-        return Arrays.copyOfRange(a, from, to);
+        return Arrays.copyOfRange(a, Math.min(from, a.length), Math.min(to, a.length));
     }
 
     private static double[] widen(float[] a) {
