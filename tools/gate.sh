@@ -27,7 +27,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -291,6 +291,22 @@ step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
+
+step "Java: javac -Xlint:all -Werror, javadoc -Xdoclint:all, tests over the C library"
+nice -n 10 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+JAVA_OUT=target/java
+rm -rf "$JAVA_OUT"
+mkdir -p "$JAVA_OUT/classes" "$JAVA_OUT/test-classes" "$JAVA_OUT/doc"
+python3 -I java/gen_methods.py >/dev/null
+git diff --quiet -- java/src/main/java/com/ricemath/diamond/Diamond.java \
+  || fail "java/src/main/java/com/ricemath/diamond/Diamond.java differs from java/gen_methods.py output"
+javac --release 22 -Xlint:all -Werror -d "$JAVA_OUT/classes" java/src/main/java/com/ricemath/diamond/*.java
+javadoc -Xdoclint:all -Werror -quiet --release 22 -d "$JAVA_OUT/doc" java/src/main/java/com/ricemath/diamond/*.java
+javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/test-classes" java/src/test/java/*.java
+for t in CoverageTest ErrorTest ReplayTest ThreadTest; do
+  java --enable-native-access=ALL-UNNAMED -Dricemath.diamond.lib="$PWD/target/release/libricemath_diamond_capi.so" \
+    -cp "$JAVA_OUT/classes:$JAVA_OUT/test-classes" "$t"
+done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
