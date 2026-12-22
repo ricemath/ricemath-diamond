@@ -31,7 +31,14 @@ ERROR_CLASSES = (
     "PanicError",
     "UnknownError",
 )
-PLATFORMS = ("linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64", "windows-x64", "windows-arm64")
+PLATFORMS = (
+    "linux-x86_64",
+    "linux-aarch64",
+    "macos-x86_64",
+    "macos-arm64",
+    "windows-x64",
+    "windows-arm64",
+)
 
 
 @needs_wheel
