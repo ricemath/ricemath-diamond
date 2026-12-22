@@ -22,3 +22,4 @@ README.md
 t/01-smoke.t
 
 t/05-alien.t
+t/lib/WithoutAlien.pm
