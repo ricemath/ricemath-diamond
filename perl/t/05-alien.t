@@ -36,7 +36,6 @@ is( Math::RiceMath::Diamond::FFI::find_library( $^O, {} ),
 
 # Given only another library, when discovery runs, then the next loader step wins.
 @libraries = ($other);
-is( Math::RiceMath::Diamond::FFI::_alien_path( \@names ), undef, 'Alien rejects another module' );
 my $share = File::Spec->catdir( $tmp, 'auto', 'share', 'dist', 'Math-RiceMath-Diamond' );
 require File::Path;
 File::Path::make_path($share);

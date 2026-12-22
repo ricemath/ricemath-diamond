@@ -29,7 +29,8 @@ for my $cmd ( [ $^X, 'Makefile.PL' ], [ 'make', 'distcheck' ], [ 'make', 'dist' 
     is( $rc, 0, "@{$cmd} works" ) or $ok = 0;
     last if !$ok;
 }
-if ($ok) {
+subtest 'runtime prerequisite metadata' => sub {
+    plan( skip_all => 'metadata generation failed' ) if !$ok;
 
     # Given generated metadata, when read, then Alien is a runtime prerequisite.
     open my $meta, '<', 'MYMETA.json' or croak "MYMETA.json: $!";
@@ -37,7 +38,7 @@ if ($ok) {
     close $meta or croak "MYMETA.json: $!";
     ok( exists $metadata->{prereqs}{runtime}{requires}{'Alien::RiceMath'},
         'Alien::RiceMath is a runtime prerequisite' );
-}
+};
 chdir $here or croak "chdir: $!";
 my @tar = glob "$src/*.tar.gz";
 is( scalar @tar,               1, 'make dist made one tarball' );
