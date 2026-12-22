@@ -31,7 +31,7 @@ ERROR_CLASSES = (
     "PanicError",
     "UnknownError",
 )
-PLATFORMS = ("linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64", "windows-amd64")
+PLATFORMS = ("linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64", "windows-x64", "windows-arm64")
 
 
 @needs_wheel
@@ -93,7 +93,7 @@ def test_workflow_builds_per_platform_and_publishes_only_from_publish_job() -> N
     """Given wheels.yml, then it builds per platform and publishes only from the publish job."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
-    assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", code)
+    assert "maturin build --release --locked" in code
     assert "cibuildwheel" not in code
     for name in PLATFORMS:
         assert f"name: {name}" in code, name
