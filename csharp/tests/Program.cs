@@ -286,7 +286,7 @@ public static class Program
     /// <summary>Four threads call the library at the same time and get the serial result.</summary>
     private static void Threads()
     {
-        double[] a = { 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0 };
+        double[] a = { 1, 0, 0, 0, 0, 0, 1, 0 };
         double serial = Diamond.TraceNorm(2, a);
         double[] results = new double[4];
         var threads = Enumerable.Range(0, 4).Select(t => new Thread(() =>
