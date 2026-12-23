@@ -6,7 +6,9 @@ set -euo pipefail
 # Tool folders this gate used to append later, once, before any build.
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-cd "$(dirname "$0")/.."
+here="${BASH_SOURCE[0]%/*}"
+[ "$here" = "${BASH_SOURCE[0]}" ] && here=.
+cd "$here/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -507,7 +509,7 @@ step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
 for copy in go/testdata/fixtures/*; do
-  orig="tests/fixtures/$(basename "$copy")"
+  orig="tests/fixtures/${copy##*/}"
   cmp -s "$copy" "$orig" || fail "$copy differs from $orig"
 done
 (cd go && go build ./... && go vet -tags ricemath_capi ./...)
