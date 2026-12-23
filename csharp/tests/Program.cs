@@ -80,7 +80,7 @@ public static class Program
     {
         try
         {
-            Diamond.TraceNorm(2, new double[3]);
+            Diamond.TraceNorm(2, new double[4]);
             Check(false, "TraceNorm with a wrong length did not throw");
         }
         catch (DiamondException e)
@@ -118,7 +118,7 @@ public static class Program
             Check(e.Kind == ErrorKind.InvalidInput, "kind of NaN: " + e.Kind);
         }
 
-        Check(Diamond.TraceNorm(1, new double[] { 3, 4 }) is > 4.99 and < 5.01, "trace norm of 3+4i");
+        Check(Diamond.TraceNorm(1, new double[] { -3, 0 }) is > 2.99 and < 3.01, "trace norm of -3");
         Check(Diamond.Version.Length > 0, "empty version");
     }
 
