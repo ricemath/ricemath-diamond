@@ -4,6 +4,15 @@ mod common;
 
 use std::process::Command;
 
+/// True when `python3` can start; otherwise prints the SKIP reason.
+fn python_available() -> bool {
+    if Command::new("python3").arg("--version").output().is_ok() {
+        return true;
+    }
+    println!("SKIP: python3 cannot start on this machine");
+    false
+}
+
 fn check_source(source: &str) -> String {
     let output = Command::new("python3")
         .args([
@@ -21,6 +30,9 @@ fn check_source(source: &str) -> String {
 
 #[test]
 fn given_missing_sections_when_checked_then_each_is_reported() {
+    if !python_available() {
+        return;
+    }
     let faults = check_source("pub fn missing() {}\n");
     assert!(faults.contains("sample.rs:1"), "{faults}");
     for section in ["# Usage", "# Examples", "# See also"] {
@@ -30,6 +42,9 @@ fn given_missing_sections_when_checked_then_each_is_reported() {
 
 #[test]
 fn given_multiline_result_when_checked_then_errors_is_required() {
+    if !python_available() {
+        return;
+    }
     let docs = "/// # Usage\n/// # Examples\n/// # See also\n";
     let source = format!(
         "{docs}#[must_use]\npub fn fallible<T>(\n value: T,\n) -> core::result::Result<T, ()> {{ Ok(value) }}"
@@ -42,12 +57,18 @@ fn given_multiline_result_when_checked_then_errors_is_required() {
 
 #[test]
 fn given_documented_methods_and_private_helpers_when_checked_then_pass() {
+    if !python_available() {
+        return;
+    }
     let source = "impl C {\n/// # Usage\n/// # Examples\n/// # See also\n#[cfg_attr(\n feature = \"std\",\n must_use\n)]\npub const fn new() -> Self { Self }\n}\npub(crate) fn private() {}\nfn helper() {}";
     assert_eq!(check_source(source).trim(), "");
 }
 
 #[test]
 fn given_comments_strings_and_fenced_headings_when_checked_then_only_real_items_count() {
+    if !python_available() {
+        return;
+    }
     let source = "// pub fn comment() {}\n/* outer /* pub fn nested() {} */ */\nconst TEXT: &str = r#\"pub fn string() {}\"#;\n/// ```rust\n/// # Usage\n/// # Examples\n/// # See also\n/// pub fn example() {}\n/// ```\npub fn actual() {}";
     let faults = check_source(source);
     assert!(faults.contains("actual"), "{faults}");
@@ -59,6 +80,9 @@ fn given_comments_strings_and_fenced_headings_when_checked_then_only_real_items_
 
 #[test]
 fn given_crate_when_documentation_checker_runs_then_it_passes() {
+    if !python_available() {
+        return;
+    }
     let output = Command::new("python3")
         .args(["-I", "tools/lint/check_fn_docs.py"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -69,6 +93,9 @@ fn given_crate_when_documentation_checker_runs_then_it_passes() {
 
 #[test]
 fn given_missing_docs_when_main_runs_then_exit_is_one() {
+    if !python_available() {
+        return;
+    }
     let output = Command::new("python3")
         .args([
             "-I",
@@ -84,6 +111,9 @@ fn given_missing_docs_when_main_runs_then_exit_is_one() {
 
 #[test]
 fn given_result_in_callback_when_return_is_infallible_then_errors_is_optional() {
+    if !python_available() {
+        return;
+    }
     let source = "/// # Usage\n/// # Examples\n/// # See also\npub fn apply<F: Fn() -> Result<(), ()>>(f: F) -> bool { true }";
     assert_eq!(check_source(source).trim(), "");
     let source = source.replace(
