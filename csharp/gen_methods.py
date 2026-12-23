@@ -95,8 +95,7 @@ def _inputs(params: list[tuple[str, str]], base: str, T: str) -> tuple:
             sig.append(f"ReadOnlySpan<{T}> {j}")
             fixes.append(f"fixed ({T}* f_{j} = {j})")
             pre.append(f"{T}* p_{j} = f_{j} != null ? f_{j} : &dummy;")
-            args.append(f"p_{j}")
-            args.append(f"Native.Pairs(nameof({j}), {j}.Length)" if "complex" in t else f"(nuint){j}.Length")
+            args.extend((f"p_{j}", f"Native.Pairs(nameof({j}), {j}.Length)" if "complex" in t else f"(nuint){j}.Length"))
             i += 1
         elif not t.startswith("const "):
             outs.append((t, n, j, SIZES.get((base, n)), has_len))
@@ -171,11 +170,7 @@ def gen(name: str, params: list[tuple[str, str]], f32: bool) -> str:
     L += [ind + "    " + p for p in pre if not _early(p, T)]
     L += [
         f"{ind}    int code = Native.{cname}({', '.join(args)}, &detail);",
-        f"{ind}    if (code != 0)",
-        f"{ind}    {{",
-        f"{ind}        throw DiamondException.From(code, &detail);",
-        f"{ind}    }}",
-        "",
+        f"{ind}    if (code != 0) throw DiamondException.From(code, &detail);",
         f"{ind}    return {ret_expr};",
         ind + "}",
         "    }",

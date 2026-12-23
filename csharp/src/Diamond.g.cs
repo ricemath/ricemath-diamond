@@ -22,11 +22,7 @@ public static partial class Diamond
             double* p_c = f_c != null ? f_c : &dummy;
             double o_out = 0;
             int code = Native.PauliDiagonalDiamond(n_n, p_c, (nuint)c.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -42,11 +38,7 @@ public static partial class Diamond
             float* p_c = f_c != null ? f_c : &dummy;
             float o_out = 0;
             int code = Native.PauliDiagonalDiamondF32(n_n, p_c, (nuint)c.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -64,11 +56,7 @@ public static partial class Diamond
             double* p_q = f_q != null ? f_q : &dummy;
             double o_out = 0;
             int code = Native.PauliChannelDiamond(n_n, p_p, (nuint)p.Length, p_q, (nuint)q.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -86,11 +74,7 @@ public static partial class Diamond
             float* p_q = f_q != null ? f_q : &dummy;
             float o_out = 0;
             int code = Native.PauliChannelDiamondF32(n_n, p_p, (nuint)p.Length, p_q, (nuint)q.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -107,11 +91,7 @@ public static partial class Diamond
             double* p_b = f_b != null ? f_b : &dummy;
             double o_out = 0;
             int code = Native.QubitPtmDiamond(p_a, (nuint)a.Length, p_b, (nuint)b.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -128,11 +108,7 @@ public static partial class Diamond
             float* p_b = f_b != null ? f_b : &dummy;
             float o_out = 0;
             int code = Native.QubitPtmDiamondF32(p_a, (nuint)a.Length, p_b, (nuint)b.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -145,11 +121,7 @@ public static partial class Diamond
         {
             double o_out = 0;
             int code = Native.DepolarizingDiamond(n_d, p, q, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -162,11 +134,7 @@ public static partial class Diamond
         {
             float o_out = 0;
             int code = Native.DepolarizingDiamondF32(n_d, p, q, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -181,11 +149,7 @@ public static partial class Diamond
             double* p_phases = f_phases != null ? f_phases : &dummy;
             double o_out = 0;
             int code = Native.UnitaryDiamondFromPhases(p_phases, (nuint)phases.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -200,11 +164,7 @@ public static partial class Diamond
             float* p_phases = f_phases != null ? f_phases : &dummy;
             float o_out = 0;
             int code = Native.UnitaryDiamondFromPhasesF32(p_phases, (nuint)phases.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -221,11 +181,7 @@ public static partial class Diamond
             double* p_v = f_v != null ? f_v : &dummy;
             double o_out = 0;
             int code = Native.UnitaryDiamondQubit(p_u, Native.Pairs(nameof(u), u.Length), p_v, Native.Pairs(nameof(v), v.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -242,11 +198,7 @@ public static partial class Diamond
             float* p_v = f_v != null ? f_v : &dummy;
             float o_out = 0;
             int code = Native.UnitaryDiamondQubitF32(p_u, Native.Pairs(nameof(u), u.Length), p_v, Native.Pairs(nameof(v), v.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -261,11 +213,7 @@ public static partial class Diamond
             double* p_phases = f_phases != null ? f_phases : &dummy;
             double o_out = 0;
             int code = Native.UnitaryDiscriminationFromPhases(prior, p_phases, (nuint)phases.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -280,11 +228,7 @@ public static partial class Diamond
             float* p_phases = f_phases != null ? f_phases : &dummy;
             float o_out = 0;
             int code = Native.UnitaryDiscriminationFromPhasesF32(prior, p_phases, (nuint)phases.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -301,11 +245,7 @@ public static partial class Diamond
             double* p_v = f_v != null ? f_v : &dummy;
             double o_out = 0;
             int code = Native.UnitaryDiscriminationQubit(prior, p_u, Native.Pairs(nameof(u), u.Length), p_v, Native.Pairs(nameof(v), v.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -322,11 +262,7 @@ public static partial class Diamond
             float* p_v = f_v != null ? f_v : &dummy;
             float o_out = 0;
             int code = Native.UnitaryDiscriminationQubitF32(prior, p_u, Native.Pairs(nameof(u), u.Length), p_v, Native.Pairs(nameof(v), v.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -344,11 +280,7 @@ public static partial class Diamond
         {
             double* p_a = f_a != null ? f_a : &dummy;
             int code = Native.HermitianEigenvalues(n_d, p_a, Native.Pairs(nameof(a), a.Length), p_values, (nuint)n_values, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return Native.Trim(o_values, n_values * 1);
         }
     }
@@ -366,11 +298,7 @@ public static partial class Diamond
         {
             float* p_a = f_a != null ? f_a : &dummy;
             int code = Native.HermitianEigenvaluesF32(n_d, p_a, Native.Pairs(nameof(a), a.Length), p_values, (nuint)n_values, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return Native.Trim(o_values, n_values * 1);
         }
     }
@@ -391,11 +319,7 @@ public static partial class Diamond
         {
             double* p_a = f_a != null ? f_a : &dummy;
             int code = Native.HermitianEigen(n_d, p_a, Native.Pairs(nameof(a), a.Length), p_values, (nuint)n_values, p_vectors, (nuint)n_vectors, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return new Eigen(Native.Trim(o_values, n_values * 1), Native.Trim(o_vectors, n_vectors * 2));
         }
     }
@@ -416,11 +340,7 @@ public static partial class Diamond
         {
             float* p_a = f_a != null ? f_a : &dummy;
             int code = Native.HermitianEigenF32(n_d, p_a, Native.Pairs(nameof(a), a.Length), p_values, (nuint)n_values, p_vectors, (nuint)n_vectors, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return new EigenF32(Native.Trim(o_values, n_values * 1), Native.Trim(o_vectors, n_vectors * 2));
         }
     }
@@ -438,11 +358,7 @@ public static partial class Diamond
         {
             double* p_a = f_a != null ? f_a : &dummy;
             int code = Native.PsdSqrt(n_d, p_a, Native.Pairs(nameof(a), a.Length), p_out, (nuint)n_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return Native.Trim(o_out, n_out * 2);
         }
     }
@@ -460,11 +376,7 @@ public static partial class Diamond
         {
             float* p_a = f_a != null ? f_a : &dummy;
             int code = Native.PsdSqrtF32(n_d, p_a, Native.Pairs(nameof(a), a.Length), p_out, (nuint)n_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return Native.Trim(o_out, n_out * 2);
         }
     }
@@ -480,11 +392,7 @@ public static partial class Diamond
             double* p_a = f_a != null ? f_a : &dummy;
             double o_out = 0;
             int code = Native.TraceNorm(n_d, p_a, Native.Pairs(nameof(a), a.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -500,11 +408,7 @@ public static partial class Diamond
             float* p_a = f_a != null ? f_a : &dummy;
             float o_out = 0;
             int code = Native.TraceNormF32(n_d, p_a, Native.Pairs(nameof(a), a.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -520,11 +424,7 @@ public static partial class Diamond
             double* p_a = f_a != null ? f_a : &dummy;
             double o_out = 0;
             int code = Native.OperatorNorm(n_d, p_a, Native.Pairs(nameof(a), a.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -540,11 +440,7 @@ public static partial class Diamond
             float* p_a = f_a != null ? f_a : &dummy;
             float o_out = 0;
             int code = Native.OperatorNormF32(n_d, p_a, Native.Pairs(nameof(a), a.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -562,11 +458,7 @@ public static partial class Diamond
             double* p_sigma = f_sigma != null ? f_sigma : &dummy;
             double o_out = 0;
             int code = Native.HelstromSuccess(n_d, prior, p_rho, Native.Pairs(nameof(rho), rho.Length), p_sigma, Native.Pairs(nameof(sigma), sigma.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -584,11 +476,7 @@ public static partial class Diamond
             float* p_sigma = f_sigma != null ? f_sigma : &dummy;
             float o_out = 0;
             int code = Native.HelstromSuccessF32(n_d, prior, p_rho, Native.Pairs(nameof(rho), rho.Length), p_sigma, Native.Pairs(nameof(sigma), sigma.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -607,11 +495,7 @@ public static partial class Diamond
         {
             double* p_kraus = f_kraus != null ? f_kraus : &dummy;
             int code = Native.ChoiFromKraus(n_dIn, n_dOut, p_kraus, Native.Pairs(nameof(kraus), kraus.Length), p_out, (nuint)n_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return Native.Trim(o_out, n_out * 2);
         }
     }
@@ -630,11 +514,7 @@ public static partial class Diamond
         {
             float* p_kraus = f_kraus != null ? f_kraus : &dummy;
             int code = Native.ChoiFromKrausF32(n_dIn, n_dOut, p_kraus, Native.Pairs(nameof(kraus), kraus.Length), p_out, (nuint)n_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return Native.Trim(o_out, n_out * 2);
         }
     }
@@ -652,11 +532,7 @@ public static partial class Diamond
         {
             double* p_u = f_u != null ? f_u : &dummy;
             int code = Native.ChoiOfUnitary(n_d, p_u, Native.Pairs(nameof(u), u.Length), p_out, (nuint)n_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return Native.Trim(o_out, n_out * 2);
         }
     }
@@ -674,11 +550,7 @@ public static partial class Diamond
         {
             float* p_u = f_u != null ? f_u : &dummy;
             int code = Native.ChoiOfUnitaryF32(n_d, p_u, Native.Pairs(nameof(u), u.Length), p_out, (nuint)n_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return Native.Trim(o_out, n_out * 2);
         }
     }
@@ -697,11 +569,7 @@ public static partial class Diamond
         {
             double* p_j = f_j != null ? f_j : &dummy;
             int code = Native.ChoiOutputTrace(n_dIn, n_dOut, p_j, Native.Pairs(nameof(j), j.Length), p_out, (nuint)n_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return Native.Trim(o_out, n_out * 2);
         }
     }
@@ -720,11 +588,7 @@ public static partial class Diamond
         {
             float* p_j = f_j != null ? f_j : &dummy;
             int code = Native.ChoiOutputTraceF32(n_dIn, n_dOut, p_j, Native.Pairs(nameof(j), j.Length), p_out, (nuint)n_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return Native.Trim(o_out, n_out * 2);
         }
     }
@@ -741,11 +605,7 @@ public static partial class Diamond
             double* p_j = f_j != null ? f_j : &dummy;
             double* o_out = stackalloc double[2];
             int code = Native.DiamondBounds(n_dIn, n_dOut, p_j, Native.Pairs(nameof(j), j.Length), o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return new Bounds(o_out[0], o_out[1]);
         }
     }
@@ -762,11 +622,7 @@ public static partial class Diamond
             float* p_j = f_j != null ? f_j : &dummy;
             float* o_out = stackalloc float[2];
             int code = Native.DiamondBoundsF32(n_dIn, n_dOut, p_j, Native.Pairs(nameof(j), j.Length), o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return new BoundsF32(o_out[0], o_out[1]);
         }
     }
@@ -785,11 +641,7 @@ public static partial class Diamond
             double* p_j2 = f_j2 != null ? f_j2 : &dummy;
             double* o_out = stackalloc double[2];
             int code = Native.DiamondDistanceBounds(n_dIn, n_dOut, p_j1, Native.Pairs(nameof(j1), j1.Length), p_j2, Native.Pairs(nameof(j2), j2.Length), o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return new Bounds(o_out[0], o_out[1]);
         }
     }
@@ -808,11 +660,7 @@ public static partial class Diamond
             float* p_j2 = f_j2 != null ? f_j2 : &dummy;
             float* o_out = stackalloc float[2];
             int code = Native.DiamondDistanceBoundsF32(n_dIn, n_dOut, p_j1, Native.Pairs(nameof(j1), j1.Length), p_j2, Native.Pairs(nameof(j2), j2.Length), o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return new BoundsF32(o_out[0], o_out[1]);
         }
     }
@@ -831,11 +679,7 @@ public static partial class Diamond
             double* p_sigma = f_sigma != null ? f_sigma : &dummy;
             double o_out = 0;
             int code = Native.DiamondLowerAt(n_dIn, n_dOut, p_j, Native.Pairs(nameof(j), j.Length), p_sigma, Native.Pairs(nameof(sigma), sigma.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -854,11 +698,7 @@ public static partial class Diamond
             float* p_sigma = f_sigma != null ? f_sigma : &dummy;
             float o_out = 0;
             int code = Native.DiamondLowerAtF32(n_dIn, n_dOut, p_j, Native.Pairs(nameof(j), j.Length), p_sigma, Native.Pairs(nameof(sigma), sigma.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -877,11 +717,7 @@ public static partial class Diamond
             double* p_ket = f_ket != null ? f_ket : &dummy;
             double o_out = 0;
             int code = Native.DiamondLowerProduct(n_dIn, n_dOut, p_j, Native.Pairs(nameof(j), j.Length), p_ket, Native.Pairs(nameof(ket), ket.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -900,11 +736,7 @@ public static partial class Diamond
             float* p_ket = f_ket != null ? f_ket : &dummy;
             float o_out = 0;
             int code = Native.DiamondLowerProductF32(n_dIn, n_dOut, p_j, Native.Pairs(nameof(j), j.Length), p_ket, Native.Pairs(nameof(ket), ket.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -922,11 +754,7 @@ public static partial class Diamond
         {
             double* p_j = f_j != null ? f_j : &dummy;
             int code = Native.PauliTwirl(n_n, p_j, Native.Pairs(nameof(j), j.Length), p_out, (nuint)n_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return Native.Trim(o_out, n_out * 1);
         }
     }
@@ -944,11 +772,7 @@ public static partial class Diamond
         {
             float* p_j = f_j != null ? f_j : &dummy;
             int code = Native.PauliTwirlF32(n_n, p_j, Native.Pairs(nameof(j), j.Length), p_out, (nuint)n_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return Native.Trim(o_out, n_out * 1);
         }
     }
@@ -964,11 +788,7 @@ public static partial class Diamond
             double* p_j = f_j != null ? f_j : &dummy;
             double o_out = 0;
             int code = Native.AverageGateFidelity(n_d, p_j, Native.Pairs(nameof(j), j.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -984,11 +804,7 @@ public static partial class Diamond
             float* p_j = f_j != null ? f_j : &dummy;
             float o_out = 0;
             int code = Native.AverageGateFidelityF32(n_d, p_j, Native.Pairs(nameof(j), j.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1004,11 +820,7 @@ public static partial class Diamond
             double* p_a = f_a != null ? f_a : &dummy;
             double o_out = 0;
             int code = Native.SchattenNorm(n_d, p_a, Native.Pairs(nameof(a), a.Length), p, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1024,11 +836,7 @@ public static partial class Diamond
             float* p_a = f_a != null ? f_a : &dummy;
             float o_out = 0;
             int code = Native.SchattenNormF32(n_d, p_a, Native.Pairs(nameof(a), a.Length), p, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1046,11 +854,7 @@ public static partial class Diamond
             double* p_sigma = f_sigma != null ? f_sigma : &dummy;
             double o_out = 0;
             int code = Native.StateFidelity(n_d, p_rho, Native.Pairs(nameof(rho), rho.Length), p_sigma, Native.Pairs(nameof(sigma), sigma.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1068,11 +872,7 @@ public static partial class Diamond
             float* p_sigma = f_sigma != null ? f_sigma : &dummy;
             float o_out = 0;
             int code = Native.StateFidelityF32(n_d, p_rho, Native.Pairs(nameof(rho), rho.Length), p_sigma, Native.Pairs(nameof(sigma), sigma.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1090,11 +890,7 @@ public static partial class Diamond
             double* p_q = f_q != null ? f_q : &dummy;
             double o_out = 0;
             int code = Native.WeylChannelDiamond(n_d, p_p, (nuint)p.Length, p_q, (nuint)q.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1112,11 +908,7 @@ public static partial class Diamond
             float* p_q = f_q != null ? f_q : &dummy;
             float o_out = 0;
             int code = Native.WeylChannelDiamondF32(n_d, p_p, (nuint)p.Length, p_q, (nuint)q.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1129,11 +921,7 @@ public static partial class Diamond
         {
             double o_out = 0;
             int code = Native.DephasingDiamond(n_d, p, q, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1146,11 +934,7 @@ public static partial class Diamond
         {
             float o_out = 0;
             int code = Native.DephasingDiamondF32(n_d, p, q, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1168,11 +952,7 @@ public static partial class Diamond
         {
             double* p_p = f_p != null ? f_p : &dummy;
             int code = Native.WeylChannelChoi(n_d, p_p, (nuint)p.Length, p_out, (nuint)n_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return Native.Trim(o_out, n_out * 2);
         }
     }
@@ -1190,11 +970,7 @@ public static partial class Diamond
         {
             float* p_p = f_p != null ? f_p : &dummy;
             int code = Native.WeylChannelChoiF32(n_d, p_p, (nuint)p.Length, p_out, (nuint)n_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return Native.Trim(o_out, n_out * 2);
         }
     }
@@ -1212,11 +988,7 @@ public static partial class Diamond
         {
             double* p_j = f_j != null ? f_j : &dummy;
             int code = Native.PauliTransferMatrix(n_n, p_j, Native.Pairs(nameof(j), j.Length), p_out, (nuint)n_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return Native.Trim(o_out, n_out * 1);
         }
     }
@@ -1234,11 +1006,7 @@ public static partial class Diamond
         {
             float* p_j = f_j != null ? f_j : &dummy;
             int code = Native.PauliTransferMatrixF32(n_n, p_j, Native.Pairs(nameof(j), j.Length), p_out, (nuint)n_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return Native.Trim(o_out, n_out * 1);
         }
     }
@@ -1254,11 +1022,7 @@ public static partial class Diamond
             double* p_j = f_j != null ? f_j : &dummy;
             double o_out = 0;
             int code = Native.ProcessFidelity(n_d, p_j, Native.Pairs(nameof(j), j.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1274,11 +1038,7 @@ public static partial class Diamond
             float* p_j = f_j != null ? f_j : &dummy;
             float o_out = 0;
             int code = Native.ProcessFidelityF32(n_d, p_j, Native.Pairs(nameof(j), j.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1294,11 +1054,7 @@ public static partial class Diamond
             double* p_j = f_j != null ? f_j : &dummy;
             double o_out = 0;
             int code = Native.Unitarity(n_n, p_j, Native.Pairs(nameof(j), j.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1314,11 +1070,7 @@ public static partial class Diamond
             float* p_j = f_j != null ? f_j : &dummy;
             float o_out = 0;
             int code = Native.UnitarityF32(n_n, p_j, Native.Pairs(nameof(j), j.Length), &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1333,11 +1085,7 @@ public static partial class Diamond
             double* p_phases = f_phases != null ? f_phases : &dummy;
             double o_out = 0;
             int code = Native.UnitaryDiamondCopiesFromPhases(p_phases, (nuint)phases.Length, copies, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1352,11 +1100,7 @@ public static partial class Diamond
             float* p_phases = f_phases != null ? f_phases : &dummy;
             float o_out = 0;
             int code = Native.UnitaryDiamondCopiesFromPhasesF32(p_phases, (nuint)phases.Length, copies, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1371,11 +1115,7 @@ public static partial class Diamond
             double* p_phases = f_phases != null ? f_phases : &dummy;
             double o_out = 0;
             int code = Native.UnitaryDiscriminationCopiesFromPhases(prior, p_phases, (nuint)phases.Length, copies, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1390,11 +1130,7 @@ public static partial class Diamond
             float* p_phases = f_phases != null ? f_phases : &dummy;
             float o_out = 0;
             int code = Native.UnitaryDiscriminationCopiesFromPhasesF32(prior, p_phases, (nuint)phases.Length, copies, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1409,11 +1145,7 @@ public static partial class Diamond
             double* p_phases = f_phases != null ? f_phases : &dummy;
             uint o_out = 0;
             int code = Native.CopiesForPerfectDiscrimination(p_phases, (nuint)phases.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1428,11 +1160,7 @@ public static partial class Diamond
             float* p_phases = f_phases != null ? f_phases : &dummy;
             uint o_out = 0;
             int code = Native.CopiesForPerfectDiscriminationF32(p_phases, (nuint)phases.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1450,11 +1178,7 @@ public static partial class Diamond
             double* p_q = f_q != null ? f_q : &dummy;
             double o_out = 0;
             int code = Native.PauliChannelDiscrimination(prior, n_n, p_p, (nuint)p.Length, p_q, (nuint)q.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1472,11 +1196,7 @@ public static partial class Diamond
             float* p_q = f_q != null ? f_q : &dummy;
             float o_out = 0;
             int code = Native.PauliChannelDiscriminationF32(prior, n_n, p_p, (nuint)p.Length, p_q, (nuint)q.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1489,11 +1209,7 @@ public static partial class Diamond
         {
             double o_out = 0;
             int code = Native.DepolarizingDiscrimination(prior, n_d, p, q, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1506,11 +1222,7 @@ public static partial class Diamond
         {
             float o_out = 0;
             int code = Native.DepolarizingDiscriminationF32(prior, n_d, p, q, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1527,11 +1239,7 @@ public static partial class Diamond
             double* p_b = f_b != null ? f_b : &dummy;
             double o_out = 0;
             int code = Native.QubitPtmDiscrimination(prior, p_a, (nuint)a.Length, p_b, (nuint)b.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
@@ -1548,11 +1256,7 @@ public static partial class Diamond
             float* p_b = f_b != null ? f_b : &dummy;
             float o_out = 0;
             int code = Native.QubitPtmDiscriminationF32(prior, p_a, (nuint)a.Length, p_b, (nuint)b.Length, &o_out, &detail);
-            if (code != 0)
-            {
-                throw DiamondException.From(code, &detail);
-            }
-
+            if (code != 0) throw DiamondException.From(code, &detail);
             return o_out;
         }
     }
