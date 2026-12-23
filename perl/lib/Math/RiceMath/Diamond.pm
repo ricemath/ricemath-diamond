@@ -109,12 +109,16 @@ Dimensions are at most 16, with C<d_in * d_out E<lt>= 16> for Choi matrices.
 
 =head1 INSTALLATION
 
-Install the prebuilt C<ricemath-diamond-capi> shared library from
-L<https://github.com/ricemath/ricemath-diamond/releases>.
-Or set C<RICEMATH_DIAMOND_LIB> to the path of the library file.
-Then install the module:
+Install the module with C<cpanm>. It installs the C library through the
+runtime prerequisite L<Alien::RiceMath>:
 
     cpanm Math::RiceMath::Diamond
+
+The loader selects the Diamond library from L<Alien::RiceMath>.
+To use a library that you installed yourself, set C<RICEMATH_DIAMOND_LIB>
+to its file path. This variable takes precedence over Alien discovery.
+Prebuilt libraries are available from
+L<https://github.com/ricemath/ricemath-diamond/releases>.
 
 The module needs Perl 5.20 or later and L<FFI::Platypus> 2.00 or later.
 

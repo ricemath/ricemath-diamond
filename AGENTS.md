@@ -101,6 +101,8 @@
 
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
+12. The Java package `java/` (`com.ricemath.diamond`) binds the C library with the Foreign Function and Memory API (`--release 22`, no JNI, no other package); `java/gen_methods.py` writes `Diamond.java` from the C header (never edit it by hand) and `java/gen_readme.py` writes `java/README.md`; Java rows edit only `java/` (the document row also `README.md`), keep the Java steps of `tools/gate.sh` green (`javac -Xlint:all -Werror`, `javadoc -Xdoclint:all`, the plain-Java tests), and stop when `javac` is not installed.
+
 ## 7. Where things are
 
 | Path | Content |
