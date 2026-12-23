@@ -34,13 +34,14 @@ def camel(name: str) -> str:
 def parse() -> dict[str, list[tuple[str, str]]]:
     """Return function name -> list of (C type, C name), without detail."""
     out = {}
-    for m in re.finditer(r"^(?:int32_t|const char \*) ?(rm_diamond_\w+)\((.*)\);$", HEADER.read_text(), re.M):
+    pattern = r"^(?:int32_t|const char \*) ?(rm_diamond_\w+)\((.*)\);$"
+    for m in re.finditer(pattern, HEADER.read_text(), re.MULTILINE):
         params = []
         for p in m.group(2).split(", "):
             if p == "void":
                 continue
             t, n = p.rsplit(" ", 1)
-            if n == "*detail" or n == "*detail;":
+            if n in {"*detail", "*detail;"}:
                 continue
             while n.startswith("*"):
                 t, n = t + " *", n[1:]
@@ -49,20 +50,9 @@ def parse() -> dict[str, list[tuple[str, str]]]:
     return out
 
 
-def gen(name: str, params: list[tuple[str, str]], f32: bool) -> str:
-    """Return the Java source of one method."""
-    base = name[len("rm_diamond_"):]
-    if f32:
-        base = base[: -len("_f32")]
-    jn = camel(base)
-    T = "float" if f32 else "double"
-    cx = "rm_diamond_complex_f32" if f32 else "rm_diamond_complex"
-    bx = "rm_diamond_bounds_f32" if f32 else "rm_diamond_bounds"
-    rd = "F" if f32 else "D"
-    width = 4 if f32 else 8
-    sig, docs, pre, args, post = [], [], [], [], []
-    outs = []  # (kind, cname, jname, size expr)
-    sizes_checked = []
+def _inputs(params: list[tuple[str, str]], base: str, tj: str) -> tuple:
+    """Return the signature, docs, arguments and outputs of the input parameters."""
+    sig, docs, args, outs = [], [], [], []
     i = 0
     while i < len(params):
         t, n = params[i]
@@ -71,23 +61,24 @@ def gen(name: str, params: list[tuple[str, str]], f32: bool) -> str:
         if t == "size_t" and not n.endswith("_len"):
             sig.append(f"int {j}")
             docs.append(f"@param {j} the size argument {n} of the C function; not negative")
-            sizes_checked.append(j)
-            args.append(f"Native.size(\"{n}\", {j})")
+            args.append(f'Native.size("{n}", {j})')
         elif t == "uint32_t":
             sig.append(f"long {j}")
             docs.append(f"@param {j} the count {n}; from 0 to 4294967295")
-            args.append(f"Native.u32(\"{n}\", {j})")
+            args.append(f'Native.u32("{n}", {j})')
         elif t in ("double", "float"):
-            sig.append(f"{T} {j}")
+            sig.append(f"{tj} {j}")
             docs.append(f"@param {j} the number {n}")
             args.append(j)
         elif t.startswith("const ") and has_len:
-            kind = "complex" if "complex" in t else "real"
-            sig.append(f"{T}[] {j}")
-            if kind == "complex":
-                docs.append(f"@param {j} complex numbers as pairs re, im in row-major order; the length is even")
+            sig.append(f"{tj}[] {j}")
+            if "complex" in t:
+                docs.append(
+                    f"@param {j} complex numbers as pairs re, im in row-major order; "
+                    "the length is even"
+                )
                 args.append(f"Native.in(arena, {j})")
-                args.append(f"Native.pairs(\"{n}\", {j}.length)")
+                args.append(f'Native.pairs("{n}", {j}.length)')
             else:
                 docs.append(f"@param {j} the real numbers {n}")
                 args.append(f"Native.in(arena, {j})")
@@ -98,18 +89,29 @@ def gen(name: str, params: list[tuple[str, str]], f32: bool) -> str:
             if has_len:
                 i += 1
         else:
-            raise SystemExit(f"unhandled parameter {t} {n} of {name}")
+            msg = f"unhandled parameter {t} {n}"
+            raise SystemExit(msg)
         i += 1
-    # outputs
+    return sig, docs, args, outs
+
+
+def _outputs(outs: list[tuple], tj: str, *, f32: bool) -> tuple:
+    """Return the preparation lines, extra arguments, return type, doc and return line."""
+    rd = "F" if f32 else "D"
+    width = 4 if f32 else 8
+    pre, args = [], []
     ret, ret_doc, body_ret = "", "", ""
     segs = []
-    for t, n, j, size, has_len in outs:
+    for t, _n, j, size, has_len in outs:
         seg = "seg" + j.capitalize()
-        if t == bx + "*" or t == "rm_diamond_bounds*" or t == "rm_diamond_bounds_f32*":
+        if t in ("rm_diamond_bounds*", "rm_diamond_bounds_f32*"):
             pre.append(f"MemorySegment {seg} = Native.alloc(arena, {2 * width});")
             args.append(seg)
             ret = "BoundsF32" if f32 else "Bounds"
-            body_ret = f"return new {ret}(Native.read{rd}({seg}, 2)[0], Native.read{rd}({seg}, 2)[1]);"
+            body_ret = (
+                f"return new {ret}(Native.read{rd}({seg}, 2)[0], "
+                f"Native.read{rd}({seg}, 2)[1]);"
+            )
             ret_doc = "the lower and the upper bound"
         elif t == "uint32_t*":
             pre.append(f"MemorySegment {seg} = Native.alloc(arena, 4);")
@@ -118,39 +120,67 @@ def gen(name: str, params: list[tuple[str, str]], f32: bool) -> str:
         elif has_len:
             comp = "complex" in t
             pre.append(f"long {j}Len = {size};")
-            pre.append(f"MemorySegment {seg} = Native.alloc(arena, {j}Len * {(2 if comp else 1) * width});")
+            pre.append(
+                f"MemorySegment {seg} = Native.alloc(arena, {j}Len * {(2 if comp else 1) * width});"
+            )
             args.append(seg)
             args.append(f"{j}Len")
             segs.append((j, seg, comp))
         else:
             pre.append(f"MemorySegment {seg} = Native.alloc(arena, {width});")
             args.append(seg)
-            ret, body_ret, ret_doc = T, f"return Native.read{rd}({seg}, 1)[0];", "the result"
+            ret, body_ret, ret_doc = tj, f"return Native.read{rd}({seg}, 1)[0];", "the result"
     if segs:
         if len(segs) == 1:
             j, seg, comp = segs[0]
-            ret = f"{T}[]"
+            ret = f"{tj}[]"
             n = f"{j}Len * 2" if comp else f"{j}Len"
             body_ret = f"return Native.read{rd}({seg}, {n});"
             ret_doc = "the result array" + ("; complex numbers as pairs re, im" if comp else "")
         else:
             ret = "EigenF32" if f32 else "Eigen"
-            body_ret = (f"return new {ret}(Native.read{rd}(segValues, valuesLen), "
-                        f"Native.read{rd}(segVectors, vectorsLen * 2));")
+            body_ret = (
+                f"return new {ret}(Native.read{rd}(segValues, valuesLen), "
+                f"Native.read{rd}(segVectors, vectorsLen * 2));"
+            )
             ret_doc = "the eigenvalues and the eigenvectors"
+    return pre, args, ret, ret_doc, body_ret
+
+
+def gen(name: str, params: list[tuple[str, str]], *, f32: bool) -> str:
+    """Return the Java source of one method."""
+    base = name[len("rm_diamond_"):]
+    if f32:
+        base = base[: -len("_f32")]
+    jn = camel(base)
+    tj = "float" if f32 else "double"
+    sig, docs, args, outs = _inputs(params, base, tj)
+    pre, out_args, ret, ret_doc, body_ret = _outputs(outs, tj, f32=f32)
+    args += out_args
     # sizes must be checked before use
-    checks = [f"Native.check(\"{p}\", {camel(p)});" for p in
-              [n for (t, n) in params if t == "size_t" and not n.endswith("_len")]]
+    checks = [
+        f'Native.check("{p}", {camel(p)});'
+        for p in [n for (t, n) in params if t == "size_t" and not n.endswith("_len")]
+    ]
     words = base.replace("_", " ")
-    lines = [f"    /**", f"     * Calls the C function {name} ({'32' if f32 else '64'}-bit floats): {words}.", "     *"]
+    bits = "32" if f32 else "64"
+    lines = [
+        "    /**",
+        f"     * Calls the C function {name} ({bits}-bit floats): {words}.",
+        "     *",
+    ]
     lines += [f"     * {d}" for d in docs]
-    lines += [f"     * @return {ret_doc}", "     * @throws DiamondException when the C library rejects the input", "     */"]
+    lines += [
+        f"     * @return {ret_doc}",
+        "     * @throws DiamondException when the C library rejects the input",
+        "     */",
+    ]
     lines.append(f"    public static {ret} {jn}({', '.join(sig)}) {{")
     lines += [f"        {c}" for c in checks]
     lines.append("        try (Arena arena = Arena.ofConfined()) {")
     lines += [f"            {p}" for p in pre]
     call_args = ", ".join(args)
-    lines.append(f"            Native.call(arena, \"{name}\", {call_args});")
+    lines.append(f'            Native.call(arena, "{name}", {call_args});')
     lines.append(f"            {body_ret}")
     lines.append("        }")
     lines.append("    }")
@@ -158,19 +188,21 @@ def gen(name: str, params: list[tuple[str, str]], f32: bool) -> str:
 
 
 def main() -> None:
+    """Write Diamond.java."""
     funcs = parse()
     methods = []
     for name, params in funcs.items():
         if name in EXCEPTIONS or name == "rm_diamond_version":
             continue
-        methods.append(gen(name, params, name.endswith("_f32")))
+        methods.append(gen(name, params, f32=name.endswith("_f32")))
     head = """package com.ricemath.diamond;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
 /**
- * Quantum channel distances. Every method calls the C library once and keeps no memory after the call.
+ * Quantum channel distances. Every method calls the C library once and keeps no memory \
+after the call.
  * Each function has a form for {@code double} and a form for {@code float}. A complex array is a
  * {@code double[]} or {@code float[]} of pairs re, im; a matrix is row-major. The generated methods
  * are written by {@code java/gen_methods.py} from the C header.
