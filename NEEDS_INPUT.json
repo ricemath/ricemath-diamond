@@ -1,1 +1,0 @@
-{"fetch": "https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md", "dest": "docs/sources/ci-template/ci-template.md", "why": "Task step 1 and 6: docs/ci-template.md is copied from this file, with the values of this library in its table. It is not available offline."}
