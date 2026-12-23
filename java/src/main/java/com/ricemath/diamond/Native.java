@@ -71,9 +71,21 @@ final class Native {
         } catch (IllegalArgumentException e) {
             notes.add("system library path: " + e.getMessage());
         }
-        throw new UnsatisfiedLinkError("cannot load the library " + fileName() + ". Set the system property "
-                + PROPERTY + " or the environment variable " + ENVIRONMENT + " to the file " + fileName()
-                + ". Tried: " + String.join("; ", notes));
+        throw new UnsatisfiedLinkError(failure(
+                platform(System.getProperty("os.name", ""), System.getProperty("os.arch", "")), notes));
+    }
+
+    /**
+     * Builds the text of the error for a library that cannot be loaded.
+     *
+     * @param platform the platform folder name
+     * @param notes the reasons of the failed tries
+     * @return the message, which names the platform and the property
+     */
+    static String failure(String platform, List<String> notes) {
+        return "cannot load the library " + fileName() + " for the platform " + platform
+                + ". Set the system property " + PROPERTY + " or the environment variable " + ENVIRONMENT
+                + " to the file " + fileName() + ". Tried: " + String.join("; ", notes);
     }
 
     private static SymbolLookup tryPath(Path path, List<String> notes) {
@@ -86,19 +98,47 @@ final class Native {
     }
 
     private static SymbolLookup tryPacked(List<String> notes) {
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).replace(' ', '-');
-        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
-        String resource = "/com/ricemath/diamond/native/" + os + "-" + arch + "/" + fileName();
+        return tryPacked(notes, System.getProperty("os.name", ""), System.getProperty("os.arch", ""));
+    }
+
+    /**
+     * Names the platform folder of the jar, for example linux-x86_64.
+     *
+     * @param osName the value of os.name
+     * @param osArch the value of os.arch
+     * @return the folder name, built from the raw values when they are not known
+     */
+    static String platform(String osName, String osArch) {
+        String name = osName.toLowerCase(Locale.ROOT);
+        String os = name.contains("win") ? "windows" : name.contains("mac") || name.contains("darwin") ? "macos"
+                : name.contains("linux") ? "linux" : name.replace(' ', '-');
+        String raw = osArch.toLowerCase(Locale.ROOT);
+        String arch = raw.equals("amd64") || raw.equals("x86_64") ? "x86_64"
+                : raw.equals("aarch64") || raw.equals("arm64") ? "aarch64" : raw;
+        return os + "-" + arch;
+    }
+
+    /**
+     * Loads the library that the jar holds for a platform.
+     *
+     * @param notes the list that receives the reason of a failure
+     * @param osName the value of os.name
+     * @param osArch the value of os.arch
+     * @return the lookup, or null when the jar holds no library for the platform
+     */
+    static SymbolLookup tryPacked(List<String> notes, String osName, String osArch) {
+        String platform = platform(osName, osArch);
+        String resource = "/native/" + platform + "/" + fileName();
         try (InputStream in = Native.class.getResourceAsStream(resource)) {
             if (in == null) {
-                notes.add("jar: no " + resource);
+                notes.add("platform " + platform + ": the jar holds no " + resource.substring(1));
                 return null;
             }
             Path dir = Files.createTempDirectory("ricemath-diamond");
             Path file = dir.resolve(fileName());
-            Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
-            file.toFile().deleteOnExit();
             dir.toFile().deleteOnExit();
+            file.toFile().deleteOnExit();
+            Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
             return tryPath(file, notes);
         } catch (IOException e) {
             notes.add("jar: " + e.getMessage());
