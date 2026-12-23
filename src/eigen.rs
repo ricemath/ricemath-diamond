@@ -30,6 +30,9 @@ use crate::types::MAX_DIM;
 /// The largest number of Jacobi sweeps.
 const MAX_SWEEPS: usize = 64;
 
+/// Finds the eigenvalues of a Hermitian matrix and sorts them from the smallest to the largest. Use
+/// it when you need only these numbers.
+///
 /// The eigenvalues of the Hermitian `d x d` matrix `a`, ascending, in `values[..d]`.
 ///
 /// # Usage
@@ -61,6 +64,13 @@ const MAX_SWEEPS: usize = 64;
 /// assert!((values[0] - 1.0).abs() < 1e-15 && (values[1] - 3.0).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// Call [`hermitian_eigen`] when you also need the eigenvectors, and [`psd_sqrt`] for a matrix
+/// square root. [`crate::trace_norm`] and [`crate::operator_norm`] run the same solver and return
+/// one number. The method is the cyclic complex [Jacobi
+/// method](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm).
+///
 /// # See also
 ///
 /// - [`hermitian_eigen`]: also returns eigenvectors.
@@ -80,6 +90,9 @@ pub fn hermitian_eigenvalues<T: Float>(
     eigen_lower(d, a, values, None, &mut work)
 }
 
+/// Finds the eigenvalues of a Hermitian matrix and the direction (eigenvector) that goes with each
+/// one. Use it when you need the directions, for example to build a new matrix.
+///
 /// The eigenvalues (ascending, in `values[..d]`) and the eigenvectors (column `k` of the
 /// row-major `d x d` matrix `vectors` belongs to `values[k]`) of the Hermitian matrix `a`.
 ///
@@ -117,6 +130,13 @@ pub fn hermitian_eigenvalues<T: Float>(
 /// assert!((vectors[1].abs() - vectors[3].abs()).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// Call [`hermitian_eigenvalues`] when you do not need the vectors. [`psd_sqrt`] uses the
+/// eigenvalues and vectors to build a matrix root. The method is the cyclic complex [Jacobi
+/// method](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm); see also
+/// [eigendecomposition](https://en.wikipedia.org/wiki/Eigendecomposition_of_a_matrix).
+///
 /// # See also
 ///
 /// - [`hermitian_eigenvalues`]: returns only eigenvalues.
@@ -135,6 +155,9 @@ pub fn hermitian_eigen<T: Float>(
     eigen_lower(d, a, values, Some(vectors), &mut work)
 }
 
+/// Finds the square root of a matrix that has no negative eigenvalue. The result `R` is a matrix
+/// with `R R = a`. Use it when a formula asks for the root of a state or of an operator.
+///
 /// The square root `R` of the positive semidefinite matrix `a`: the Hermitian matrix with
 /// `R R = a` and no negative eigenvalue, in `out[..d * d]` (row-major).
 ///
@@ -169,6 +192,13 @@ pub fn hermitian_eigen<T: Float>(
 /// psd_sqrt(2, &a, &mut out).unwrap();
 /// assert!((out[0].re - 2.0).abs() < 1e-15 && (out[3].re - 3.0).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// [`hermitian_eigen`] gives the full spectrum of the same matrix. [`crate::diamond_lower_at`] uses
+/// the same eigenvalue cutoff for the root of its reference state. See [square root of a
+/// matrix](https://en.wikipedia.org/wiki/Square_root_of_a_matrix) and [positive semidefinite
+/// matrix](https://en.wikipedia.org/wiki/Definite_matrix).
 ///
 /// # See also
 ///

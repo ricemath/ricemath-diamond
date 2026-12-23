@@ -38,6 +38,9 @@ use crate::float::Float;
 use crate::matrix::get_real;
 use crate::unitary::{check_phases, half_arc_sine, qubit_half_gap};
 
+/// Tells you the best chance to guess which of two perfect gates you hold, when you know the angles
+/// (eigenphases) of the gate ratio `U^dagger V`. Use it with your first guess as the prior.
+///
 /// The best success probability to distinguish two unitary channels with prior `w = prior`,
 /// from the eigenphases of `U^dagger V`:
 /// `min(1, (1 + sqrt((1 - 2 w)^2 + 4 w (1 - w) s^2)) / 2)`.
@@ -66,6 +69,13 @@ use crate::unitary::{check_phases, half_arc_sine, qubit_half_gap};
 /// assert_eq!(p.to_bits(), 0.5_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::unitary_diamond_from_phases`] gives the distance from the same arc.
+/// [`unitary_discrimination_qubit`] reads two qubit matrices. For two states, use
+/// [`crate::helstrom_success`]. See [quantum state
+/// discrimination](https://en.wikipedia.org/wiki/Quantum_state_discrimination).
+///
 /// # See also
 ///
 /// - [`unitary_discrimination_qubit`]: accepts qubit matrices.
@@ -76,6 +86,9 @@ pub fn unitary_discrimination_from_phases<T: Float>(prior: T, phases: &[T]) -> R
     Ok(success(prior, half_arc_sine(phases)))
 }
 
+/// Tells you the best chance to guess which of two one-qubit gates you hold. Use it when you have
+/// the two gate matrices.
+///
 /// The best success probability to distinguish the channels of two qubit unitaries:
 /// `min(1, (1 + sqrt((1 - 2 w)^2 + 4 w (1 - w) s^2)) / 2)`, where `w = prior`
 /// and `s` is half the eigenvalue gap of `U^dagger V` (at most 1).
@@ -104,6 +117,12 @@ pub fn unitary_discrimination_from_phases<T: Float>(prior: T, phases: &[T]) -> R
 /// let p = unitary_discrimination_qubit(0.75_f64, &id, &id).unwrap();
 /// assert_eq!(p.to_bits(), 0.75_f64.to_bits());
 /// ```
+///
+/// # How it fits
+///
+/// [`unitary_discrimination_from_phases`] takes eigenphases and also covers larger gates.
+/// [`crate::unitary_diamond_qubit`] gives the distance and not a probability. See [quantum state
+/// discrimination](https://en.wikipedia.org/wiki/Quantum_state_discrimination).
 ///
 /// # See also
 ///
@@ -134,6 +153,9 @@ fn success<T: Float>(w: T, s: T) -> T {
     let t = (w * q) * (s * s);
     ((T::ONE + (g * g + t * T::from_f64(4.0)).sqrt()) * T::HALF).min(T::ONE)
 }
+/// Gives the distance of two perfect gates when you may use the gate several times in parallel
+/// (`copies`). More copies make two close gates easier to tell apart.
+///
 /// Distance: `2 sin(N a/2)` for `N a < pi`, else 2; `a` is the shortest phase arc.
 /// # Usage
 /// Supply `1..=MAX_DIM` finite relative eigenphases in radians and a positive copy count.
@@ -144,12 +166,20 @@ fn success<T: Float>(w: T, s: T) -> T {
 /// use ricemath_diamond::discrim::unitary_diamond_copies_from_phases;
 /// assert!(unitary_diamond_copies_from_phases(&[0.0_f64, 1.0], 4).unwrap() > 1.99);
 /// ```
+/// # How it fits
+/// With one copy it is the distance of [`crate::unitary_diamond_from_phases`].
+/// [`copies_for_perfect_discrimination`] says how many copies make the distance 2.
+/// [`unitary_discrimination_copies_from_phases`] gives the success probability. See the [diamond
+/// norm](https://en.wikipedia.org/wiki/Diamond_norm).
 /// # See also
 /// [`copies_for_perfect_discrimination`], [`unitary_discrimination_copies_from_phases`].
 pub fn unitary_diamond_copies_from_phases<T: Float>(phases: &[T], copies: u32) -> Result<T, Error> {
     check_phases(phases)?;
     Ok(T::TWO * copies_sine(phases, copies)?)
 }
+/// Gives the best chance to guess which of two perfect gates you hold when you may use the gate
+/// several times in parallel (`copies`). Use it with your first guess as the prior.
+///
 /// Optimal success probability with prior `prior` and `copies` parallel channel uses.
 /// # Usage
 /// Supply a finite prior in `[0, 1]`, finite relative eigenphases in radians, and positive copies.
@@ -160,6 +190,11 @@ pub fn unitary_diamond_copies_from_phases<T: Float>(phases: &[T], copies: u32) -
 /// use ricemath_diamond::discrim::unitary_discrimination_copies_from_phases;
 /// assert!(unitary_discrimination_copies_from_phases(0.5_f64, &[0.0, 1.0], 4).unwrap() > 0.99);
 /// ```
+/// # How it fits
+/// For one use, see [`unitary_discrimination_from_phases`]. [`unitary_diamond_copies_from_phases`]
+/// gives the matching distance, and [`copies_for_perfect_discrimination`] gives the number of
+/// copies for a sure answer. See [quantum state
+/// discrimination](https://en.wikipedia.org/wiki/Quantum_state_discrimination).
 /// # See also
 /// [`unitary_discrimination_from_phases`].
 pub fn unitary_discrimination_copies_from_phases<T: Float>(
@@ -171,6 +206,9 @@ pub fn unitary_discrimination_copies_from_phases<T: Float>(
     check_phases(phases)?;
     Ok(success(prior, copies_sine(phases, copies)?))
 }
+/// Tells you how many parallel uses of a gate you need before two perfect gates are fully
+/// distinguishable. Use it to plan a test.
+///
 /// Smallest positive `N` such that `from_u32(N) * a >= pi` in the input float type.
 /// # Usage
 /// Supply `1..=MAX_DIM` finite relative eigenphases in radians.
@@ -181,6 +219,10 @@ pub fn unitary_discrimination_copies_from_phases<T: Float>(
 /// use ricemath_diamond::discrim::copies_for_perfect_discrimination;
 /// assert_eq!(copies_for_perfect_discrimination(&[0.0_f64, 1.0]).unwrap(), 4);
 /// ```
+/// # How it fits
+/// At this count [`unitary_diamond_copies_from_phases`] reaches 2 and
+/// [`unitary_discrimination_copies_from_phases`] reaches 1. It fails with `NoValue` for equal
+/// gates, where no count is enough, and when the count would be above `u32::MAX`.
 /// # See also
 /// [`unitary_diamond_copies_from_phases`], [`unitary_discrimination_copies_from_phases`].
 pub fn copies_for_perfect_discrimination<T: Float>(phases: &[T]) -> Result<u32, Error> {
@@ -267,6 +309,9 @@ fn finish<T: Float>(s: T) -> T {
     ((T::ONE + s) * T::HALF).min(T::ONE)
 }
 
+/// Gives the best chance to tell two Pauli channels apart, with your first guess as the prior. Use
+/// it when two noise models each give a chance for each Pauli error.
+///
 /// The best success probability to tell two Pauli channels apart, with prior `w = prior` for
 /// `p`: `min(1, (1 + sum_k |w p_k - (1 - w) q_k|) / 2)`.
 ///
@@ -290,6 +335,12 @@ fn finish<T: Float>(s: T) -> T {
 /// assert_eq!(p.to_bits(), 1.0_f64.to_bits());
 /// # Ok::<(), ricemath_diamond::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::pauli_channel_diamond`] gives the distance of the same channels.
+/// [`depolarizing_discrimination`] and [`qubit_ptm_discrimination`] cover two special forms. See
+/// [quantum state discrimination](https://en.wikipedia.org/wiki/Quantum_state_discrimination).
 ///
 /// # See also
 ///
@@ -316,6 +367,9 @@ pub fn pauli_channel_discrimination<T: Float>(
     Ok(finish(s))
 }
 
+/// Gives the best chance to tell two depolarizing channels apart, with your first guess as the
+/// prior. Use it to plan a test between two noise levels.
+///
 /// The best success probability to tell two depolarizing channels
 /// `rho -> (1 - p) rho + p Tr(rho) I / d` apart, with prior `prior` for the first.
 ///
@@ -337,6 +391,12 @@ pub fn pauli_channel_discrimination<T: Float>(
 /// # Ok::<(), ricemath_diamond::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::depolarizing_diamond`] gives the distance of the same channels.
+/// [`pauli_channel_discrimination`] covers general Pauli channels. See the [quantum depolarizing
+/// channel](https://en.wikipedia.org/wiki/Quantum_depolarizing_channel).
+///
 /// # See also
 ///
 /// - [`pauli_channel_discrimination`]: general Pauli channels.
@@ -353,6 +413,9 @@ pub fn depolarizing_discrimination<T: Float>(prior: T, d: usize, p: T, q: T) -> 
     Ok(finish(c0.abs() + (f - T::ONE) * c1.abs()))
 }
 
+/// Gives the best chance to tell two one-qubit Pauli channels apart when you hold them as transfer
+/// diagonals, with your first guess as the prior.
+///
 /// The best success probability to tell two qubit Pauli channels apart, given by the
 /// Pauli transfer diagonals `(1, a)` and `(1, b)`, with prior `prior` for the first.
 ///
@@ -374,6 +437,12 @@ pub fn depolarizing_discrimination<T: Float>(prior: T, d: usize, p: T, q: T) -> 
 /// assert_eq!(p.to_bits(), 0.5_f64.to_bits());
 /// # Ok::<(), ricemath_diamond::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::qubit_ptm_diamond`] gives the distance of the same channels.
+/// [`pauli_channel_discrimination`] takes probabilities instead. See [quantum state
+/// discrimination](https://en.wikipedia.org/wiki/Quantum_state_discrimination).
 ///
 /// # See also
 ///

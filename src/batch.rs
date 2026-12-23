@@ -42,6 +42,9 @@ fn check<T>(p: &[T], q: &[T], out: &[Result<T, Error>]) -> Result<(), BatchError
     }
 }
 
+/// Computes the distance of many pairs of depolarizing channels in one call. Use it when you have a
+/// list of weight pairs and one dimension `d`.
+///
 /// [`pauli::depolarizing_diamond`] for many lanes `(p[i], q[i])` with one dimension `d`.
 ///
 /// # Usage
@@ -62,6 +65,12 @@ fn check<T>(p: &[T], q: &[T], out: &[Result<T, Error>]) -> Result<(), BatchError
 /// assert_eq!(out[0].unwrap().to_bits(), depolarizing_diamond(2, 0.0_f64, 1.0).unwrap().to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// Each lane gives the same bits as [`crate::depolarizing_diamond`] on its own. Use that function
+/// for one pair. See the [quantum depolarizing
+/// channel](https://en.wikipedia.org/wiki/Quantum_depolarizing_channel).
+///
 /// # See also
 ///
 /// - [`pauli::depolarizing_diamond`]: the scalar function.
@@ -81,6 +90,9 @@ pub fn depolarizing_diamond_batch<T: Float>(
     Ok(())
 }
 
+/// Computes the distance of many pairs of dephasing channels in one call. Use it when you have a
+/// list of weight pairs and one dimension `d`.
+///
 /// [`pauli::dephasing_diamond`] for many lanes `(p[i], q[i])` with one dimension `d`.
 ///
 /// # Usage
@@ -101,6 +113,11 @@ pub fn depolarizing_diamond_batch<T: Float>(
 /// assert_eq!(out[0].unwrap().to_bits(), dephasing_diamond(2, 0.0_f64, 1.0).unwrap().to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// Each lane gives the same bits as [`crate::pauli::dephasing_diamond`] on its own. Use that
+/// function for one pair. See [dephasing](https://en.wikipedia.org/wiki/Dephasing).
+///
 /// # See also
 ///
 /// - [`pauli::dephasing_diamond`]: the scalar function.
@@ -120,6 +137,9 @@ pub fn dephasing_diamond_batch<T: Float>(
     Ok(())
 }
 
+/// Computes the best chance to tell two depolarizing channels apart for many pairs of weights in
+/// one call, with one prior and one dimension `d`.
+///
 /// [`discrim::depolarizing_discrimination`] for many lanes `(p[i], q[i])` with one `prior`
 /// and one dimension `d`.
 ///
@@ -140,6 +160,12 @@ pub fn dephasing_diamond_batch<T: Float>(
 /// depolarizing_discrimination_batch(0.5, 2, &[0.5], &[0.5], &mut out).unwrap();
 /// assert_eq!(out[0].unwrap().to_bits(), 0.5_f64.to_bits());
 /// ```
+///
+/// # How it fits
+///
+/// Each lane gives the same bits as [`crate::discrim::depolarizing_discrimination`] on its own.
+/// [`depolarizing_diamond_batch`] gives the distances for the same lanes. See [quantum state
+/// discrimination](https://en.wikipedia.org/wiki/Quantum_state_discrimination).
 ///
 /// # See also
 ///

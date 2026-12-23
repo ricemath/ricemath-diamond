@@ -50,6 +50,9 @@ use crate::error::{PHYSICAL_TOL, check_dim, check_hermitian, check_values, inval
 use crate::matrix::{get, get_real, herm_at, prefix_mut, set};
 use crate::{Complex, Error, Float, MAX_DIM};
 
+/// Gives a lower limit for the diamond norm of a difference of channels, for one input state that
+/// you choose. Use it when you know a good input state and want a quick, sure lower number.
+///
 /// Returns `||(sqrt(sigma) x I) J (sqrt(sigma) x I)||_1`, a diamond-norm lower bound.
 ///
 /// # Usage
@@ -88,6 +91,12 @@ use crate::{Complex, Error, Float, MAX_DIM};
 /// let lower = diamond_lower_at(2, 2, &j, &sigma).unwrap();
 /// assert!((lower - 2.0).abs() <= 32.0 * f64::EPSILON * 2.0);
 /// ```
+///
+/// # How it fits
+///
+/// With `sigma = I / d_in` it gives the lower limit of [`crate::diamond_bounds`]. For a pure input
+/// without a reference system, use [`diamond_lower_product`]. [`crate::psd_sqrt`] uses the same
+/// eigenvalue cutoff. See the [diamond norm](https://en.wikipedia.org/wiki/Diamond_norm).
 ///
 /// # See also
 ///
@@ -155,6 +164,9 @@ pub fn diamond_lower_at<T: Float>(
     trace_norm(d, &vectors)
 }
 
+/// Gives a lower limit for the diamond norm of a difference of channels, for one pure input state
+/// that you choose. Use it when you can write your input as a single list of amplitudes.
+///
 /// Returns `||Phi(|phi><phi|)||_1`, a diamond-norm lower bound for product input `ket`.
 ///
 /// # Usage
@@ -191,6 +203,12 @@ pub fn diamond_lower_at<T: Float>(
 /// let lower = diamond_lower_product(2, 2, &j, &[one, zero]).unwrap();
 /// assert!((lower - 2.0).abs() <= 32.0 * f64::EPSILON * 2.0);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`diamond_lower_at`] when the input may be entangled with a reference system. Use
+/// [`crate::diamond_bounds`] when you do not want to pick an input. See the [diamond
+/// norm](https://en.wikipedia.org/wiki/Diamond_norm).
 ///
 /// # See also
 ///

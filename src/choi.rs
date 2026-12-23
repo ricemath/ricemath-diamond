@@ -121,6 +121,9 @@ fn trace_entry<T: Float>(
     sum
 }
 
+/// Turns a channel, given as a list of Kraus operators, into its Choi matrix. Use it when you hold
+/// a noisy process in this form and need one matrix for the other functions.
+///
 /// The Choi matrix `J` of a map in Kraus form, in `out[..(d_in d_out)^2]` (row-major).
 ///
 /// # Usage
@@ -158,6 +161,14 @@ fn trace_entry<T: Float>(
 /// assert_eq!(out[1].re.to_bits(), 0.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`choi_of_unitary`] for a single unitary. [`choi_output_trace`] checks that the channel
+/// keeps the trace. Pass the matrix to [`crate::diamond_bounds`], [`crate::pauli_twirl`] or
+/// [`crate::average_gate_fidelity`]. See [quantum
+/// operation](https://en.wikipedia.org/wiki/Quantum_operation) and [channel-state
+/// duality](https://en.wikipedia.org/wiki/Channel-state_duality).
+///
 /// # See also
 ///
 /// - [`choi_of_unitary`]: constructs a unitary channel.
@@ -175,6 +186,9 @@ pub fn choi_from_kraus<T: Float>(
     Ok(())
 }
 
+/// Gives the Choi matrix of one perfect gate. Use it when you have the gate as a single unitary
+/// matrix.
+///
 /// The Choi matrix of the unitary channel `X -> u X u^dagger`, in `out[..d^4]` (row-major).
 ///
 /// # Usage
@@ -210,6 +224,13 @@ pub fn choi_from_kraus<T: Float>(
 /// assert_eq!(out[0].im.to_bits(), 0.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`choi_from_kraus`] for a channel with several Kraus operators. Pass the result to
+/// [`crate::diamond_distance_bounds`], [`crate::average_gate_fidelity`] or [`crate::pauli_twirl`].
+/// For two unitary gates, [`crate::unitary_diamond_qubit`] gives the exact distance with no Choi
+/// matrix. See [channel-state duality](https://en.wikipedia.org/wiki/Channel-state_duality).
+///
 /// # See also
 ///
 /// - [`choi_from_kraus`]: accepts several Kraus operators.
@@ -231,6 +252,9 @@ pub fn choi_of_unitary<T: Float>(
     Ok(())
 }
 
+/// Sums out the output part of a Choi matrix. For a channel that keeps the trace, the answer is the
+/// identity matrix. Use it to test this property of your channel.
+///
 /// The partial trace `Tr_out J` over the output, in `out[..d_in * d_in]` (row-major).
 ///
 /// # Usage
@@ -267,6 +291,11 @@ pub fn choi_of_unitary<T: Float>(
 /// assert_eq!(out[1].re.to_bits(), 0.0_f64.to_bits());
 /// assert_eq!(out[2].im.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # How it fits
+///
+/// Build the Choi matrix first with [`choi_from_kraus`] or [`choi_of_unitary`]. The method is the
+/// [partial trace](https://en.wikipedia.org/wiki/Partial_trace) over the output.
 ///
 /// # See also
 ///
