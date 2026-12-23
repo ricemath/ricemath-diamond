@@ -102,7 +102,7 @@ internal static unsafe partial class Native
         string? env = Environment.GetEnvironmentVariable(Variable);
         if (!string.IsNullOrEmpty(env))
         {
-            if (NativeLibrary.TryLoad(env, out nint h))
+            if (NativeLibrary.TryLoad(Path.GetFullPath(env), out nint h))
             {
                 return h;
             }
