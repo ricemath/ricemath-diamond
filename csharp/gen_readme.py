@@ -24,6 +24,8 @@ def sections() -> str:
     for block in re.split(r"(?m)^(?=### )", text)[1:]:
         block = re.split(r"(?m)^## ", block)[0].rstrip()
         m = re.match(r"### `?([A-Za-z0-9_]+)`?\n", block)
+        if m is None:
+            raise SystemExit("a function section has no heading")
         name = pascal(m.group(1))
         rest = block[m.end():]
         out.append(f"### {name}\n\n**C# call:** `Diamond.{name}(...)`, with `double` or with `float` arguments.\n{rest}\n")

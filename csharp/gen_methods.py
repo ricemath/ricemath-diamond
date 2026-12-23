@@ -2,7 +2,8 @@
 
 Use: python3 -I csharp/gen_methods.py (from the repository root). Standard library only.
 """
-import re
+import importlib
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,21 +45,9 @@ def camel(name: str) -> str:
 
 
 def parse() -> dict[str, list[tuple[str, str]]]:
-    """Return function name -> list of (C type, C name), without detail."""
-    out = {}
-    for m in re.finditer(r"^(?:int32_t|const char \*) ?(rm_diamond_\w+)\((.*)\);$", HEADER.read_text(), re.M):
-        params = []
-        for p in m.group(2).split(", "):
-            if p == "void":
-                continue
-            t, n = p.rsplit(" ", 1)
-            if n == "*detail":
-                continue
-            while n.startswith("*"):
-                t, n = t + " *", n[1:]
-            params.append((t.replace(" *", "*"), n))
-        out[m.group(1)] = params
-    return out
+    """Return function name -> list of (C type, C name); the Java generator parses the same header."""
+    sys.path.insert(0, str(ROOT / "java"))
+    return importlib.import_module("gen_methods").parse()
 
 
 def native_type(t: str, f32: bool) -> str:
@@ -87,13 +76,8 @@ def native_decl(name: str, params: list[tuple[str, str]]) -> str:
     )
 
 
-def gen(name: str, params: list[tuple[str, str]], f32: bool) -> str:
-    """Return the C# source of one public method."""
-    base = name[len("rm_diamond_"):]
-    if f32:
-        base = base[: -len("_f32")]
-    T = "float" if f32 else "double"
-    sfx = "F32" if f32 else ""
+def _inputs(params: list[tuple[str, str]], base: str, T: str) -> tuple:
+    """Return signature, preparation, fixed statements, arguments and outputs of the parameters."""
     sig, pre, fixes, args, outs = [], [], [], [], []
     i = 0
     while i < len(params):
@@ -104,98 +88,98 @@ def gen(name: str, params: list[tuple[str, str]], f32: bool) -> str:
             sig.append(f"int {j}")
             pre.append(f"nuint n_{j} = Native.Size(nameof({j}), {j});")
             args.append(f"n_{j}")
-        elif t == "uint32_t":
-            sig.append(f"uint {j}")
-            args.append(j)
-        elif t in ("double", "float"):
-            sig.append(f"{T} {j}")
+        elif t == "uint32_t" or t in ("double", "float"):
+            sig.append(f"{'uint' if t == 'uint32_t' else T} {j}")
             args.append(j)
         elif t.startswith("const ") and has_len:
             sig.append(f"ReadOnlySpan<{T}> {j}")
             fixes.append(f"fixed ({T}* f_{j} = {j})")
             pre.append(f"{T}* p_{j} = f_{j} != null ? f_{j} : &dummy;")
             args.append(f"p_{j}")
-            if "complex" in t:
-                args.append(f'Native.Pairs(nameof({j}), {j}.Length)')
-            else:
-                args.append(f"(nuint){j}.Length")
+            args.append(f"Native.Pairs(nameof({j}), {j}.Length)" if "complex" in t else f"(nuint){j}.Length")
             i += 1
         elif not t.startswith("const "):
             outs.append((t, n, j, SIZES.get((base, n)), has_len))
-            if has_len:
-                i += 1
-            args.append(None)  # placeholder for the output, in position
-            args.append(None) if has_len else None
+            args.extend([None, None] if has_len else [None])
+            i += 1 if has_len else 0
         else:
-            raise SystemExit(f"unhandled parameter {t} {n} of {name}")
+            raise SystemExit(f"unhandled parameter {t} {n}")
         i += 1
-    # fill the output arguments
-    ret_type, ret_expr = "void", ""
+    return sig, pre, fixes, args, outs
+
+
+def _one_output(t: str, j: str, T: str, sfx: str, pre: list[str]) -> tuple[str, tuple]:
+    """Return the argument and the (expression, type, name) result of one scalar output."""
+    if "bounds" in t:
+        pre.append(f"{T}* o_{j} = stackalloc {T}[2];")
+        return f"o_{j}", (f"new Bounds{sfx}(o_{j}[0], o_{j}[1])", f"Bounds{sfx}", j)
+    kind = "uint" if t == "uint32_t*" else T
+    pre.append(f"{kind} o_{j} = 0;")
+    return f"&o_{j}", (f"o_{j}", kind, j)
+
+
+def _outputs(args: list, outs: list[tuple], pre: list[str], fixes: list[str], T: str, sfx: str) -> list[tuple]:
+    """Fill the output placeholders of args; return the results."""
     results = []
-    k = 0
-    for idx, a in enumerate(args):
-        if a is not None:
-            continue
-        t, n, j, size, has_len = outs[k]
+    idx = 0
+    for t, _n, j, size, has_len in outs:
+        idx = args.index(None, idx)
         if has_len:
-            # two placeholders: pointer and length; the pointer comes first
-            comp = "complex" in t
-            m = 2 if comp else 1
-            pre.append(f"int n_{j} = Native.Len({size});")
-            pre.append(f"{T}[] o_{j} = new {T}[Math.Max(n_{j} * {m}, 1)];")
+            m = 2 if "complex" in t else 1
+            pre.extend([f"int n_{j} = Native.Len({size});", f"{T}[] o_{j} = new {T}[Math.Max(n_{j} * {m}, 1)];"])
             fixes.append(f"fixed ({T}* p_{j} = o_{j})")
-            args[idx] = f"p_{j}"
-            args[idx + 1] = f"(nuint)n_{j}"
+            args[idx], args[idx + 1] = f"p_{j}", f"(nuint)n_{j}"
             results.append((f"Native.Trim(o_{j}, n_{j} * {m})", f"{T}[]", j))
-            k += 1
-            continue
-        if "bounds" in t:
-            pre.append(f"{T}* o_{j} = stackalloc {T}[2];")
-            args[idx] = f"o_{j}"
-            results.append((f"new Bounds{sfx}(o_{j}[0], o_{j}[1])", f"Bounds{sfx}", j))
-        elif t == "uint32_t*":
-            pre.append(f"uint o_{j} = 0;")
-            args[idx] = f"&o_{j}"
-            results.append((f"o_{j}", "uint", j))
         else:
-            pre.append(f"{T} o_{j} = 0;")
-            args[idx] = f"&o_{j}"
-            results.append((f"o_{j}", T, j))
-        k += 1
+            args[idx], res = _one_output(t, j, T, sfx, pre)
+            results.append(res)
+    return results
+
+
+def _early(p: str, T: str) -> bool:
+    """Return True when a preparation line goes before the fixed block."""
+    return p.startswith(("nuint n_", "int n_", f"{T}[] o_"))
+
+
+def gen(name: str, params: list[tuple[str, str]], f32: bool) -> str:
+    """Return the C# source of one public method."""
+    base = name[len("rm_diamond_"):]
+    if f32:
+        base = base[: -len("_f32")]
+    T = "float" if f32 else "double"
+    sfx = "F32" if f32 else ""
+    sig, pre, fixes, args, outs = _inputs(params, base, T)
+    results = _outputs(args, outs, pre, fixes, T, sfx)
     if len(results) == 1:
         ret_expr, ret_type = results[0][0], results[0][1]
     else:
         ret_type = "Eigen" + sfx
         ret_expr = f"new {ret_type}({results[0][0]}, {results[1][0]})"
-    pname = pascal(base)
     cname = pascal(name[len("rm_diamond_"):])
-    L = []
-    L.append(f"    /// <summary>Calls <c>{name}</c>. Complex numbers are pairs re, im in row-major order.</summary>")
-    L.append(f"    public static unsafe {ret_type} {pname}({', '.join(sig)})")
-    L.append("    {")
-    if any(f.startswith("fixed") and "f_" in f for f in fixes):
-        L.append(f"        {T} dummy = 0;")
-    for p in pre:
-        if p.startswith("nuint n_") or p.startswith("int n_") or p.startswith(f"{T}[] o_"):
-            L.append("        " + p)
-    L.append("        ErrorDetail detail = default;")
     ind = "        "
-    for f in fixes:
-        L.append(ind + f)
-    body_ind = ind
+    L = [
+        f"    /// <summary>Calls <c>{name}</c>. Complex numbers are pairs re, im in row-major order.</summary>",
+        f"    public static unsafe {ret_type} {pascal(base)}({', '.join(sig)})",
+        "    {",
+    ]
+    if any("f_" in f for f in fixes):
+        L.append(f"        {T} dummy = 0;")
+    L += [ind + p for p in pre if _early(p, T)]
+    L.append("        ErrorDetail detail = default;")
+    L += [ind + f for f in fixes]
     L.append(ind + "{")
-    for p in pre:
-        if not (p.startswith("nuint n_") or p.startswith("int n_") or p.startswith(f"{T}[] o_")):
-            L.append(body_ind + "    " + p)
-    L.append(f"{body_ind}    int code = Native.{cname}({', '.join(args)}, &detail);")
-    L.append(f"{body_ind}    if (code != 0)")
-    L.append(f"{body_ind}    {{")
-    L.append(f"{body_ind}        throw DiamondException.From(code, &detail);")
-    L.append(f"{body_ind}    }}")
-    L.append("")
-    L.append(f"{body_ind}    return {ret_expr};")
-    L.append(ind + "}")
-    L.append("    }")
+    L += [ind + "    " + p for p in pre if not _early(p, T)]
+    L += [
+        f"{ind}    int code = Native.{cname}({', '.join(args)}, &detail);",
+        f"{ind}    if (code != 0)",
+        f"{ind}    {{",
+        f"{ind}        throw DiamondException.From(code, &detail);",
+        f"{ind}    }}",
+        "",
+        f"{ind}    return {ret_expr};",
+        ind + "}",
+        "    }",
+    ]
     return "\n".join(L) + "\n"
 
 
@@ -210,7 +194,7 @@ def main() -> None:
                 "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]\n"
                 "    internal static partial int ErrorKind(int code);\n")
             continue
-        if name == "rm_diamond_error_kind_name" or name == "rm_diamond_version":
+        if name in ("rm_diamond_error_kind_name", "rm_diamond_version"):
             args = "int code" if name.endswith("name") else ""
             decls.append(
                 f'    [LibraryImport(Library, EntryPoint = "{name}")]\n'
