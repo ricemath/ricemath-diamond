@@ -3,10 +3,19 @@
     <AssemblyName>RiceMath.Diamond</AssemblyName>
     <RootNamespace>RiceMath.Diamond</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>RiceMath.Diamond</PackageId>
     <Version>0.1.2</Version>
-    <Description>Diamond-norm distance between quantum channels, over the ricemath_diamond_capi C library.</Description>
+    <Authors>RiceMath</Authors>
+    <Description>Diamond-norm distance between quantum channels, over the ricemath_diamond_capi C library. The package holds the C library for each platform.</Description>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-diamond</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <NativeRuntimes Condition="'$(NativeRuntimes)' == ''">$(MSBuildThisFileDirectory)../runtimes</NativeRuntimes>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="../runtimes/**" Pack="true" PackagePath="runtimes" Condition="Exists('../runtimes')" />
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(NativeRuntimes)/**" Pack="true" PackagePath="runtimes" Condition="Exists('$(NativeRuntimes)')" />
   </ItemGroup>
 </Project>
