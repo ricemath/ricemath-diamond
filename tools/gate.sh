@@ -307,6 +307,60 @@ for t in CoverageTest ErrorTest ReplayTest ThreadTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.diamond.lib="$PWD/target/release/libricemath_diamond_capi.so" \
     -cp "$JAVA_OUT/classes:$JAVA_OUT/test-classes" "$t"
 done
+mkdir -p "$JAVA_OUT/platform-classes"
+javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/platform-classes" \
+  java/src/test/java/com/ricemath/diamond/PlatformTest.java
+java --enable-native-access=ALL-UNNAMED -cp "$JAVA_OUT/classes:$JAVA_OUT/platform-classes" \
+  com.ricemath.diamond.PlatformTest
+
+step "Java jar: library packed under native/, replay from the jar, pom.xml and maven.yml checks"
+JAR_DIR="$JAVA_OUT/jar"
+rm -rf "$JAR_DIR"
+case "$(uname -s)" in Darwin) JAR_OS=macos ;; *) JAR_OS=linux ;; esac
+case "$(uname -m)" in arm64 | aarch64) JAR_ARCH=aarch64 ;; *) JAR_ARCH=x86_64 ;; esac
+mkdir -p "$JAR_DIR/stage/native/$JAR_OS-$JAR_ARCH"
+cp target/release/libricemath_diamond_capi.so "$JAR_DIR/stage/native/$JAR_OS-$JAR_ARCH/"
+jar --create --file "$JAR_DIR/ricemath-diamond.jar" -C "$JAVA_OUT/classes" . -C "$JAR_DIR/stage" native
+for t in CoverageTest ErrorTest ReplayTest ThreadTest; do
+  env -u RICEMATH_DIAMOND_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED \
+    -cp "$JAR_DIR/ricemath-diamond.jar:$JAVA_OUT/test-classes" "$t"
+done
+python3 -I - java/pom.xml Cargo.toml .github/workflows/maven.yml <<'PY' || fail "pom.xml or maven.yml check failed"
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+pom_path, cargo_path, workflow_path = sys.argv[1:4]
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse(pom_path).getroot()
+cargo = re.search(r'^version = "([^"]*)"', open(cargo_path, encoding="utf-8").read(), re.M).group(1)
+fields = {
+    "groupId": "com.ricemath",
+    "artifactId": "ricemath-diamond",
+    "version": cargo,
+    "name": None,
+    "description": None,
+    "url": "https://ricemath.com",
+}
+for key, want in fields.items():
+    node = root.find("m:" + key, ns)
+    assert node is not None and node.text, "pom.xml has no " + key
+    assert want is None or node.text == want, "pom.xml " + key + " is " + node.text
+licenses = [n.text for n in root.findall("m:licenses/m:license/m:name", ns)]
+assert len(licenses) == 2, "pom.xml needs the two licences"
+assert root.find("m:developers/m:developer", ns) is not None, "pom.xml has no developer"
+assert root.find("m:scm/m:url", ns) is not None, "pom.xml has no scm"
+assert root.find("m:dependencies", ns) is None, "pom.xml must have no dependency"
+text = open(workflow_path, encoding="utf-8").read()
+assert "environment: maven-central" in text, "maven.yml has no environment maven-central"
+assert "refs/tags/v" in text, "maven.yml publishes on no v tag"
+assert text.count("if: github.event_name == 'push'") == 1, "maven.yml must have one publish condition"
+for line in text.splitlines():
+    stripped = line.strip().removeprefix("- ")
+    if stripped.startswith("uses:"):
+        assert re.match(r"uses: [\w.-]+/[\w./-]+@[0-9a-f]{40} # \S+$", stripped), "bad uses line: " + line
+        assert "ricemath/" not in stripped, "uses names another repository workflow: " + line
+PY
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
