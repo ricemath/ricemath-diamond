@@ -10,7 +10,7 @@ import { test } from 'node:test';
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const gatePath = join(repo, 'tools/gate.sh');
 const gateText = readFileSync(gatePath, 'utf8');
-const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc'.split(' ');
+const tools = 'c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc'.split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
 const hash40 = 'a'.repeat(40);
 

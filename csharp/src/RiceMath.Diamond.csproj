@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.Diamond</AssemblyName>
+    <RootNamespace>RiceMath.Diamond</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Version>0.1.2</Version>
+    <Description>Diamond-norm distance between quantum channels, over the ricemath_diamond_capi C library.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../runtimes/**" Pack="true" PackagePath="runtimes" Condition="Exists('../runtimes')" />
+  </ItemGroup>
+</Project>

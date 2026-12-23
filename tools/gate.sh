@@ -6,7 +6,9 @@ set -euo pipefail
 # Tool folders this gate used to append later, once, before any build.
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-cd "$(dirname "$0")/.."
+here="${BASH_SOURCE[0]%/*}"
+[ "$here" = "${BASH_SOURCE[0]}" ] && here=.
+cd "$here/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -27,7 +29,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -313,6 +315,21 @@ javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/plat
 java --enable-native-access=ALL-UNNAMED -cp "$JAVA_OUT/classes:$JAVA_OUT/platform-classes" \
   com.ricemath.diamond.PlatformTest
 
+step "C#: dotnet build (no package source), dotnet format, tests over the C library"
+nice -n 10 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+python3 -I csharp/gen_methods.py >/dev/null
+git diff --quiet -- csharp/src/Diamond.g.cs csharp/src/Native.g.cs \
+  || fail "csharp/src differs from csharp/gen_methods.py output"
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+CS_NOSRC="$PWD/target/csharp/empty-nuget.config"
+mkdir -p target/csharp
+printf '<configuration><packageSources><clear /></packageSources></configuration>\n' > "$CS_NOSRC"
+dotnet restore csharp/tests/RiceMath.Diamond.Tests.csproj --configfile "$CS_NOSRC"
+dotnet build csharp/tests/RiceMath.Diamond.Tests.csproj --no-restore -c Release
+dotnet format csharp/tests/RiceMath.Diamond.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_DIAMOND_LIB="$PWD/target/release/libricemath_diamond_capi.so" \
+  dotnet target/csharp/bin/RiceMath.Diamond.Tests/Release/net10.0/RiceMath.Diamond.Tests.dll
+
 step "Java jar: library packed under native/, replay from the jar, pom.xml and maven.yml checks"
 JAR_DIR="$JAVA_OUT/jar"
 rm -rf "$JAR_DIR"
@@ -492,7 +509,7 @@ step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
 for copy in go/testdata/fixtures/*; do
-  orig="tests/fixtures/$(basename "$copy")"
+  orig="tests/fixtures/${copy##*/}"
   cmp -s "$copy" "$orig" || fail "$copy differs from $orig"
 done
 (cd go && go build ./... && go vet -tags ricemath_capi ./...)

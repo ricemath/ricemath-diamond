@@ -225,4 +225,5 @@ public final class Diamond {
     print(f"{len(methods)} methods")
 
 
-main()
+if __name__ == "__main__":
+    main()
