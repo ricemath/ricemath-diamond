@@ -31,6 +31,11 @@ public static class Program
     public static int Main(string[] args)
     {
         root = args.Length > 0 ? args[0] : ".";
+        if (args.Length > 1)
+        {
+            Environment.SetEnvironmentVariable("RICEMATH_DIAMOND_LIB", args[1]);
+        }
+
         Coverage();
         Errors();
         Callbacks();
