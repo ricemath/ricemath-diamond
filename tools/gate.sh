@@ -27,7 +27,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc dotnet go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -312,6 +312,21 @@ javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/plat
   java/src/test/java/com/ricemath/diamond/PlatformTest.java
 java --enable-native-access=ALL-UNNAMED -cp "$JAVA_OUT/classes:$JAVA_OUT/platform-classes" \
   com.ricemath.diamond.PlatformTest
+
+step "C#: dotnet build (no package source), dotnet format, tests over the C library"
+nice -n 10 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+python3 -I csharp/gen_methods.py >/dev/null
+git diff --quiet -- csharp/src/Diamond.g.cs csharp/src/Native.g.cs \
+  || fail "csharp/src differs from csharp/gen_methods.py output"
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+CS_NOSRC="$PWD/target/csharp/empty-nuget.config"
+mkdir -p target/csharp
+printf '<configuration><packageSources><clear /></packageSources></configuration>\n' > "$CS_NOSRC"
+dotnet restore csharp/tests/RiceMath.Diamond.Tests.csproj --configfile "$CS_NOSRC"
+dotnet build csharp/tests/RiceMath.Diamond.Tests.csproj --no-restore -c Release
+dotnet format csharp/tests/RiceMath.Diamond.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_DIAMOND_LIB="$PWD/target/release/libricemath_diamond_capi.so" \
+  dotnet target/csharp/bin/RiceMath.Diamond.Tests/Release/net10.0/RiceMath.Diamond.Tests.dll
 
 step "Java jar: library packed under native/, replay from the jar, pom.xml and maven.yml checks"
 JAR_DIR="$JAVA_OUT/jar"
