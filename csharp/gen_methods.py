@@ -78,7 +78,7 @@ def native_type(t: str, f32: bool) -> str:
 def native_decl(name: str, params: list[tuple[str, str]]) -> str:
     """Return the LibraryImport declaration of one function."""
     f32 = name.endswith("_f32")
-    args = ", ".join(f"{native_type(t, f32)} {camel(n)}" for t, n in params)
+    args = ", ".join(f"{native_type(t, f32)} a{i}" for i, (t, n) in enumerate(params))
     args = args + ", ErrorDetail* detail" if args else "ErrorDetail* detail"
     return (
         f'    [LibraryImport(Library, EntryPoint = "{name}")]\n'
@@ -149,8 +149,6 @@ def gen(name: str, params: list[tuple[str, str]], f32: bool) -> str:
             results.append((f"Native.Trim(o_{j}, n_{j} * {m})", f"{T}[]", j))
             k += 1
             continue
-        if args[idx - 1] is None and idx > 0 and k > 0 and outs[k - 1][4]:
-            continue
         if "bounds" in t:
             pre.append(f"{T}* o_{j} = stackalloc {T}[2];")
             args[idx] = f"o_{j}"
@@ -175,7 +173,8 @@ def gen(name: str, params: list[tuple[str, str]], f32: bool) -> str:
     L.append(f"    /// <summary>Calls <c>{name}</c>. Complex numbers are pairs re, im in row-major order.</summary>")
     L.append(f"    public static unsafe {ret_type} {pname}({', '.join(sig)})")
     L.append("    {")
-    L.append(f"        {T} dummy = 0;")
+    if any(f.startswith("fixed") and "f_" in f for f in fixes):
+        L.append(f"        {T} dummy = 0;")
     for p in pre:
         if p.startswith("nuint n_") or p.startswith("int n_") or p.startswith(f"{T}[] o_"):
             L.append("        " + p)
