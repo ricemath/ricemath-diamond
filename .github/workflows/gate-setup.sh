@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 # Ubuntu 24.04 supplies Bash, coreutils, findutils, git, Python, Perl and C tools.
 sudo apt-get update
-sudo apt-get install -y binutils build-essential clang-tidy cppcheck \
+sudo apt-get install -y binutils build-essential clang-tidy cppcheck dotnet-sdk-10.0 \
   libffi-platypus-perl libperl-critic-perl libtest2-suite-perl perltidy \
   python3-venv octave liboctave-dev gcc-mingw-w64-x86-64 wine wine64
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu

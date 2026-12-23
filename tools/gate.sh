@@ -29,7 +29,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc dotnet go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
