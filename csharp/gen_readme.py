@@ -54,6 +54,8 @@ dotnet add package RiceMath.Diamond --version 0.1.2
 
 The package holds the C library for each platform, in the folder `runtimes/<platform>/native/`. You do not install a C library.
 
+Platforms in the package: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. The package has no C library for `win-arm64`: no workflow builds that platform. On `win-arm64`, build the C library and set `RICEMATH_DIAMOND_LIB`.
+
 Build the C library and the assembly from a checkout:
 
 ```sh
