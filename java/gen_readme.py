@@ -23,11 +23,12 @@ def sections() -> str:
     text = (ROOT / "docs/pages/functions.md").read_text()
     out = []
     for block in re.split(r"(?m)^(?=### )", text)[1:]:
-        block = re.split(r"(?m)^## ", block)[0].rstrip()
-        m = re.match(r"### `?([A-Za-z0-9_]+)`?\n", block)
+        text_block = re.split(r"(?m)^## ", block)[0].rstrip()
+        m = re.match(r"### `?([A-Za-z0-9_]+)`?\n", text_block)
         name = camel(m.group(1))
-        rest = block[m.end():]
-        out.append(f"### {name}\n\n**Java call:** `Diamond.{name}(...)`, with `double` or with `float` arguments.\n{rest}\n")
+        rest = text_block[m.end():]
+        call = f"**Java call:** `Diamond.{name}(...)`, with `double` or with `float` arguments."
+        out.append(f"### {name}\n\n{call}\n{rest}\n")
     return "\n".join(out)
 
 
@@ -37,11 +38,16 @@ HEAD = """# diamond, for Java
 
 """ + check_pages.LANGUAGES + """
 
-The package `com.ricemath.diamond` gives a Java program the diamond-norm distance between two quantum channels, and bounds on it. It works with systems of 16 levels or fewer.
+The package `com.ricemath.diamond` gives a Java program the diamond-norm distance between two \
+quantum channels, and bounds on it. It works with systems of 16 levels or fewer.
 
-Some machines change a small quantum system in a known way. Examples are a quantum computer gate and a noisy wire. Two such machines can look alike and still act a little differently. This library gives a number for how different they are. A small number means that nothing can tell them apart easily.
+Some machines change a small quantum system in a known way. Examples are a quantum computer gate \
+and a noisy wire. Two such machines can look alike and still act a little differently. This \
+library gives a number for how different they are. A small number means that nothing can tell \
+them apart easily.
 
-The package calls the C library with the Foreign Function and Memory API of Java. It has no JNI code and no other package.
+The package calls the C library with the Foreign Function and Memory API of Java. It has no JNI \
+code and no other package.
 
 ## Install
 
@@ -77,7 +83,9 @@ Platforms in the jar (the folder `native/<os>-<arch>/` of the jar):
 - macOS x86_64 and aarch64
 - Windows x86_64
 
-The loader copies the file of your platform to a private temporary folder, loads it and removes it when the program ends. When the jar holds no file for your platform, the error names the platform and the property `ricemath.diamond.lib`.
+The loader copies the file of your platform to a private temporary folder, loads it and removes \
+it when the program ends. When the jar holds no file for your platform, the error names the \
+platform and the property `ricemath.diamond.lib`.
 
 Build the C library and the package from a checkout:
 
@@ -88,7 +96,8 @@ cargo build --release --manifest-path capi/Cargo.toml
 mkdir -p out && javac --release 22 -d out java/src/main/java/com/ricemath/diamond/*.java
 ```
 
-The package finds the C library file `libricemath_diamond_capi.so` (`.dylib` on macOS, `ricemath_diamond_capi.dll` on Windows) in this order:
+The package finds the C library file `libricemath_diamond_capi.so` (`.dylib` on macOS, \
+`ricemath_diamond_capi.dll` on Windows) in this order:
 
 1. the file named by the system property `ricemath.diamond.lib`,
 2. the file named by the environment variable `RICEMATH_DIAMOND_LIB`,
@@ -99,7 +108,8 @@ When none works, the error message names the property and the file name.
 
 ## Quick start
 
-This program finds the trace norm of a matrix with the numbers 3 and -4 on its diagonal. A complex matrix is one array of pairs re, im, row by row.
+This program finds the trace norm of a matrix with the numbers 3 and -4 on its diagonal. A \
+complex matrix is one array of pairs re, im, row by row.
 
 ```java
 import com.ricemath.diamond.Diamond;
@@ -123,21 +133,31 @@ public class Example {
 INVALID_INPUT d
 ```
 
-Run it with `java --enable-native-access=ALL-UNNAMED -Dricemath.diamond.lib=target/release/libricemath_diamond_capi.so -cp out:. Example`.
+Run it with `java --enable-native-access=ALL-UNNAMED \
+-Dricemath.diamond.lib=target/release/libricemath_diamond_capi.so -cp out:. Example`.
 
 ## How to read an error
 
-A call that the C library rejects throws `DiamondException`. It is an unchecked exception. `getKind()` gives an `ErrorKind`: `INVALID_INPUT` (a bad argument), `NO_VALUE` (the input is valid but the calculation gives no value), `NULL_POINTER`, `PANIC` or `UNKNOWN_ERROR`. `getField()` names the argument and `getReason()` says why. The other getters give the numbers of the error detail when the library sets them: `getExpected()`, `getFound()`, `getIndex()`, `getExpectedValue()`, `getFoundValue()` and `getParameter()`. The program goes on after the error.
+A call that the C library rejects throws `DiamondException`. It is an unchecked exception. \
+`getKind()` gives an `ErrorKind`: `INVALID_INPUT` (a bad argument), `NO_VALUE` (the input is \
+valid but the calculation gives no value), `NULL_POINTER`, `PANIC` or `UNKNOWN_ERROR`. \
+`getField()` names the argument and `getReason()` says why. The other getters give the numbers \
+of the error detail when the library sets them: `getExpected()`, `getFound()`, `getIndex()`, \
+`getExpectedValue()`, `getFoundValue()` and `getParameter()`. The program goes on after the error.
 
 ## Number types
 
-Each function has a form for `double` and a form for `float`. A function with a pair of bounds returns `Bounds` or `BoundsF32`. `hermitianEigen` returns `Eigen` or `EigenF32`. A count of copies is a `long` from 0 to 4294967295.
+Each function has a form for `double` and a form for `float`. A function with a pair of bounds \
+returns `Bounds` or `BoundsF32`. `hermitianEigen` returns `Eigen` or `EigenF32`. A count of \
+copies is a `long` from 0 to 4294967295.
 
-Each call uses its own memory and keeps none after the call. The methods can be called from many threads at the same time.
+Each call uses its own memory and keeps none after the call. The methods can be called from many \
+threads at the same time.
 
 ## Functions not called in this way
 
-Every function of the C library has a Java method, except these two. The kind of an error is `ErrorKind` and no status code reaches your program.
+Every function of the C library has a Java method, except these two. The kind of an error is \
+`ErrorKind` and no status code reaches your program.
 
 - `rm_diamond_error_kind`: the kind is read into `ErrorKind`.
 - `rm_diamond_error_kind_name`: the name of the kind is the name of the `ErrorKind` value.
@@ -161,6 +181,7 @@ The code is at https://github.com/ricemath/ricemath-diamond/tree/main/java . Rep
 
 
 def main() -> None:
+    """Write java/README.md."""
     body = HEAD + sections() + TAIL + check_pages.FOOTER + "\n"
     (ROOT / "java/README.md").write_text(body)
 
