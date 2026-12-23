@@ -22,6 +22,8 @@ public final class PlatformTest {
     public static void main(String[] args) {
         require("linux-x86_64".equals(Native.platform("Linux", "amd64")), "linux amd64");
         require("macos-aarch64".equals(Native.platform("Mac OS X", "aarch64")), "macos aarch64");
+        require("macos-x86_64".equals(Native.platform("Darwin", "x86_64")), "Darwin x86_64");
+        require("macos-aarch64".equals(Native.platform("Darwin", "arm64")), "Darwin arm64");
         require("windows-x86_64".equals(Native.platform("Windows 11", "amd64")), "windows amd64");
         List<String> notes = new ArrayList<>();
         require(Native.tryPacked(notes, "Plan9", "sparc") == null, "no library for plan9-sparc");

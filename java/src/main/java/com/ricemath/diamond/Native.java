@@ -110,7 +110,7 @@ final class Native {
      */
     static String platform(String osName, String osArch) {
         String name = osName.toLowerCase(Locale.ROOT);
-        String os = name.contains("win") ? "windows" : name.contains("mac") || name.contains("darwin") ? "macos"
+        String os = name.contains("mac") || name.contains("darwin") ? "macos" : name.contains("win") ? "windows"
                 : name.contains("linux") ? "linux" : name.replace(' ', '-');
         String raw = osArch.toLowerCase(Locale.ROOT);
         String arch = raw.equals("amd64") || raw.equals("x86_64") ? "x86_64"
