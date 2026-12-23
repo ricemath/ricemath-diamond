@@ -14,6 +14,38 @@ The package calls the C library with the Foreign Function and Memory API of Java
 
 Java 22 or later is needed. Run the program with `--enable-native-access=ALL-UNNAMED`.
 
+The jar holds the C library for each platform. You do not install a C library.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-diamond</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle (Groovy):
+
+```groovy
+implementation 'com.ricemath:ricemath-diamond:0.1.2'
+```
+
+Gradle (Kotlin):
+
+```kotlin
+implementation("com.ricemath:ricemath-diamond:0.1.2")
+```
+
+Platforms in the jar (the folder `native/<os>-<arch>/` of the jar):
+
+- Linux x86_64 and aarch64
+- macOS x86_64 and aarch64
+- Windows x86_64
+
+The loader copies the file of your platform to a private temporary folder, loads it and removes it when the program ends. When the jar holds no file for your platform, the error names the platform and the property `ricemath.diamond.lib`.
+
 Build the C library and the package from a checkout:
 
 ```sh
