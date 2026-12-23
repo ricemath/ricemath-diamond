@@ -26,7 +26,7 @@ def main(argv: list[str]) -> None:
         f"<version>{version}</version>",
         '<license type="expression">MIT OR Apache-2.0</license>',
         "<readme>README.md</readme>",
-        "<projectUrl>https://ricemath.com</projectUrl>",
+        "<projectUrl>https://ricemath.com/</projectUrl>",
         "<repository ",
     )
     for want in wanted:
