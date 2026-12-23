@@ -44,6 +44,9 @@ use crate::float::Float;
 use crate::matrix::{get, get_real, herm_at, prefix_mut, set};
 use crate::types::{DiamondBounds, MAX_DIM};
 
+/// Gives a lower and an upper limit for the diamond norm of one map. Use it when no exact formula
+/// exists. The true value is between the two numbers.
+///
 /// Bounds the diamond norm by `||J||_1 / d_in` and
 /// `max(lambda_max(Tr_out |J|), lower)`.
 ///
@@ -74,6 +77,15 @@ use crate::types::{DiamondBounds, MAX_DIM};
 /// # Ok::<(), ricemath_diamond::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`diamond_distance_bounds`] to compare two channels. Use [`crate::diamond_lower_at`] or
+/// [`crate::diamond_lower_product`] to raise the lower limit for an input state that you choose.
+/// For Pauli-diagonal maps the two limits meet, and [`crate::pauli_diagonal_diamond`] gives the
+/// value directly. See the [diamond norm](https://en.wikipedia.org/wiki/Diamond_norm), and
+/// [semidefinite programming](https://en.wikipedia.org/wiki/Semidefinite_programming) for the
+/// general exact method that this crate avoids.
+///
 /// # See also
 ///
 /// - [`diamond_distance_bounds`]: compares two Choi matrices.
@@ -94,6 +106,9 @@ pub fn diamond_bounds<T: Float>(
     bounds(d_in, d_out, &mut m)
 }
 
+/// Gives a lower and an upper limit for how far apart two channels are. Use it to compare a real
+/// channel with a goal channel when no exact formula exists.
+///
 /// Bounds the diamond distance of two channels using the Hermitian Choi
 /// difference `J = J1 - J2`: lower `||J||_1 / d_in`, upper
 /// `max(lambda_max(Tr_out |J|), lower)`.
@@ -124,6 +139,14 @@ pub fn diamond_bounds<T: Float>(
 /// assert!(b.lower.abs() <= f64::EPSILON && b.upper.abs() <= f64::EPSILON);
 /// # Ok::<(), ricemath_diamond::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// It applies [`diamond_bounds`] to the difference of the two Choi matrices. Build the matrices
+/// with [`crate::choi_from_kraus`] or [`crate::choi_of_unitary`]. For two qubit unitaries,
+/// [`crate::unitary_diamond_qubit`] gives the exact value. If the gap is too wide,
+/// [`crate::diamond_lower_at`] can raise the lower limit. See the [diamond
+/// norm](https://en.wikipedia.org/wiki/Diamond_norm).
 ///
 /// # See also
 ///
