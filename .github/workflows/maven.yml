@@ -162,8 +162,13 @@ jobs:
             exit 0
           fi
           echo "$MAVEN_GPG_PRIVATE_KEY" | gpg --batch --import
+          mkdir -p "$HOME/.m2"
+          {
+            echo '<settings><servers><server><id>central</id>'
+            echo '<username>${env.MAVEN_CENTRAL_USERNAME}</username>'
+            echo '<password>${env.MAVEN_CENTRAL_PASSWORD}</password>'
+            echo '</server></servers></settings>'
+          } > "$HOME/.m2/settings.xml"
           cd java
-          mvn --batch-mode --no-transfer-progress -DskipTests \
-            -Dgpg.passphrase="$MAVEN_GPG_PASSPHRASE" \
-            org.sonatype.central:central-publishing-maven-plugin:0.7.0:publish \
-            deploy
+          mvn --batch-mode --no-transfer-progress -DskipTests -Prelease \
+            -Dgpg.passphrase="$MAVEN_GPG_PASSPHRASE" deploy
