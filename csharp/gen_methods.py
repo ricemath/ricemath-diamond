@@ -103,7 +103,9 @@ def _inputs(params: list[tuple[str, str]], base: str, T: str) -> tuple:
             sig.append(f"ReadOnlySpan<{T}> {j}")
             fixes.append(f"fixed ({T}* f_{j} = {j})")
             pre.append(f"{T}* p_{j} = f_{j} != null ? f_{j} : &dummy;")
-            length = f"Native.Pairs(nameof({j}), {j}.Length)" if "complex" in t else f"(nuint){j}.Length"
+            length = f"(nuint){j}.Length"
+            if "complex" in t:
+                length = f"Native.Pairs(nameof({j}), {j}.Length)"
             args.extend((f"p_{j}", length))
             i += 1
         elif not t.startswith("const "):
@@ -127,7 +129,9 @@ def _one_output(t: str, j: str, T: str, sfx: str, pre: list[str]) -> tuple[str, 
     return f"&o_{j}", (f"o_{j}", kind, j)
 
 
-def _outputs(args: list, outs: list[tuple], pre: list[str], fixes: list[str], T: str) -> list[tuple]:
+def _outputs(
+    args: list, outs: list[tuple], pre: list[str], fixes: list[str], T: str
+) -> list[tuple]:
     """Fill the output placeholders of args; return the results."""
     sfx = "F32" if T == "float" else ""
     results = []
@@ -171,8 +175,10 @@ def gen(name: str, params: list[tuple[str, str]], *, f32: bool) -> str:
     cname = pascal(name[len("rm_diamond_"):])
     ind = "        "
     L = [
-        f"    /// <summary>Calls <c>{name}</c>. Complex numbers are pairs re, im in row-major "
-        "order.</summary>",
+        (
+            f"    /// <summary>Calls <c>{name}</c>. Complex numbers are pairs re, im in "
+            "row-major order.</summary>"
+        ),
         f"    public static unsafe {ret_type} {pascal(base)}({', '.join(sig)})",
         "    {",
     ]
