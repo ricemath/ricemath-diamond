@@ -16,6 +16,7 @@ LANGUAGES = (
     f"[R]({BASE}r/README.md) | [Perl]({BASE}docs/perl.md) | "
     f"[Java]({BASE}java/README.md) | [Ada (under construction)]({UC}ada) | "
     f"[Kotlin (under construction)]({UC}kotlin) | [Fortran]({BASE}fortran/README.md) | "
+    f"[COBOL]({BASE}cobol/README.md) | "
     f"[MATLAB and Octave]({BASE}docs/matlab.md) | [C# and .NET]({BASE}csharp/README.md) | "
     f"[Excel]({BASE}docs/excel.md) | [PHP (under construction)]({UC}php) | "
     f"[Swift (under construction)]({UC}swift) | [Visual Basic (under construction)]({UC}vb)"
@@ -32,7 +33,7 @@ MARKER = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
-         "java/README.md", "csharp/README.md", "r/README.md"]
+         "java/README.md", "csharp/README.md", "r/README.md", "cobol/README.md"]
 NO_RELEASE_NOTES = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 PLAIN = "**In plain words:**"
 

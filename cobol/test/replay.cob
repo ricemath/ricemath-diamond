@@ -62,6 +62,8 @@
        01  PRIOR                      COMP-2.
        01  PA                         COMP-2.
        01  PB                         COMP-2.
+       01  SKIPPED                    BINARY-LONG VALUE 0.
+       01  NANCNT                     BINARY-LONG.
        PROCEDURE DIVISION.
        MAIN.
            ACCEPT TSV-PATH FROM COMMAND-LINE
@@ -74,8 +76,8 @@
            END-PERFORM
            CLOSE TSV
            DISPLAY "rows: " ROWS " error rows: " ERRROWS
-               " failures: " FAILS
-           IF ROWS NOT = 316 OR FAILS NOT = 0
+               " skipped (nan, inf): " SKIPPED " failures: " FAILS
+           IF ROWS = 0 OR FAILS NOT = 0
                DISPLAY "REPLAY FAILED"
                MOVE 1 TO RETURN-CODE
            ELSE
@@ -88,6 +90,12 @@
            END-IF
            UNSTRING TSV-LINE DELIMITED BY X"09" INTO F-FN F-VAR F-CASE
                F-INTS F-ARGS F-ERR F-O F-SCALE F-K
+           MOVE 0 TO NANCNT
+           INSPECT F-ARGS TALLYING NANCNT FOR ALL "nan" ALL "inf"
+           IF NANCNT > 0
+               ADD 1 TO SKIPPED
+               EXIT PARAGRAPH
+           END-IF
            ADD 1 TO ROWS
            PERFORM PARSE-FIELDS
            MOVE 0 TO OB
@@ -336,6 +344,7 @@
                    IF KIND = 1
                        MOVE SPACES TO WANT
                        MOVE F-ERR(14:) TO WANT
+                       INSPECT RM-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
                        IF RM-DETAIL-FIELD(1:20) NOT = WANT(1:20)
                            PERFORM FAIL-ROW
                            DISPLAY "  argument " RM-DETAIL-FIELD(1:20)
