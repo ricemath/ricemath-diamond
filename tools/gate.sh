@@ -52,7 +52,7 @@ else
   QEMU=qemu-aarch64-static
 fi
 # After the checks above: their regression tests give the gate fake tools only for those.
-for tool in fpm gfortran; do
+for tool in fpm gfortran cobc; do
   require_tool "$tool"
 done
 
@@ -535,6 +535,9 @@ awk '/<!-- program of fortran\/example\/demo.f90 -->/ { marked=1; next } marked 
 awk '/<!-- expected output of fortran\/example\/demo.f90 -->/ { marked=1; next } marked && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' fortran/README.md > target/fortran/readme-expected
 diff -u target/fortran/readme-program fortran/example/demo.f90
 diff -u target/fortran/readme-expected target/fortran/demo.actual
+
+step "COBOL: build and run every test of cobol/ against the static C library"
+bash cobol/run_tests.sh
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
