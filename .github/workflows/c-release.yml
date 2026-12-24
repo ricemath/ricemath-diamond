@@ -157,7 +157,7 @@ jobs:
             rustc tests/c-archives/cpu.rs --edition 2021 -o cpu-check
             status=0
             ./cpu-check "$LEVEL" || status=$?
-            if [[ "$status" -eq 3 ]]; then
+            if [[ "$status" -eq 3 && "$LEVEL" == x86-64-v4 ]]; then
               echo "ran=no" >> "$GITHUB_OUTPUT"
               mkdir -p notes
               echo "$TARGET $LEVEL: built and not run" > "notes/not-run-${TARGET}-${LEVEL}.txt"

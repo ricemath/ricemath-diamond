@@ -1,0 +1,2 @@
+- Edited c-release.yml (10 matrix entries, level flags, arch choice, replay, not-run note, count 10), added tests/c-archives/cpu.rs, docs table, changelog, two tests in capi/tests/c_release_workflow.rs.
+- Next: run the capi workflow tests and tools/gate.sh.
