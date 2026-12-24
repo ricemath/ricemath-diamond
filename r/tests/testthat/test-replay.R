@@ -70,13 +70,16 @@ COPIES <- c("unitary_diamond_copies_from_phases", "unitary_discrimination_copies
 
 as_cx <- function(x) {
   if (length(x) %% 2 == 1) x <- x[-length(x)]
+  if (length(x) == 0) return(complex(0))
   complex(real = x[seq(1, length(x), by = 2)], imaginary = x[seq(2, length(x), by = 2)])
 }
 
 # Turn one fixture row into the arguments of rmd_run.
 call_row <- function(fn, ints, args) {
   lay <- LAYOUT[[fn]]
-  kinds <- unlist(lay[names(lay) != "first"])
+  nm <- names(lay)
+  if (is.null(nm)) nm <- rep("", length(lay))
+  kinds <- unlist(lay[nm != "first"])
   dbls <- numeric(0)
   vecs <- list()
   pos <- 1
