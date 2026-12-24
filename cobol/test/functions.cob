@@ -188,6 +188,7 @@
            WHEN "weyl_channel_choi"
                MOVE NA TO LA
                COMPUTE LO = FUNCTION MIN(D1 ** 4 1500)
+               IF F-VAR(1:5) = "short" SUBTRACT 1 FROM LO END-IF
                CALL STATIC "rm_diamond_weyl_channel_choi" USING
                    BY VALUE D1 BY REFERENCE A(1) BY VALUE LA
                    BY REFERENCE Y(1) BY VALUE LO BY REFERENCE
