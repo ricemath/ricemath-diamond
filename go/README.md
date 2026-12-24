@@ -10,7 +10,7 @@ The package is pure Go. It needs no cgo, no solver and no other module. It works
 
 ## Install
 
-Go 1.24 or later is needed. The package is not in the module proxy yet, so `go get` does not work yet. Build it from a checkout:
+Go 1.24 or later is needed. Install the module with `go get ricemath.com/diamond@v0.1.2`, or build it from a checkout:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-diamond
@@ -939,7 +939,7 @@ The Go code takes the same steps as the Rust code. Go `math` uses different algo
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-diamond/blob/main/CHANGELOG.md).
 
-- Unreleased: the Go package is in the repository. Build it from a checkout. `go get` does not work yet.
+- v0.1.2: the Go module `ricemath.com/diamond` is on the module proxy. Install it with `go get ricemath.com/diamond@v0.1.2`, or build it from a checkout.
 
 ## Help
 
