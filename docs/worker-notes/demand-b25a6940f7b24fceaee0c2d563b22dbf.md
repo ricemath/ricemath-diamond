@@ -1,2 +1,3 @@
 - Edited c-release.yml (10 matrix entries, level flags, arch choice, replay, not-run note, count 10), added tests/c-archives/cpu.rs, docs table, changelog, two tests in capi/tests/c_release_workflow.rs.
 - Next: run the capi workflow tests and tools/gate.sh.
+- 2026-12-24T21:32:18Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-b25a6940f7b24fceaee0c2d563b22dbf.md, tests/c-archives/cpu.rs.
