@@ -13,7 +13,7 @@ LANGUAGES = (
     "**Languages:** "
     f"[Rust]({BASE}README.md) | [Go]({BASE}go/README.md) | [Python]({BASE}python/README.md) | "
     f"[JavaScript and TypeScript]({BASE}wasm/js/README.md) | [C]({BASE}docs/c-api.md) | "
-    f"[R (under construction)]({UC}r) | [Perl]({BASE}docs/perl.md) | "
+    f"[R]({BASE}r/README.md) | [Perl]({BASE}docs/perl.md) | "
     f"[Java]({BASE}java/README.md) | [Ada (under construction)]({UC}ada) | "
     f"[Kotlin (under construction)]({UC}kotlin) | [Fortran]({BASE}fortran/README.md) | "
     f"[COBOL]({BASE}cobol/README.md) | "
@@ -33,7 +33,11 @@ MARKER = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
+<<<<<<< HEAD
          "java/README.md", "csharp/README.md", "cobol/README.md"]
+=======
+         "java/README.md", "csharp/README.md", "r/README.md"]
+>>>>>>> 737b90cabf639381d794df8c54bc399666b52b49
 NO_RELEASE_NOTES = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 PLAIN = "**In plain words:**"
 
