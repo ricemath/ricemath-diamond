@@ -33,11 +33,7 @@ MARKER = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
-<<<<<<< HEAD
-         "java/README.md", "csharp/README.md", "cobol/README.md"]
-=======
-         "java/README.md", "csharp/README.md", "r/README.md"]
->>>>>>> 737b90cabf639381d794df8c54bc399666b52b49
+         "java/README.md", "csharp/README.md", "r/README.md", "cobol/README.md"]
 NO_RELEASE_NOTES = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 PLAIN = "**In plain words:**"
 
