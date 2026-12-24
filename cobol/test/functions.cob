@@ -17,7 +17,7 @@
        WORKING-STORAGE SECTION.
        COPY RMDIAMOND.
        01  TSV-PATH                   PIC X(256).
-       01  F-FN                       PIC X(40).
+       01  F-FN                       PIC X(50).
        01  F-VAR                      PIC X(10).
        01  F-CASE                     PIC X(40).
        01  F-INTS                     PIC X(40).
@@ -156,7 +156,7 @@
            MOVE 0 TO LA LB OB
            EVALUATE F-FN
            WHEN "schatten_norm"
-               MOVE A(NA) TO PRIOR
+               IF NA > 0 MOVE A(NA) TO PRIOR END-IF
                IF NA > 0 COMPUTE LA = (NA - 1) / 2 END-IF
                CALL STATIC "rm_diamond_schatten_norm" USING
                    BY VALUE D1 BY REFERENCE A(1) BY VALUE LA
@@ -285,6 +285,7 @@
                    IF KIND = 1
                        MOVE SPACES TO WANT
                        MOVE F-ERR(14:) TO WANT
+                       INSPECT RM-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
                        IF RM-DETAIL-FIELD(1:20) NOT = WANT(1:20)
                            PERFORM FAIL-ROW
                            DISPLAY "  argument " RM-DETAIL-FIELD(1:20)
