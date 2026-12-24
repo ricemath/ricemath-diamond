@@ -4,11 +4,6 @@
 
 These languages have no package yet. Each section tells you what to use now.
 
-<a id="r"></a>
-## R
-
-Under construction. The R package will let an R user call the diamond-norm functions on matrices. Use the [Python page](https://github.com/ricemath/ricemath-diamond/blob/main/python/README.md) or the [C page](https://github.com/ricemath/ricemath-diamond/blob/main/docs/c-api.md) now.
-
 <a id="ada"></a>
 ## Ada
 
