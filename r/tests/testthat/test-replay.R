@@ -46,7 +46,7 @@ LAYOUT <- list(
   operator_norm = list("c"),
   helstrom_success = list("s", "c", "c", first = function(i) 2 * i[1]^2),
   state_fidelity = list("c", "c", first = function(i) 2 * i[1]^2),
-  schatten_norm = list("c", "s"),
+  schatten_norm = list("s", "c"),
   choi_from_kraus = list("c"),
   choi_of_unitary = list("c"),
   choi_output_trace = list("c"),
@@ -77,6 +77,8 @@ as_cx <- function(x) {
 # Turn one fixture row into the arguments of rmd_run.
 call_row <- function(fn, ints, args) {
   lay <- LAYOUT[[fn]]
+  # The fixture row of schatten_norm lists the matrix pairs and then p; the layout takes p first.
+  if (fn == "schatten_norm") args <- c(args[length(args)], args[-length(args)])
   nm <- names(lay)
   if (is.null(nm)) nm <- rep("", length(lay))
   kinds <- unlist(lay[nm != "first"])
