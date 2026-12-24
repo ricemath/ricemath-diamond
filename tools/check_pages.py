@@ -13,7 +13,7 @@ LANGUAGES = (
     "**Languages:** "
     f"[Rust]({BASE}README.md) | [Go]({BASE}go/README.md) | [Python]({BASE}python/README.md) | "
     f"[JavaScript and TypeScript]({BASE}wasm/js/README.md) | [C]({BASE}docs/c-api.md) | "
-    f"[R (under construction)]({UC}r) | [Perl]({BASE}docs/perl.md) | "
+    f"[R]({BASE}r/README.md) | [Perl]({BASE}docs/perl.md) | "
     f"[Java]({BASE}java/README.md) | [Ada (under construction)]({UC}ada) | "
     f"[Kotlin (under construction)]({UC}kotlin) | [Fortran]({BASE}fortran/README.md) | "
     f"[MATLAB and Octave]({BASE}docs/matlab.md) | [C# and .NET]({BASE}csharp/README.md) | "
