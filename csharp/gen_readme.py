@@ -203,10 +203,10 @@ TAIL = (
 )
 
 
-def main() -> None:
-    """Write the README of the C# package."""
-    body = HEAD + sections() + TAIL + check_pages.FOOTER + "\n"
-    (ROOT / "csharp/README.md").write_text(body)
+def write_readme(target: Path) -> int:
+    """Write the README of the C# package to target; return the count of characters."""
+    parts = (HEAD, sections(), TAIL, check_pages.FOOTER, "\n")
+    return target.write_text("".join(parts))
 
 
-main()
+write_readme(ROOT / "csharp" / "README.md")
