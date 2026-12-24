@@ -2,3 +2,4 @@ Plan: replace release.yml with given text, fix docs sentences about unpublished 
 Wrote release.yml from task text. Next: docs sentences.
 Edited go/README.md and docs/release-checklist. Perl pages unchanged. Next: gate.
 Gate prerequisite tests now 101/101 pass. Running gate.
+- 2026-12-24T05:26:01Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/release-checklist-0.1.md, docs/worker-notes/demand-d1ccedb71ab34720a8364d0a089bd5ac.md, go/README.md.
