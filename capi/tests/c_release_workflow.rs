@@ -91,6 +91,36 @@ fn workflow_builds_five_targets_and_releases_only_tag_pushes() -> std::io::Resul
 }
 
 #[test]
+fn workflow_has_ten_matrix_entries_with_levels_and_no_fma() -> std::io::Result<()> {
+    let text = read_repo_file(".github/workflows/c-release.yml")?;
+    let build = text.split_once("\n  release:\n").map_or("", |(b, _)| b);
+    assert_eq!(build.matches("          - target: ").count(), 10);
+    assert_eq!(build.matches("level: baseline").count(), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(build.matches(&format!("level: {level}")).count(), 2);
+    }
+    assert!(build.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm"));
+    assert!(build.contains("RUSTFLAGS=-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!build.contains("target-cpu=native"));
+    assert!(build.contains("-arch=$arch -host_arch=$arch"));
+    assert!(build.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(build.contains("python/tests/test_replay.py"));
+    assert!(build.contains("built and not run"));
+    assert!(text.contains("test \"${#archives[@]}\" -eq 10"));
+    Ok(())
+}
+
+#[test]
+fn c_docs_list_the_archive_table_with_the_normal_archive_first() -> std::io::Result<()> {
+    let docs = read_repo_file("docs/c-api.md")?;
+    let baseline = docs.find("| baseline | Normal, recommended |");
+    let v3 = docs.find("| x86-64-v3 |");
+    assert!(baseline.is_some() && v3.is_some() && baseline < v3);
+    assert!(docs.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    Ok(())
+}
+
+#[test]
 fn unsafe_mutations_reject_manual_publication_and_unpinned_actions() -> std::io::Result<()> {
     let text = read_repo_file(".github/workflows/c-release.yml")?;
     for replacement in [

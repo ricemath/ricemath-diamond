@@ -1,6 +1,8 @@
 # Release notes
 
 ## Unreleased
+- C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows), built without fused multiply-add and replayed against the baseline results. The normal archives stay baseline.
+
 - R: the gate builds the package in `r/` into a temporary library and runs its testthat tests. A missing tool is an error. `r/README.md` is now a user page with the install steps, one example with its output, the error classes and every function.
 
 - ARM64 NEON kernels for the three batch functions with feature `simd`. Results keep the scalar bits. The gate requires the ARM64 Rust target, cross compiler and QEMU. It checks ARM64 with clippy and runs batch tests with QEMU.

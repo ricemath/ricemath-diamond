@@ -51,7 +51,17 @@ The archive name is `ricemath-diamond-capi-<version>-<target>.tar.gz`. Windows u
 | `aarch64-apple-darwin` | `.dylib` | `.a` |
 | `x86_64-pc-windows-msvc` | `.dll` with `.dll.lib` import library | `.lib`, when produced |
 
-Download `SHA256SUMS.txt` from the same release. Put all five archives and `SHA256SUMS.txt` in one directory. Run this command in that directory:
+The archives for a fixed processor level add `-<level>` to the name, for example `ricemath-diamond-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3.tar.gz`. Use the normal archive (baseline) unless you know that all your processors have the level. It runs on every processor of its target. The archives are:
+
+| Archive | Level | Use |
+|---|---|---|
+| `<target>` for each target in the table above, and `aarch64-pc-windows-msvc` (Windows on ARM64, `.zip`) | baseline | Normal, recommended |
+| `x86_64-unknown-linux-gnu-x86-64-v3`, `x86_64-pc-windows-msvc-x86-64-v3` | x86-64-v3 | Processors with AVX2 and BMI2 |
+| `x86_64-unknown-linux-gnu-x86-64-v4`, `x86_64-pc-windows-msvc-x86-64-v4` | x86-64-v4 | Processors with AVX-512 |
+
+The level builds do not use fused multiply-add, so the results have the same bits as the baseline build. To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help` and read the lines that end with `(supported, searched)`. A program stops on a processor below the level of its archive. The release text lists a level archive that was built and not run, because its build machine had no such processor.
+
+Download `SHA256SUMS.txt` from the same release. Put all ten archives and `SHA256SUMS.txt` in one directory. Run this command in that directory:
 
 ```sh
 sha256sum -c SHA256SUMS.txt
