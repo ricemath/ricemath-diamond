@@ -7,7 +7,7 @@ Description: Calculates the diamond norm of quantum channels and related values.
     Pauli and Weyl channel values, and unitary discrimination values.
     It calls the ricemath-diamond C library.
 License: MIT + file LICENSE
-Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"))
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"), email = "info@ricemath.com")
 URL: https://github.com/ricemath/ricemath-diamond/tree/main/r
 Encoding: UTF-8
 Suggests: testthat (>= 3.0.0)
