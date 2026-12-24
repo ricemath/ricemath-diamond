@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- COBOL: user page `cobol/README.md`, an example, tests of the 14 functions that were not covered (`cobol/test/functions.cob`), and the gate runs all COBOL tests.
 - ARM64 NEON kernels for the three batch functions with feature `simd`. Results keep the scalar bits. The gate requires the ARM64 Rust target, cross compiler and QEMU. It checks ARM64 with clippy and runs batch tests with QEMU.
 
 - Cargo feature `simd` (off by default): AVX2 kernels of the three batch functions, chosen at run time, with the same bits as the scalar kernels. The feature needs Rust 1.86 or later. `batch::force_scalar_kernel` is a test hook. Without the feature no `unsafe` code is compiled.

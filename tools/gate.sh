@@ -538,6 +538,11 @@ diff -u target/fortran/readme-expected target/fortran/demo.actual
 
 step "COBOL: build and run every test of cobol/ against the static C library"
 bash cobol/run_tests.sh
+cobc -x -free -I cobol/copy -fstatic-call -o target/cobol/demo cobol/example/demo.cob \
+  target/release/libricemath_diamond_capi.a -lm -ldl -lpthread
+target/cobol/demo > target/cobol/demo.actual
+awk '/<!-- expected output of cobol\/example\/demo.cob -->/ { marked=1; next } marked && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' cobol/README.md > target/cobol/readme-expected
+diff -u target/cobol/readme-expected target/cobol/demo.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1

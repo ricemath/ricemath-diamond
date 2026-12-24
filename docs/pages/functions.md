@@ -43,6 +43,10 @@ assert_eq!(distance, 2.0);
 
 The drawing shows how [unitary_diamond_from_phases](#unitary_diamond_from_phases) works. The library has no memory allocation, and its only dependency is the small math library `libm`. You can use it from several languages.
 
+## COBOL
+
+COBOL calls the C library with `CALL STATIC`, so every function here is there under its C name, such as `rm_diamond_schatten_norm`. The page [cobol/README.md](https://github.com/ricemath/ricemath-diamond/blob/main/cobol/README.md) shows each call. These functions are new on that page: `schatten_norm`, `state_fidelity`, `weyl_channel_diamond`, `weyl_channel_choi`, `dephasing_diamond`, `pauli_transfer_matrix`, `process_fidelity`, `unitarity`, `unitary_diamond_copies_from_phases`, `unitary_discrimination_copies_from_phases`, `copies_for_perfect_discrimination`, `pauli_channel_discrimination`, `depolarizing_discrimination` and `qubit_ptm_discrimination`. Angles are in radians and a distance is from 0 to 2. A bad input gives the status `RM-DIAMOND-INVALID-INPUT` and the name of the argument in `RM-DETAIL-FIELD`. Example: `rm_diamond_depolarizing_diamond` with `d` = 17 gives that status, the argument `d` and the reason `must be in 1 ..= MAX_DIM`.
+
 ## Words to know
 
 - **[Quantum system](https://en.wikipedia.org/wiki/Quantum_mechanics):** a small object, such as one atom, that follows quantum rules. This library works with systems of 16 levels or fewer.
