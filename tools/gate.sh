@@ -621,6 +621,17 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_DIAMOND_LIB="$PWD/target/release/libricemath_diamond_capi.so" RICEMATH_DIAMOND_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "R: build and install the package into a temporary library, run testthat (r/)"
+require_tool Rscript
+require_tool R
+Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+cargo build --offline --locked $J --release -p ricemath-diamond-capi
+r_lib=$(mktemp -d)
+R_LIBDIR="$PWD/target/release"
+RICEMATH_DIAMOND_LIBDIR="$R_LIBDIR" R CMD INSTALL --no-docs --library="$r_lib" r >/dev/null
+(cd r/tests && LD_LIBRARY_PATH="$R_LIBDIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" R_LIBS="$r_lib" Rscript -e 'library(testthat); library(ricemathdiamond); res <- as.data.frame(test_dir("testthat", reporter = "summary", stop_on_failure = TRUE)); cat("R tests:", nrow(res), "files-blocks\n")')
+rm -rf "$r_lib"
+
 step "Perl: standalone tarball test outside the repository"
 perl_lib="$PWD/target/release/libricemath_diamond_capi.so"
 test -f "$perl_lib" || perl_lib="$PWD/target/release/libricemath_diamond_capi.dylib"
