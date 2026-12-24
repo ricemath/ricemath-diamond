@@ -402,6 +402,21 @@ test('Given a check job that runs the gate script, when checked, then the check 
   assert.throws(() => checkReleaseWorkflow(withGate));
 });
 
+test('Given id-token write moved to the check job, when checked, then the check fails', () => {
+  const workflow = releaseText();
+  const withToken = workflow.replace('      contents: read\n      id-token: write\n', '      contents: read\n')
+    .replace('    runs-on: ubuntu-24.04\n    steps:\n', '    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n    steps:\n');
+  assert.notEqual(withToken, workflow);
+  assert.throws(() => checkReleaseWorkflow(withToken));
+});
+
+test('Given the crates-io environment removed, when checked, then the check fails', () => {
+  const workflow = releaseText();
+  const withoutEnv = workflow.replace('    environment: crates-io\n', '');
+  assert.notEqual(withoutEnv, workflow);
+  assert.throws(() => checkReleaseWorkflow(withoutEnv));
+});
+
 // Exercise setup without installing packages or using the network.
 function setupCalls(text = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8')) {
   const root = mkdtempSync(join(tmpdir(), 'gate-setup-'));
