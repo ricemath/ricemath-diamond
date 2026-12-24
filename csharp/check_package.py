@@ -14,7 +14,8 @@ NO_DEPENDENCY = "<dependency "
 def main(argv: list[str]) -> None:
     """Fail with an assertion when the package lacks a required field or file."""
     package, cargo, rid = argv
-    match = re.search(r'^version = "([^"]+)"', Path(cargo).read_text(encoding="utf-8"), re.MULTILINE)
+    cargo_text = Path(cargo).read_text(encoding="utf-8")
+    match = re.search(r'^version = "([^"]+)"', cargo_text, re.MULTILINE)
     assert match, "no version in Cargo.toml"
     version = match.group(1)
     with zipfile.ZipFile(package) as archive:
@@ -32,9 +33,15 @@ def main(argv: list[str]) -> None:
     for want in wanted:
         assert want in nuspec, f"nuspec lacks {want}"
     assert NO_DEPENDENCY not in nuspec, "package has a dependency"
-    for name in ("README.md", "lib/net10.0/RiceMath.Diamond.dll", "lib/net10.0/RiceMath.Diamond.xml"):
+    required = (
+        "README.md",
+        "lib/net10.0/RiceMath.Diamond.dll",
+        "lib/net10.0/RiceMath.Diamond.xml",
+    )
+    for name in required:
         assert name in names, f"{name} missing"
-    native = [n for n in names if n.startswith(f"runtimes/{rid}/native/") and "ricemath_diamond_capi" in n]
+    prefix = f"runtimes/{rid}/native/"
+    native = [n for n in names if n.startswith(prefix) and "ricemath_diamond_capi" in n]
     assert native, f"no C library for {rid}"
     sys.stdout.write(f"nuget package ok: {package} {version}\n")
 
