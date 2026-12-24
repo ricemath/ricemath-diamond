@@ -118,6 +118,8 @@ replay_file <- function(path) {
   for (r in rows) {
     fn <- r[[1]]
     seen <- union(seen, fn)
+    # R makes the output room itself, so a row for a short output buffer cannot arise in R.
+    if (identical(r$error, "InvalidInput:out")) next
     ints <- as.integer(nums(r$ints))
     c <- call_row(fn, ints, nums(r$args))
     at <- paste(fn, r$case, r$ints)
