@@ -86,7 +86,8 @@ fn raise(py: Python<'_>, code: i64, field: &str, reason: &str) -> PyResult<()> {
 }
 
 /// The module `pyrmathdiamond._native_pyo3`.
-#[pymodule(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let builtins = m.py().import("builtins")?;
     let code = builtins
