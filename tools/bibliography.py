@@ -273,7 +273,9 @@ def readme_line(root, line):
     if not p.exists():
         return line + "\n"
     ls = p.read_text().split("\n")
-    ls = [x for x in ls if not x.startswith(MARK)]
+    while any(x.startswith(MARK) for x in ls):
+        k = next(i for i, x in enumerate(ls) if x.startswith(MARK))
+        del ls[k:k + 2]
     at = next((i for i, x in enumerate(ls) if x.startswith("## Install")), len(ls))
     ls[at:at] = [line, ""]
     return "\n".join(ls)

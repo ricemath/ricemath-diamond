@@ -90,6 +90,12 @@ use crate::types::{DiamondBounds, MAX_DIM};
 ///
 /// - [`diamond_distance_bounds`]: compares two Choi matrices.
 /// - [`crate::diamond_lower_at`]: uses a chosen reference state.
+///
+/// # References
+///
+/// - Method: `docs/methods/bounds.md#diamond_bounds`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn diamond_bounds<T: Float>(
     d_in: usize,
     d_out: usize,
@@ -152,6 +158,12 @@ pub fn diamond_bounds<T: Float>(
 ///
 /// - [`diamond_bounds`]: bounds one map.
 /// - [`crate::unitary_diamond_qubit`]: gives an exact qubit unitary distance.
+///
+/// # References
+///
+/// - Method: `docs/methods/bounds.md#diamond_distance_bounds`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn diamond_distance_bounds<T: Float>(
     d_in: usize,
     d_out: usize,

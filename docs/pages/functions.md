@@ -112,6 +112,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 
 **Method:** Jacobi rotations on the lower triangle of the matrix.
 
+**Sources:** [method](../methods/eigen.md#hermitian_eigenvalues); Golub et al. (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### hermitian_eigen
 
 **In plain words:** Finds the eigenvalues of a matrix and also the direction that goes with each one. Use it when you need the directions, such as to build a new matrix. The directions of equal eigenvalues are not unique.
@@ -132,6 +134,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 
 **Method:** Jacobi rotations on the lower triangle of the matrix, with the rotations collected for the vectors.
 
+**Sources:** [method](../methods/eigen.md#hermitian_eigen); Golub et al. (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### psd_sqrt
 
 **In plain words:** Finds the square root of a matrix that has no negative eigenvalue. The answer is a matrix that gives the input when you multiply it by itself. Use it when a formula asks for the root of a state or of an operator.
@@ -151,6 +155,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 
 **Method:** takes the eigenvalues and directions, then roots each eigenvalue and rebuilds the matrix.
 
+**Sources:** [method](../methods/eigen.md#psd_sqrt); Golub et al. (not read).
+
 ### trace_norm
 
 **In plain words:** Gives the total size of a matrix: it adds the absolute values of all eigenvalues. Use it to measure how far apart two states are. A negative eigenvalue adds as if it were positive.
@@ -169,6 +175,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 
 **Method:** sums the absolute values of the eigenvalues.
 
+**Sources:** [method](../methods/norms.md#trace_norm).
+
 ### operator_norm
 
 **In plain words:** Gives the largest size that a matrix can stretch anything by. It is the biggest absolute eigenvalue. Use it when you need the worst case, and not the total.
@@ -186,6 +194,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 **It fails when:** `d` is outside 1 to 16; `a` has the wrong length, has a number that is not finite or is not Hermitian; or the calculation does not finish.
 
 **Method:** takes the largest absolute value of the eigenvalues.
+
+**Sources:** [method](../methods/norms.md#operator_norm).
 
 ### helstrom_success
 
@@ -206,6 +216,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 **It fails when:** `d` is outside 1 to 16; `prior` is not finite or is outside 0 to 1; `rho` or `sigma` has the wrong length, a number that is not finite or is not Hermitian; or the calculation does not finish.
 
 **Method:** the Helstrom formula, one half of 1 plus the trace norm of the weighted difference of the states, with a limit of 1.
+
+**Sources:** [method](../methods/norms.md#helstrom_success); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
 
 ## Choi matrices
 
@@ -229,6 +241,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 
 **Method:** adds, for each Kraus block, the product of the block entries with the conjugate entries.
 
+**Sources:** [method](../methods/choi.md#choi_from_kraus); Watrous (not read).
+
 ### choi_of_unitary
 
 **In plain words:** Gives the Choi matrix of one perfect gate. Use it when you have the gate as a single unitary matrix.
@@ -247,6 +261,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 **It fails when:** `d` is out of range, or `d * d` is more than 16; `u` has the wrong length, has a number that is not finite or is not unitary; or `out` is too short.
 
 **Method:** the Kraus form with one block, `u`.
+
+**Sources:** [method](../methods/choi.md#choi_of_unitary); Watrous (not read).
 
 ### choi_output_trace
 
@@ -267,6 +283,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 **It fails when:** `d_in` or `d_out` is out of range, or the product is more than 16; `j` has the wrong length or a number that is not finite; or `out` is too short.
 
 **Method:** adds the entries of `j` that have the same output index.
+
+**Sources:** [method](../methods/choi.md#choi_output_trace); Watrous (not read).
 
 ## Bounds on the diamond norm
 
@@ -291,6 +309,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 
 **Method:** the lower limit is the trace norm of `j` over `d_in`; the upper limit is the largest eigenvalue of the output trace of the absolute value of `j`, and never below the lower limit.
 
+**Sources:** [method](../methods/bounds.md#diamond_bounds); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### diamond_distance_bounds
 
 **In plain words:** Gives a lower and an upper limit for how far apart two channels are. Use it to compare a real channel with a goal channel when no exact formula exists.
@@ -310,6 +330,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 **It fails when:** `d_in` or `d_out` is out of range, or the product is more than 16; `j1` or `j2` has the wrong length, a number that is not finite or is not Hermitian; or the calculation does not finish.
 
 **Method:** the bounds of `diamond_bounds` for the difference `j1 - j2`.
+
+**Sources:** [method](../methods/bounds.md#diamond_distance_bounds); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### diamond_lower_at
 
@@ -331,6 +353,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 
 **Method:** takes the trace norm of the output of `j` with the square root of `sigma` on both sides of the input part.
 
+**Sources:** [method](../methods/witness.md#diamond_lower_at); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### diamond_lower_product
 
 **In plain words:** Gives a lower limit for the diamond norm of a difference of channels, for one chosen pure input state. Use it when you can write your input as a single list of amplitudes.
@@ -351,6 +375,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 
 **Method:** forms the output matrix for the input `ket` and takes its trace norm.
 
+**Sources:** [method](../methods/witness.md#diamond_lower_product); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+
 ## Exact distances
 
 ### unitary_diamond_from_phases
@@ -370,6 +396,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 
 **Method:** finds the shortest arc that holds all phases, `a`, and gives 2 times the sine of `a / 2`, or 2 when `a` is at least a half turn.
 
+**Sources:** [method](../methods/unitary.md#unitary_diamond_from_phases); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### unitary_diamond_qubit
 
 **In plain words:** Tells you how far apart two one-qubit gates are, from their matrices. Use it to compare a real gate with the goal gate.
@@ -388,6 +416,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 
 **Method:** forms `W`, the conjugate transpose of `u` times `v`, and uses the gap of its two eigenvalues, with a stable formula.
 
+**Sources:** [method](../methods/unitary.md#unitary_diamond_qubit); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### pauli_diagonal_diamond
 
 **In plain words:** Gives the exact diamond norm of a channel built from Pauli operations with weights. Use it when you hold the weights, which may be negative, such as for a difference of two channels.
@@ -405,6 +435,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 **It fails when:** `n` is outside 1 to 4; or `c` has a length other than `4^n` or a number that is not finite.
 
 **Method:** sums the absolute values of the weights.
+
+**Sources:** [method](../methods/pauli.md#pauli_diagonal_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### pauli_channel_diamond
 
@@ -425,6 +457,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 
 **Method:** sums the absolute differences of the probabilities.
 
+**Sources:** [method](../methods/pauli.md#pauli_channel_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### qubit_ptm_diamond
 
 **In plain words:** Tells you how far apart two one-qubit Pauli channels are, when you give them as three diagonal numbers each. Use it when your data is in this "transfer matrix" form.
@@ -442,6 +476,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 **It fails when:** `a` or `b` has a length other than 3 or a number that is not finite. The function checks `a` first.
 
 **Method:** turns each channel into four Pauli probabilities and sums their absolute differences.
+
+**Sources:** [method](../methods/pauli.md#qubit_ptm_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### depolarizing_diamond
 
@@ -461,6 +497,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 **It fails when:** `d` is outside 1 to 16; or `p` or `q` is not finite.
 
 **Method:** the formula 2 times `|p - q|` times `(d^2 - 1)` over `d^2`.
+
+**Sources:** [method](../methods/pauli.md#depolarizing_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ## Telling two channels apart
 
@@ -482,6 +520,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 
 **Method:** a formula from the prior and the sine of half of the shortest arc that holds the phases.
 
+**Sources:** [method](../methods/discrim.md#unitary_discrimination_from_phases); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### unitary_discrimination_qubit
 
 **In plain words:** Tells you the best chance to guess which of two one-qubit gates you hold. Use it when you have the two gate matrices.
@@ -500,6 +540,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 **It fails when:** `prior` is not finite or is outside 0 to 1; or `u` or `v` has a length other than 4, a number that is not finite or is not unitary within 2^-12.
 
 **Method:** the same formula as for phases, with the half gap of the two eigenvalues of the conjugate of `u` times `v`.
+
+**Sources:** [method](../methods/discrim.md#unitary_discrimination_qubit); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
 
 ## Twirling and gate fidelity
 
@@ -521,6 +563,8 @@ The crate has more functions in its modules, such as batch versions, versions wi
 **It fails when:** `n` is not 1 or 2; `j` has the wrong length, a number that is not finite or is not Hermitian; or `out` is too short.
 
 **Method:** projects the Choi matrix on each Pauli operation.
+
+**Sources:** [method](../methods/twirl.md#pauli_twirl); Nielsen et al. (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### average_gate_fidelity
 
@@ -546,3 +590,6 @@ The crate has more functions in its modules, such as batch versions, versions wi
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-diamond/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-diamond/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+
+**Sources:** [method](../methods/twirl.md#average_gate_fidelity); Nielsen et al. (not read). Open gap: the cited work was not read, so there is no locator.

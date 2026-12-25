@@ -173,6 +173,11 @@ fn trace_entry<T: Float>(
 ///
 /// - [`choi_of_unitary`]: constructs a unitary channel.
 /// - [`choi_output_trace`]: checks the trace-preservation condition.
+///
+/// # References
+///
+/// - Method: `docs/methods/choi.md#choi_from_kraus`.
+/// - Watrous (2018) The Theory of Quantum Information; role: see-also; locator: missing; not read.
 pub fn choi_from_kraus<T: Float>(
     d_in: usize,
     d_out: usize,
@@ -235,6 +240,11 @@ pub fn choi_from_kraus<T: Float>(
 ///
 /// - [`choi_from_kraus`]: accepts several Kraus operators.
 /// - [`choi_output_trace`]: traces out the output.
+///
+/// # References
+///
+/// - Method: `docs/methods/choi.md#choi_of_unitary`.
+/// - Watrous (2018) The Theory of Quantum Information; role: see-also; locator: missing; not read.
 pub fn choi_of_unitary<T: Float>(
     d: usize,
     u: &[Complex<T>],
@@ -301,6 +311,11 @@ pub fn choi_of_unitary<T: Float>(
 ///
 /// - [`choi_from_kraus`]: constructs a Choi matrix.
 /// - [`choi_of_unitary`]: constructs a unitary Choi matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/choi.md#choi_output_trace`.
+/// - Watrous (2018) The Theory of Quantum Information; role: see-also; locator: missing; not read.
 pub fn choi_output_trace<T: Float>(
     d_in: usize,
     d_out: usize,

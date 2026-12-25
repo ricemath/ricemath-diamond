@@ -40,6 +40,11 @@ impl<T: Float> Complex<T> {
     ///
     /// Units, range and layout: `re` and `im` are in the units of the value and take any `T` value;
     /// the result stores them unchanged.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - No outside source: the method is a definition or is derived in this repository.
     #[must_use]
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
@@ -65,6 +70,11 @@ impl<T: Float> Complex<T> {
     ///
     /// Units, range and layout: `re` takes any `T` value in the units of the value; the imaginary
     /// part is exactly 0.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - No outside source: the method is a definition or is derived in this repository.
     #[must_use]
     pub fn real(re: T) -> Self {
         Self { re, im: T::ZERO }
@@ -89,6 +99,11 @@ impl<T: Float> Complex<T> {
     /// [`Self::one`].
     ///
     /// Units, range and layout: no input; the result is `0 + 0i`, exact.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - No outside source: the method is a definition or is derived in this repository.
     #[must_use]
     pub fn zero() -> Self {
         Self::real(T::ZERO)
@@ -113,6 +128,11 @@ impl<T: Float> Complex<T> {
     /// [`Self::zero`].
     ///
     /// Units, range and layout: no input; the result is `1 + 0i`, exact.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - No outside source: the method is a definition or is derived in this repository.
     #[must_use]
     pub fn one() -> Self {
         Self::real(T::ONE)
@@ -138,6 +158,11 @@ impl<T: Float> Complex<T> {
     ///
     /// Units, range and layout: any value; the result has the units of `self`, with the sign of
     /// `im` changed.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - No outside source: the method is a definition or is derived in this repository.
     #[must_use]
     pub fn conj(self) -> Self {
         Self {
@@ -166,6 +191,11 @@ impl<T: Float> Complex<T> {
     ///
     /// Units, range and layout: any value; the result is `re^2 + im^2` in the square of the units
     /// of `self`, in `[0, inf]` or NaN.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - No outside source: the method is a definition or is derived in this repository.
     #[must_use]
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
@@ -191,6 +221,11 @@ impl<T: Float> Complex<T> {
     ///
     /// Units, range and layout: any value; the result is the modulus in the units of `self`, in
     /// `[0, inf]` or NaN.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - No outside source: the method is a definition or is derived in this repository.
     #[must_use]
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
@@ -216,6 +251,11 @@ impl<T: Float> Complex<T> {
     ///
     /// Units, range and layout: `s` is a dimensionless real factor of any `T` value; the result has
     /// the units of `self`.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - No outside source: the method is a definition or is derived in this repository.
     #[must_use]
     pub fn scale(self, s: T) -> Self {
         Self {
@@ -244,6 +284,11 @@ impl<T: Float> Complex<T> {
     ///
     /// Units, range and layout: any value; the result is a flag, true only when both parts are
     /// finite.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - No outside source: the method is a definition or is derived in this repository.
     #[must_use]
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()

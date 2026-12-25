@@ -78,6 +78,11 @@ use crate::{Complex, Error, Float, MAX_DIM};
 ///
 /// - [`operator_norm`]: takes the largest modulus.
 /// - [`helstrom_success`]: uses a weighted state difference.
+///
+/// # References
+///
+/// - Method: `docs/methods/norms.md#trace_norm`.
+/// - No outside source: the method is a definition or is derived in this repository.
 pub fn trace_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("a", d, a)?;
@@ -123,6 +128,11 @@ pub fn trace_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
 ///
 /// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `a` is `d * d` row-major entries; the
 /// result is in `[0, inf)` in the units of `a`.
+///
+/// # References
+///
+/// - Method: `docs/methods/norms.md#operator_norm`.
+/// - No outside source: the method is a definition or is derived in this repository.
 pub fn operator_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("a", d, a)?;
@@ -174,6 +184,12 @@ pub fn operator_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
 ///
 /// - [`trace_norm`]: returns a norm rather than a probability.
 /// - [`crate::unitary_discrimination_qubit`]: distinguishes unitary channels.
+///
+/// # References
+///
+/// - Method: `docs/methods/norms.md#helstrom_success`.
+/// - Helstrom (1976) Quantum Detection and Estimation Theory; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn helstrom_success<T: Float>(
     d: usize,
     prior: T,
@@ -236,6 +252,11 @@ pub fn helstrom_success<T: Float>(
 ///
 /// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `a` is `d * d` row-major entries; `p`
 /// is dimensionless in `[1, inf)`; the result is in `[0, inf)` in the units of `a`.
+///
+/// # References
+///
+/// - Method: `docs/methods/norms.md#schatten_norm`.
+/// - No outside source: the method is a definition or is derived in this repository.
 pub fn schatten_norm<T: Float>(d: usize, a: &[Complex<T>], p: T) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("a", d, a)?;
@@ -295,6 +316,11 @@ pub fn schatten_norm<T: Float>(d: usize, a: &[Complex<T>], p: T) -> Result<T, Er
 ///
 /// - [`trace_norm`]: bounds the trace distance of the states with this fidelity.
 /// - [`helstrom_success`]: the discrimination probability of the same states.
+///
+/// # References
+///
+/// - Method: `docs/methods/norms.md#state_fidelity`.
+/// - No outside source: the method is a definition or is derived in this repository.
 pub fn state_fidelity<T: Float>(
     d: usize,
     rho: &[Complex<T>],

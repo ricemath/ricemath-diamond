@@ -79,6 +79,12 @@ use crate::types::MAX_DIM;
 /// - [`crate::unitary_diamond_qubit`]: distance directly from two qubit matrices.
 /// - [`crate::unitary_discrimination_from_phases`]: optimal success probability with a prior.
 /// - [`crate::diamond_distance_bounds`]: bounds for channels supplied as Choi matrices.
+///
+/// # References
+///
+/// - Method: `docs/methods/unitary.md#unitary_diamond_from_phases`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn unitary_diamond_from_phases<T: Float>(phases: &[T]) -> Result<T, Error> {
     check_phases(phases)?;
     Ok(T::TWO * half_arc_sine(phases))
@@ -130,6 +136,12 @@ pub fn unitary_diamond_from_phases<T: Float>(phases: &[T]) -> Result<T, Error> {
 /// - [`crate::unitary_diamond_from_phases`]: distance from relative eigenphases.
 /// - [`crate::unitary_discrimination_qubit`]: optimal success probability with a prior.
 /// - [`crate::choi_of_unitary`]: represent a unitary channel as a Choi matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/unitary.md#unitary_diamond_qubit`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn unitary_diamond_qubit<T: Float>(u: &[Complex<T>], v: &[Complex<T>]) -> Result<T, Error> {
     check_unitary("u", 2, u)?;
     check_unitary("v", 2, v)?;
