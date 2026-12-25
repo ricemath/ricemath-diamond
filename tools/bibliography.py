@@ -235,7 +235,7 @@ def generate(root, files):
     total = len(pub)
     ncomplete = sum(1 for n in pub if n not in gaps and lookup(funcs, n))
     out["README.md"] = readme_line(root, f"{MARK} {ncomplete} of {total} public functions in the covered modules have a complete source and method; "
-                                   f"{len(gaps)} are open gaps. See [the bibliography](docs/pages/bibliography.md) and [the gap list](docs/missing-citations.txt).")
+                                   f"{len(gaps)} are open gaps. See [the bibliography](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/bibliography.md) and [the gap list](https://github.com/ricemath/ricemath-diamond/blob/main/docs/missing-citations.txt).")
     fp = root / "docs/pages/functions.md"
     if fp.exists():
         out["docs/pages/functions.md"] = functions_page(fp.read_text(), funcs, works, gaps)
