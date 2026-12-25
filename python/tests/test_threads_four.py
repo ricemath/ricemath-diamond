@@ -27,7 +27,7 @@ def test_import_keeps_the_gil_state() -> None:
         "import pyrmathdiamond\n"
         "assert before is not False or not check(), 'the import turned the GIL on'\n"
     )
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603 - fixed arguments, no outside input
         [sys.executable, "-c", code], check=False, capture_output=True, text=True
     )
     assert result.returncode == 0, result.stderr
