@@ -6,7 +6,8 @@ use std::path::PathBuf;
 use std::process::Command;
 
 const SRC: &str = "pub fn alpha() {}\npub fn beta() {}\n";
-const WORKS: &str = "[w1]\nkind = \"book\"\nauthors = [\"A, B.\"]\ntitle = \"T\"\nyear = 2000\nchecked = \"no\"\n";
+const WORKS: &str =
+    "[w1]\nkind = \"book\"\nauthors = [\"A, B.\"]\ntitle = \"T\"\nyear = 2000\nchecked = \"no\"\n";
 const METHODS: &str = "# M\n\n## alpha\n\ntext\n\n## beta\n\ntext\n";
 
 /// Builds a sample tree, then runs the check. Returns (success, output).
@@ -28,11 +29,30 @@ fn run(tag: &str, functions: &str, gaps: &str, first: &str, works: &str) -> (boo
         fs::write(root.join(name), text).unwrap();
     }
     let tool = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tools/bibliography.py");
-    let args = ["-I", tool.to_str().unwrap(), "--root", root.to_str().unwrap(), "--src", "src/a.rs"];
+    let args = [
+        "-I",
+        tool.to_str().unwrap(),
+        "--root",
+        root.to_str().unwrap(),
+        "--src",
+        "src/a.rs",
+    ];
     // Write first, so that only the register can fail; then check.
-    let w = Command::new("python3").args(args).arg("--write").output().unwrap();
-    assert!(w.status.success(), "write failed: {}", String::from_utf8_lossy(&w.stderr));
-    let out = Command::new("python3").args(args).arg("--check").output().unwrap();
+    let w = Command::new("python3")
+        .args(args)
+        .arg("--write")
+        .output()
+        .unwrap();
+    assert!(
+        w.status.success(),
+        "write failed: {}",
+        String::from_utf8_lossy(&w.stderr)
+    );
+    let out = Command::new("python3")
+        .args(args)
+        .arg("--check")
+        .output()
+        .unwrap();
     let text = String::from_utf8_lossy(&out.stdout).to_string();
     let _ = fs::remove_dir_all(&root);
     (out.status.success(), text)
@@ -42,8 +62,10 @@ fn entry(name: &str, extra: &str) -> String {
     format!("[\"{name}\"]\nkind = \"published\"\nmethod = \"docs/methods/a.md#{name}\"\n{extra}\n")
 }
 
-const GOOD_REF: &str = "refs = [{ work = \"w1\", locator = \"ch. 1\", read = \"direct\", role = \"formula\" }]\n";
-const NONE_REF: &str = "refs = [{ work = \"w1\", locator = \"missing\", read = \"none\", role = \"formula\" }]\n";
+const GOOD_REF: &str =
+    "refs = [{ work = \"w1\", locator = \"ch. 1\", read = \"direct\", role = \"formula\" }]\n";
+const NONE_REF: &str =
+    "refs = [{ work = \"w1\", locator = \"missing\", read = \"none\", role = \"formula\" }]\n";
 
 #[test]
 fn passes_on_a_complete_register() {
@@ -72,7 +94,10 @@ fn gap_name_not_in_first_gaps_fails() {
     let f = entry("alpha", GOOD_REF) + &entry("beta", NONE_REF);
     let (ok, text) = run("newgap", &f, "beta\treason\n", "", WORKS);
     assert!(!ok);
-    assert!(text.contains("not in docs/bibliography/first-gaps.txt"), "{text}");
+    assert!(
+        text.contains("not in docs/bibliography/first-gaps.txt"),
+        "{text}"
+    );
     let (ok, text) = run("oldgap", &f, "beta\treason\n", "beta\n", WORKS);
     assert!(ok, "{text}");
 }
@@ -104,12 +129,14 @@ fn ref_to_unknown_work_fails() {
 
 #[test]
 fn via_without_a_work_and_missing_heading_fail() {
-    let via = "refs = [{ work = \"w1\", locator = \"p. 1\", read = \"via\", role = \"formula\" }]\n";
+    let via =
+        "refs = [{ work = \"w1\", locator = \"p. 1\", read = \"via\", role = \"formula\" }]\n";
     let f = entry("alpha", GOOD_REF) + &entry("beta", via);
     let (ok, text) = run("via", &f, "", "", WORKS);
     assert!(!ok);
     assert!(text.contains("`via` must name the work"), "{text}");
-    let nohead = entry("alpha", GOOD_REF) + &entry("beta", GOOD_REF).replace("a.md#beta", "a.md#nothing");
+    let nohead =
+        entry("alpha", GOOD_REF) + &entry("beta", GOOD_REF).replace("a.md#beta", "a.md#nothing");
     let (ok, text) = run("head", &nohead, "", "", WORKS);
     assert!(!ok);
     assert!(text.contains("method heading missing"), "{text}");
@@ -127,7 +154,8 @@ fn direct_ref_without_locator_fails() {
 #[test]
 fn written_file_that_differs_fails() {
     // The harness writes first; this test edits works.bib after the write by calling the tool directly.
-    let root: PathBuf = std::env::temp_dir().join(format!("bib-test-{}-differs", std::process::id()));
+    let root: PathBuf =
+        std::env::temp_dir().join(format!("bib-test-{}-differs", std::process::id()));
     let _ = fs::remove_dir_all(&root);
     for dir in ["src", "docs/bibliography", "docs/methods", "docs/pages"] {
         fs::create_dir_all(root.join(dir)).unwrap();
@@ -142,10 +170,28 @@ fn written_file_that_differs_fails() {
         fs::write(root.join(name), text).unwrap();
     }
     let tool = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tools/bibliography.py");
-    let args = ["-I", tool.to_str().unwrap(), "--root", root.to_str().unwrap(), "--src", "src/a.rs"];
-    assert!(Command::new("python3").args(args).arg("--write").status().unwrap().success());
+    let args = [
+        "-I",
+        tool.to_str().unwrap(),
+        "--root",
+        root.to_str().unwrap(),
+        "--src",
+        "src/a.rs",
+    ];
+    assert!(
+        Command::new("python3")
+            .args(args)
+            .arg("--write")
+            .status()
+            .unwrap()
+            .success()
+    );
     fs::write(root.join("docs/bibliography/works.bib"), "hand edit\n").unwrap();
-    let out = Command::new("python3").args(args).arg("--check").output().unwrap();
+    let out = Command::new("python3")
+        .args(args)
+        .arg("--check")
+        .output()
+        .unwrap();
     let _ = fs::remove_dir_all(&root);
     assert!(!out.status.success());
     assert!(String::from_utf8_lossy(&out.stdout).contains("works.bib: differs"));
