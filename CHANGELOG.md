@@ -1,6 +1,8 @@
 # Release notes
 
 ## Unreleased
+- Python: the release workflow builds a source package that needs no built C library, and wheels for free-threaded Python 3.14t (feature `free-threaded`). Both are artifacts named `extra-...`, not on PyPI yet.
+
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows), built without fused multiply-add and replayed against the baseline results. The normal archives stay baseline.
 
 - R: the gate builds the package in `r/` into a temporary library and runs its testthat tests. A missing tool is an error. `r/README.md` is now a user page with the install steps, one example with its output, the error classes and every function.
