@@ -12,24 +12,30 @@ The assembly calls the C library with source-generated `LibraryImport` calls. It
 
 ## Install
 
-.NET 10 or later is needed. Add the package to your project:
+.NET 10 or later is needed.
+
+Until then, build it from the source. You need a Rust toolchain and the .NET SDK. The package is not on NuGet yet.
+
+```sh
+git clone https://github.com/ricemath/ricemath-diamond
+cd ricemath-diamond
+cargo build --release -p ricemath-diamond-capi
+dotnet build csharp/src/RiceMath.Diamond.csproj
+dotnet add reference csharp/src/RiceMath.Diamond.csproj
+export RICEMATH_DIAMOND_LIB=$PWD/target/release/libricemath_diamond_capi.so
+```
+
+Run `dotnet add reference` in the folder of your own project. Set the environment variable `RICEMATH_DIAMOND_LIB` to the full path of the C library file. On macOS the file ends in `.dylib`. On Windows the file is `ricemath_diamond_capi.dll`.
+
+When the package is on NuGet, this command installs it:
 
 ```sh
 dotnet add package RiceMath.Diamond --version 0.1.2
 ```
 
-The package holds the C library for each platform, in the folder `runtimes/<platform>/native/`. You do not install a C library.
+The package will hold the C library for each platform, in the folder `runtimes/<platform>/native/`. Then you do not install a C library.
 
 Platforms in the package: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. The package has no C library for `win-arm64`: no workflow builds that platform. On `win-arm64`, build the C library and set `RICEMATH_DIAMOND_LIB`.
-
-Build the C library and the assembly from a checkout:
-
-```sh
-git clone https://github.com/ricemath/ricemath-diamond
-cd ricemath-diamond
-cargo build --release --manifest-path capi/Cargo.toml
-dotnet build csharp/src/RiceMath.Diamond.csproj
-```
 
 The assembly finds the C library file `libricemath_diamond_capi.so` (`.dylib` on macOS, `ricemath_diamond_capi.dll` on Windows) in this order:
 

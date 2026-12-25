@@ -14,7 +14,20 @@ The package calls the C library with the Foreign Function and Memory API of Java
 
 Java 22 or later is needed. Run the program with `--enable-native-access=ALL-UNNAMED`.
 
-The jar holds the C library for each platform. You do not install a C library.
+Until then, build it from the source. You need a Rust toolchain and a JDK 22 or later. The package is not on Maven Central yet.
+
+```sh
+git clone https://github.com/ricemath/ricemath-diamond
+cd ricemath-diamond
+cargo build --release -p ricemath-diamond-capi
+mkdir -p out && javac --release 22 -d out java/src/main/java/com/ricemath/diamond/*.java
+jar --create --file ricemath-diamond.jar -C out .
+java --enable-native-access=ALL-UNNAMED -Dricemath.diamond.lib=$PWD/target/release/libricemath_diamond_capi.so -cp ricemath-diamond.jar:. YourProgram
+```
+
+Set the system property `ricemath.diamond.lib` to the full path of the C library file. On macOS the file ends in `.dylib`. On Windows the file is `ricemath_diamond_capi.dll`.
+
+When the package is on Maven Central, this command installs it:
 
 Maven:
 
@@ -38,6 +51,8 @@ Gradle (Kotlin):
 implementation("com.ricemath:ricemath-diamond:0.1.2")
 ```
 
+The jar from Maven Central will hold the C library for each platform. Then you do not install a C library.
+
 Platforms in the jar (the folder `native/<os>-<arch>/` of the jar):
 
 - Linux x86_64 and aarch64
@@ -45,15 +60,6 @@ Platforms in the jar (the folder `native/<os>-<arch>/` of the jar):
 - Windows x86_64
 
 The loader copies the file of your platform to a private temporary folder, loads it and removes it when the program ends. When the jar holds no file for your platform, the error names the platform and the property `ricemath.diamond.lib`.
-
-Build the C library and the package from a checkout:
-
-```sh
-git clone https://github.com/ricemath/ricemath-diamond
-cd ricemath-diamond
-cargo build --release --manifest-path capi/Cargo.toml
-mkdir -p out && javac --release 22 -d out java/src/main/java/com/ricemath/diamond/*.java
-```
 
 The package finds the C library file `libricemath_diamond_capi.so` (`.dylib` on macOS, `ricemath_diamond_capi.dll` on Windows) in this order:
 
