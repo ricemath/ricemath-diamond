@@ -13,6 +13,7 @@ formula: "p_P = <<P|J|P>> / d^2 with |P>>_(i d + a) = P[a][i]; F_pro = sum_ij re
 range_note: "n in 1..=2 (else InvalidInput n); d in 1..=4 (else InvalidInput d); j Hermitian with d^4 finite entries (else InvalidInput j); out at least 4^n entries (else InvalidInput out)"
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    work: nielsen2000
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

@@ -13,6 +13,7 @@ formula: "w = prior, v = 1 - w; P = min(1, (1 + sum_k |w p_k - v q_k|) / 2); dep
 range_note: "prior finite in [0,1]; n in 1..=4; p, q 4^n finite values in [0,1]; d in 1..=MAX_DIM; depolarizing p, q finite in [0,1]; a, b 3 finite values; checks in argument order"
 citations:
   - source: "Watrous, The Theory of Quantum Information"
+    work: watrous2018
     locator: missing
     read: none
 validation:

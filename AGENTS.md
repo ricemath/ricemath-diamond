@@ -8,7 +8,8 @@
    no text source was read for the formulas). To add a source: check its licence, then add a row
    to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers, reports, standards and books may be read.
+   text), GSL and any other GPL or LGPL code. Papers, reports and books whose licence allows it may be read.
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    The plan names toqito (MIT), Qiskit and the SDP solver Clarabel (Apache-2.0): they were not installed
    and not read, and a row does not write their code from memory. numpy was called for route X values
@@ -79,6 +80,13 @@
    locator is written `missing`. In the seed every citation is `read: none`: the books of Watrous, of
    Nielsen and Chuang, of Helstrom and of Golub and Van Loan were not read (they were not on the machine
    of the seed session).
+
+6. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in
+   `docs/methods/`. `tools/bibliography.py --check` (in the gate) fails without them; `--write` makes the generated
+   files. A function that is not complete is in `docs/missing-citations.txt`, and that list only gets shorter
+   (`docs/bibliography/first-gaps.txt`). A function whose only named source is a paid standard stays in the gap
+   list with the reason "only a paid standard; closed by the owner's decision of 2026-12-25". Write "the formula is
+   published in ...", never that a paper makes a work public domain.
 
 ## 6. Quality rules
 

@@ -13,6 +13,7 @@ formula: "s_N = sin(N a/2) if N a < pi, else 1; distance = 2 s_N; P = min(1,(1+s
 range_note: "prior finite in [0,1]; phases 1..=MAX_DIM finite radians; copies positive; count NoValue for zero arc or beyond u32::MAX; argument checks in signature order"
 citations:
   - source: "Watrous, The Theory of Quantum Information"
+    work: watrous2018
     locator: missing
     read: none
 validation:

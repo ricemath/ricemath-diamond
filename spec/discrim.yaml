@@ -13,6 +13,7 @@ formula: "P = min(1, (1 + sqrt((1 - 2 w)^2 + 4 w (1 - w) s^2)) / 2), s = sin(a /
 range_note: "prior finite in [0, 1] (else InvalidInput prior); phases as unitary_diamond_from_phases (InvalidInput phases); u, v as unitary_diamond_qubit (InvalidInput u or v)"
 citations:
   - source: "Helstrom, C. W., Quantum Detection and Estimation Theory (book; not read in the seed session)"
+    work: helstrom1976
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

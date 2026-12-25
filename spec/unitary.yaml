@@ -13,6 +13,7 @@ formula: "||U.U^dagger - V.V^dagger||_diamond = 2 sqrt(1 - delta^2), delta = dis
 range_note: "phases: 1 ..= MAX_DIM finite values (else InvalidInput phases); u, v: 4 finite entries, unitary within 2^-12 per entry of U^dagger U - I (else InvalidInput u or v)"
 citations:
   - source: "Watrous, J., The Theory of Quantum Information (book; the diamond norm, the Choi representation and the semidefinite programs of the norm; not read in the seed session)"
+    work: watrous2018
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"
