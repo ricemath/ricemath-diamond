@@ -326,8 +326,10 @@ def bib(works: dict[str, Any]) -> str:
             f"@{types.get(w.get('kind'), 'misc')}{{{k},",
             "  author = {" + " and ".join(w.get("authors", [])) + "},",
         ))
-        out.append("  title = {" + w.get("title", "") + "},")
-        out.append(f"  year = {{{w.get('year', '')}}},")
+        out.extend((
+            "  title = {" + w.get("title", "") + "},",
+            f"  year = {{{w.get('year', '')}}},",
+        ))
         out += [
             f"  {'journal' if f == 'container' else f} = {{{w[f]}}},"
             for f in ("container", "volume", "issue", "pages", "publisher", "edition", "doi", "url")
