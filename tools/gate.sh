@@ -117,7 +117,10 @@ for line in lines:
 if "publish" not in jobs:
     fail("job publish is missing")
 publish = "\n".join(jobs["publish"])
-build_jobs = [name for name in jobs if name != "publish"]
+def only_extra(body):
+    names = re.findall(r"^\s+name:\s*((?:extra-|wheels-).*?)\s*$", "\n".join(body), re.M)
+    return bool(names) and all(n.startswith("extra-") for n in names)
+build_jobs = [name for name in jobs if name != "publish" and not only_extra(jobs[name])]
 if not build_jobs:
     fail("no build job")
 needs = re.search(r"^    needs:\s*(.+)$", publish, re.M)
