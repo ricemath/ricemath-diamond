@@ -23,7 +23,6 @@ import pyrmathdiamond
 
 You do not need Rust. A wheel holds the compiled code and has no other dependency.
 
-
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS and Windows (see the list above) | Wheel (abi3, Python 3.11 or later) | On PyPI |

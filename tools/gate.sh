@@ -492,6 +492,30 @@ target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${whee
     bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_bdd_pyo3_wheel.py"
 )
 
+step "Python: keep.rs matches the C header"
+python3 -I tools/gen_keep.py --check
+
+step "Python: free-threaded feature checks with the normal Python"
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
+
+step "Python: source package holds the sources, no built library, and installs without _lib/"
+rm -rf target/sdist-out
+(cd python && maturin sdist --out ../target/sdist-out)
+python3 -I - target/sdist-out <<'PY' || fail "the source package has wrong contents"
+import sys, tarfile
+from pathlib import Path
+
+archives = list(Path(sys.argv[1]).glob("*.tar.gz"))
+assert len(archives) == 1, archives
+names = [n.split("/", 1)[1] for n in tarfile.open(archives[0]).getnames() if "/" in n]
+for need in ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs",
+             "python/pyo3/src/keep.rs", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    assert need in names, f"missing {need}"
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+assert not bad, bad
+PY
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+
 step "C library: header is valid C99 and C++11"
 printf '#include "ricemath_diamond.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
 printf '#include "ricemath_diamond.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -x c++ -
