@@ -14,7 +14,19 @@
 - Go module `ricemath.com/diamond` v0.1.2: install it with `go get ricemath.com/diamond@v0.1.2`, or build the package `go/` from a checkout (see `docs/go.md`).
 - C library `capi/` (static and shared library, no_std build, generated header `capi/include/ricemath_diamond.h`, 23 functions in f64 and f32, error codes that keep no state, error details owned by the caller). Build it from a checkout.
 - Perl, MATLAB and Octave, and Excel interfaces: they are in this repository and in no package registry. Build them from a checkout.
-- Plain-language pages for the library and for every function in `docs/pages/`.
+## pyrmathdiamond 0.1.2 for Python (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-17
+- Go 0.1.2: 2026-12-15
+- C library archives 0.1.2: 2026-12-17
+
+## ricemath-diamond 0.1.2 for Rust (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New module `batch`: `depolarizing_diamond_batch`, `dephasing_diamond_batch` and `depolarizing_discrimination_batch` compute many lanes in one call. Each lane has the same bits or the same error as one call of the plain function. `batch_kernel` gives the name of the kernel. Slices of different lengths give the error `BatchError`.
+- No change to the other functions or their results.
 
 ## pyrmathdiamond 0.1.1 for Python (2026-12-11)
 
