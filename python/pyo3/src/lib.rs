@@ -6,6 +6,7 @@
 //! Part (b): the public functions, in the module `functions`.
 
 mod functions;
+mod keep;
 
 use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
@@ -14,9 +15,9 @@ use pyo3::types::PyDict;
 use ricemath_diamond::Error;
 
 /// The source of the error classes of the ctypes layer.
-const ERRORS_PY: &str = include_str!("../../pyrmathdiamond/_errors.py");
+const ERRORS_PY: &str = include_str!(concat!(env!("OUT_DIR"), "/_errors.py"));
 /// The source of the class `DiamondBounds` of the ctypes layer.
-const BOUNDS_PY: &str = include_str!("../../pyrmathdiamond/_bounds.py");
+const BOUNDS_PY: &str = include_str!(concat!(env!("OUT_DIR"), "/_bounds.py"));
 /// The first status that holds a parameter position (`_FIRST_POSITION` of the ctypes layer).
 const FIRST_POSITION: i64 = 256;
 /// The status kind of [`Error::InvalidInput`].
@@ -86,7 +87,8 @@ fn raise(py: Python<'_>, code: i64, field: &str, reason: &str) -> PyResult<()> {
 }
 
 /// The module `pyrmathdiamond._native_pyo3`.
-#[pymodule(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let builtins = m.py().import("builtins")?;
     let code = builtins
