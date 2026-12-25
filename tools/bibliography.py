@@ -322,8 +322,10 @@ def bib(works: dict[str, Any]) -> str:
     types = {"paper": "article", "book": "book", "report": "techreport", "web": "misc"}
     out = []
     for k, w in works.items():
-        out.append(f"@{types.get(w.get('kind'), 'misc')}{{{k},")
-        out.append("  author = {" + " and ".join(w.get("authors", [])) + "},")
+        out.extend((
+            f"@{types.get(w.get('kind'), 'misc')}{{{k},",
+            "  author = {" + " and ".join(w.get("authors", [])) + "},",
+        ))
         out.append("  title = {" + w.get("title", "") + "},")
         out.append(f"  year = {{{w.get('year', '')}}},")
         out += [
@@ -402,7 +404,7 @@ def put_references(lines: list[str], i: int, body: list[str]) -> list[str]:
     start = j
     while start > 0 and lines[start - 1].lstrip().startswith("///"):
         start -= 1
-    ind = re.match(r"\s*", lines[j]).group(0)
+    ind = lines[j][: len(lines[j]) - len(lines[j].lstrip())]
     doc = lines[start:j + 1]
     for k, x in enumerate(doc):
         if x.strip() == "/// # References":
