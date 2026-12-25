@@ -5,6 +5,7 @@ edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 publish = false
+build = "build.rs"
 description = "The pyo3 module pyrmathdiamond._native_pyo3 over the ricemath-diamond crate."
 
 [lib]

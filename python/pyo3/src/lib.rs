@@ -15,9 +15,9 @@ use pyo3::types::PyDict;
 use ricemath_diamond::Error;
 
 /// The source of the error classes of the ctypes layer.
-const ERRORS_PY: &str = include_str!("../../pyrmathdiamond/_errors.py");
+const ERRORS_PY: &str = include_str!(concat!(env!("OUT_DIR"), "/_errors.py"));
 /// The source of the class `DiamondBounds` of the ctypes layer.
-const BOUNDS_PY: &str = include_str!("../../pyrmathdiamond/_bounds.py");
+const BOUNDS_PY: &str = include_str!(concat!(env!("OUT_DIR"), "/_bounds.py"));
 /// The first status that holds a parameter position (`_FIRST_POSITION` of the ctypes layer).
 const FIRST_POSITION: i64 = 256;
 /// The status kind of [`Error::InvalidInput`].
