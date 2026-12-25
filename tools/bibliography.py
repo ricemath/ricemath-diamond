@@ -2,7 +2,7 @@
 
 python3 -I tools/bibliography.py --check   fail when the register is wrong or a written file differs
 python3 -I tools/bibliography.py --write   write works.bib, the bibliography page, the rustdoc
-                                           "# References" parts, the Sources lines and the README line
+                                           "# References" parts, Sources lines, README line
 Options for tests: --root DIR (repository root), --src FILE (a covered source file; repeatable).
 """
 
