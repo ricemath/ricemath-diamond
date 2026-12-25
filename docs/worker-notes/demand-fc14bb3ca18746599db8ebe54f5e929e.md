@@ -9,3 +9,4 @@
 - 2026-12-25T14:03:23Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-fc14bb3ca18746599db8ebe54f5e929e.md.
 - 2026-12-25T14:04:24Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-fc14bb3ca18746599db8ebe54f5e929e.md.
 - 2026-12-25T14:06:25Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-fc14bb3ca18746599db8ebe54f5e929e.md.
+- Gate rerun to /tmp/gate-w.log; prior run ended at Go section without GATE GREEN line seen.
