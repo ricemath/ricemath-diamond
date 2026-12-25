@@ -6,6 +6,7 @@
 //! Part (b): the public functions, in the module `functions`.
 
 mod functions;
+mod keep;
 
 use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
