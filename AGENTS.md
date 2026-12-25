@@ -81,7 +81,7 @@
    Nielsen and Chuang, of Helstrom and of Golub and Van Loan were not read (they were not on the machine
    of the seed session).
 
-6. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in
+3. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in
    `docs/methods/`. `tools/bibliography.py --check` (in the gate) fails without them; `--write` makes the generated
    files. A function that is not complete is in `docs/missing-citations.txt`, and that list only gets shorter
    (`docs/bibliography/first-gaps.txt`). A function whose only named source is a paid standard stays in the gap
