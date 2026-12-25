@@ -82,7 +82,7 @@ use crate::{Complex, Error, Float, MAX_DIM};
 /// # References
 ///
 /// - Method: `docs/methods/norms.md#trace_norm`.
-/// - No outside source: the method is a definition or is derived in this repository.
+/// - No outside source: the method is a definition or is derived here.
 pub fn trace_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("a", d, a)?;
@@ -132,7 +132,7 @@ pub fn trace_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/norms.md#operator_norm`.
-/// - No outside source: the method is a definition or is derived in this repository.
+/// - No outside source: the method is a definition or is derived here.
 pub fn operator_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("a", d, a)?;
@@ -256,7 +256,7 @@ pub fn helstrom_success<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/norms.md#schatten_norm`.
-/// - No outside source: the method is a definition or is derived in this repository.
+/// - No outside source: the method is a definition or is derived here.
 pub fn schatten_norm<T: Float>(d: usize, a: &[Complex<T>], p: T) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("a", d, a)?;
@@ -320,7 +320,7 @@ pub fn schatten_norm<T: Float>(d: usize, a: &[Complex<T>], p: T) -> Result<T, Er
 /// # References
 ///
 /// - Method: `docs/methods/norms.md#state_fidelity`.
-/// - No outside source: the method is a definition or is derived in this repository.
+/// - No outside source: the method is a definition or is derived here.
 pub fn state_fidelity<T: Float>(
     d: usize,
     rho: &[Complex<T>],

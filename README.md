@@ -14,7 +14,7 @@ It also calculates Pauli twirls and the average gate fidelity.
 - Works with `f32` and `f64`.
 - The same bits on every platform: all transcendental math goes through `libm`, the only dependency.
 
-**Sources:** 22 of 48 public functions in the covered modules have a complete source and method; 26 are open gaps. See [the bibliography](docs/pages/bibliography.md) and [the gap list](docs/missing-citations.txt).
+**Sources:** 22 of 48 public functions in the covered modules have a complete source and method; 26 are open gaps. See [the bibliography](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/bibliography.md) and [the gap list](https://github.com/ricemath/ricemath-diamond/blob/main/docs/missing-citations.txt).
 
 ## Install
 

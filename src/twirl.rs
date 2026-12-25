@@ -233,7 +233,7 @@ pub fn average_gate_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, 
 /// # References
 ///
 /// - Method: `docs/methods/twirl.md#pauli_transfer_matrix`.
-/// - No outside source: the method is a definition or is derived in this repository.
+/// - No outside source: the method is a definition or is derived here.
 pub fn pauli_transfer_matrix<T: Float>(
     n: usize,
     j: &[Complex<T>],
@@ -293,7 +293,7 @@ pub fn pauli_transfer_matrix<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/twirl.md#process_fidelity`.
-/// - No outside source: the method is a definition or is derived in this repository.
+/// - No outside source: the method is a definition or is derived here.
 pub fn process_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, Error> {
     if !(1..=4).contains(&d) {
         return Err(invalid("d", "must be in 1 ..= 4"));

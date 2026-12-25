@@ -26,7 +26,7 @@ pub(crate) const CHUNK: usize = 64;
 /// # References
 ///
 /// - Method: `docs/methods/kernel.md#batch_kernel`.
-/// - No outside source: the method is a definition or is derived in this repository.
+/// - No outside source: the method is a definition or is derived here.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -61,7 +61,7 @@ pub fn batch_kernel() -> &'static str {
 /// # References
 ///
 /// - Method: `docs/methods/kernel.md#force_scalar_kernel`.
-/// - No outside source: the method is a definition or is derived in this repository.
+/// - No outside source: the method is a definition or is derived here.
 #[cfg(feature = "simd")]
 pub fn force_scalar_kernel(on: bool) {
     crate::simd::force_scalar(on);
