@@ -14,7 +14,9 @@ The assembly calls the C library with source-generated `LibraryImport` calls. It
 
 .NET 10 or later is needed.
 
-Until then, build it from the source. You need a Rust toolchain and the .NET SDK. The package is not on NuGet yet.
+The package is not on NuGet yet.
+
+Until then, build it from the source. You need a Rust toolchain and the .NET SDK.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-diamond

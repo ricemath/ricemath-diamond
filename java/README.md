@@ -14,7 +14,9 @@ The package calls the C library with the Foreign Function and Memory API of Java
 
 Java 22 or later is needed. Run the program with `--enable-native-access=ALL-UNNAMED`.
 
-Until then, build it from the source. You need a Rust toolchain and a JDK 22 or later. The package is not on Maven Central yet.
+The package is not on Maven Central yet.
+
+Until then, build it from the source. You need a Rust toolchain and a JDK 22 or later.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-diamond
