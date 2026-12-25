@@ -14,6 +14,7 @@ formula: "A = V diag(lambda) V^dagger, lambda ascending; sqrt(A) = V diag(sqrt(l
 range_note: "d in 1..=MAX_DIM (else InvalidInput d); a Hermitian with d*d finite entries (else InvalidInput a); psd_sqrt: an eigenvalue below -c gives InvalidInput a; NoValue when 64 sweeps do not converge; values, vectors, out long enough (else InvalidInput with their name)"
 citations:
   - source: "Golub, G. H. and Van Loan, C. F., Matrix Computations (the Jacobi method; not read in the seed session)"
+    work: golub1996
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

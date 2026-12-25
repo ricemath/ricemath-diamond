@@ -90,6 +90,12 @@ use crate::types::MAX_DIM;
 /// - [`crate::pauli_channel_diamond`]: distance between two Pauli probability lists.
 /// - [`crate::average_gate_fidelity`]: average channel fidelity against the identity.
 /// - [`crate::choi_from_kraus`]: construct the input Choi matrix from Kraus operators.
+///
+/// # References
+///
+/// - Method: `docs/methods/twirl.md#pauli_twirl`.
+/// - Nielsen et al. (2000) Quantum Computation and Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn pauli_twirl<T: Float>(n: usize, j: &[Complex<T>], out: &mut [T]) -> Result<(), Error> {
     if !(1..=2).contains(&n) {
         return Err(invalid("n", "must be in 1 ..= 2"));
@@ -151,6 +157,12 @@ pub fn pauli_twirl<T: Float>(n: usize, j: &[Complex<T>], out: &mut [T]) -> Resul
 /// - [`crate::pauli_twirl`]: individual Pauli error probabilities after twirling.
 /// - [`crate::choi_of_unitary`]: construct a unitary channel's Choi matrix.
 /// - [`crate::diamond_distance_bounds`]: bound the worst-case distance of two channels.
+///
+/// # References
+///
+/// - Method: `docs/methods/twirl.md#average_gate_fidelity`.
+/// - Nielsen et al. (2000) Quantum Computation and Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn average_gate_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, Error> {
     if !(1..=4).contains(&d) {
         return Err(invalid("d", "must be in 1 ..= 4"));
@@ -217,6 +229,11 @@ pub fn average_gate_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, 
 /// - [`pauli_twirl`]: the diagonal of `R` as error probabilities.
 /// - [`unitarity`]: the unitarity from the same matrix.
 /// - [`process_fidelity`]: the process fidelity against the identity.
+///
+/// # References
+///
+/// - Method: `docs/methods/twirl.md#pauli_transfer_matrix`.
+/// - No outside source: the method is a definition or is derived here.
 pub fn pauli_transfer_matrix<T: Float>(
     n: usize,
     j: &[Complex<T>],
@@ -272,6 +289,11 @@ pub fn pauli_transfer_matrix<T: Float>(
 /// - [`crate::average_gate_fidelity`]: the average gate fidelity.
 /// - [`pauli_transfer_matrix`]: the full transfer matrix.
 /// - [`unitarity`]: the unitarity of the channel.
+///
+/// # References
+///
+/// - Method: `docs/methods/twirl.md#process_fidelity`.
+/// - No outside source: the method is a definition or is derived here.
 pub fn process_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, Error> {
     if !(1..=4).contains(&d) {
         return Err(invalid("d", "must be in 1 ..= 4"));
@@ -328,6 +350,11 @@ pub fn process_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, Error
 /// - [`pauli_transfer_matrix`]: the matrix the sum runs over.
 /// - [`process_fidelity`]: the process fidelity against the identity.
 /// - [`pauli_twirl`]: the Pauli error probabilities.
+///
+/// # References
+///
+/// - Method: `docs/methods/twirl.md#unitarity`.
+/// - Wallman (2015) unitarity of a channel; role: see-also; locator: missing; not read.
 pub fn unitarity<T: Float>(n: usize, j: &[Complex<T>]) -> Result<T, Error> {
     if !(1..=2).contains(&n) {
         return Err(invalid("n", "must be in 1 ..= 2"));

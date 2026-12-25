@@ -78,6 +78,12 @@ const MAX_SWEEPS: usize = 64;
 ///
 /// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `a` is `d * d` row-major entries;
 /// `values[..d]` are real, ascending, in the units of `a`.
+///
+/// # References
+///
+/// - Method: `docs/methods/eigen.md#hermitian_eigenvalues`.
+/// - Golub et al. (n.d.) Matrix Computations; role: algorithm; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn hermitian_eigenvalues<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -141,6 +147,12 @@ pub fn hermitian_eigenvalues<T: Float>(
 ///
 /// - [`hermitian_eigenvalues`]: returns only eigenvalues.
 /// - [`psd_sqrt`]: reconstructs a matrix square root.
+///
+/// # References
+///
+/// - Method: `docs/methods/eigen.md#hermitian_eigen`.
+/// - Golub et al. (n.d.) Matrix Computations; role: algorithm; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn hermitian_eigen<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -207,6 +219,11 @@ pub fn hermitian_eigen<T: Float>(
 ///
 /// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `a` and `out[..d * d]` are row-major;
 /// `out` has the square root of the units of `a`.
+///
+/// # References
+///
+/// - Method: `docs/methods/eigen.md#psd_sqrt`.
+/// - Golub et al. (n.d.) Matrix Computations; role: see-also; locator: missing; not read.
 pub fn psd_sqrt<T: Float>(d: usize, a: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error> {
     check_dim("d", d)?;
     check_hermitian("a", d, a)?;

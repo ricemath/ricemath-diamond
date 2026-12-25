@@ -103,6 +103,12 @@ use crate::{Complex, Error, Float, MAX_DIM};
 /// - [`diamond_lower_product`]: a witness from a pure input without a reference.
 /// - [`crate::diamond_bounds`]: two-sided bounds; `sigma = I / d_in` gives its lower value.
 /// - [`crate::psd_sqrt`]: the same eigenvalue cutoff for a positive semidefinite square root.
+///
+/// # References
+///
+/// - Method: `docs/methods/witness.md#diamond_lower_at`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn diamond_lower_at<T: Float>(
     d_in: usize,
     d_out: usize,
@@ -215,6 +221,12 @@ pub fn diamond_lower_at<T: Float>(
 /// - [`diamond_lower_at`]: allow a reference system, including entangled inputs.
 /// - [`crate::diamond_bounds`]: bounds without selecting an input state.
 /// - [`crate::diamond_distance_bounds`]: bounds from two separate channel Choi matrices.
+///
+/// # References
+///
+/// - Method: `docs/methods/witness.md#diamond_lower_product`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn diamond_lower_product<T: Float>(
     d_in: usize,
     d_out: usize,

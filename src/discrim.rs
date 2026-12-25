@@ -80,6 +80,12 @@ use crate::unitary::{check_phases, half_arc_sine, qubit_half_gap};
 ///
 /// - [`unitary_discrimination_qubit`]: accepts qubit matrices.
 /// - [`crate::unitary_diamond_from_phases`]: returns a distance rather than a probability.
+///
+/// # References
+///
+/// - Method: `docs/methods/discrim.md#unitary_discrimination_from_phases`.
+/// - Helstrom (1976) Quantum Detection and Estimation Theory; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn unitary_discrimination_from_phases<T: Float>(prior: T, phases: &[T]) -> Result<T, Error> {
     check_prior(prior)?;
     check_phases(phases)?;
@@ -128,6 +134,12 @@ pub fn unitary_discrimination_from_phases<T: Float>(prior: T, phases: &[T]) -> R
 ///
 /// - [`unitary_discrimination_from_phases`]: accepts relative eigenphases.
 /// - [`crate::unitary_diamond_qubit`]: returns a distance rather than a probability.
+///
+/// # References
+///
+/// - Method: `docs/methods/discrim.md#unitary_discrimination_qubit`.
+/// - Helstrom (1976) Quantum Detection and Estimation Theory; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn unitary_discrimination_qubit<T: Float>(
     prior: T,
     u: &[Complex<T>],
@@ -173,6 +185,12 @@ fn success<T: Float>(w: T, s: T) -> T {
 /// norm](https://en.wikipedia.org/wiki/Diamond_norm).
 /// # See also
 /// [`copies_for_perfect_discrimination`], [`unitary_discrimination_copies_from_phases`].
+///
+/// # References
+///
+/// - Method: `docs/methods/discrim.md#unitary_diamond_copies_from_phases`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn unitary_diamond_copies_from_phases<T: Float>(phases: &[T], copies: u32) -> Result<T, Error> {
     check_phases(phases)?;
     Ok(T::TWO * copies_sine(phases, copies)?)
@@ -197,6 +215,12 @@ pub fn unitary_diamond_copies_from_phases<T: Float>(phases: &[T], copies: u32) -
 /// discrimination](https://en.wikipedia.org/wiki/Quantum_state_discrimination).
 /// # See also
 /// [`unitary_discrimination_from_phases`].
+///
+/// # References
+///
+/// - Method: `docs/methods/discrim.md#unitary_discrimination_copies_from_phases`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn unitary_discrimination_copies_from_phases<T: Float>(
     prior: T,
     phases: &[T],
@@ -225,6 +249,12 @@ pub fn unitary_discrimination_copies_from_phases<T: Float>(
 /// gates, where no count is enough, and when the count would be above `u32::MAX`.
 /// # See also
 /// [`unitary_diamond_copies_from_phases`], [`unitary_discrimination_copies_from_phases`].
+///
+/// # References
+///
+/// - Method: `docs/methods/discrim.md#copies_for_perfect_discrimination`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn copies_for_perfect_discrimination<T: Float>(phases: &[T]) -> Result<u32, Error> {
     check_phases(phases)?;
     let a = copies_arc(phases);
@@ -346,6 +376,12 @@ fn finish<T: Float>(s: T) -> T {
 ///
 /// - [`depolarizing_discrimination`]: depolarizing channels.
 /// - [`qubit_ptm_discrimination`]: qubit transfer diagonals.
+///
+/// # References
+///
+/// - Method: `docs/methods/discrim.md#pauli_channel_discrimination`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn pauli_channel_discrimination<T: Float>(
     prior: T,
     n: usize,
@@ -401,6 +437,12 @@ pub fn pauli_channel_discrimination<T: Float>(
 ///
 /// - [`pauli_channel_discrimination`]: general Pauli channels.
 /// - [`qubit_ptm_discrimination`]: qubit transfer diagonals.
+///
+/// # References
+///
+/// - Method: `docs/methods/discrim.md#depolarizing_discrimination`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn depolarizing_discrimination<T: Float>(prior: T, d: usize, p: T, q: T) -> Result<T, Error> {
     check_prior(prior)?;
     check_dim("d", d)?;
@@ -448,6 +490,12 @@ pub fn depolarizing_discrimination<T: Float>(prior: T, d: usize, p: T, q: T) -> 
 ///
 /// - [`pauli_channel_discrimination`]: general Pauli channels.
 /// - [`depolarizing_discrimination`]: depolarizing channels.
+///
+/// # References
+///
+/// - Method: `docs/methods/discrim.md#qubit_ptm_discrimination`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn qubit_ptm_discrimination<T: Float>(prior: T, a: &[T], b: &[T]) -> Result<T, Error> {
     check_prior(prior)?;
     check_finite3("a", a)?;

@@ -114,6 +114,12 @@ fn check_probabilities<T: Float>(name: &'static str, a: &[T], len: usize) -> Res
 ///
 /// - [`pauli_channel_diamond`]: compares probability lists.
 /// - [`crate::diamond_bounds`]: handles general Choi matrices.
+///
+/// # References
+///
+/// - Method: `docs/methods/pauli.md#pauli_diagonal_diamond`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn pauli_diagonal_diamond<T: Float>(n: usize, c: &[T]) -> Result<T, Error> {
     let m = pauli_count(n)?;
     check_reals("c", c, m)?;
@@ -162,6 +168,12 @@ pub fn pauli_diagonal_diamond<T: Float>(n: usize, c: &[T]) -> Result<T, Error> {
 ///
 /// - [`pauli_diagonal_diamond`]: accepts signed coefficients.
 /// - [`qubit_ptm_diamond`]: accepts transfer diagonals.
+///
+/// # References
+///
+/// - Method: `docs/methods/pauli.md#pauli_channel_diamond`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn pauli_channel_diamond<T: Float>(n: usize, p: &[T], q: &[T]) -> Result<T, Error> {
     channel_distance(pauli_count(n)?, p, q)
 }
@@ -212,6 +224,12 @@ fn channel_distance<T: Float>(m: usize, p: &[T], q: &[T]) -> Result<T, Error> {
 ///
 /// - [`pauli_channel_diamond`]: accepts probability lists.
 /// - [`depolarizing_diamond`]: handles uniform mixing in any supported dimension.
+///
+/// # References
+///
+/// - Method: `docs/methods/pauli.md#qubit_ptm_diamond`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn qubit_ptm_diamond<T: Float>(a: &[T], b: &[T]) -> Result<T, Error> {
     check_reals("a", a, 3)?;
     check_reals("b", b, 3)?;
@@ -262,6 +280,12 @@ pub fn qubit_ptm_diamond<T: Float>(a: &[T], b: &[T]) -> Result<T, Error> {
 ///
 /// - [`qubit_ptm_diamond`]: handles general qubit diagonals.
 /// - [`pauli_channel_diamond`]: handles general Pauli probabilities.
+///
+/// # References
+///
+/// - Method: `docs/methods/pauli.md#depolarizing_diamond`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn depolarizing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
     check_dim("d", d)?;
     check_reals("p", &[p], 1)?;
@@ -293,6 +317,12 @@ pub fn depolarizing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> 
 ///
 /// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `p` and `q` are `d^2` dimensionless
 /// probabilities in `[0, 1]` at index `x d + z`; the result is dimensionless in `[0, 2]`.
+///
+/// # References
+///
+/// - Method: `docs/methods/pauli.md#weyl_channel_diamond`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn weyl_channel_diamond<T: Float>(d: usize, p: &[T], q: &[T]) -> Result<T, Error> {
     check_dim("d", d)?;
     channel_distance(d * d, p, q)
@@ -320,6 +350,12 @@ pub fn weyl_channel_diamond<T: Float>(d: usize, p: &[T], q: &[T]) -> Result<T, E
 ///
 /// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `p` and `q` are dimensionless finite
 /// parameters; the result is dimensionless, `2 |p - q| (d - 1) / d`.
+///
+/// # References
+///
+/// - Method: `docs/methods/pauli.md#dephasing_diamond`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn dephasing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
     check_dim("d", d)?;
     check_reals("p", &[p], 1)?;
@@ -355,6 +391,12 @@ pub fn dephasing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
 /// Units, range and layout: `d` is a count in `1..=4`; `p` is `d^2` dimensionless probabilities in
 /// `[0, 1]` at index `x d + z`; `out[..d^4]` is the row-major, input-first Choi matrix
 /// (dimensionless).
+///
+/// # References
+///
+/// - Method: `docs/methods/pauli.md#weyl_channel_choi`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn weyl_channel_choi<T: Float>(d: usize, p: &[T], out: &mut [Complex<T>]) -> Result<(), Error> {
     if !(1..=4).contains(&d) {
         return Err(invalid("d", "must be in 1..=4"));

@@ -13,6 +13,7 @@ formula: "||(sqrt(sigma) x I) J (sqrt(sigma) x I)||_1 and ||Phi(|phi><phi|)||_1,
 range_note: "d_in, d_out as for bounds; j Hermitian (else InvalidInput j); sigma Hermitian d_in x d_in with trace 1 within 2^-12 and no eigenvalue below -c (else InvalidInput sigma); ket d_in finite entries with norm 1 within 2^-12 (else InvalidInput ket)"
 citations:
   - source: "Watrous, J., The Theory of Quantum Information (book; the diamond norm, the Choi representation and the semidefinite programs of the norm; not read in the seed session)"
+    work: watrous2018
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"
