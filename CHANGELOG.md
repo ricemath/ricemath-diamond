@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tests: the gate and the platform run (`release-ci.yml`) test the crate package as a user gets it, unpacked, with no python3, node or git; tests of the repository itself (`bibliography`, `fn_docs`, `package_versions`, `repo_doc_links`, `repo_binding_inventory`) are no longer in the package, and `capi/tests/c_release_workflow.rs` no longer runs on the platforms.
 - CI: the gate workflow runs for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests, not for each `task/...` branch push; a newer push cancels the older run except for tags and `release/` branches.
 
 ## 0.2.0
