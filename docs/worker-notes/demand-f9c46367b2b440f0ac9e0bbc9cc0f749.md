@@ -1,2 +1,3 @@
 - Plan: ci.yml trigger to point-1 text; update gate-prerequisites.mjs line 296 assertion only; CHANGELOG one line under Unreleased; run tools/gate.sh.
 - Scope: gate-prerequisites.mjs is in rev-4 allow list (e9e4d2b2 restored base; re-apply only the assertion).
+- 2026-12-26T05:21:25Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-f9c46367b2b440f0ac9e0bbc9cc0f749.md.
