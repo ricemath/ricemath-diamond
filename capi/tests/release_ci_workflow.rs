@@ -31,7 +31,10 @@ fn each_job_tests_the_unpacked_package() -> std::io::Result<()> {
     let text = workflow()?;
     for name in ["native", "musl", "emulated"] {
         let body = job(&text, name);
-        assert!(body.contains("cargo package --no-verify --allow-dirty --locked"), "{name}");
+        assert!(
+            body.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}"
+        );
         assert!(body.contains("tar -xzf"), "{name}");
         assert!(body.contains("-* && CARGO_TARGET_DIR="), "{name}");
         assert!(body.contains("package-test"), "{name}");
@@ -57,7 +60,10 @@ fn native_and_alpine_jobs_check_for_exactly_one_crate_file() -> std::io::Result<
 fn windows_path_goes_through_cygpath() -> std::io::Result<()> {
     // Given the native job, when it runs on Windows, then the unpack folder is a Unix path.
     let text = workflow()?;
-    assert!(job(&text, "native").contains("\"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\""));
+    assert!(
+        job(&text, "native")
+            .contains("\"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\"")
+    );
     Ok(())
 }
 
@@ -76,8 +82,13 @@ fn cross_config_has_a_table_for_each_emulated_target() -> std::io::Result<()> {
         assert!(config.contains(&format!("[target.{target}]")), "{target}");
     }
     for target in ["s390x-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu"] {
-        let table = config.split_once(&format!("[target.{target}]")).map_or("", |(_, t)| t);
-        assert!(table.trim_start().starts_with("runner = \"native\""), "{target}");
+        let table = config
+            .split_once(&format!("[target.{target}]"))
+            .map_or("", |(_, t)| t);
+        assert!(
+            table.trim_start().starts_with("runner = \"native\""),
+            "{target}"
+        );
     }
     Ok(())
 }
