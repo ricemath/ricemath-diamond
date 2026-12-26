@@ -293,7 +293,7 @@ test('Given invalid JSON, when the release step runs, then it fails', () => {
 test('Given the CI workflow, when read, then push and pull requests run setup, prerequisite tests and the gate', () => {
   const workflow = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
   assert.match(workflow, /^name: gate$/m);
-  assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
   assert.match(workflow, /^jobs:\n  gate:\n    runs-on: ubuntu-24\.04$/m);
   assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
