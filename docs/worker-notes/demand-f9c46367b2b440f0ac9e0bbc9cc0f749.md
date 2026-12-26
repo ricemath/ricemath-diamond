@@ -1,0 +1,2 @@
+- Plan: ci.yml trigger to point-1 text; update gate-prerequisites.mjs line 296 assertion only; CHANGELOG one line under Unreleased; run tools/gate.sh.
+- Scope: gate-prerequisites.mjs is in rev-4 allow list (e9e4d2b2 restored base; re-apply only the assertion).
