@@ -2,3 +2,4 @@
 - Scope: gate-prerequisites.mjs is in rev-4 allow list (e9e4d2b2 restored base; re-apply only the assertion).
 - 2026-12-26T05:21:25Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-f9c46367b2b440f0ac9e0bbc9cc0f749.md.
 - Assertion at gate-prerequisites.mjs:296 updated; node --test 103/103 pass. gate running.
+- 2026-12-26T05:23:26Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-f9c46367b2b440f0ac9e0bbc9cc0f749.md.
