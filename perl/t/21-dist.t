@@ -104,7 +104,7 @@ sub check_dist {
     chdir $here or croak "chdir: $!";
     my @tar = glob "$src/*.tar.gz";
     is( scalar @tar,               1, 'make dist made one tarball' );
-    is( [ map {s{.*/}{}rx} @tar ], ['Math-RiceMath-Diamond-v0.1.2.tar.gz'], 'tarball name' );
+    is( [ map {s{.*/}{}rx} @tar ], ['Math-RiceMath-Diamond-v0.2.0.tar.gz'], 'tarball name' );
 
     check_without_library( $tmp, \@tar );
 

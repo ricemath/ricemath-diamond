@@ -100,7 +100,7 @@ dependencies = [
 
 [[package]]
 name = "pyrmathdiamond-pyo3"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "pyo3",
  "ricemath-diamond",
@@ -118,14 +118,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-diamond"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "libm",
 ]
 
 [[package]]
 name = "ricemath-diamond-capi"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "ricemath-diamond",
 ]

@@ -4,7 +4,7 @@
     <RootNamespace>RiceMath.Diamond</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageId>RiceMath.Diamond</PackageId>
-    <Version>0.1.2</Version>
+    <Version>0.2.0</Version>
     <Authors>RiceMath</Authors>
     <Description>Diamond-norm distance between quantum channels, over the ricemath_diamond_capi C library. The package holds the C library for each platform.</Description>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
