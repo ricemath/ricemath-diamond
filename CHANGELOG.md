@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- CI: the gate workflow runs for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests, not for each `task/...` branch push; a newer push cancels the older run except for tags and `release/` branches.
+
 ## 0.2.0
 
 ### Breaking changes
