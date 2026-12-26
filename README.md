@@ -12,7 +12,7 @@ It also calculates Pauli twirls and the average gate fidelity.
 - No allocation: results go into slices that you supply.
 - No unsafe code with the default features.
 - Works with `f32` and `f64`.
-- The same bits on every platform: all transcendental math goes through `libm`, the only dependency.
+- Each result that is a number has the same bits on every platform; the sign and payload of a NaN can differ.
 
 **Sources:** 22 of 48 public functions in the covered modules have a complete source and method; 26 are open gaps. See [the bibliography](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/bibliography.md) and [the gap list](https://github.com/ricemath/ricemath-diamond/blob/main/docs/missing-citations.txt).
 
@@ -31,7 +31,7 @@ ricemath-diamond = "0.1"
 ```
 
 - Supported Rust: version 1.85 or newer (edition 2024).
-- Supported platforms: any platform that Rust supports, with or without the standard library. The results have the same bits on every platform.
+- Supported platforms: any platform that Rust supports, with or without the standard library. Each result that is a number has the same bits on every platform; the sign and payload of a NaN can differ.
 - For `no_std`, set `default-features = false` on this dependency.
 - Releases on crates.io: 0.1.0 (2026-12-07), 0.1.1 (2026-12-08) and 0.1.2.
 - Perl binding: the package is not on CPAN yet. Build it from the source: see the steps in [docs/perl.md](https://github.com/ricemath/ricemath-diamond/blob/main/docs/perl.md).

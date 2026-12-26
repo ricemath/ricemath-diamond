@@ -49,7 +49,7 @@
 //! ```
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
-//! transcendental math goes through `libm`, so results are the same bits on every platform.
+//! transcendental math goes through `libm`; each result that is a number has the same bits on every platform, while the sign and payload of a NaN can differ.
 //!
 //! ```
 //! use ricemath_diamond::{Complex, unitary_diamond_from_phases, unitary_diamond_qubit};

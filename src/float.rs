@@ -2,7 +2,7 @@
 //!
 //! Design point C1 (`PLAN.md`): the trait is sealed, so only `f32` and `f64` implement it.
 //! Every function that is not exact in IEEE 754 arithmetic goes through the crate `libm`, so
-//! a function gives the same bits on every platform.
+//! a numeric result has the same bits on every platform; the sign and payload of a NaN can differ.
 
 use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
