@@ -26,6 +26,10 @@ Change its package name and URL by hand.
 - No wasm crate: remove `LIB_WASM_PACKAGE` and the replay steps that use it in `wheels.yml`.
 - No Python package: delete `wheels.yml`.
 
+## Package test
+
+Each job of `release-ci.yml` tests the core crate from the unpacked package (`cargo package`, then `cargo test` in the unpacked folder), as a user gets it. The native and the Alpine job check that there is exactly one `.crate` file; the Windows path goes through `cygpath`. The emulated job runs `cross test` there with `.github/cross.toml` (one table for each target, `runner = "native"` for `s390x-unknown-linux-gnu` and `powerpc64le-unknown-linux-gnu`). Change the test names of the other crates (`--lib --test replay --test threads`) for another library. Tests that read files of the repository do not run on the platforms; `tools/gate.sh` runs them.
+
 ## Fixed rules
 
 - Pin each action to a full commit id.
