@@ -1,7 +1,7 @@
 package Math::RiceMath::Diamond;
 use strict;
 use warnings;
-our $VERSION = 'v0.1.2';
+our $VERSION = 'v0.2.0';
 use Exporter 'import';
 use Math::RiceMath::Diamond::FFI;
 our @EXPORT_OK;
@@ -65,7 +65,7 @@ Math::RiceMath::Diamond - diamond norm distances between quantum channels, with 
 
 =head1 VERSION
 
-This document describes version v0.1.2.
+This document describes version v0.2.0.
 
 =head1 SYNOPSIS
 

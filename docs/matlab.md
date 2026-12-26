@@ -22,7 +22,7 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
-To install it as an Octave package, build the archive and install it. `build_pkg` writes `ricemath-diamond-0.1.2.tar.gz` in a folder outside the checkout:
+To install it as an Octave package, build the archive and install it. `build_pkg` writes `ricemath-diamond-0.2.0.tar.gz` in a folder outside the checkout:
 
 ```octave
 addpath('matlab/pkg');
@@ -1280,7 +1280,7 @@ disp(ricemath.diamond.version());
 Printed result:
 
 ```text
-0.1.2
+0.2.0
 ```
 
 - **Method:** returns the version text that the Rust core holds.
