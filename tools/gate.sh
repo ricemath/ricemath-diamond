@@ -292,7 +292,11 @@ try:
     env["PATH"] = str(bin_dir)
     env["CARGO_TARGET_DIR"] = str(target_dir)
     env["CARGO_NET_OFFLINE"] = "true"
-    # rustup proxies need these folders to find the toolchain.
+    # The unpacked files have old times and a new path: drop the old build of this crate, so no
+    # test binary keeps the path of an earlier run.
+    subprocess.run(
+        ["cargo", "clean", "-p", "ricemath-diamond", "--offline"], cwd=dirs[0], env=env, capture_output=True, text=True
+    )
     run = subprocess.run(
         ["cargo", "test", "--offline"], cwd=dirs[0], env=env, capture_output=True, text=True
     )
