@@ -245,6 +245,69 @@ require(size <= LIMIT, f"archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
+step "crates.io package: tests run from the unpacked package with no python3, node or git"
+python3 -I - <<'PY'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+repo = Path.cwd()
+target_dir = repo / "target" / "package-test"
+tmp = Path(tempfile.mkdtemp(prefix="diamond-package-test-"))
+try:
+    for old in glob.glob(str(repo / "target" / "package" / "ricemath-diamond-*.crate")):
+        os.remove(old)
+    pack = subprocess.run(
+        ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"], capture_output=True, text=True
+    )
+    if pack.returncode != 0:
+        sys.exit(f"gate: ERROR: cargo package failed: {pack.stderr.strip()}")
+    crates = glob.glob(str(repo / "target" / "package" / "ricemath-diamond-*.crate"))
+    if len(crates) != 1:
+        sys.exit(f"gate: ERROR: expected exactly one .crate file, found {len(crates)}")
+    with tarfile.open(crates[0]) as tar:
+        tar.extractall(tmp / "unpacked", filter="data")
+    dirs = [d for d in (tmp / "unpacked").iterdir() if d.is_dir()]
+    if len(dirs) != 1:
+        sys.exit("gate: ERROR: the package must unpack to one folder")
+    # A PATH with the Rust tools and C tools only; python3, node and git answer 127.
+    bin_dir = tmp / "bin"
+    bin_dir.mkdir()
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found is None:
+            sys.exit(f"gate: ERROR: tool {tool} is missing for the package test")
+        os.symlink(found, bin_dir / tool)
+    for tool in ("python3", "node", "git"):
+        script = bin_dir / tool
+        script.write_text(f"#!/bin/sh\necho '{tool} is not available in the package test' >&2\nexit 127\n")
+        script.chmod(0o755)
+    env = dict(os.environ)
+    env["PATH"] = str(bin_dir)
+    env["CARGO_TARGET_DIR"] = str(target_dir)
+    env["CARGO_NET_OFFLINE"] = "true"
+    # rustup proxies need these folders to find the toolchain.
+    run = subprocess.run(
+        ["cargo", "test", "--offline"], cwd=dirs[0], env=env, capture_output=True, text=True
+    )
+    if run.returncode != 0:
+        print(run.stdout)
+        print(run.stderr, file=sys.stderr)
+        sys.exit(f"gate: ERROR: cargo test of the unpacked package failed (exit {run.returncode})")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", run.stdout))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        sys.exit("gate: ERROR: the unpacked package ran 0 tests")
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
