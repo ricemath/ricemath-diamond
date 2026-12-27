@@ -111,6 +111,8 @@
 
 12. The Java package `java/` (`com.ricemath.diamond`) binds the C library with the Foreign Function and Memory API (`--release 22`, no JNI, no other package); `java/gen_methods.py` writes `Diamond.java` from the C header (never edit it by hand) and `java/gen_readme.py` writes `java/README.md`; Java rows edit only `java/` (the document row also `README.md`), keep the Java steps of `tools/gate.sh` green (`javac -Xlint:all -Werror`, `javadoc -Xdoclint:all`, the plain-Java tests), and stop when `javac` is not installed.
 
+13. The folders `kotlin/`, `php/`, `swift/` and `vb/` each hold their package, its tests, its page (`README.md`) and its own `gate.sh`; `tools/gate.sh` runs a `gate.sh` when it exists. A task of one language changes only its folder and its generator in `tools/`.
+
 ## 7. Where things are
 
 | Path | Content |

@@ -9,26 +9,6 @@ These languages have no package yet. Each section tells you what to use now.
 
 Under construction. The Ada package will let an Ada program call the diamond-norm functions. Use the [C page](https://github.com/ricemath/ricemath-diamond/blob/main/docs/c-api.md) now.
 
-<a id="kotlin"></a>
-## Kotlin
-
-Under construction. The Kotlin package will let a Kotlin program call the diamond-norm functions. Use the [C page](https://github.com/ricemath/ricemath-diamond/blob/main/docs/c-api.md) now.
-
-<a id="php"></a>
-## PHP
-
-Under construction. The PHP package will let a PHP program call the diamond-norm functions. Use the [Python page](https://github.com/ricemath/ricemath-diamond/blob/main/python/README.md) or the [JavaScript page](https://github.com/ricemath/ricemath-diamond/blob/main/wasm/js/README.md) now.
-
-<a id="swift"></a>
-## Swift
-
-Under construction. The Swift package will let a Swift program call the diamond-norm functions. Use the [C page](https://github.com/ricemath/ricemath-diamond/blob/main/docs/c-api.md) now.
-
-<a id="vb"></a>
-## Visual Basic
-
-Under construction. The Visual Basic package will let a Visual Basic program call the diamond-norm functions. Use the [Excel page](https://github.com/ricemath/ricemath-diamond/blob/main/docs/excel.md) now.
-
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
