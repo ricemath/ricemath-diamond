@@ -120,9 +120,9 @@ sub check_licence_text {
     open my $fh, '<', $file or croak "$file: $!";
     my $text = do { local $/ = undef; <$fh> };
     close $fh or croak "$file: $!";
-    my @lines  = split /\n/x, $text;
-    my $apache = 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION';
-    my $mit    = 'Permission is hereby granted, free of charge,';
+    my @lines      = split /\n/x, $text;
+    my $apache     = 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION';
+    my $mit        = 'Permission is hereby granted, free of charge,';
     my $has_apache = grep { $_ eq $apache } @lines;
     my $has_mit    = grep { index( $_, $mit ) == 0 } @lines;
     ok( $has_apache, 'LICENSE has the full Apache License 2.0 text' );
