@@ -33,6 +33,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_diamond_capi -lm
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library has the name `libricemath_diamond_capi.so` (Linux) or `@rpath/libricemath_diamond_capi.dylib` (macOS), not the folder of the build machine. A program finds it in a standard system folder, through `LD_LIBRARY_PATH` (`DYLD_LIBRARY_PATH` on macOS), or through a runtime path (rpath) set when the program is linked.
+
 
 - Version: 0.2.0 of the crate. Platform: Linux is tested. The header needs a C99 compiler.
 - Include line: `#include "ricemath_diamond.h"`.

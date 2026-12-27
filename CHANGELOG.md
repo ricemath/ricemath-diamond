@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C library: the shared library is named `libricemath_diamond_capi.so` (Linux) and `@rpath/libricemath_diamond_capi.dylib` (macOS), not the build folder, so a program linked with it starts on another machine. The release workflow checks the name and runs the library from a folder with no build folder.
 - Licences: `NOTICE` ends with the licence texts of the crates that the compiled packages contain (libm, the Rust standard library notice and the others). `tools/third_party_notices.py --write` writes that section and the gate runs it with `--check`. The wheel, the npm package and the C archive carry the same `NOTICE`, `LICENSE-MIT` and `LICENSE-APACHE`; the gate compares them with the root files. `NOTICE` now states that libm is MIT only.
 
 - Wheels: each wheel job of `wheels.yml` stages `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` into `python/` before `maturin build` (`tools/python/stage_licences.sh`) and checks its wheels before the upload (`tools/python/check_wheel_licences.py`); `tests/wheel_licences.rs` refuses a workflow that skips either call.
