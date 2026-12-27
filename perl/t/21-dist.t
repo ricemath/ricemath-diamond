@@ -120,10 +120,13 @@ sub check_licence_text {
     open my $fh, '<', $file or croak "$file: $!";
     my $text = do { local $/ = undef; <$fh> };
     close $fh or croak "$file: $!";
-    like( $text, qr/^TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION$/m,
-        'LICENSE has the full Apache License 2.0 text' );
-    like( $text, qr/^Permission is hereby granted, free of charge,/m,
-        'LICENSE has the full MIT licence text' );
+    my @lines  = split /\n/x, $text;
+    my $apache = 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION';
+    my $mit    = 'Permission is hereby granted, free of charge,';
+    my $has_apache = grep { $_ eq $apache } @lines;
+    my $has_mit    = grep { index( $_, $mit ) == 0 } @lines;
+    ok( $has_apache, 'LICENSE has the full Apache License 2.0 text' );
+    ok( $has_mit,    'LICENSE has the full MIT licence text' );
     return;
 }
 
