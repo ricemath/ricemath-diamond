@@ -51,7 +51,8 @@ def check_wheel(wheel_path: Path) -> None:
 def main(argv: list) -> int:
     """Check every wheel in the folder named by argv[1]; return 0 when all agree."""
     if len(argv) != 2:
-        raise SystemExit("usage: check_wheel_licences.py FOLDER")
+        message = "usage: check_wheel_licences.py FOLDER"
+        raise SystemExit(message)
     folder = Path(argv[1])
     wheels = sorted(folder.glob("*.whl"))
     if not wheels:
