@@ -225,6 +225,23 @@ jobs:
             grep -q "lib/" listing.txt
             rm -f listing.txt
           done
+          python - <<'PY'
+          import os
+          import tarfile
+          import zipfile
+          from pathlib import Path
+
+          for archive in Path('dist').iterdir():
+              if archive.suffix == '.zip':
+                  with zipfile.ZipFile(archive) as package:
+                      for name in ('LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'):
+                          assert package.read(f'{os.environ["PACKAGE"]}/{name}') == Path(name).read_bytes()
+              else:
+                  with tarfile.open(archive, 'r:gz') as package:
+                      for name in ('LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'):
+                          item = package.extractfile(f'{os.environ["PACKAGE"]}/{name}')
+                          assert item is not None and item.read() == Path(name).read_bytes()
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: c-archive-${{ matrix.target }}-${{ matrix.level }}

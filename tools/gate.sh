@@ -708,6 +708,13 @@ cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/
 for file in LICENSE-MIT LICENSE-APACHE NOTICE; do
   cmp "$file" "wasm/js/$file"
 done
+python3 -I - <<'PY' || fail "the npm package file list omits a licence file"
+import json
+from pathlib import Path
+
+files = json.loads(Path("wasm/js/package.json").read_text(encoding="utf-8"))["files"]
+assert all(name in files for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")), files
+PY
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '/<!-- expected output of wasm\/js\/example.mjs -->/ { marked=1; next } marked && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' docs/wasm.md > target/wasm/example.expected
