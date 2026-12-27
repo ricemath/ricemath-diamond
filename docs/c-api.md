@@ -5,7 +5,7 @@
 Some machines change a small quantum system in a known way. Examples are a quantum computer gate and a noisy wire. Two such machines can look alike and still act a little differently. This library gives a number for how different they are. A small number means that nothing can tell them apart easily. A large number means that a test can tell them apart almost every time. A quantum computer maker uses it to ask: "How far is my real gate from the perfect gate?" The library also tells you the best chance to guess which of two machines you hold. For example, a perfect "do nothing" gate and a gate that flips the system are far apart: the library gives the largest distance, 2. You can use the library from several languages. It needs no other library and no memory allocation.
 
 The C library is a thin C layer over the Rust crate. It has no formula of its own. Each result is the Rust result, with the same bits for each float.
-It uses stack arrays, no allocation and no state. The header `capi/include/ricemath_diamond.h` also works in C++ (the gate checks it as C++11).
+It uses stack arrays, no allocation and no state. The header `capi/include/ricemath_diamond.h` also works in C++ (it is checked as C++11).
 
 ## Install
 
@@ -115,7 +115,7 @@ int main(void) {
 error 257 kind=invalid_input position=0 field=d
 ```
 
-A longer program is [capi/examples/example.c](https://github.com/ricemath/ricemath-diamond/blob/main/capi/examples/example.c). The gate compiles it with both libraries and compares each output with this block:
+A longer program is [capi/examples/example.c](https://github.com/ricemath/ricemath-diamond/blob/main/capi/examples/example.c). It is compiled with both libraries, and each output is compared with this block:
 
 <!-- expected output of capi/examples/example.c -->
 ```text
