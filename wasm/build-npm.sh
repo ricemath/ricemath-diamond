@@ -11,5 +11,6 @@ target="$(cargo metadata --format-version 1 --no-deps --manifest-path "$root/was
 cp "$target/wasm32-unknown-unknown/release/ricemath_diamond_wasm.wasm" "$root/wasm/js/ricemath_diamond_wasm.wasm"
 for file in LICENSE-MIT LICENSE-APACHE NOTICE; do
   cp "$root/$file" "$root/wasm/js/$file"
+  cmp "$root/$file" "$root/wasm/js/$file"
 done
 echo "build-npm: wasm/js/ricemath_diamond_wasm.wasm, LICENSE-MIT, LICENSE-APACHE, NOTICE"
