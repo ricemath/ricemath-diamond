@@ -1,3 +1,0 @@
-- Plan: add tools/python/stage_licences.sh and check_wheel_licences.py; call stage in maturin build steps; call check before upload; add pytest-free Rust test under tests/ reading workflows.
-- Gate: tools/gate.sh; must end GATE GREEN.
-- 07:33 stage+check scripts, workflow calls, gate lines, tests/wheel_licences.rs (5 pass). next: CHANGELOG line, gate run.
