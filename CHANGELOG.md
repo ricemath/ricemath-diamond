@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation; the Languages line links them, and `tools/gate.sh` has a step for each language folder.
+- R: the package links the static library `libricemath_diamond_capi.a` (then `-ldl -lpthread -lm`) instead of the shared library, so it no longer stores the build folder and `library(ricemathdiamond)` works after that folder is removed. The R page says so. `r/tests/testthat/test-readme-examples.R` runs the R examples of `r/README.md` in order and checks the output shown after each one.
 - C library: the shared library is named `libricemath_diamond_capi.so` (Linux) and `@rpath/libricemath_diamond_capi.dylib` (macOS), not the build folder, so a program linked with it starts on another machine. The release workflow checks the name and runs the library from a folder with no build folder.
 - Licences: `NOTICE` ends with the licence texts of the crates that the compiled packages contain (libm, the Rust standard library notice and the others). `tools/third_party_notices.py --write` writes that section and the gate runs it with `--check`. The wheel, the npm package and the C archive carry the same `NOTICE`, `LICENSE-MIT` and `LICENSE-APACHE`; the gate compares them with the root files. `NOTICE` now states that libm is MIT only.
 
