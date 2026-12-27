@@ -113,6 +113,25 @@ sub check_dist {
     return;
 }
 
+# Given the LICENSE file of the distribution, when read, then it has the full
+# text of the Apache License 2.0 and the full text of the MIT licence.
+sub check_licence_text {
+    my $file = 'perl/LICENSE';
+    open my $fh, '<', $file or croak "$file: $!";
+    my $text = do { local $/ = undef; <$fh> };
+    close $fh or croak "$file: $!";
+    my @lines      = split /\n/x, $text;
+    my $apache     = 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION';
+    my $mit        = 'Permission is hereby granted, free of charge,';
+    my $has_apache = grep { $_ eq $apache } @lines;
+    my $has_mit    = grep { index( $_, $mit ) == 0 } @lines;
+    ok( $has_apache, 'LICENSE has the full Apache License 2.0 text' );
+    ok( $has_mit,    'LICENSE has the full MIT licence text' );
+    return;
+}
+
+# Only the repository checkout has perl/LICENSE at this path; the unpacked dist does not.
+check_licence_text() if -f 'perl/LICENSE';
 check_dist();
 
 done_testing;
