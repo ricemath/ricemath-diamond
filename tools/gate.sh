@@ -548,7 +548,7 @@ cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-
 step "Python: wheel build (maturin, pyo3), install and replay"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing; the wheel step builds with it"
 rm -rf target/wheels target/wheel-venv
-(cd python && CARGO_BUILD_JOBS=2 maturin build --release --offline --locked -o ../target/wheels)
+(cd python && cp ../NOTICE NOTICE && CARGO_BUILD_JOBS=2 maturin build --release --offline --locked -o ../target/wheels)
 wheels=(target/wheels/pyrmathdiamond-0.2.0-cp311-abi3-*.whl)
 [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathdiamond-0.2.0-cp311-abi3-*.whl in target/wheels"
 [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
@@ -588,7 +588,7 @@ cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-de
 
 step "Python: source package holds the sources, no built library, and installs without _lib/"
 rm -rf target/sdist-out
-(cd python && maturin sdist --out ../target/sdist-out)
+(cd python && cp ../NOTICE NOTICE && maturin sdist --out ../target/sdist-out)
 python3 -I - target/sdist-out <<'PY' || fail "the source package has wrong contents"
 import sys, tarfile
 from pathlib import Path
