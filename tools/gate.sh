@@ -588,7 +588,7 @@ cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-de
 
 step "Python: source package holds the sources, no built library, and installs without _lib/"
 rm -rf target/sdist-out
-(cd python && cp ../NOTICE NOTICE && maturin sdist --out ../target/sdist-out)
+(cd python && maturin sdist --out ../target/sdist-out)
 python3 -I - target/sdist-out <<'PY' || fail "the source package has wrong contents"
 import sys, tarfile
 from pathlib import Path
