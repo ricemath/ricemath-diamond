@@ -113,6 +113,24 @@ sub check_dist {
     return;
 }
 
+# Given the LICENSE file of the distribution, when read, then it has the full
+# text of the Apache License 2.0 and the full text of the MIT licence.
+sub check_licence_text {
+    my $file = 'perl/LICENSE';
+    subtest 'LICENSE carries the full licence texts' => sub {
+        plan( skip_all => 'repository checkout required' ) if !-f $file;
+        open my $fh, '<', $file or croak "$file: $!";
+        my $text = do { local $/ = undef; <$fh> };
+        close $fh or croak "$file: $!";
+        like( $text, qr/^TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION$/m,
+            'the Apache License 2.0 full text is present' );
+        like( $text, qr/^Permission is hereby granted, free of charge,/m,
+            'the MIT licence full text is present' );
+    };
+    return;
+}
+
+check_licence_text();
 check_dist();
 
 done_testing;
