@@ -2,12 +2,39 @@
 
 The main Excel page, with every function in plain words, is [docs/excel.md](https://github.com/ricemath/ricemath-diamond/blob/main/docs/excel.md). This page keeps the install steps and the technical text of the XLL.
 
-## Status
+## Install
 
 The XLL in `excel-xll/` is a native add-in for 64-bit Excel for Windows only.
-It is not code-signed (owner decision D55) and it is not published: nothing goes to AppSource, a store
+It is not code-signed and it is not published: nothing goes to AppSource, a store
 or a release page. Each user function calls the C library `capi/`, which gives the results of the Rust crate.
 The XLL adds no numerical implementation of its own.
+
+### Build
+
+Build the XLL when `x86_64-w64-mingw32-gcc` and the Rust target `x86_64-pc-windows-gnu` are installed:
+
+1. `cargo build --offline --locked --release --target x86_64-pc-windows-gnu -p ricemath-diamond-capi`
+   makes the static C library.
+2. `x86_64-w64-mingw32-gcc` with strict warning flags and `-Werror` links `excel-xll/src/xll.c`
+   with that library into `target/xll/ricemath_diamond.xll`, and links the test harness into
+   `target/xll/harness.exe`.
+
+There is no signing step and no certificate placeholder in the build.
+
+### Install and unblock
+
+Do these steps by hand on your computer:
+
+1. Copy `target/xll/ricemath_diamond.xll` to a folder that you trust, for example a folder in your user profile.
+2. The add-in is never code-signed. If the file came from a download, an e-mail or a network share,
+   right-click the file, select **Properties**, tick **Unblock** and select **OK**. Do this before you add it.
+3. In Excel select **File > Options > Add-ins**, set **Manage** to **Excel Add-ins**, select **Go**,
+   then **Browse**, and select the copied file.
+4. Windows SmartScreen or Excel can show a warning about an unsigned add-in. Continue only for a file that
+   you built or got from a source that you trust. An organization policy can block unsigned add-ins.
+5. Enter a formula, for example `=DIAMOND.DEPOLARIZING_DIAMOND(2, 0.1, 0.3)`.
+
+If the Office.js add-in is also loaded, remove one of them, because both register the same names.
 
 ## Which route
 
@@ -80,33 +107,6 @@ whole; a fraction gives `#NUM!`.
 
 The XLL gives no hover message; the Office.js add-in gives the field and the reason.
 
-## Build
-
-The gate builds the XLL when `x86_64-w64-mingw32-gcc` and the Rust target `x86_64-pc-windows-gnu` are installed:
-
-1. `cargo build --offline --locked --release --target x86_64-pc-windows-gnu -p ricemath-diamond-capi`
-   makes the static C library.
-2. `x86_64-w64-mingw32-gcc` with the flags of `tools/gate.sh` and `-Werror` links `excel-xll/src/xll.c`
-   with that library into `target/xll/ricemath_diamond.xll`, and links the test harness into
-   `target/xll/harness.exe`.
-
-Run `tools/gate.sh` to do all steps. There is no signing step and no certificate placeholder in the build.
-
-## Install and unblock
-
-Owner steps (the gate does not install the add-in):
-
-1. Copy `target/xll/ricemath_diamond.xll` to a folder that you trust, for example a folder in your user profile.
-2. The add-in is never signed (D55). If the file came from a download, an e-mail or a network share,
-   right-click the file, select **Properties**, tick **Unblock** and select **OK**. Do this before you add it.
-3. In Excel select **File > Options > Add-ins**, set **Manage** to **Excel Add-ins**, select **Go**,
-   then **Browse**, and select the copied file.
-4. Windows SmartScreen or Excel can show a warning about an unsigned add-in. Continue only for a file that
-   you built or got from a source that you trust. An organization policy can block unsigned add-ins.
-5. Enter a formula, for example `=DIAMOND.DEPOLARIZING_DIAMOND(2, 0.1, 0.3)`.
-
-If the Office.js add-in is also loaded, remove one of them, because both register the same names.
-
 ## The declarations
 
 `excel-xll/src/xll_abi.h` holds our own declarations of the Excel C API types and constants (`XLOPER12`,
@@ -117,7 +117,22 @@ repository licence covers every file. The header has size and offset checks (`_S
 the 64-bit layout of the structures, so a wrong declaration stops the build.
 The XLL gets the Excel callback `MdCallBack12` from the host process at `xlAutoOpen`.
 
-## Lint and tests
+## Example
+
+The harness prints these results of three UDFs of different modules (norms, pauli, unitary) and one
+`#NUM!` case (a dimension that is not whole), with 12 significant digits:
+
+<!-- expected output of the XLL harness example -->
+```text
+=DIAMOND.TRACE_NORM(2, {1,0,2,0,2,0,-1,0}) -> 4.472135955
+=DIAMOND.DEPOLARIZING_DIAMOND(2, 0.1, 0.3) -> 0.3
+=DIAMOND.UNITARY_DIAMOND_FROM_PHASES({0,0.5,1.5}) -> 1.36327752005
+=DIAMOND.TRACE_NORM(1.5, {1,0,2,0,2,0,-1,0}) -> #NUM!
+```
+
+## Technical notes
+
+### Lint and tests
 
 - gcc: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes
   -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion
@@ -135,17 +150,4 @@ The XLL gets the Excel callback `MdCallBack12` from the host process at `xlAutoO
 - Exceptions: the code has no C++ and no structured exception handling (`__try`/`__except`).
   The UDFs return an Excel error value and never raise an exception into Excel.
 
-When a tool is missing, the gate step prints `SKIPPED:` and the name of the tool.
-
-## Example
-
-The harness prints these results of three UDFs of different modules (norms, pauli, unitary) and one
-`#NUM!` case (a dimension that is not whole), with 12 significant digits:
-
-<!-- expected output of the XLL harness example -->
-```text
-=DIAMOND.TRACE_NORM(2, {1,0,2,0,2,0,-1,0}) -> 4.472135955
-=DIAMOND.DEPOLARIZING_DIAMOND(2, 0.1, 0.3) -> 0.3
-=DIAMOND.UNITARY_DIAMOND_FROM_PHASES({0,0.5,1.5}) -> 1.36327752005
-=DIAMOND.TRACE_NORM(1.5, {1,0,2,0,2,0,-1,0}) -> #NUM!
-```
+When a tool is missing, the step prints `SKIPPED:` and the name of the tool.
