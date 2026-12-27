@@ -9,3 +9,4 @@ Plan: switch ci.yml gate job to shared image, trim gate-setup.sh to cargo fetch 
 - 2026-12-27T19:23:03Z launcher: no commit for 60 s; 485 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-70bc921ae9b545eb9cc732bb206ff3e0.md.
 - 2026-12-27T19:24:04Z launcher: no commit for 60 s; 546 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-70bc921ae9b545eb9cc732bb206ff3e0.md.
 - 2026-12-27T19:25:04Z launcher: no commit for 60 s; 606 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-70bc921ae9b545eb9cc732bb206ff3e0.md.
+- 19:25 committed; gate run took >580s in foreground, rerunning in background to /tmp/gate-out-193513-b.txt
