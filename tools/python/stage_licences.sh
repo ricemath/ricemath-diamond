@@ -14,6 +14,6 @@ for name in LICENSE-MIT LICENSE-APACHE NOTICE; do
   if [ -L "$target" ] && [ "$(readlink -f "$target")" = "$(readlink -f "$name")" ]; then
     continue
   fi
-  cp -f "$name" "$target"
+  ln -sfn "../$name" "$target"
 done
 echo "stage_licences: LICENSE-MIT, LICENSE-APACHE and NOTICE are in python/"
