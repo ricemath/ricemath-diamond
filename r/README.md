@@ -13,7 +13,7 @@ cargo build --release -p ricemath-diamond-capi
 RICEMATH_DIAMOND_LIBDIR=$PWD/target/release R CMD INSTALL r
 ```
 
-The package stores the folder of the C library, so R finds it when you load the package. If you move the folder, set `LD_LIBRARY_PATH` to the new place.
+The package links the static library `libricemath_diamond_capi.a` of that folder into its own code. Once the package is installed, you can delete or move the build folder: `library(ricemathdiamond)` does not need it.
 
 ## Quick start
 
