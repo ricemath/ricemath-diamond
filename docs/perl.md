@@ -6,15 +6,13 @@ The module `Math::RiceMath::Diamond` calculates diamond-norm distances between q
 
 Some machines change a small quantum system in a known way. Examples are a quantum computer gate and a noisy wire. Two such machines can look alike and still act a little differently. This library gives a number for how different they are. A small number means that nothing can tell them apart easily. A large number means that a test can tell them apart almost every time.
 
-## Status
-
-The module is not on CPAN. It is in this repository, in no package registry. The version is the version of the Rust crate.
-
 ## Why this route
 
 The module calls the C library of this project (`docs/c-api.md`) through `FFI::Platypus`. It has no C or XS code of its own. So the Perl results have the same bits as the Rust results, and the module needs no compiler apart from the one that builds the C library.
 
 ## Install
+
+The module is not on CPAN. It is in this repository, in no package registry. The version is the version of the Rust crate.
 
 Install the module with `cpanm`. It installs the C library through the runtime prerequisite `Alien::RiceMath`:
 
@@ -959,16 +957,6 @@ A number is a Perl number. A complex number is an array reference `[re, im]`. A 
 
 The Perl module calls the same C library as the other bindings. The library uses the Rust code. Each Perl result was compared with the result of the Rust code for the same inputs, in single and in double precision. The tests accept a result that is inside the tolerance of its row, the same tolerance as in the Rust tests.
 
-## Lint and tests
-
-The gate (`tools/gate.sh`) checks the Perl part in these steps: `perl -c` and `podchecker` on each file, `perlcritic` at severity 3 with `perl/.perlcriticrc`, `perltidy` with no change, and `prove -I perl/lib -r perl/t` with the C library built. The tests include the replay of every reference row, the examples of this page, and a check that the distribution builds.
-
-A rule may be switched off for one line only, with this syntax and a reason:
-
-```text
-## no critic (Policy::Name) -- reason
-```
-
 ## Example
 
 The script `perl/examples/example.pl` calls five functions and catches one error. The test `perl/t/20-docs.t` runs it and compares its output with the block after the marker.
@@ -1023,6 +1011,16 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 ## Technical notes
 
 The module has three files in `perl/lib/Math/RiceMath/Diamond/`. `Diamond.pm` holds a table of the 37 functions with their argument forms and makes each public function and its `_f32` twin. `FFI.pm` loads the C library with `FFI::Platypus`, packs the arguments and reads the results. `Error.pm` turns a status of the C library into an error object. The tests are in `perl/t/`. They run with `prove -I perl/lib -r perl/t` from the root of the checkout, after the C library is built. The page test `perl/t/04-pages.t` runs each example of this page.
+
+### Lint and tests
+
+The gate (`tools/gate.sh`) checks the Perl part in these steps: `perl -c` and `podchecker` on each file, `perlcritic` at severity 3 with `perl/.perlcriticrc`, `perltidy` with no change, and `prove -I perl/lib -r perl/t` with the C library built. The tests include the replay of every reference row, the examples of this page, and a check that the distribution builds.
+
+A rule may be switched off for one line only, with this syntax and a reason:
+
+```text
+## no critic (Policy::Name) -- reason
+```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

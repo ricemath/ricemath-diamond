@@ -578,11 +578,15 @@ CALL STATIC "rm_diamond_average_gate_fidelity" USING
 
 ## Release notes
 
-- Unreleased: first COBOL page. The folder `cobol/` has a copybook, two tests and one example. The tests run in `tools/gate.sh`.
+- Unreleased: first COBOL page. The folder `cobol/` has a copybook, two tests and one example.
 
 ## Source
 
 The source folder is https://github.com/ricemath/ricemath-diamond/tree/main/cobol .
+
+## Technical notes
+
+The tests run in `tools/gate.sh`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

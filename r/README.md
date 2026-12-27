@@ -13,7 +13,7 @@ cargo build --release -p ricemath-diamond-capi
 RICEMATH_DIAMOND_LIBDIR=$PWD/target/release R CMD INSTALL r
 ```
 
-The package stores the folder of the C library, so R finds it when you load the package. If you move the folder, set `LD_LIBRARY_PATH` to the new place. To run the tests, install `testthat` and run `tools/gate.sh`.
+The package stores the folder of the C library, so R finds it when you load the package. If you move the folder, set `LD_LIBRARY_PATH` to the new place.
 
 ## Quick start
 
@@ -338,6 +338,10 @@ A matrix is a base R matrix. A matrix from the package is a base R matrix too. A
 ## Help
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-diamond/issues).
+
+## Technical notes
+
+To run the tests, install `testthat` and run `tools/gate.sh`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

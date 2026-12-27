@@ -8,7 +8,7 @@ This page is for the package `ricemath.diamond` in MATLAB and Octave. It has 37 
 
 ## Install
 
-The package is in this repository and in no package registry. Build it from a checkout. It needs Octave 8 or later, or MATLAB with the separate-complex API (`-R2017b`). The build also needs Rust, a C compiler and Python 3. The gate tests Linux with Octave. Adapt the library names on other systems.
+The package is in this repository and in no package registry. Build it from a checkout. It needs Octave 8 or later, or MATLAB with the separate-complex API (`-R2017b`). The build also needs Rust, a C compiler and Python 3. It is tested on Linux with Octave. Adapt the library names on other systems.
 
 ### Octave (from the repository root)
 
