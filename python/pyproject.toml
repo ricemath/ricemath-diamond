@@ -10,7 +10,7 @@ version = "0.2.0"
 description = "Measure how different two quantum gates or noise models are, and how well a test can tell them apart."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 requires-python = ">=3.11"
 dependencies = []
 keywords = ["quantum", "diamond norm", "quantum channel", "quantum gate", "quantum noise", "channel discrimination", "Choi matrix", "fidelity", "Pauli channel", "Helstrom"]
