@@ -9,11 +9,17 @@ use std::path::Path;
 const STAGE: &str = "tools/python/stage_licences.sh";
 const CHECK: &str = "tools/python/check_wheel_licences.py";
 
-/// Splits the workflow text into steps: each step starts at a line with six spaces, a dash and a space.
+/// A line that starts a job (`  name:`) or a top-level key, so a new block begins there.
+fn starts_job(line: &str) -> bool {
+    (!line.starts_with(' ') && !line.is_empty()) || (line.starts_with("  ") && !line.starts_with("   "))
+}
+
+/// Splits the workflow text into blocks: a block starts at a step (six spaces, a dash and a space)
+/// or at a job line.
 fn steps(text: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for line in text.lines() {
-        if line.starts_with("      - ") || out.is_empty() {
+        if line.starts_with("      - ") || starts_job(line) || out.is_empty() {
             out.push(String::new());
         }
         if let Some(step) = out.last_mut() {
@@ -24,29 +30,37 @@ fn steps(text: &str) -> Vec<String> {
     out
 }
 
-/// Returns Err with the reason when a build step lacks a stage call before it, or a wheel job
-/// uploads before its check.
+/// Returns Err with the reason when a build step lacks a stage call before it, a wheel job
+/// uploads a wheel before every build of the job has its check, or a job ends unchecked.
 fn check_workflow(text: &str) -> Result<(), String> {
-    let mut pending_build = false;
-    for step in steps(text) {
-        if step.contains("maturin build") {
-            let stage = step.find(STAGE);
-            let build = step.find("maturin build");
+    let mut builds = 0usize;
+    let mut checks = 0usize;
+    for block in steps(text) {
+        if block.lines().next().is_some_and(starts_job) {
+            if builds > checks {
+                return Err(format!("a wheel job has no call of {CHECK} for every build"));
+            }
+            builds = 0;
+            checks = 0;
+        }
+        if block.contains("maturin build") {
+            let stage = block.find(STAGE);
+            let build = block.find("maturin build");
             match (stage, build) {
                 (Some(s), Some(b)) if s < b => {}
-                _ => return Err(format!("a step runs maturin build without {STAGE} before it:\n{step}")),
+                _ => return Err(format!("a step runs maturin build without {STAGE} before it:\n{block}")),
             }
-            pending_build = true;
+            builds += 1;
         }
-        if step.contains(CHECK) {
-            pending_build = false;
+        if block.contains(CHECK) {
+            checks += 1;
         }
-        if step.contains("upload-artifact") && pending_build {
-            return Err(format!("a wheel job uploads before {CHECK} runs:\n{step}"));
+        if block.contains("upload-artifact") && builds > checks {
+            return Err(format!("a wheel job uploads before {CHECK} runs:\n{block}"));
         }
     }
-    if pending_build {
-        return Err(format!("a wheel job has no call of {CHECK}"));
+    if builds > checks {
+        return Err(format!("a wheel job has no call of {CHECK} for every build"));
     }
     Ok(())
 }
