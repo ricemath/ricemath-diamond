@@ -21,6 +21,7 @@ include = [
     # git) are not in the package. tools/gate.sh runs them in the repository.
     "!/tests/bibliography/**", "!/tests/fn_docs.rs", "!/tests/package_versions.rs",
     "!/tests/repo_doc_links.rs", "!/tests/repo_binding_inventory.rs", "!/tests/simd_gate.mjs",
+    "!/tests/wheel_licences.rs",
     "!/tests/features/**", "!/tests/c-archives/**",
 ]
 

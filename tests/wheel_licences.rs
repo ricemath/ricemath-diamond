@@ -11,7 +11,8 @@ const CHECK: &str = "tools/python/check_wheel_licences.py";
 
 /// A line that starts a job (`  name:`) or a top-level key, so a new block begins there.
 fn starts_job(line: &str) -> bool {
-    (!line.starts_with(' ') && !line.is_empty()) || (line.starts_with("  ") && !line.starts_with("   "))
+    (!line.starts_with(' ') && !line.is_empty())
+        || (line.starts_with("  ") && !line.starts_with("   "))
 }
 
 /// Splits the workflow text into blocks: a block starts at a step (six spaces, a dash and a space)
@@ -38,7 +39,9 @@ fn check_workflow(text: &str) -> Result<(), String> {
     for block in steps(text) {
         if block.lines().next().is_some_and(starts_job) {
             if builds > checks {
-                return Err(format!("a wheel job has no call of {CHECK} for every build"));
+                return Err(format!(
+                    "a wheel job has no call of {CHECK} for every build"
+                ));
             }
             builds = 0;
             checks = 0;
@@ -48,7 +51,11 @@ fn check_workflow(text: &str) -> Result<(), String> {
             let build = block.find("maturin build");
             match (stage, build) {
                 (Some(s), Some(b)) if s < b => {}
-                _ => return Err(format!("a step runs maturin build without {STAGE} before it:\n{block}")),
+                _ => {
+                    return Err(format!(
+                        "a step runs maturin build without {STAGE} before it:\n{block}"
+                    ))
+                }
             }
             builds += 1;
         }
@@ -60,7 +67,9 @@ fn check_workflow(text: &str) -> Result<(), String> {
         }
     }
     if builds > checks {
-        return Err(format!("a wheel job has no call of {CHECK} for every build"));
+        return Err(format!(
+            "a wheel job has no call of {CHECK} for every build"
+        ));
     }
     Ok(())
 }
