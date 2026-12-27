@@ -548,7 +548,7 @@ cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-
 step "Python: wheel build (maturin, pyo3), install and replay"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing; the wheel step builds with it"
 rm -rf target/wheels target/wheel-venv
-(cd python && ln -sfn ../NOTICE NOTICE &&CARGO_BUILD_JOBS=2 maturin build --release --offline --locked -o ../target/wheels)
+(cd python && ln -sfn ../NOTICE NOTICE && CARGO_BUILD_JOBS=2 maturin build --release --offline --locked -o ../target/wheels)
 wheels=(target/wheels/pyrmathdiamond-0.2.0-cp311-abi3-*.whl)
 [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathdiamond-0.2.0-cp311-abi3-*.whl in target/wheels"
 [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
