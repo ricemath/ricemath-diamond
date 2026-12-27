@@ -77,6 +77,9 @@ step "workflow action pins: full sha, and the publish action names a real commit
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test
 
+step "third-party licence texts: NOTICE is generated and current"
+python3 -I tools/third_party_notices.py --check
+
 step "npm.yml: npm-v tag publishes from environment npm, a manual run is a dry run"
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
@@ -551,6 +554,18 @@ wheels=(target/wheels/pyrmathdiamond-0.2.0-cp311-abi3-*.whl)
 [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
 python3 -I -c 'import sys, zipfile; names = set(zipfile.ZipFile(sys.argv[1]).namelist()); need = {"pyrmathdiamond/_native_pyo3.abi3.so", "pyrmathdiamond/_functions.py", "pyrmathdiamond/_native.py"}; sys.exit(0 if need <= names else 1)' "${wheels[0]}" \
   || fail "the wheel does not hold the pyo3 module pyrmathdiamond/_native_pyo3.abi3.so and the ctypes layer"
+python3 -I - "${wheels[0]}" <<'PY' || fail "the wheel licence files differ from the repository root"
+import sys
+import zipfile
+from pathlib import Path
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = wheel.namelist()
+    for filename in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        matches = [name for name in names if name.rsplit("/", 1)[-1] == filename]
+        assert len(matches) == 1, (filename, matches)
+        assert wheel.read(matches[0]) == Path(filename).read_bytes(), filename
+PY
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
 (
@@ -686,6 +701,13 @@ node wasm/tests/check-types.mjs target/wasm/ricemath_diamond_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_diamond_wasm.wasm target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
+
+step "npm package licence files match the repository root"
+cp target/wasm/ricemath_diamond_wasm.wasm wasm/js/
+cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/
+for file in LICENSE-MIT LICENSE-APACHE NOTICE; do
+  cmp "$file" "wasm/js/$file"
+done
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '/<!-- expected output of wasm\/js\/example.mjs -->/ { marked=1; next } marked && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' docs/wasm.md > target/wasm/example.expected
