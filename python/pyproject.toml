@@ -50,4 +50,9 @@ python-source = "."
 python-packages = ["pyrmathdiamond"]
 features = ["pyo3/extension-module"]
 locked = true
-include = [{ path = "LICENSE-MIT", format = "sdist" }, { path = "LICENSE-APACHE", format = "sdist" }]
+include = [
+    { path = "LICENSE-MIT", format = "sdist" },
+    { path = "LICENSE-APACHE", format = "sdist" },
+    { path = "NOTICE", format = "wheel" },
+    { path = "NOTICE", format = "sdist" },
+]
