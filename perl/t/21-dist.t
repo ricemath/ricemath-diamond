@@ -117,20 +117,18 @@ sub check_dist {
 # text of the Apache License 2.0 and the full text of the MIT licence.
 sub check_licence_text {
     my $file = 'perl/LICENSE';
-    subtest 'LICENSE carries the full licence texts' => sub {
-        plan( skip_all => 'repository checkout required' ) if !-f $file;
-        open my $fh, '<', $file or croak "$file: $!";
-        my $text = do { local $/ = undef; <$fh> };
-        close $fh or croak "$file: $!";
-        like( $text, qr/^TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION$/m,
-            'the Apache License 2.0 full text is present' );
-        like( $text, qr/^Permission is hereby granted, free of charge,/m,
-            'the MIT licence full text is present' );
-    };
+    open my $fh, '<', $file or croak "$file: $!";
+    my $text = do { local $/ = undef; <$fh> };
+    close $fh or croak "$file: $!";
+    like( $text, qr/^TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION$/m,
+        'LICENSE has the full Apache License 2.0 text' );
+    like( $text, qr/^Permission is hereby granted, free of charge,/m,
+        'LICENSE has the full MIT licence text' );
     return;
 }
 
-check_licence_text();
+# Only the repository checkout has perl/LICENSE at this path; the unpacked dist does not.
+check_licence_text() if -f 'perl/LICENSE';
 check_dist();
 
 done_testing;
