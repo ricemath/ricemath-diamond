@@ -89,7 +89,7 @@ private fun errors() {
     check(Math.abs(v - 2.0) <= 1e-12) { "the call after the errors: $v" }
     check(Diamond.version().isNotEmpty()) { "the version is empty" }
     val b = Diamond.diamondBounds(dIn = 1, dOut = 1, j = doubleArrayOf(0.0, 0.0))
-    check(b is Bounds<Double>) { "bounds type" }
+    check(b.lower <= b.upper) { "bounds order: $b" }
     println("errors: $checks checks")
 }
 
