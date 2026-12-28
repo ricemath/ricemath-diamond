@@ -92,8 +92,8 @@ Module Tests
         Dim want As New HashSet(Of String)(New String() {
             "trace_norm", "helstrom_success", "hermitian_eigenvalues", "diamond_bounds", "hermitian_eigen"})
         For Each f32 As Boolean In New Boolean() {False, True}
-            Dim file As String = If(f32, "values_f32.tsv", "values.tsv")
-            Dim lines = File.ReadAllLines(Path.Combine(root, "tests/fixtures", file)).
+            Dim fname As String = If(f32, "values_f32.tsv", "values.tsv")
+            Dim lines = File.ReadAllLines(Path.Combine(root, "tests/fixtures", fname)).
                 Where(Function(l) l.Length > 0 AndAlso Not l.StartsWith("#"c)).ToList()
             Dim header = lines(0).Split(ChrW(9)).ToList()
             Dim eps As Double = If(f32, Math.Pow(2, -23), Math.Pow(2, -52))
@@ -107,11 +107,11 @@ Module Tests
                 Dim o = Numbers(r(header.IndexOf("o")))
                 Dim bound As Double = Number(r(header.IndexOf("k"))) * eps * Number(r(header.IndexOf("scale")))
                 Dim y As Double() = If(f32, Run32(fn, ints, args.Select(Function(d) CSng(d)).ToArray()), Run64(fn, ints, args))
-                Check(MaxDiff(y, o) <= bound, file & " " & fn & ": error " & MaxDiff(y, o) & " bound " & bound)
+                Check(MaxDiff(y, o) <= bound, fname & " " & fn & ": error " & MaxDiff(y, o) & " bound " & bound)
                 seen.Add(fn)
             Next
-            Check(seen.Count = want.Count, file & ": forms not replayed: " & (want.Count - seen.Count))
-            Console.WriteLine(file & ": " & seen.Count & " forms replayed")
+            Check(seen.Count = want.Count, fname & ": forms not replayed: " & (want.Count - seen.Count))
+            Console.WriteLine(fname & ": " & seen.Count & " forms replayed")
         Next
     End Sub
 
