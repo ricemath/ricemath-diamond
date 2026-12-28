@@ -406,6 +406,25 @@ dotnet format csharp/tests/RiceMath.Diamond.Tests.csproj --verify-no-changes --n
 RICEMATH_DIAMOND_LIB="$PWD/target/release/libricemath_diamond_capi.so" \
   dotnet target/csharp/bin/RiceMath.Diamond.Tests/Release/net10.0/RiceMath.Diamond.Tests.dll
 
+step "C#: dotnet pack for this platform, replay from the local package, no library variable"
+case "$(uname -s)" in Darwin) CS_OS=osx; CS_EXT=dylib ;; *) CS_OS=linux; CS_EXT=so ;; esac
+case "$(uname -m)" in arm64 | aarch64) CS_ARCH=arm64 ;; *) CS_ARCH=x64 ;; esac
+CS_RID="$CS_OS-$CS_ARCH"
+CS_PKG="$PWD/target/csharp/pkg"
+CS_RT="$PWD/target/csharp/runtimes"
+CS_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+rm -rf "$CS_PKG" "$CS_RT" target/csharp/pkgcache target/csharp/bin/RiceMath.Diamond.PackageTests target/csharp/obj/RiceMath.Diamond.PackageTests
+mkdir -p "$CS_PKG" "$CS_RT/$CS_RID/native"
+cp "target/release/libricemath_diamond_capi.$CS_EXT" "$CS_RT/$CS_RID/native/"
+dotnet pack csharp/src/RiceMath.Diamond.csproj -c Release -o "$CS_PKG" -p:NativeDir="$CS_RT"
+python3 -I csharp/check_package.py "$CS_PKG/RiceMath.Diamond.$CS_VERSION.nupkg" Cargo.toml "$CS_RID"
+printf '<configuration><packageSources><clear /><add key="local" value="%s" /></packageSources></configuration>\n' "$CS_PKG" > target/csharp/package-nuget.config
+dotnet restore csharp/tests/package/RiceMath.Diamond.PackageTests.csproj --configfile target/csharp/package-nuget.config \
+  --packages "$PWD/target/csharp/pkgcache" -p:DiamondPackageVersion="$CS_VERSION"
+dotnet build csharp/tests/package/RiceMath.Diamond.PackageTests.csproj --no-restore -c Release -p:DiamondPackageVersion="$CS_VERSION"
+env -u RICEMATH_DIAMOND_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  dotnet target/csharp/bin/RiceMath.Diamond.PackageTests/Release/net10.0/RiceMath.Diamond.PackageTests.dll
+
 step "C#: bash csharp/pack.sh (pack, check, replay from the local package)"
 bash csharp/pack.sh || fail "csharp/pack.sh failed"
 python3 -I - .github/workflows/nuget.yml <<'PY' || fail "nuget.yml check failed"
