@@ -89,10 +89,8 @@ Module Tests
 
     ' One function of each form, compared with the data that the C# tests replay.
     Private Sub Forms()
-        Dim rows As New Dictionary(Of String, String())
         Dim want As New HashSet(Of String)(New String() {
             "trace_norm", "helstrom_success", "hermitian_eigenvalues", "diamond_bounds", "hermitian_eigen"})
-        Dim f32rows As New Dictionary(Of String, String())
         For Each f32 As Boolean In New Boolean() {False, True}
             Dim file As String = If(f32, "values_f32.tsv", "values.tsv")
             Dim lines = File.ReadAllLines(Path.Combine(root, "tests/fixtures", file)).
