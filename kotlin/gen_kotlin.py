@@ -4,17 +4,21 @@ Use: python3 -I kotlin/gen_kotlin.py (from the repository root). Standard librar
 The wrapper only forwards to the Java methods; it holds no calculation and no native call.
 """
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "java"))
+from gen_methods import camel
+
 JAVA = ROOT / "java/src/main/java/com/ricemath/diamond/Diamond.java"
 OUT = ROOT / "kotlin/src/main/kotlin/com/ricemath/diamond/kotlin/Diamond.kt"
 PAGE = ROOT / "kotlin/README.md"
 
 KT_TYPES = {"double": "Double", "float": "Float", "int": "Int", "long": "Long",
             "double[]": "DoubleArray", "float[]": "FloatArray"}
-RET_TYPES = {**KT_TYPES, "Bounds": "Bounds<Double>", "BoundsF32": "Bounds<Float>",
-             "Eigen": "Eigen<DoubleArray>", "EigenF32": "Eigen<FloatArray>", "String": "String"}
+RET_TYPES = KT_TYPES | {"Bounds": "Bounds<Double>", "BoundsF32": "Bounds<Float>"} | {
+    "Eigen": "Eigen<DoubleArray>", "EigenF32": "Eigen<FloatArray>", "String": "String"}
 
 HEAD = '''package com.ricemath.diamond.kotlin
 
@@ -53,10 +57,10 @@ object Diamond {
 '''
 
 
-def camel_doc(java_text: str) -> dict:
+def camel_doc(java_text: str) -> list:
     """Return name -> list of (doc lines, return type, params) for each Java method."""
     out = []
-    pat = re.compile(r"/\*\*(.*?)\*/\s*public static (\S+) (\w+)\((.*?)\) \{", re.S)
+    pat = re.compile(r"/\*\*(.*?)\*/\s*public static (\S+) (\w+)\((.*?)\) \{", re.DOTALL)
     for m in pat.finditer(java_text):
         doc, ret, name, params = m.groups()
         plist = [p.rsplit(" ", 1) for p in params.split(", ")] if params.strip() else []
@@ -83,15 +87,13 @@ def kotlin_source() -> str:
             call = f"JavaDiamond.{name}({args}).let {{ Bounds(it.lower(), it.upper()) }}"
         elif ret in ("Eigen", "EigenF32"):
             call = f"JavaDiamond.{name}({args}).let {{ Eigen(it.values(), it.vectors()) }}"
-        doc = [f"    /**", f"     * Calls the C function {cname}."]
+        doc = ["    /**", f"     * Calls the C function {cname}."]
         if any(n == "prior" for _, n in plist):
             doc.append("     * The default prior is one half.")
         doc.append("     *")
         for _, n in plist:
             doc.append(f"     * @param {n} {pdoc.get(n, n)}")
-        doc.append("     * @return the result")
-        doc.append("     * @throws DiamondException when the C library rejects the input")
-        doc.append("     */")
+        doc.extend(("     * @return the result", "     * @throws DiamondException when the C library rejects the input", "     */"))
         parts.append("\n" + "\n".join(doc) + f"\n    fun {name}({', '.join(sig)}): {RET_TYPES[ret]} =\n        {call}\n")
     parts.append("}\n")
     return "".join(parts)
@@ -139,12 +141,6 @@ TABLE = {
 }
 
 
-def camel(name: str) -> str:
-    """Return lowerCamelCase of a snake_case name."""
-    head, *rest = name.split("_")
-    return head + "".join(p.capitalize() for p in rest)
-
-
 def sections() -> str:
     """Return the function sections of functions.md, renamed for Kotlin."""
     text = (ROOT / "docs/pages/functions.md").read_text()
@@ -152,6 +148,8 @@ def sections() -> str:
     for block in re.split(r"(?m)^(?=### )", text)[1:]:
         block = re.split(r"(?m)^## ", block)[0].split("\n---\n")[0].rstrip()
         m = re.match(r"### `?([A-Za-z0-9_]+)`?\n", block)
+        if m is None:
+            continue
         name = camel(m.group(1))
         call = f"**Kotlin call:** `Diamond.{name}(...)`, with `DoubleArray` or with `FloatArray` arguments."
         out.append(f"### {name}\n\n{call}\n{block[m.end():]}\n")
