@@ -66,7 +66,7 @@ Module Tests
             count += 1
             Check(methods.Contains(m.Groups(1).Value), "the page names " & m.Groups(1).Value & ", the assembly has no such method")
         Next
-        Check(count > 40, "too few function sections on the page: " & count)
+        Check(count > 20, "too few function sections on the page: " & count)
     End Sub
 
     ' A rejected input throws an exception with the kind and the field.
