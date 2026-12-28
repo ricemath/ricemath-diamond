@@ -91,7 +91,7 @@ final class Library
         $outs = [];
         foreach ($args as $arg) {
             $kind = $arg[0];
-            $value = $arg[1];
+            $value = $arg[1] ?? 0;
             $field = $arg[2] ?? '';
             switch ($kind) {
                 case 'n':
