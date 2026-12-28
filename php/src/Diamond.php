@@ -39,6 +39,7 @@ final class Diamond
         return Library::call('pauli_diagonal_diamond', $single, [
             ['n', $n, 'n'],
             ['R', $c],
+            ['oS'],
         ])[0];
     }
 
@@ -49,6 +50,7 @@ final class Diamond
             ['n', $n, 'n'],
             ['R', $p],
             ['R', $q],
+            ['oS'],
         ])[0];
     }
 
@@ -58,6 +60,7 @@ final class Diamond
         return Library::call('qubit_ptm_diamond', $single, [
             ['R', $a],
             ['R', $b],
+            ['oS'],
         ])[0];
     }
 
@@ -68,6 +71,7 @@ final class Diamond
             ['n', $d, 'd'],
             ['r', $p],
             ['r', $q],
+            ['oS'],
         ])[0];
     }
 
@@ -76,6 +80,7 @@ final class Diamond
     {
         return Library::call('unitary_diamond_from_phases', $single, [
             ['R', $phases],
+            ['oS'],
         ])[0];
     }
 
@@ -85,6 +90,7 @@ final class Diamond
         return Library::call('unitary_diamond_qubit', $single, [
             ['C', $u, 'u'],
             ['C', $v, 'v'],
+            ['oS'],
         ])[0];
     }
 
@@ -94,6 +100,7 @@ final class Diamond
         return Library::call('unitary_discrimination_from_phases', $single, [
             ['r', $prior],
             ['R', $phases],
+            ['oS'],
         ])[0];
     }
 
@@ -104,6 +111,7 @@ final class Diamond
             ['r', $prior],
             ['C', $u, 'u'],
             ['C', $v, 'v'],
+            ['oS'],
         ])[0];
     }
 
