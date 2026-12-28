@@ -3,13 +3,16 @@
 Use: python3 -I kotlin/gen_kotlin.py (from the repository root). Standard library only.
 The wrapper only forwards to the Java methods; it holds no calculation and no native call.
 """
+import importlib.util
 import re
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "java"))
-from gen_methods import camel
+_SPEC = importlib.util.spec_from_file_location("gen_methods", ROOT / "java/gen_methods.py")
+assert _SPEC and _SPEC.loader
+_MOD = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_MOD)
+camel = _MOD.camel  # reuse the Java generator's function
 
 JAVA = ROOT / "java/src/main/java/com/ricemath/diamond/Diamond.java"
 OUT = ROOT / "kotlin/src/main/kotlin/com/ricemath/diamond/kotlin/Diamond.kt"
