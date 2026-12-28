@@ -12,32 +12,24 @@ The assembly calls the C library with source-generated `LibraryImport` calls. It
 
 ## Install
 
-.NET 10 or later is needed.
-
-The package is not on NuGet yet.
-
-Until then, build it from the source. You need a Rust toolchain and the .NET SDK.
-
-```sh
-git clone https://github.com/ricemath/ricemath-diamond
-cd ricemath-diamond
-cargo build --release -p ricemath-diamond-capi
-dotnet build csharp/src/RiceMath.Diamond.csproj
-dotnet add reference csharp/src/RiceMath.Diamond.csproj
-export RICEMATH_DIAMOND_LIB=$PWD/target/release/libricemath_diamond_capi.so
-```
-
-Run `dotnet add reference` in the folder of your own project. Set the environment variable `RICEMATH_DIAMOND_LIB` to the full path of the C library file. On macOS the file ends in `.dylib`. On Windows the file is `ricemath_diamond_capi.dll`.
-
-When the package is on NuGet, this command installs it:
+.NET 10 or later is needed. Add the package to your project:
 
 ```sh
 dotnet add package RiceMath.Diamond --version 0.1.2
 ```
 
-The package will hold the C library for each platform, in the folder `runtimes/<platform>/native/`. Then you do not install a C library.
+The package holds the C library for each platform, in the folder `runtimes/<platform>/native/`. You do not install a C library.
 
 Platforms in the package: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. The package has no C library for `win-arm64`: no workflow builds that platform. On `win-arm64`, build the C library and set `RICEMATH_DIAMOND_LIB`.
+
+Build the C library and the assembly from a checkout:
+
+```sh
+git clone https://github.com/ricemath/ricemath-diamond
+cd ricemath-diamond
+cargo build --release --manifest-path capi/Cargo.toml
+dotnet build csharp/src/RiceMath.Diamond.csproj
+```
 
 The assembly finds the C library file `libricemath_diamond_capi.so` (`.dylib` on macOS, `ricemath_diamond_capi.dll` on Windows) in this order:
 
@@ -147,6 +139,8 @@ Every function of the C library has a C# method, except these three. No status c
 
 **Method:** Jacobi rotations on the lower triangle of the matrix.
 
+**Sources:** [method](../methods/eigen.md#hermitian_eigenvalues); Golub et al. (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### HermitianEigen
 
 **C# call:** `Diamond.HermitianEigen(...)`, with `double` or with `float` arguments.
@@ -169,6 +163,8 @@ Every function of the C library has a C# method, except these three. No status c
 
 **Method:** Jacobi rotations on the lower triangle of the matrix, with the rotations collected for the vectors.
 
+**Sources:** [method](../methods/eigen.md#hermitian_eigen); Golub et al. (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### PsdSqrt
 
 **C# call:** `Diamond.PsdSqrt(...)`, with `double` or with `float` arguments.
@@ -190,6 +186,8 @@ Every function of the C library has a C# method, except these three. No status c
 
 **Method:** takes the eigenvalues and directions, then roots each eigenvalue and rebuilds the matrix.
 
+**Sources:** [method](../methods/eigen.md#psd_sqrt); Golub et al. (not read).
+
 ### TraceNorm
 
 **C# call:** `Diamond.TraceNorm(...)`, with `double` or with `float` arguments.
@@ -210,6 +208,8 @@ Every function of the C library has a C# method, except these three. No status c
 
 **Method:** sums the absolute values of the eigenvalues.
 
+**Sources:** [method](../methods/norms.md#trace_norm).
+
 ### OperatorNorm
 
 **C# call:** `Diamond.OperatorNorm(...)`, with `double` or with `float` arguments.
@@ -229,6 +229,8 @@ Every function of the C library has a C# method, except these three. No status c
 **It fails when:** `d` is outside 1 to 16; `a` has the wrong length, has a number that is not finite or is not Hermitian; or the calculation does not finish.
 
 **Method:** takes the largest absolute value of the eigenvalues.
+
+**Sources:** [method](../methods/norms.md#operator_norm).
 
 ### HelstromSuccess
 
@@ -252,6 +254,8 @@ Every function of the C library has a C# method, except these three. No status c
 
 **Method:** the Helstrom formula, one half of 1 plus the trace norm of the weighted difference of the states, with a limit of 1.
 
+**Sources:** [method](../methods/norms.md#helstrom_success); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### ChoiFromKraus
 
 **C# call:** `Diamond.ChoiFromKraus(...)`, with `double` or with `float` arguments.
@@ -274,6 +278,8 @@ Every function of the C library has a C# method, except these three. No status c
 
 **Method:** adds, for each Kraus block, the product of the block entries with the conjugate entries.
 
+**Sources:** [method](../methods/choi.md#choi_from_kraus); Watrous (not read).
+
 ### ChoiOfUnitary
 
 **C# call:** `Diamond.ChoiOfUnitary(...)`, with `double` or with `float` arguments.
@@ -294,6 +300,8 @@ Every function of the C library has a C# method, except these three. No status c
 **It fails when:** `d` is out of range, or `d * d` is more than 16; `u` has the wrong length, has a number that is not finite or is not unitary; or `out` is too short.
 
 **Method:** the Kraus form with one block, `u`.
+
+**Sources:** [method](../methods/choi.md#choi_of_unitary); Watrous (not read).
 
 ### ChoiOutputTrace
 
@@ -316,6 +324,8 @@ Every function of the C library has a C# method, except these three. No status c
 **It fails when:** `d_in` or `d_out` is out of range, or the product is more than 16; `j` has the wrong length or a number that is not finite; or `out` is too short.
 
 **Method:** adds the entries of `j` that have the same output index.
+
+**Sources:** [method](../methods/choi.md#choi_output_trace); Watrous (not read).
 
 ### DiamondBounds
 
@@ -340,6 +350,8 @@ Every function of the C library has a C# method, except these three. No status c
 
 **Method:** the lower limit is the trace norm of `j` over `d_in`; the upper limit is the largest eigenvalue of the output trace of the absolute value of `j`, and never below the lower limit.
 
+**Sources:** [method](../methods/bounds.md#diamond_bounds); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### DiamondDistanceBounds
 
 **C# call:** `Diamond.DiamondDistanceBounds(...)`, with `double` or with `float` arguments.
@@ -361,6 +373,8 @@ Every function of the C library has a C# method, except these three. No status c
 **It fails when:** `d_in` or `d_out` is out of range, or the product is more than 16; `j1` or `j2` has the wrong length, a number that is not finite or is not Hermitian; or the calculation does not finish.
 
 **Method:** the bounds of `diamond_bounds` for the difference `j1 - j2`.
+
+**Sources:** [method](../methods/bounds.md#diamond_distance_bounds); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### DiamondLowerAt
 
@@ -384,6 +398,8 @@ Every function of the C library has a C# method, except these three. No status c
 
 **Method:** takes the trace norm of the output of `j` with the square root of `sigma` on both sides of the input part.
 
+**Sources:** [method](../methods/witness.md#diamond_lower_at); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### DiamondLowerProduct
 
 **C# call:** `Diamond.DiamondLowerProduct(...)`, with `double` or with `float` arguments.
@@ -406,6 +422,8 @@ Every function of the C library has a C# method, except these three. No status c
 
 **Method:** forms the output matrix for the input `ket` and takes its trace norm.
 
+**Sources:** [method](../methods/witness.md#diamond_lower_product); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### UnitaryDiamondFromPhases
 
 **C# call:** `Diamond.UnitaryDiamondFromPhases(...)`, with `double` or with `float` arguments.
@@ -424,6 +442,8 @@ Every function of the C library has a C# method, except these three. No status c
 **It fails when:** `phases` is empty, has more than 16 values, or has a value that is not finite.
 
 **Method:** finds the shortest arc that holds all phases, `a`, and gives 2 times the sine of `a / 2`, or 2 when `a` is at least a half turn.
+
+**Sources:** [method](../methods/unitary.md#unitary_diamond_from_phases); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### UnitaryDiamondQubit
 
@@ -445,6 +465,8 @@ Every function of the C library has a C# method, except these three. No status c
 
 **Method:** forms `W`, the conjugate transpose of `u` times `v`, and uses the gap of its two eigenvalues, with a stable formula.
 
+**Sources:** [method](../methods/unitary.md#unitary_diamond_qubit); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### PauliDiagonalDiamond
 
 **C# call:** `Diamond.PauliDiagonalDiamond(...)`, with `double` or with `float` arguments.
@@ -464,6 +486,8 @@ Every function of the C library has a C# method, except these three. No status c
 **It fails when:** `n` is outside 1 to 4; or `c` has a length other than `4^n` or a number that is not finite.
 
 **Method:** sums the absolute values of the weights.
+
+**Sources:** [method](../methods/pauli.md#pauli_diagonal_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### PauliChannelDiamond
 
@@ -486,6 +510,8 @@ Every function of the C library has a C# method, except these three. No status c
 
 **Method:** sums the absolute differences of the probabilities.
 
+**Sources:** [method](../methods/pauli.md#pauli_channel_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### QubitPtmDiamond
 
 **C# call:** `Diamond.QubitPtmDiamond(...)`, with `double` or with `float` arguments.
@@ -505,6 +531,8 @@ Every function of the C library has a C# method, except these three. No status c
 **It fails when:** `a` or `b` has a length other than 3 or a number that is not finite. The function checks `a` first.
 
 **Method:** turns each channel into four Pauli probabilities and sums their absolute differences.
+
+**Sources:** [method](../methods/pauli.md#qubit_ptm_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### DepolarizingDiamond
 
@@ -527,6 +555,8 @@ Every function of the C library has a C# method, except these three. No status c
 
 **Method:** the formula 2 times `|p - q|` times `(d^2 - 1)` over `d^2`.
 
+**Sources:** [method](../methods/pauli.md#depolarizing_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### UnitaryDiscriminationFromPhases
 
 **C# call:** `Diamond.UnitaryDiscriminationFromPhases(...)`, with `double` or with `float` arguments.
@@ -546,6 +576,8 @@ Every function of the C library has a C# method, except these three. No status c
 **It fails when:** `prior` is not finite or is outside 0 to 1; or `phases` is empty, has more than 16 values, or has a value that is not finite.
 
 **Method:** a formula from the prior and the sine of half of the shortest arc that holds the phases.
+
+**Sources:** [method](../methods/discrim.md#unitary_discrimination_from_phases); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### UnitaryDiscriminationQubit
 
@@ -568,6 +600,8 @@ Every function of the C library has a C# method, except these three. No status c
 
 **Method:** the same formula as for phases, with the half gap of the two eigenvalues of the conjugate of `u` times `v`.
 
+**Sources:** [method](../methods/discrim.md#unitary_discrimination_qubit); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
+
 ### PauliTwirl
 
 **C# call:** `Diamond.PauliTwirl(...)`, with `double` or with `float` arguments.
@@ -588,6 +622,8 @@ Every function of the C library has a C# method, except these three. No status c
 **It fails when:** `n` is not 1 or 2; `j` has the wrong length, a number that is not finite or is not Hermitian; or `out` is too short.
 
 **Method:** projects the Choi matrix on each Pauli operation.
+
+**Sources:** [method](../methods/twirl.md#pauli_twirl); Nielsen et al. (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### AverageGateFidelity
 
@@ -615,6 +651,9 @@ Every function of the C library has a C# method, except these three. No status c
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-diamond/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-diamond/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+
+**Sources:** [method](../methods/twirl.md#average_gate_fidelity); Nielsen et al. (not read). Open gap: the cited work was not read, so there is no locator.
 
 ## Release notes
 
