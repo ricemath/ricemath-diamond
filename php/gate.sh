@@ -2,7 +2,9 @@
 # PHP package gate: builds the C library, checks the generated declarations, lints each file,
 # runs the tests, and runs the example of php/README.md against its stated output.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+here="${BASH_SOURCE[0]%/*}"
+[ "$here" = "${BASH_SOURCE[0]}" ] && here=.
+cd "$here/.."
 command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
 fail() { echo "PHP gate: $*" >&2; exit 1; }
 php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || fail "PHP is older than 8.2 ($(php -r 'echo PHP_VERSION;'))"
