@@ -1,0 +1,5 @@
+module CRiceMathDiamond [system] {
+    header "../../../capi/include/ricemath_diamond.h"
+    link "ricemath_diamond_capi"
+    export *
+}
