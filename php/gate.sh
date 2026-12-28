@@ -37,6 +37,6 @@ out = Path(sys.argv[2])
 (out / "example.php").write_text(m.group(1))
 (out / "expected.txt").write_text(m.group(2))
 PY
-run "$OUT/example.php" > "$OUT/actual.txt"
+run -d auto_prepend_file=php/src/autoload.php "$OUT/example.php" > "$OUT/actual.txt"
 diff "$OUT/expected.txt" "$OUT/actual.txt" || fail "the example output differs from the page"
 echo "PHP gate: all tests and the example of the page passed"
