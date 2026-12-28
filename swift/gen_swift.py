@@ -3,6 +3,7 @@
 Use: python3 -I swift/gen_swift.py (from the repository root). Standard library only.
 With --page it also writes the function sections and the table of swift/README.md.
 """
+import importlib.util
 import re
 import sys
 from pathlib import Path
@@ -10,6 +11,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_diamond.h"
 OUT = ROOT / "swift/Sources/RiceMathDiamond/Diamond.swift"
+_SPEC = importlib.util.spec_from_file_location("gen_methods", ROOT / "java/gen_methods.py")
+assert _SPEC is not None and _SPEC.loader is not None
+_MOD = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_MOD)
+camel = _MOD.camel
 PAGE = ROOT / "swift/README.md"
 KOTLIN_PAGE = ROOT / "kotlin/README.md"
 # Output sizes (in entries) of the arrays that the C library fills, by function and output name.
@@ -121,12 +127,6 @@ public enum Diamond {
 '''
 
 
-def camel(name: str) -> str:
-    """Return lowerCamelCase of a snake_case name."""
-    head, *rest = name.split("_")
-    return head + "".join(p.capitalize() for p in rest)
-
-
 def parse() -> dict[str, list[tuple[str, str]]]:
     """Return function name -> list of (C type, C name), without detail."""
     out = {}
@@ -146,75 +146,77 @@ def parse() -> dict[str, list[tuple[str, str]]]:
     return out
 
 
+def _input(t: str, j: str, ty: str, has_len: bool) -> tuple[str, list[str], list[str]]:
+    """Return (signature part, setup lines, call arguments) of one input parameter."""
+    if t == "size_t":
+        return f"{j}: Int", [], [j]
+    if t in ("double", "float"):
+        return f"{j}: {ty}" + (" = 0.5" if j == "prior" else ""), [], [j]
+    if t == "uint32_t":
+        return f"{j}: UInt32", [], [j]
+    if "complex" in t:
+        pre = f'let {j}C = try Native.pairs({j}, "{j}")'
+        return f"{j}: [{ty}]", [pre], [f"{j}C", f"{j}C.count"]
+    return f"{j}: [{ty}]", [], [j, f"{j}.count"]
+
+
+def _output(t: str, j: str, size: str | None, ty: str, f32: bool, first: bool, has_len: bool) -> dict:
+    """Return the setup, arguments, post lines and result of one output parameter."""
+    suffix = "_f32" if f32 else ""
+    cplx = "rm_diamond_complex" + suffix
+    if t in ("double*", "float*", "uint32_t*") and not (has_len and t != "uint32_t*"):
+        vt = "UInt32" if t == "uint32_t*" else ty
+        return {"pre": [f"var {j}: {vt} = 0"], "args": [f"&{j}"], "post": [], "ret": ("scalar", j)}
+    if t.startswith("rm_diamond_bounds"):
+        pre = f"var {j} = rm_diamond_bounds{suffix}(lower: 0, upper: 0)"
+        return {"pre": [pre], "args": [f"&{j}"], "post": [], "ret": ("bounds", j)}
+    assert size, (t, j)
+    if "complex" in t:
+        pre = [f"let {j}Len = {size}",
+               f"var {j}C = [{cplx}](repeating: {cplx}(re: 0, im: 0), count: {j}Len)"]
+        ret = ("array", f"{j}F") if first else ("eigen", "")
+        return {"pre": pre, "args": [f"&{j}C", f"{j}Len"], "post": [f"let {j}F = Native.flat({j}C)"], "ret": ret}
+    pre = [f"let {j}Len = {size}", f"var {j} = [{ty}](repeating: 0, count: {j}Len)"]
+    return {"pre": pre, "args": [f"&{j}", f"{j}Len"], "post": [], "ret": ("array", j) if first else None}
+
+
+def _result(kind: str, name: str, base: str, ty: str) -> tuple[str, str]:
+    """Return the Swift result type and expression."""
+    if kind == "scalar":
+        return ("UInt32" if base.startswith("copies_for") else ty), name
+    if kind == "bounds":
+        return f"Bounds<{ty}>", f"Bounds(lower: {name}.lower, upper: {name}.upper)"
+    if kind == "eigen":
+        return f"Eigen<{ty}>", "Eigen(values: values, vectors: vectorsF)"
+    return f"[{ty}]", name
+
+
 def method(cname: str, params: list[tuple[str, str]]) -> str:
     """Return the Swift method for one C function."""
     f32 = cname.endswith("_f32")
     base = cname[len("rm_diamond_"):]
-    if f32:
-        base = base[:-4]
+    base = base[:-4] if f32 else base
     ty = "Float" if f32 else "Double"
-    cplx = "rm_diamond_complex_f32" if f32 else "rm_diamond_complex"
-    sig, pre, args, ret, post = [], [], [], None, []
-    i = 0
-    while i < len(params):
-        t, n = params[i]
+    sig, pre, args, post = [], [], [], []
+    ret = ("array", "")
+    for i, (t, n) in enumerate(params):
         j = camel(n)
+        if n.endswith("_len") and i > 0 and params[i - 1][1] == n[:-4]:
+            continue
         has_len = i + 1 < len(params) and params[i + 1][1] == n + "_len"
-        step = 2 if has_len else 1
-        if t == "size_t":
-            sig.append(f"{j}: Int")
-            args.append(j)
-        elif t in ("double", "float"):
-            sig.append(f"{j}: {ty}" + (" = 0.5" if j == "prior" else ""))
-            args.append(j)
-        elif t == "uint32_t":
-            sig.append(f"{j}: UInt32")
-            args.append(j)
-        elif t.startswith("const "):
-            sig.append(f"{j}: [{ty}]")
-            if "complex" in t:
-                pre.append(f"let {j}C = try Native.pairs({j}, \"{j}\")")
-                args += [f"{j}C", f"{j}C.count"]
-            else:
-                args += [j, f"{j}.count"]
-        else:  # an output
-            size = SIZES.get((base, n))
-            if t in ("double*", "float*") and not has_len:
-                pre.append(f"var {j}: {ty} = 0")
-                args.append(f"&{j}")
-                ret = ("scalar", j)
-            elif t == "uint32_t*":
-                pre.append(f"var {j}: UInt32 = 0")
-                args.append(f"&{j}")
-                ret = ("scalar", j)
-            elif t.startswith("rm_diamond_bounds"):
-                cb = "rm_diamond_bounds_f32" if f32 else "rm_diamond_bounds"
-                pre.append(f"var {j} = {cb}(lower: 0, upper: 0)")
-                args.append(f"&{j}")
-                ret = ("bounds", j)
-            elif "complex" in t:
-                assert size, (base, n)
-                pre.append(f"let {j}Len = {size}")
-                pre.append(f"var {j}C = [{cplx}](repeating: {cplx}(re: 0, im: 0), count: {j}Len)")
-                args += [f"&{j}C", f"{j}Len"]
-                post.append(f"let {j}F = Native.flat({j}C)")
-                ret = ("array", f"{j}F") if ret is None else ("eigen", None)
-            else:
-                assert size, (base, n)
-                pre.append(f"let {j}Len = {size}")
-                pre.append(f"var {j} = [{ty}](repeating: 0, count: {j}Len)")
-                args += [f"&{j}", f"{j}Len"]
-                ret = ("array", j) if ret is None else ret
-        i += step
-    kind = ret[0]
-    if kind == "scalar":
-        rtype, rexpr = ("UInt32" if base.startswith("copies_for") else ty), ret[1]
-    elif kind == "bounds":
-        rtype, rexpr = f"Bounds<{ty}>", f"Bounds(lower: {ret[1]}.lower, upper: {ret[1]}.upper)"
-    elif kind == "eigen":
-        rtype, rexpr = f"Eigen<{ty}>", "Eigen(values: values, vectors: vectorsF)"
-    else:
-        rtype, rexpr = f"[{ty}]", ret[1]
+        if t == "size_t" or t in ("double", "float", "uint32_t") or t.startswith("const "):
+            s, p, a = _input(t, j, ty, has_len)
+            sig.append(s)
+            pre += p
+            args += a
+            continue
+        o = _output(t, j, SIZES.get((base, n)), ty, f32, ret[1] == "", has_len)
+        pre += o["pre"]
+        args += o["args"]
+        post += o["post"]
+        if o["ret"] is not None:
+            ret = o["ret"]
+    rtype, rexpr = _result(ret[0], ret[1], base, ty)
     body = [*pre, "var detail = rm_diamond_error_detail()",
             f"let code = {cname}({', '.join(args)}, &detail)",
             "try Native.check(code, &detail)", *post, f"return {rexpr}"]
@@ -236,15 +238,11 @@ def source() -> str:
 def sections() -> str:
     """Return the function sections of functions.md, renamed for Swift."""
     text = (ROOT / "docs/pages/functions.md").read_text()
+    call = "**Swift call:** `Diamond.{}(...)`, with `[Double]` or with `[Float]` arguments."
     out = []
-    for block in re.split(r"(?m)^(?=### )", text)[1:]:
-        block = re.split(r"(?m)^## ", block)[0].split("\n---\n")[0].rstrip()
-        m = re.match(r"### `?([A-Za-z0-9_]+)`?\n", block)
-        if m is None:
-            continue
+    for m in re.finditer(r"(?ms)^### `?([A-Za-z0-9_]+)`?\n(.*?)(?=^### |^## |^---$|\Z)", text):
         name = camel(m.group(1))
-        call = f"**Swift call:** `Diamond.{name}(...)`, with `[Double]` or with `[Float]` arguments."
-        out.append(f"### {name}\n\n{call}\n{block[m.end():]}\n")
+        out.append(f"### {name}\n\n{call.format(name)}\n{m.group(2).rstrip()}\n")
     return "\n".join(out)
 
 
