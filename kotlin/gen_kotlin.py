@@ -150,7 +150,7 @@ def sections() -> str:
     text = (ROOT / "docs/pages/functions.md").read_text()
     out = []
     for block in re.split(r"(?m)^(?=### )", text)[1:]:
-        block = re.split(r"(?m)^## ", block)[0].rstrip()
+        block = re.split(r"(?m)^## ", block)[0].split("\n---\n")[0].rstrip()
         m = re.match(r"### `?([A-Za-z0-9_]+)`?\n", block)
         name = camel(m.group(1))
         call = f"**Kotlin call:** `Diamond.{name}(...)`, with `DoubleArray` or with `FloatArray` arguments."
@@ -161,8 +161,11 @@ def sections() -> str:
 def page() -> str:
     """Return the text of kotlin/README.md."""
     old = PAGE.read_text()
-    head = old.split("<!-- package: in preparation -->")[0]
-    foot = old[old.index("---\n**[justanyone.com]"):]
+    marker = "<!-- package: in preparation -->"
+    if marker not in old:
+        marker = "The package `com.ricemath.diamond.kotlin` gives"
+    head = old.split(marker)[0]
+    foot = old[old.rindex("---\n**[justanyone.com]"):]
     names = [n for n, *_ in camel_doc(JAVA.read_text()) if n != "version"]
     uniq = list(dict.fromkeys(names))
     rows = "\n".join(f"| `{n}` | {TABLE[n][0]} | {TABLE[n][1]} |" for n in uniq)
