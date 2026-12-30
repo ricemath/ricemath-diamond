@@ -97,6 +97,45 @@ fn a_cpan_job_without_the_install_step_is_refused() {
     assert!(!body.contains("- name: Install cpanm"));
 }
 
+const PERL5LIB_LINE: &str = "echo \"PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\"";
+
+/// Every job of cpan.yml that calls cpanm writes PERL5LIB to GITHUB_ENV before its first call,
+/// because cpanm installs in ~/perl5 when it is not root and Perl does not search that folder.
+fn each_cpanm_job_sets_perl5lib(text: &str) -> Result<(), String> {
+    for name in ["test", "publish"] {
+        let body = job(text, name);
+        let Some(call) = body.find("run: cpanm") else {
+            continue;
+        };
+        let Some(set) = body.find(PERL5LIB_LINE) else {
+            return Err(format!("job {name} calls cpanm and does not write PERL5LIB"));
+        };
+        if set > call {
+            return Err(format!("job {name}: PERL5LIB is written after its first cpanm call"));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn each_cpanm_job_sets_perl5lib_before_its_first_call() {
+    let Some(text) = read(".github/workflows/cpan.yml") else {
+        return;
+    };
+    if let Err(msg) = each_cpanm_job_sets_perl5lib(&text) {
+        panic!("{msg}");
+    }
+}
+
+#[test]
+fn a_cpanm_job_without_perl5lib_is_refused() {
+    let Some(text) = read(".github/workflows/cpan.yml") else {
+        return;
+    };
+    let text = text.replace(PERL5LIB_LINE, "true");
+    assert!(each_cpanm_job_sets_perl5lib(&text).is_err());
+}
+
 #[test]
 fn changelog_unreleased_section_is_empty() {
     let Some(text) = read("CHANGELOG.md") else {
