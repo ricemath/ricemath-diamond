@@ -2,7 +2,8 @@
 
 python3 -I tools/bibliography.py --check   fail when the register is wrong or a written file differs
 python3 -I tools/bibliography.py --write   write works.bib, the bibliography page, the rustdoc
-                                           "# References" parts, Sources lines (--check writes the two made files and compares the rest)
+                                           "# References" parts, Sources lines
+                                           (--check also writes works.bib and the bibliography page)
 Options for tests: --root DIR (repository root), --src FILE (a covered source file; repeatable).
 """
 
