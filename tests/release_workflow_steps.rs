@@ -102,7 +102,7 @@ fn a_cpan_job_without_the_install_step_is_refused() {
 
 const PERL5LIB_LINE: &str = "echo \"PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\"";
 
-/// Every job of cpan.yml that calls cpanm writes PERL5LIB to GITHUB_ENV before its first call,
+/// Every job of cpan.yml that calls cpanm writes `PERL5LIB` to `GITHUB_ENV` before its first call,
 /// because cpanm installs in ~/perl5 when it is not root and Perl does not search that folder.
 fn each_cpanm_job_sets_perl5lib(text: &str) -> Result<(), String> {
     for name in ["test", "publish"] {
