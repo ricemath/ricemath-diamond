@@ -125,7 +125,7 @@ fn given_result_in_callback_when_return_is_infallible_then_errors_is_optional() 
 
 /// The text of a joined file, from `tools/parts.py --show`: a fresh clone has not written it.
 fn joined(name: &str) -> String {
-    let out = std::process::Command::new("python3")
+    let out = Command::new("python3")
         .args(["-I", "tools/parts.py", "--show", name])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
