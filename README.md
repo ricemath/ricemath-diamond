@@ -34,7 +34,7 @@ ricemath-diamond = "0.1"
 - Supported platforms: any platform that Rust supports, with or without the standard library. Each result that is a number has the same bits on every platform; the sign and payload of a NaN can differ.
 - For `no_std`, set `default-features = false` on this dependency.
 - Releases on crates.io: 0.1.0 (2026-12-07), 0.1.1 (2026-12-08) and 0.1.2.
-- Perl binding: the package is not on CPAN yet. Build it from the source: see the steps in [docs/perl.md](https://github.com/ricemath/ricemath-diamond/blob/main/docs/perl.md).
+- Perl binding: install it with `cpanm Math::RiceMath::Diamond`, which also installs the C library through Alien::RiceMath. Second way, build it from the source: see the steps in [docs/perl.md](https://github.com/ricemath/ricemath-diamond/blob/main/docs/perl.md).
 
 Import what you need from the crate root, for example:
 
