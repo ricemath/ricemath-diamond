@@ -169,11 +169,13 @@ fn changelog_unreleased_section_is_empty() {
 
 /// The jobs of a workflow text as (name, body) pairs, from the lines of two spaces and a name.
 fn all_jobs(text: &str) -> Vec<(String, String)> {
+    let padded = format!("\n{text}");
+    let text = padded.as_str();
     let Some(start) = text.find("\njobs:\n") else {
         return Vec::new();
     };
     let mut jobs: Vec<(String, String)> = Vec::new();
-    for line in text[start + 6..].lines() {
+    for line in text[start + 7..].lines() {
         let is_head = line.starts_with("  ")
             && !line.starts_with("   ")
             && line.trim_end().ends_with(':')
