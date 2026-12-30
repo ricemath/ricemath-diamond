@@ -157,3 +157,62 @@ fn c_docs_include_archive_names_targets_and_verification() -> std::io::Result<()
     );
     Ok(())
 }
+
+/// The `LIB_` names that the workflow reads, as `$LIB_X` or `${LIB_X}`.
+fn used_lib_names(text: &str) -> Vec<String> {
+    let mut names = Vec::new();
+    for (at, _) in text.match_indices('$') {
+        let rest = text[at + 1..].strip_prefix('{').unwrap_or(&text[at + 1..]);
+        if rest.starts_with("LIB_") {
+            names.push(
+                rest.chars()
+                    .take_while(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || *c == '_')
+                    .collect(),
+            );
+        }
+    }
+    names
+}
+
+/// The names defined in the top-level `env:` block (two-space indented `LIB_...:` lines).
+fn defined_lib_names(text: &str) -> Vec<String> {
+    let block = text.split_once("\nenv:\n").map_or("", |(_, rest)| {
+        rest.split_once("\nconcurrency:")
+            .map_or(rest, |(env, _)| env)
+    });
+    block
+        .lines()
+        .filter_map(|line| line.strip_prefix("  "))
+        .filter(|line| !line.starts_with(' '))
+        .filter_map(|line| line.split_once(':').map(|(name, _)| name))
+        .filter(|name| name.starts_with("LIB_"))
+        .map(str::to_string)
+        .collect()
+}
+
+fn undefined_lib_names(text: &str) -> Vec<String> {
+    let defined = defined_lib_names(text);
+    let mut missing: Vec<String> = used_lib_names(text)
+        .into_iter()
+        .filter(|name| !defined.contains(name))
+        .collect();
+    missing.sort();
+    missing.dedup();
+    missing
+}
+
+#[test]
+fn every_lib_name_used_in_the_c_workflow_is_defined_in_its_env_block() -> std::io::Result<()> {
+    let text = read_repo_file(".github/workflows/c-release.yml")?;
+    assert!(!used_lib_names(&text).is_empty(), "no $LIB_ name is used");
+    assert_eq!(undefined_lib_names(&text), Vec::<String>::new());
+    Ok(())
+}
+
+#[test]
+fn a_workflow_copy_with_an_undefined_lib_name_is_refused() -> std::io::Result<()> {
+    let text = read_repo_file(".github/workflows/c-release.yml")?;
+    let broken = text.replace("  LIB_HEADER: ricemath_diamond.h\n", "");
+    assert_eq!(undefined_lib_names(&broken), vec!["LIB_HEADER".to_string()]);
+    Ok(())
+}
