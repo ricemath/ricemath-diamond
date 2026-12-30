@@ -176,9 +176,10 @@ fn used_lib_names(text: &str) -> Vec<String> {
 
 /// The names defined in the top-level `env:` block (two-space indented `LIB_...:` lines).
 fn defined_lib_names(text: &str) -> Vec<String> {
-    let block = text
-        .split_once("\nenv:\n")
-        .map_or("", |(_, rest)| rest.split_once("\nconcurrency:").map_or(rest, |(env, _)| env));
+    let block = text.split_once("\nenv:\n").map_or("", |(_, rest)| {
+        rest.split_once("\nconcurrency:")
+            .map_or(rest, |(env, _)| env)
+    });
     block
         .lines()
         .filter_map(|line| line.strip_prefix("  "))
