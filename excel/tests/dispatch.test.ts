@@ -81,7 +81,10 @@ await test("error mapping supports Office factory and preserves other exceptions
 });
 
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
-const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+// The steps of tools/gate.d/ need real tools; this test checks only the Excel steps.
+const excelGate = gate
+  .slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'))
+  .replace(/\nfor part in tools\/gate\.d[\s\S]*?\ndone\n/, "\n");
 assert.ok(excelGate.startsWith("JS_TOOLS="));
 
 function gateProbe(comment: string): ReturnType<typeof spawnSync> {
