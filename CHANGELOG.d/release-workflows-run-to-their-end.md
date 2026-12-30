@@ -1,0 +1,1 @@
+- Maven workflow: the jobs `jar`, `replay` and `publish` install Java 25 with `actions/setup-java` (Temurin) before the first use of `mvn`, `javac` or `java`. The other release workflows were read for programs that no step installs, undefined `LIB_` names, missing folders and tests with no built library; none was found. A new test checks this.
