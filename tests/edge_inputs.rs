@@ -1,7 +1,7 @@
 //! Edge inputs: NaN, infinity, -0.0, the smallest and the largest numbers in each argument of each plain function,
 //! and wrong lengths. The result is an error or a value without NaN, never a panic. The message names the function.
 //!
-//! Not here (C only, no Rust function): error_kind, error_kind_name, version.
+//! Not here (C only, no Rust function): `error_kind`, `error_kind_name`, `version`.
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
@@ -117,6 +117,7 @@ fn h(a: f64, b: f64, c: f64, e: f64) -> Vec<Complex<f64>> {
 
 const HGOOD: [f64; 4] = [0.6731, 0.1319, 0.3269, 0.0877];
 const SGOOD: [f64; 4] = [0.4417, -0.0713, 0.5583, 0.1931];
+const NORM: f64 = 0.948_683_298_050_513_8;
 const P: [f64; 4] = [0.8123, 0.0713, 0.0561, 0.0603];
 const Q: [f64; 4] = [0.7211, 0.1109, 0.0937, 0.0743];
 const PHASES: [f64; 3] = [0.3171, 1.1207, 2.2713];
@@ -146,7 +147,7 @@ fn channels_and_choi_matrices() {
         diamond_distance_bounds(a = jgood()[0], b = jgood()[1], c = jgood()[2], e = jgood()[3]) => diamond_distance_bounds(2, 2, &jm(a, b, c, e), &jm(jgood()[0], jgood()[1], 0.0, 0.0));
         diamond_lower_at(a = SGOOD[0], b = SGOOD[1], c = SGOOD[2], e = SGOOD[3]) => diamond_lower_at(2, 2, &jm(jgood()[0], jgood()[1], jgood()[2], jgood()[3]), &h(a, b, c, e));
         diamond_lower_at_choi(a = jgood()[0], b = jgood()[1], c = jgood()[2], e = jgood()[3]) => diamond_lower_at(2, 2, &jm(a, b, c, e), &h(0.5, 0.0, 0.5, 0.0));
-        diamond_lower_product_ket(a = 0.6 / 0.9486832980505138, b = 0.1 / 0.9486832980505138, c = 0.7 / 0.9486832980505138, e = 0.2 / 0.9486832980505138) => {
+        diamond_lower_product_ket(a = 0.6 / NORM, b = 0.1 / NORM, c = 0.7 / NORM, e = 0.2 / NORM) => {
             diamond_lower_product(2, 2, &jm(jgood()[0], jgood()[1], jgood()[2], jgood()[3]), &cx(&[a, b, c, e]))
         };
         pauli_transfer_matrix(a = jgood()[0], b = jgood()[1], c = jgood()[2], e = jgood()[3]) => {
@@ -238,7 +239,6 @@ fn whole_numbers() {
         usize::MAX / 2 + 1,
         1 << 32,
     ] {
-        let n = |name: &str, call: &dyn Fn() -> Result<f64, Error>| run(name, &[], call);
         run("choi_of_unitary", &[], || {
             choi_of_unitary(d, &rotation(0.6, 0.2), &mut zeros(16))
         });
@@ -268,6 +268,26 @@ fn whole_numbers() {
         run("weyl_channel_choi", &[], || {
             weyl_channel_choi(d, &P, &mut zeros(16))
         });
+    }
+}
+
+#[test]
+fn whole_numbers_of_the_scalar_functions() {
+    let j = jm(jgood()[0], jgood()[1], jgood()[2], jgood()[3]);
+    let m = h(HGOOD[0], HGOOD[1], HGOOD[2], HGOOD[3]);
+    for d in [
+        0,
+        1,
+        3,
+        4,
+        5,
+        16,
+        17,
+        usize::MAX,
+        usize::MAX / 2 + 1,
+        1 << 32,
+    ] {
+        let n = |name: &str, call: &dyn Fn() -> Result<f64, Error>| run(name, &[], call);
         n("average_gate_fidelity", &|| average_gate_fidelity(d, &j));
         n("process_fidelity", &|| process_fidelity(d, &j));
         n("unitarity", &|| unitarity(d, &j));
@@ -307,6 +327,10 @@ fn whole_numbers() {
             depolarizing_discrimination(0.5, d, 0.3, 0.2)
         });
     }
+}
+
+#[test]
+fn whole_numbers_of_the_copies() {
     for copies in [0_u32, 1, 2, u32::MAX, u32::MAX - 1, 1 << 31] {
         run("unitary_diamond_copies_from_phases", &[], || {
             unitary_diamond_copies_from_phases(&PHASES, copies)
@@ -384,6 +408,12 @@ fn wrong_lengths() {
             unitary_discrimination_qubit(0.5, &m, l)
         });
     }
+}
+
+#[test]
+fn wrong_lengths_of_the_outputs() {
+    let j = jm(jgood()[0], jgood()[1], jgood()[2], jgood()[3]);
+    let m = h(HGOOD[0], HGOOD[1], HGOOD[2], HGOOD[3]);
     let short_out = [0_usize, 1, 3, 15];
     for k in short_out {
         run("choi_from_kraus_out", &[], || {
@@ -412,6 +442,10 @@ fn wrong_lengths() {
             weyl_channel_choi(2, &P, &mut zeros(k))
         });
     }
+}
+
+#[test]
+fn wrong_lengths_of_the_real_lists() {
     let reals: [&[f64]; 6] = [
         &[],
         &[0.5],

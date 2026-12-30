@@ -2,7 +2,7 @@
 //! `{:?}` of a float is the shortest text that gives the same bits. The gate runs this test on x86-64 and on
 //! ARM64, so the file also proves the same bits on both. After a wanted change run it with `WRITE_PINS=1`.
 //!
-//! Not here (C only, no Rust function): error_kind, error_kind_name, version.
+//! Not here (C only, no Rust function): `error_kind`, `error_kind_name`, `version`.
 
 use core::fmt::Debug;
 use ricemath_diamond::{discrim::*, norms::*, pauli::*, twirl::*, *};
@@ -96,7 +96,7 @@ fn first_calls() -> Vec<(&'static str, String)> {
         average_gate_fidelity(2, &choi());
         with(&vec![Complex::zero(); 16], |out| choi_from_kraus(2, 2, &kraus(), out));
         with(&vec![Complex::zero(); 16], |out| choi_of_unitary(2, &rotation(0.613, 0.287), out));
-        with(&vec![Complex::zero(); 4], |out| choi_output_trace(2, 2, &choi(), out));
+        with(&[Complex::zero(); 4], |out| choi_output_trace(2, 2, &choi(), out));
         copies_for_perfect_discrimination(&PHASES);
         copies_for_perfect_discrimination(&[0.1017, 0.2039]);
         dephasing_diamond(2, 0.3173, 0.1127);
@@ -120,7 +120,7 @@ fn first_calls() -> Vec<(&'static str, String)> {
 
 fn other_calls() -> Vec<(&'static str, String)> {
     pins! {
-        with(&vec![Complex::zero(); 4], |out| psd_sqrt(2, &rho(), out));
+        with(&[Complex::zero(); 4], |out| psd_sqrt(2, &rho(), out));
         operator_norm(2, &herm());
         operator_norm(2, &sigma());
         trace_norm(2, &herm());
@@ -146,7 +146,7 @@ fn other_calls() -> Vec<(&'static str, String)> {
         with(&vec![Complex::zero(); 16], |out| weyl_channel_choi(2, &PQ, out));
         weyl_channel_diamond(2, &PQ, &PR);
         with(&[0.0; 2], |out| hermitian_eigenvalues(2, &sigma(), out));
-        with(&vec![Complex::zero(); 4], |out| psd_sqrt(2, &sigma(), out));
+        with(&[Complex::zero(); 4], |out| psd_sqrt(2, &sigma(), out));
     }
     .to_vec()
 }
