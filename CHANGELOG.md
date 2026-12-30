@@ -21,6 +21,7 @@ None. The tag `v0.1.2` is not in this clone, so this list compares with the sect
 - CI: the gate workflow runs for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests, not for each `task/...` branch push; a newer push cancels the older run except for tags and `release/` branches.
 - Python: the release workflow builds a source package that needs no built C library, and wheels for free-threaded Python 3.14t (feature `free-threaded`). Both are artifacts named `extra-...`, not on PyPI yet.
 
+- C release: the replay step of `c-release.yml` installs pytest first (`python -m pip install pytest`), and `capi/tests/c_release_workflow.rs` refuses a `$LIB_...` name that is used in the workflow and not defined in its `env:` block.
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows), built without fused multiply-add and replayed against the baseline results. The normal archives stay baseline.
 
 - R: the gate builds the package in `r/` into a temporary library and runs its testthat tests. A missing tool is an error. `r/README.md` is now a user page with the install steps, one example with its output, the error classes and every function.
