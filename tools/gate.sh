@@ -56,11 +56,11 @@ for tool in fpm gfortran cobc; do
   require_tool "$tool"
 done
 
+step "gate prerequisite regression tests"
+node --test .github/workflows/gate-prerequisites.mjs
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
 python3 -I tools/bibliography.py --write
-step "gate prerequisite regression tests"
-node --test .github/workflows/gate-prerequisites.mjs
 
 step "workflow actions are pinned by full commit hash"
 for workflow in .github/workflows/*.yml; do
