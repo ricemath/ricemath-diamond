@@ -153,7 +153,7 @@ fn direct_ref_without_locator_fails() {
 
 #[test]
 fn written_file_that_differs_fails() {
-    // The harness writes first; this test edits works.bib after the write by calling the tool directly.
+    // The harness writes first; this test restores src/a.rs (no References part) after the write by calling the tool directly.
     let root: PathBuf =
         std::env::temp_dir().join(format!("bib-test-{}-differs", std::process::id()));
     let _ = fs::remove_dir_all(&root);
@@ -186,7 +186,7 @@ fn written_file_that_differs_fails() {
             .unwrap()
             .success()
     );
-    fs::write(root.join("docs/bibliography/works.bib"), "hand edit\n").unwrap();
+    fs::write(root.join("src/a.rs"), SRC).unwrap();
     let out = Command::new("python3")
         .args(args)
         .arg("--check")
@@ -194,5 +194,5 @@ fn written_file_that_differs_fails() {
         .unwrap();
     let _ = fs::remove_dir_all(&root);
     assert!(!out.status.success());
-    assert!(String::from_utf8_lossy(&out.stdout).contains("works.bib: differs"));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("src/a.rs: differs"));
 }
