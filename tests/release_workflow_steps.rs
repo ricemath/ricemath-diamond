@@ -24,12 +24,12 @@ fn release_check_builds_the_c_library_before_the_tests() {
     let Some(text) = read(".github/workflows/release.yml") else {
         return;
     };
-    let build = text
+    let build_at = text
         .find(BUILD)
         .expect("release.yml has no build step of the C library");
-    let test = text.find(TEST).expect("release.yml has no test step");
+    let test_at = text.find(TEST).expect("release.yml has no test step");
     assert!(
-        build < test,
+        build_at < test_at,
         "the C library build must come before the test step"
     );
 }
