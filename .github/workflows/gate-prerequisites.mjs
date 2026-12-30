@@ -202,6 +202,8 @@ for (const missing of ['compiler', 'target', 'wine']) {
       stub('grep', 'exec /usr/bin/grep "$@"');
       const start = gateText.indexOf('\nXLL_CC=');
       let script = gateText.slice(start);
+      // The steps of tools/gate.d/ need real tools: this test checks only the XLL skips.
+      script = script.replace(/\nfor part in tools\/gate\.d[\s\S]*?\ndone\n/, '\n');
       if (missing === 'wine') {
         script = script.replace(/step "XLL: capi static library[\s\S]*?(?=step "XLL: UDF harness)/, '');
       }
