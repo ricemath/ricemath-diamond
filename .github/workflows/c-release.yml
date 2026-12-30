@@ -198,6 +198,7 @@ jobs:
       - name: Replay the fixtures on the library of the archive
         if: steps.cpu.outputs.ran == 'yes'
         run: |
+          python -m pip install pytest
           rm -rf target/baseline-replay
           RUSTFLAGS= CARGO_TARGET_DIR=target/baseline-replay cargo run --locked --quiet -p ricemath-diamond-wasm --example fixture_results > fixture_results.tsv
           mkdir -p python/pyrmathdiamond/_lib
