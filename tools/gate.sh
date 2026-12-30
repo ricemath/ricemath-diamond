@@ -69,6 +69,9 @@ done
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 
 step "workflow actions are pinned by full commit hash"
 for workflow in .github/workflows/*.yml; do
@@ -920,4 +923,9 @@ if [ -f swift/gate.sh ]; then "$BASH" swift/gate.sh; else echo "Swift: no swift/
 step "Visual Basic package tests"
 if [ -f vb/gate.sh ]; then "$BASH" vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
 printf '\nGATE GREEN\n'

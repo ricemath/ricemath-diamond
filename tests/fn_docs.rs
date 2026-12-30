@@ -123,6 +123,21 @@ fn given_result_in_callback_when_return_is_infallible_then_errors_is_optional() 
     assert_eq!(check_source(&source).trim(), "");
 }
 
+/// The text of a joined file, from `tools/parts.py --show`: a fresh clone has not written it.
+fn joined(name: &str) -> String {
+    let out = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3");
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout).expect(name)
+}
+
 fn read(path: &str) -> String {
     std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).expect(path)
 }
@@ -218,6 +233,6 @@ fn given_spec_inventory_when_release_wording_checked_then_counts_agree() {
         })
         .count();
     assert_eq!(root, 23, "root re-exports");
-    let log = read("CHANGELOG.md");
+    let log = joined("CHANGELOG.md");
     assert!(log.contains("23 of the 37 functions are exported at the crate root"));
 }

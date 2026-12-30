@@ -9,6 +9,18 @@ use std::path::PathBuf;
 /// the workflows are not in the crate package (`include` in Cargo.toml), so the tests of the
 /// unpacked package return early; `tools/gate.sh` runs them in the repository.
 fn read(path: &str) -> Option<String> {
+    if path == "CHANGELOG.md" {
+        // A joined file: a fresh clone has not written it, so ask the tool for its text.
+        let out = std::process::Command::new("python3")
+            .args(["-I", "tools/parts.py", "--show", path])
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .output()
+            .ok()?;
+        return out
+            .status
+            .success()
+            .then(|| String::from_utf8_lossy(&out.stdout).into_owned());
+    }
     let full: PathBuf = [env!("CARGO_MANIFEST_DIR"), path].iter().collect();
     if !full.exists() {
         return None;

@@ -12,6 +12,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Helstrom, C. W., Quantum Detection and Estimation Theory | as published | book (cite) | text | the discrimination of two states; not read for the seed (`read: none`) |
 | Golub, G. H. and Van Loan, C. F., Matrix Computations | as published | book (cite) | text | the Jacobi method; not read for the seed (`read: none`) |
 | toqito, Qiskit `quantum_info`, Clarabel | not installed | MIT, Apache-2.0, Apache-2.0 | documentation | named by the plan as references and as a solver; not installed, not read, not called |
+<!-- parts -->
 
 | Microsoft Learn, Excel C API reference | accessed 2026-12-06 | [CC BY 4.0](https://github.com/MicrosoftDocs/office-developer-client-docs/blob/main/LICENSE); [Learn terms](https://learn.microsoft.com/en-us/legal/termsofuse), explicit documentation licence controls | public reference pages only: XLOPER12, xlfRegister, xlGetName, xlFree, xlCoerce, xlAutoOpen, Excel12v, xlAddInManagerInfo12 | interface facts for independent 64-bit Windows declarations; no SDK file or sample implementation read or copied; reference root: https://learn.microsoft.com/en-us/office/client-developer/excel/excel-xll-sdk-api-function-reference |
 
