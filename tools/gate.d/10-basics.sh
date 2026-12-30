@@ -14,5 +14,5 @@ cp target/release/libricemath_diamond_capi.so "$basics_dir/pkg/lib/"
 python3 -I tools/c_pkg_config.py "$basics_dir/pkg" ricemath_diamond_capi
 PKG_CONFIG_PATH="$basics_dir/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_diamond_capi >/dev/null
 # shellcheck disable=SC2046
-PKG_CONFIG_PATH="$basics_dir/pkg/lib/pkgconfig" cc -std=c99 capi/examples/example.c $(PKG_CONFIG_PATH="$basics_dir/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_diamond_capi) -o "$basics_dir/example"
+PKG_CONFIG_PATH="$basics_dir/pkg/lib/pkgconfig" cc -std=c99 capi/examples/example.c $(PKG_CONFIG_PATH="$basics_dir/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_diamond_capi) -lm -o "$basics_dir/example"
 LD_LIBRARY_PATH="$basics_dir/pkg/lib" "$basics_dir/example" >/dev/null
