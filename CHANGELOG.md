@@ -10,6 +10,7 @@ None. The tag `v0.1.2` is not in this clone, so this list compares with the sect
 
 ### Changes
 
+- Perl: the pages give `cpanm Math::RiceMath::Diamond` as the install command; it also installs the C library through Alien::RiceMath, and building from the source is the second way.
 - CPAN: each job of `cpan.yml` that calls `cpanm` installs cpanminus and writes `PERL5LIB` (`~/perl5/lib/perl5`) and `~/perl5/bin` to the job environment, because cpanm installs in `~/perl5` when it is not root; `tests/release_workflow_steps.rs` refuses a job without that.
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation; the Languages line links them, and `tools/gate.sh` has a step for each language folder.
 - R: the package links the static library `libricemath_diamond_capi.a` (then `-ldl -lpthread -lm`) instead of the shared library, so it no longer stores the build folder and `library(ricemathdiamond)` works after that folder is removed. The R page says so. `r/tests/testthat/test-readme-examples.R` runs the R examples of `r/README.md` in order and checks the output shown after each one.
