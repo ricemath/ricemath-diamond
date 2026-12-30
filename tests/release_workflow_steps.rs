@@ -166,3 +166,160 @@ fn changelog_unreleased_section_is_empty() {
     let body = after[..end].trim();
     assert!(body.is_empty(), "Unreleased still has text: {body}");
 }
+
+/// The jobs of a workflow text as (name, body) pairs, from the lines of two spaces and a name.
+fn all_jobs(text: &str) -> Vec<(String, String)> {
+    let padded = format!("\n{text}");
+    let text = padded.as_str();
+    let Some(start) = text.find("\njobs:\n") else {
+        return Vec::new();
+    };
+    let mut jobs: Vec<(String, String)> = Vec::new();
+    for line in text[start + 7..].lines() {
+        let is_head = line.starts_with("  ")
+            && !line.starts_with("   ")
+            && line.trim_end().ends_with(':')
+            && !line.trim().is_empty();
+        if is_head {
+            jobs.push((line.trim().trim_end_matches(':').to_string(), String::new()));
+        } else if let Some(last) = jobs.last_mut() {
+            last.1.push_str(line);
+            last.1.push('\n');
+        }
+    }
+    jobs
+}
+
+/// Every `$LIB_` name that the text uses must be defined as `LIB_NAME:` (env) in the text.
+fn undefined_lib_names(text: &str) -> Vec<String> {
+    let mut bad: Vec<String> = Vec::new();
+    let bytes = text.as_bytes();
+    let mut i = 0;
+    while let Some(off) = text[i..].find("LIB_") {
+        let s = i + off;
+        let mut e = s + 4;
+        while e < bytes.len()
+            && (bytes[e].is_ascii_uppercase() || bytes[e].is_ascii_digit() || bytes[e] == b'_')
+        {
+            e += 1;
+        }
+        let name = &text[s..e];
+        i = e;
+        let before_ok = s > 0 && matches!(bytes[s - 1], b'$' | b'{' | b'.' | b' ' | b'(');
+        let used = s > 0 && (bytes[s - 1] == b'$' || bytes[s - 1] == b'{' || bytes[s - 1] == b'.');
+        let _ = before_ok;
+        let defined = text.contains(&format!("\n  {name}:"))
+            || text.contains(&format!("\n          {name}:"))
+            || text.contains(&format!("\n        {name}:"))
+            || text.contains(&format!("\n      {name}:"))
+            || text.contains(&format!("\n    {name}:"));
+        if used && !defined && !bad.contains(&name.to_string()) {
+            bad.push(name.to_string());
+        }
+    }
+    bad
+}
+
+/// Problems of one workflow: an undefined `LIB_` name, a `pytest` or `cpanm` call with no earlier
+/// install in the job, a Java program with no earlier setup-java step.
+fn workflow_problems(file: &str, text: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for n in undefined_lib_names(text) {
+        out.push(format!("{file}: the name {n} is used and not defined"));
+    }
+    for (name, body) in all_jobs(text) {
+        let first = |pat: &str| body.find(pat);
+        if let Some(call) = first("pytest -").or_else(|| first("-m pytest")) {
+            let ok = body
+                .find("pip install")
+                .is_some_and(|p| p < call && body[p..call].contains("pytest"));
+            if !ok {
+                out.push(format!(
+                    "{file}: job {name} calls pytest and does not install it first"
+                ));
+            }
+        }
+        if let Some(call) = first("run: cpanm") {
+            let ok = body.find("install -y cpanminus").is_some_and(|p| p < call)
+                && body.find(PERL5LIB_LINE).is_some_and(|p| p < call);
+            if !ok {
+                out.push(format!(
+                    "{file}: job {name} calls cpanm without install and PERL5LIB"
+                ));
+            }
+        }
+        let java_call = body.lines().find(|l| {
+            let t = l.trim_start();
+            [
+                "javac ",
+                "java ",
+                "mvn ",
+                "env -u RICEMATH_DIAMOND_LIB java ",
+            ]
+            .iter()
+            .any(|p| t.starts_with(p))
+        });
+        if let Some(l) = java_call {
+            let call = body.find(l).unwrap_or(0);
+            let ok = body.find("actions/setup-java@").is_some_and(|p| p < call);
+            if !ok {
+                out.push(format!(
+                    "{file}: job {name} uses Java and has no earlier setup-java step"
+                ));
+            }
+        }
+    }
+    out
+}
+
+#[test]
+fn each_workflow_defines_installs_and_sets_up_what_it_uses() {
+    let dir: PathBuf = [env!("CARGO_MANIFEST_DIR"), ".github", "workflows"]
+        .iter()
+        .collect();
+    if !dir.is_dir() {
+        println!("no .github/workflows folder here (unpacked package): the check is skipped");
+        return;
+    }
+    let mut problems: Vec<String> = Vec::new();
+    for entry in fs::read_dir(&dir).expect("cannot list the workflows") {
+        let path = entry.expect("bad entry").path();
+        let file = path.file_name().unwrap().to_string_lossy().into_owned();
+        if path.extension().and_then(|e| e.to_str()) != Some("yml") {
+            continue;
+        }
+        let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {file}: {e}"));
+        problems.extend(workflow_problems(&file, &text));
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+#[test]
+fn a_workflow_with_an_undefined_lib_name_is_refused() {
+    let text = "env:\n  LIB_A: x\njobs:\n  t:\n    steps:\n      - run: echo \"$LIB_A $LIB_B\"\n";
+    let p = workflow_problems("x.yml", text);
+    assert_eq!(p.len(), 1, "{p:?}");
+    assert!(p[0].contains("LIB_B"));
+}
+
+#[test]
+fn a_java_job_without_setup_java_is_refused() {
+    let text = "jobs:\n  j:\n    steps:\n      - run: |\n          mvn package\n";
+    assert!(
+        workflow_problems("x.yml", text)
+            .iter()
+            .any(|m| m.contains("setup-java"))
+    );
+    let ok = "jobs:\n  j:\n    steps:\n      - uses: actions/setup-java@abc # v5\n      - run: |\n          mvn package\n";
+    assert_eq!(workflow_problems("x.yml", ok).len(), 0);
+}
+
+#[test]
+fn a_pytest_job_without_install_is_refused() {
+    let text = "jobs:\n  j:\n    steps:\n      - run: python -m pytest -q x\n";
+    assert!(
+        workflow_problems("x.yml", text)
+            .iter()
+            .any(|m| m.contains("pytest"))
+    );
+}
