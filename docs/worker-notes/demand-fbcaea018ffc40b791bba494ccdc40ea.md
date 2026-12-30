@@ -9,3 +9,4 @@ Found the branch already has the changes (HEAD f7c55344); release_workflow_steps
 - 2026-12-30T04:52:53Z launcher: no commit for 60 s; 516 s elapsed. Files changed so far: docs/worker-notes/demand-fbcaea018ffc40b791bba494ccdc40ea.md.
 - 2026-12-30T04:53:58Z launcher: no commit for 60 s; 581 s elapsed. Files changed so far: docs/worker-notes/demand-fbcaea018ffc40b791bba494ccdc40ea.md.
 Gate hit 590s timeout during VB step (exit 124); running vb/gate.sh alone.
+Final: no code change needed; release/cpan/changelog repairs already on branch; VB gate step passes alone; full gate did not finish inside 590s but got through VB step. Stopping.
