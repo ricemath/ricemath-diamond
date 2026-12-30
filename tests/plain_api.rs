@@ -5,7 +5,7 @@
 //! Not here (C only, no Rust function): error_kind, error_kind_name, version.
 
 use core::fmt::Debug;
-use ricemath_diamond::*;
+use ricemath_diamond::{discrim::*, norms::*, pauli::*, twirl::*, *};
 use std::collections::BTreeMap;
 
 /// The call as text, and its result. A buffer that the call fills is a part of the result.
@@ -47,11 +47,7 @@ fn cx(pairs: &[f64]) -> Vec<Complex<f64>> {
 fn rotation(angle: f64, phase: f64) -> Vec<Complex<f64>> {
     let (c, s) = (libm::cos(angle), libm::sin(angle));
     let (pr, pi) = (libm::cos(phase), libm::sin(phase));
-    cx(&[c, 0.0, -s * pr, -s * pi, s * pr, -s * pi, c * pr * pr - c * pi * pi * 0.0 + 0.0, 0.0])
-        .into_iter()
-        .take(0)
-        .chain(cx(&[c, 0.0, -s, 0.0, s * pr, s * pi, c * pr, c * pi]))
-        .collect()
+    cx(&[c * pr, c * pi, -s, 0.0, s, 0.0, c * pr, -c * pi])
 }
 
 fn kraus() -> Vec<Complex<f64>> {
@@ -85,6 +81,12 @@ fn sigma() -> Vec<Complex<f64>> {
     cx(&[0.4417, 0.0, -0.0713, 0.1931, -0.0713, -0.1931, 0.5583, 0.0])
 }
 
+fn ket() -> Vec<Complex<f64>> {
+    let (a, b) = (cx(&[0.6171, 0.1]), cx(&[0.7213, -0.3]));
+    let norm = libm::sqrt(a[0].norm_sqr() + b[0].norm_sqr());
+    vec![a[0].scale(1.0 / norm), b[0].scale(1.0 / norm)]
+}
+
 const PQ: [f64; 4] = [0.8123, 0.0713, 0.0561, 0.0603];
 const PR: [f64; 4] = [0.7211, 0.1109, 0.0937, 0.0743];
 const PHASES: [f64; 3] = [0.3171, 1.1207, 2.2713];
@@ -108,7 +110,7 @@ fn first_calls() -> Vec<(&'static str, String)> {
         diamond_distance_bounds(2, 2, &choi(), &choi2());
         diamond_lower_at(2, 2, &choi(), &sigma());
         diamond_lower_at(2, 2, &choi2(), &rho());
-        diamond_lower_product(2, 2, &choi(), &cx(&[0.6171, 0.1, 0.7213, -0.3]));
+        diamond_lower_product(2, 2, &choi(), &ket());
         helstrom_success(2, 0.4137, &rho(), &sigma());
         with(&[0.0; 2], |out| hermitian_eigenvalues(2, &herm(), out));
         with(&[0.0; 2], |out| hermitian_eigenvalues(2, &rho(), out));
@@ -127,8 +129,8 @@ fn other_calls() -> Vec<(&'static str, String)> {
         schatten_norm(2, &rho(), 1.5173);
         pauli_channel_diamond(1, &PQ, &PR);
         pauli_channel_discrimination(0.4137, 1, &PQ, &PR);
-        pauli_diagonal_diamond(1, &[0.9113, 0.7219, 0.8123]);
-        with(&[0.0; 16], |out| pauli_transfer_matrix(2, &choi_big(), out));
+        pauli_diagonal_diamond(1, &[1.0, 0.9113, 0.7219, 0.8123]);
+        with(&[0.0; 16], |out| pauli_transfer_matrix(1, &choi(), out));
         with(&[0.0; 4], |out| pauli_twirl(1, &choi(), out));
         process_fidelity(2, &choi());
         unitarity(1, &choi());
@@ -157,12 +159,6 @@ fn eigen_calls() -> Vec<(&'static str, String)> {
         "hermitian_eigen(2, &herm(), &mut values, &mut vectors)",
         text(&(result, values, vectors)),
     )]
-}
-
-fn choi_big() -> Vec<Complex<f64>> {
-    let mut out = vec![Complex::zero(); 16];
-    choi_of_unitary(2, &rotation(0.613, 0.287), &mut out).unwrap();
-    out
 }
 
 fn calls() -> String {
