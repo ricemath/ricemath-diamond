@@ -285,7 +285,7 @@ fn each_workflow_defines_installs_and_sets_up_what_it_uses() {
     for entry in fs::read_dir(&dir).expect("cannot list the workflows") {
         let path = entry.expect("bad entry").path();
         let file = path.file_name().unwrap().to_string_lossy().into_owned();
-        if !(file.ends_with(".yml") || file.ends_with(".yaml")) {
+        if path.extension().and_then(|e| e.to_str()) != Some("yml") {
             continue;
         }
         let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {file}: {e}"));
@@ -311,7 +311,7 @@ fn a_java_job_without_setup_java_is_refused() {
             .any(|m| m.contains("setup-java"))
     );
     let ok = "jobs:\n  j:\n    steps:\n      - uses: actions/setup-java@abc # v5\n      - run: |\n          mvn package\n";
-    assert!(workflow_problems("x.yml", ok).is_empty());
+    assert_eq!(workflow_problems("x.yml", ok).len(), 0);
 }
 
 #[test]
