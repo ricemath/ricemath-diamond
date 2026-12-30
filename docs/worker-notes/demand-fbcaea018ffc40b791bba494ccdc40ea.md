@@ -1,2 +1,3 @@
 Plan: fix release.yml build step + test, cpan.yml cpanm install steps, CHANGELOG Unreleased move; run gate.
 Found the branch already has the changes (HEAD f7c55344); release_workflow_steps tests pass 5/5. Running gate now.
+- 2026-12-30T04:45:47Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-fbcaea018ffc40b791bba494ccdc40ea.md.
