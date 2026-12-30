@@ -327,7 +327,7 @@ Every function of the C library has a C# method, except these three. No status c
 
 **How it fits:** Use [diamond_distance_bounds](#diamond_distance_bounds) to compare two channels. Use [diamond_lower_at](#diamond_lower_at) or [diamond_lower_product](#diamond_lower_product) to raise the lower limit for an input that you choose. For Pauli maps, [pauli_diagonal_diamond](#pauli_diagonal_diamond) gives the value directly.
 
-![A number line with the lower limit, the true diamond norm and the upper limit; for a Pauli-diagonal map the limits meet](../images/diamond-bounds-line.svg)
+![A number line with the lower limit, the true diamond norm and the upper limit; for a Pauli-diagonal map the limits meet](../docs/images/diamond-bounds-line.svg)
 
 **Inputs:**
 - `d_in`: the input size, a count from 1 to 16.
