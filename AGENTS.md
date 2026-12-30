@@ -8,7 +8,8 @@
    no text source was read for the formulas). To add a source: check its licence, then add a row
    to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers, reports, standards and books may be read.
+   text), GSL and any other GPL or LGPL code. Papers, reports and books whose licence allows it may be read.
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    The plan names toqito (MIT), Qiskit and the SDP solver Clarabel (Apache-2.0): they were not installed
    and not read, and a row does not write their code from memory. numpy was called for route X values
@@ -80,6 +81,13 @@
    Nielsen and Chuang, of Helstrom and of Golub and Van Loan were not read (they were not on the machine
    of the seed session).
 
+3. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in
+   `docs/methods/`. `tools/bibliography.py --check` (in the gate) fails without them; `--write` makes the generated
+   files. A function that is not complete is in `docs/missing-citations.txt`, and that list only gets shorter
+   (`docs/bibliography/first-gaps.txt`). A function whose only named source is a paid standard stays in the gap
+   list with the reason "only a paid standard; closed by the owner's decision of 2026-12-25". Write "the formula is
+   published in ...", never that a paper makes a work public domain.
+
 ## 6. Quality rules
 
 1. Rust API Guidelines, `rustfmt`, `clippy` with the lint tables of `Cargo.toml` as errors, standard names
@@ -100,6 +108,10 @@
 10. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `DIAMOND`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
 
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+
+12. The Java package `java/` (`com.ricemath.diamond`) binds the C library with the Foreign Function and Memory API (`--release 22`, no JNI, no other package); `java/gen_methods.py` writes `Diamond.java` from the C header (never edit it by hand) and `java/gen_readme.py` writes `java/README.md`; Java rows edit only `java/` (the document row also `README.md`), keep the Java steps of `tools/gate.sh` green (`javac -Xlint:all -Werror`, `javadoc -Xdoclint:all`, the plain-Java tests), and stop when `javac` is not installed.
+
+13. The folders `kotlin/`, `php/`, `swift/` and `vb/` each hold their package, its tests, its page (`README.md`) and its own `gate.sh`; `tools/gate.sh` runs a `gate.sh` when it exists. A task of one language changes only its folder and its generator in `tools/`.
 
 ## 7. Where things are
 

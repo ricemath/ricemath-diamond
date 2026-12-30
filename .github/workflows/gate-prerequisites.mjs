@@ -10,7 +10,7 @@ import { test } from 'node:test';
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const gatePath = join(repo, 'tools/gate.sh');
 const gateText = readFileSync(gatePath, 'utf8');
-const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc'.split(' ');
+const tools = 'c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc'.split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
 const hash40 = 'a'.repeat(40);
 
@@ -290,21 +290,27 @@ test('Given invalid JSON, when the release step runs, then it fails', () => {
   assert.equal(result.status, 1, result.stdout + result.stderr);
 });
 
-test('Given the CI workflow, when read, then push and pull requests run setup, prerequisite tests and the gate', () => {
+test('Given the CI workflow, when read, then the gate job runs in the pinned shared image with setup, prerequisite tests and the gate', () => {
   const workflow = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
   assert.match(workflow, /^name: gate$/m);
-  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
-  assert.match(workflow, /^jobs:\n  gate:\n    runs-on: ubuntu-24\.04$/m);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
-  assert.equal(workflow.includes('dtolnay/rust-toolchain'), false);
-  assert.match(workflow, /node-version: 22\.22\.1/);
-  assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
-  assert.match(workflow, /- run: bash \.github\/workflows\/gate-setup\.sh\n\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\n\s+- run: nice -n 10 tools\/gate\.sh/);
+  assert.match(workflow, /^jobs:\n  gate:\n    runs-on: ubuntu-24\.04\n/m);
+  assert.match(workflow, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}\n/m);
+  assert.match(workflow, /^      - uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n        with:\n          fetch-depth: 0\n/m);
+  assert.match(workflow, /^      - run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m);
+  assert.match(workflow, /- run: bash \.github\/workflows\/gate-setup\.sh\n\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\n\s+- run: nice -n 10 tools\/gate\.sh\s*$/);
+  for (const banned of ['rustup', 'setup-node', 'setup-go', 'dtolnay', 'apt-get']) {
+    assert.equal(workflow.includes(banned), false, `gate job must not install tools: ${banned}`);
+  }
   const pins = runPin(repo);
   assert.equal(pins.status, 0, pins.stdout + pins.stderr);
-  const syntax = spawnSync('/bin/bash', ['-n', join(repo, '.github/workflows/gate-setup.sh')], { encoding: 'utf8' });
-  assert.equal(syntax.status, 0, syntax.stdout + syntax.stderr);
+});
+
+test('Given the CI image reference, when read, then it is pinned by digest and not by tag', () => {
+  const workflow = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
+  assert.equal(/ricemath-gate:(?!@)/.test(workflow), false, 'image must not use a tag');
+  assert.match(workflow, /ghcr\.io\/ricemath\/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9$/m);
 });
 
 function runPackage(list, exitCode = 0) {
@@ -361,55 +367,73 @@ test('Given a cargo that exits 1, when the crates.io step runs, then it fails', 
 
 function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
-  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
-  assert.equal(workflow.includes('id-token'), false);
-  assert.equal(workflow.includes('crates-io-auth-action'), false);
-  assert.equal(workflow.split('secrets.').length, 2);
+  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\n  workflow_dispatch:\n/m);
+  assert.match(workflow, /^permissions:\n  contents: read\n/m);
+  assert.equal(workflow.includes('secrets.'), false);
   const publish = workflow.slice(workflow.indexOf('\n  publish-crate:'));
   const check = workflow.slice(workflow.indexOf('\n  check:'), workflow.indexOf('\n  publish-crate:'));
-  assert.equal(check.includes('secrets.'), false);
   assert.match(publish, /needs: check\n/);
+  assert.match(publish, /if: startsWith\(github\.ref, 'refs\/tags\/v'\)\n/);
   assert.match(publish, /environment: crates-io\n/);
-  assert.match(publish, /permissions:\n      contents: read\n    steps:/);
+  assert.match(publish, /permissions:\n      contents: read\n      id-token: write\n/);
   assert.match(publish, /id: exists\n/);
-  assert.match(publish, /- if: steps\.exists\.outputs\.found == 'false'\n\s+run: cargo publish --locked\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
-  assert.match(check, /nice -n 10 tools\/gate\.sh/);
+  assert.match(publish, /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.equal(check.includes('tools/gate.sh'), false);
+  assert.match(check, /cargo test --workspace --locked --release/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
-  assert.match(check, /cargo publish --dry-run --locked/);
   for (const line of workflow.split('\n').filter((l) => /^\s*(-\s+)?uses:/.test(l))) {
-    assert.match(line, /@[0-9a-f]{40} # v\S+$/);
+    assert.match(line, /@[0-9a-f]{40} # \S+$/);
   }
-  const ci = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
-  for (const line of ci.split('\n').filter((l) => /uses:/.test(l))) assert.equal(check.includes(line.trim()), true, line);
 }
 
 const releaseText = () => readFileSync(join(repo, '.github/workflows/release.yml'), 'utf8');
-const tokenLine = '          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
 
-test('Given the release workflow, when read, then it publishes only from a v tag with the organisation token', () => {
+test('Given the release workflow, when read, then it publishes only from a v tag through trusted publishing', () => {
   checkReleaseWorkflow(releaseText());
 });
 
-test('Given a release workflow with the token at job level or in a second step, when checked, then the check fails', () => {
+test('Given a release workflow with a secret reference, when checked, then the check fails', () => {
   const workflow = releaseText();
-  assert.equal(workflow.includes(tokenLine), true);
-  const jobLevel = workflow.replace(tokenLine, '').replace('    environment: crates-io\n',
-    '    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
-  assert.throws(() => checkReleaseWorkflow(jobLevel));
-  const secondStep = `${workflow.trimEnd()}\n      - run: echo again\n        env:\n          CARGO_REGISTRY_TOKEN: \${{ secrets.CARGO_REGISTRY_TOKEN }}\n`;
-  assert.throws(() => checkReleaseWorkflow(secondStep));
+  const withSecret = workflow.replace('CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}',
+    'CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}');
+  assert.notEqual(withSecret, workflow);
+  assert.throws(() => checkReleaseWorkflow(withSecret));
+});
+
+test('Given a check job that runs the gate script, when checked, then the check fails', () => {
+  const workflow = releaseText();
+  const withGate = workflow.replace('      - run: cargo fetch --locked\n',
+    '      - run: nice -n 10 tools/gate.sh\n      - run: cargo fetch --locked\n');
+  assert.notEqual(withGate, workflow);
+  assert.throws(() => checkReleaseWorkflow(withGate));
+});
+
+test('Given id-token write moved to the check job, when checked, then the check fails', () => {
+  const workflow = releaseText();
+  const withToken = workflow.replace('      contents: read\n      id-token: write\n', '      contents: read\n')
+    .replace('    runs-on: ubuntu-24.04\n    steps:\n', '    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n    steps:\n');
+  assert.notEqual(withToken, workflow);
+  assert.throws(() => checkReleaseWorkflow(withToken));
+});
+
+test('Given the crates-io environment removed, when checked, then the check fails', () => {
+  const workflow = releaseText();
+  const withoutEnv = workflow.replace('    environment: crates-io\n', '');
+  assert.notEqual(withoutEnv, workflow);
+  assert.throws(() => checkReleaseWorkflow(withoutEnv));
 });
 
 // Exercise setup without installing packages or using the network.
-function setupCalls(text = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8')) {
+function setupCalls() {
   const root = mkdtempSync(join(tmpdir(), 'gate-setup-'));
   try {
-    for (const name of ['sudo', 'npm', 'rustup', 'python3', 'go', 'cargo']) {
-      writeFileSync(join(root, name), `#!/bin/bash\nprintf '%s\\n' '${name}'\nprintf ' <%s>' "$@"\nprintf '\\n'\n`, { mode: 0o755 });
+    const names = ['sudo', 'apt-get', 'npm', 'rustup', 'python3', 'pip', 'go', 'cargo'];
+    for (const name of names) {
+      writeFileSync(join(root, name), `#!/bin/bash\nprintf '%s' '${name}'\nprintf ' <%s>' "$@"\nprintf '\\n'\n`, { mode: 0o755 });
     }
     const result = spawnSync('/bin/bash', ['-s'], {
       cwd: repo,
-      input: text.replace(/^cd .*$/m, ':'),
+      input: readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8').replace(/^cd .*$/m, ':'),
       env: { ...process.env, PATH: `${root}:/usr/bin:/bin` },
       encoding: 'utf8', timeout: 5000,
     });
@@ -420,51 +444,22 @@ function setupCalls(text = readFileSync(join(repo, '.github/workflows/gate-setup
   }
 }
 
-function assertSetupCoverage(calls) {
-  const installs = calls.split('\n').filter((line) => line.includes(' <install>')).join('\n');
-  const need = (pattern, name) => assert.match(installs, pattern, `setup must install ${name}`);
-  for (const name of ['maturin', 'setuptools', 'wheel', 'pytest', 'ruff', 'miss_hit']) {
-    need(new RegExp(`<${name}==[0-9]+\\.[0-9]+\\.[0-9]+>`), name);
+test('Given gate-setup.sh, when it runs, then it installs no tool and runs no package manager', () => {
+  const calls = setupCalls().split('\n').filter(Boolean);
+  for (const line of calls) {
+    assert.match(line, /^cargo /, `only cargo may run: ${line}`);
   }
-  for (const [name, version] of [
-    ['typescript', '5.9.3'], ['eslint', '9.39.5'], ['typescript-eslint', '8.74.0'],
-    ['prettier', '3.10.1'], ['@types/node', '22.20.7'],
-  ]) need(new RegExp(`<${name}@${version.replaceAll('.', '\\.')}>`), name);
-  for (const name of ['binutils', 'build-essential', 'clang-tidy', 'cppcheck',
-    'libffi-platypus-perl', 'libperl-critic-perl', 'libtest2-suite-perl', 'perltidy',
-    'python3-venv', 'octave', 'liboctave-dev', 'gcc-mingw-w64-x86-64', 'wine', 'wine64']) {
-    need(new RegExp(`<${name}>`), name);
-  }
-  for (const target of [...targets, 'x86_64-pc-windows-gnu']) {
-    assert.ok(calls.split('\n').some((line) => line.startsWith(' <target> <add>') && line.includes(` <${target}>`)), `setup must install ${target}`);
-  }
-  for (const tool of ['mvdan.cc/gofumpt', 'golang.org/x/tools/cmd/goimports',
-    'honnef.co/go/tools/cmd/staticcheck', 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint']) {
-    assert.ok(calls.split('\n').some((line) => line.startsWith(` <install> <${tool}@v`) && /@v\d+\.\d+\.\d+>/.test(line)), `setup must install ${tool}`);
-  }
-  const locks = spawnSync('git', ['ls-files', '-z', '--', 'Cargo.lock', '**/Cargo.lock'], { cwd: repo, encoding: 'utf8' });
-  assert.equal(locks.status, 0, locks.stderr);
-  for (const lock of locks.stdout.split('\0').filter(Boolean)) {
-    const manifest = lock.replace(/Cargo\.lock$/, 'Cargo.toml');
-    assert.ok(calls.includes(` <fetch> <--locked> <--manifest-path> <${manifest}>`), `setup must fetch ${manifest}`);
-  }
-}
-
-test('Given every gate prerequisite and Cargo.lock, when setup runs, then it installs tools with pins and fetches every manifest', () => {
-  assertSetupCoverage(setupCalls());
+  assert.equal(calls.some((line) => /<install>|<add>/.test(line)), false);
 });
 
-const completeSetupCalls = setupCalls();
-for (const name of new Set([...completeSetupCalls.matchAll(/ <([^>]+)>/g)].map((match) => match[1]))) {
-  if (!/^(?:[a-z@].*==|.*@(?:v)?[0-9]|thumbv7|wasm32|x86_64-pc)|^(?:binutils|build-essential|clang-tidy|cppcheck|libffi-platypus-perl|libperl-critic-perl|libtest2-suite-perl|perltidy|python3-venv|octave|liboctave-dev|gcc-mingw-w64-x86-64|wine|wine64)$/.test(name)) continue;
-  test(`Given ${name} removed from setup, when coverage is checked, then it fails and names the prerequisite`, () => {
-    const prerequisite = name.replace(/==.*|@v?\d.*$/, '');
-    assert.throws(() => assertSetupCoverage(completeSetupCalls.replaceAll(` <${name}>`, '')), (error) => error.message.includes(`setup must install ${prerequisite}`));
-  });
-}
-
-for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
-  test(`Given no fetch for ${manifest}, when coverage is checked, then it fails and names the manifest`, () => {
-    assert.throws(() => assertSetupCoverage(completeSetupCalls.replaceAll(` <${manifest}>`, '')), new RegExp(`setup must fetch ${manifest.replaceAll('.', '\\.')}`));
-  });
-}
+test('Given every tracked Cargo.lock, when setup runs, then it fetches each manifest locked', () => {
+  const calls = setupCalls();
+  const locks = spawnSync('git', ['ls-files', '--', '*Cargo.lock'], { cwd: repo, encoding: 'utf8' });
+  assert.equal(locks.status, 0, locks.stderr);
+  const files = locks.stdout.split('\n').filter(Boolean);
+  assert.ok(files.length > 0, 'the repository has a tracked Cargo.lock');
+  for (const lock of files) {
+    const folder = dirname(lock);
+    assert.ok(calls.includes(` <fetch> <--locked> <--manifest-path> <${folder}/Cargo.toml>`), `setup must fetch ${folder}/Cargo.toml`);
+  }
+});

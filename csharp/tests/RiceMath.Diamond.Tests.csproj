@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Diamond.Tests</AssemblyName>
+    <RootNamespace>RiceMath.Diamond.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/RiceMath.Diamond.csproj" />
+  </ItemGroup>
+</Project>

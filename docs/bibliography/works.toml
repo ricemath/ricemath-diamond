@@ -1,0 +1,38 @@
+# Register of works. `checked = "no"`: no data below was checked against the work itself; they come from the repository specs
+# and PROVENANCE.md, and the year is not verified. Nothing here says that a work was read.
+
+[watrous2018]
+kind = "book"
+authors = ["Watrous, J."]
+title = "The Theory of Quantum Information"
+year = 2018
+publisher = "Cambridge University Press"
+checked = "no"
+
+[nielsen2000]
+kind = "book"
+authors = ["Nielsen, M. A.", "Chuang, I. L."]
+title = "Quantum Computation and Quantum Information"
+year = 2000
+checked = "no"
+
+[helstrom1976]
+kind = "book"
+authors = ["Helstrom, C. W."]
+title = "Quantum Detection and Estimation Theory"
+year = 1976
+checked = "no"
+
+[golub1996]
+kind = "book"
+authors = ["Golub, G. H.", "Van Loan, C. F."]
+title = "Matrix Computations"
+checked = "no"
+
+[wallman2015]
+kind = "paper"
+authors = ["Wallman, J. et al."]
+title = "unitarity of a channel"
+year = 2015
+checked = "no"
+

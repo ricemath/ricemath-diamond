@@ -15,6 +15,7 @@ formula: "||X -> sum_P c_P P X P||_diamond = sum_P |c_P|; Pauli channels: sum_P 
 range_note: "n in 1..=4 (else InvalidInput n); c, p, q: 4^n finite values, p and q in [0, 1] (else InvalidInput with their name); a, b: 3 finite values; d in 1..=MAX_DIM; p, q of depolarizing_diamond finite"
 citations:
   - source: "Watrous, J., The Theory of Quantum Information (book; the diamond norm, the Choi representation and the semidefinite programs of the norm; not read in the seed session)"
+    work: watrous2018
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

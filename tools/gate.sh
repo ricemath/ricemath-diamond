@@ -4,9 +4,11 @@
 # "GATE GREEN".
 set -euo pipefail
 # Tool folders this gate used to append later, once, before any build.
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-cd "$(dirname "$0")/.."
+here="${BASH_SOURCE[0]%/*}"
+[ "$here" = "${BASH_SOURCE[0]}" ] && here=.
+cd "$here/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -27,7 +29,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -49,6 +51,10 @@ else
   require_tool qemu-aarch64-static
   QEMU=qemu-aarch64-static
 fi
+# After the checks above: their regression tests give the gate fake tools only for those.
+for tool in fpm gfortran cobc; do
+  require_tool "$tool"
+done
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -70,6 +76,9 @@ done
 step "workflow action pins: full sha, and the publish action names a real commit"
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test
+
+step "third-party licence texts: NOTICE is generated and current"
+python3 -I tools/third_party_notices.py --check
 
 step "npm.yml: npm-v tag publishes from environment npm, a manual run is a dry run"
 python3 -I tools/check_npm_workflow.py --self-test
@@ -111,7 +120,10 @@ for line in lines:
 if "publish" not in jobs:
     fail("job publish is missing")
 publish = "\n".join(jobs["publish"])
-build_jobs = [name for name in jobs if name != "publish"]
+def only_extra(body):
+    names = re.findall(r"^\s+name:\s*((?:extra-|wheels-).*?)\s*$", "\n".join(body), re.M)
+    return bool(names) and all(n.startswith("extra-") for n in names)
+build_jobs = [name for name in jobs if name != "publish" and not only_extra(jobs[name])]
 if not build_jobs:
     fail("no build job")
 needs = re.search(r"^    needs:\s*(.+)$", publish, re.M)
@@ -236,6 +248,73 @@ require(size <= LIMIT, f"archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
+step "crates.io package: tests run from the unpacked package with no python3, node or git"
+python3 -I - <<'PY'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+repo = Path.cwd()
+target_dir = repo / "target" / "package-test"
+tmp = Path(tempfile.mkdtemp(prefix="diamond-package-test-"))
+try:
+    for old in glob.glob(str(repo / "target" / "package" / "ricemath-diamond-*.crate")):
+        os.remove(old)
+    pack = subprocess.run(
+        ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"], capture_output=True, text=True
+    )
+    if pack.returncode != 0:
+        sys.exit(f"gate: ERROR: cargo package failed: {pack.stderr.strip()}")
+    crates = glob.glob(str(repo / "target" / "package" / "ricemath-diamond-*.crate"))
+    if len(crates) != 1:
+        sys.exit(f"gate: ERROR: expected exactly one .crate file, found {len(crates)}")
+    with tarfile.open(crates[0]) as tar:
+        tar.extractall(tmp / "unpacked", filter="data")
+    dirs = [d for d in (tmp / "unpacked").iterdir() if d.is_dir()]
+    if len(dirs) != 1:
+        sys.exit("gate: ERROR: the package must unpack to one folder")
+    # A PATH with the Rust tools and C tools only; python3, node and git answer 127.
+    bin_dir = tmp / "bin"
+    bin_dir.mkdir()
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found is None:
+            sys.exit(f"gate: ERROR: tool {tool} is missing for the package test")
+        os.symlink(found, bin_dir / tool)
+    for tool in ("python3", "node", "git"):
+        script = bin_dir / tool
+        script.write_text(f"#!/bin/sh\necho '{tool} is not available in the package test' >&2\nexit 127\n")
+        script.chmod(0o755)
+    env = dict(os.environ)
+    env["PATH"] = str(bin_dir)
+    env["CARGO_TARGET_DIR"] = str(target_dir)
+    env["CARGO_NET_OFFLINE"] = "true"
+    # The unpacked files have old times and a new path: drop the old build of this crate, so no
+    # test binary keeps the path of an earlier run.
+    subprocess.run(
+        ["cargo", "clean", "-p", "ricemath-diamond", "--offline"], cwd=dirs[0], env=env, capture_output=True, text=True
+    )
+    run = subprocess.run(
+        ["cargo", "test", "--offline"], cwd=dirs[0], env=env, capture_output=True, text=True
+    )
+    if run.returncode != 0:
+        print(run.stdout)
+        print(run.stderr, file=sys.stderr)
+        sys.exit(f"gate: ERROR: cargo test of the unpacked package failed (exit {run.returncode})")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", run.stdout))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        sys.exit("gate: ERROR: the unpacked package ran 0 tests")
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -245,6 +324,9 @@ python3 -I tools/check_specs.py
 step "user pages: plain words, Languages line, footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
+
+step "bibliography register: every public function has its sources and its method (standard-library check)"
+python3 -I tools/bibliography.py --check
 
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
@@ -287,6 +369,125 @@ step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
+
+step "Java: javac -Xlint:all -Werror, javadoc -Xdoclint:all, tests over the C library"
+nice -n 10 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+JAVA_OUT=target/java
+rm -rf "$JAVA_OUT"
+mkdir -p "$JAVA_OUT/classes" "$JAVA_OUT/test-classes" "$JAVA_OUT/doc"
+python3 -I java/gen_methods.py >/dev/null
+git diff --quiet -- java/src/main/java/com/ricemath/diamond/Diamond.java \
+  || fail "java/src/main/java/com/ricemath/diamond/Diamond.java differs from java/gen_methods.py output"
+javac --release 22 -Xlint:all -Werror -d "$JAVA_OUT/classes" java/src/main/java/com/ricemath/diamond/*.java
+javadoc -Xdoclint:all -Werror -quiet --release 22 -d "$JAVA_OUT/doc" java/src/main/java/com/ricemath/diamond/*.java
+javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/test-classes" java/src/test/java/*.java
+for t in CoverageTest ErrorTest ReplayTest ThreadTest; do
+  java --enable-native-access=ALL-UNNAMED -Dricemath.diamond.lib="$PWD/target/release/libricemath_diamond_capi.so" \
+    -cp "$JAVA_OUT/classes:$JAVA_OUT/test-classes" "$t"
+done
+mkdir -p "$JAVA_OUT/platform-classes"
+javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/platform-classes" \
+  java/src/test/java/com/ricemath/diamond/PlatformTest.java
+java --enable-native-access=ALL-UNNAMED -cp "$JAVA_OUT/classes:$JAVA_OUT/platform-classes" \
+  com.ricemath.diamond.PlatformTest
+
+step "C#: dotnet build (no package source), dotnet format, tests over the C library"
+nice -n 10 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+python3 -I csharp/gen_methods.py >/dev/null
+git diff --quiet -- csharp/src/Diamond.g.cs csharp/src/Native.g.cs \
+  || fail "csharp/src differs from csharp/gen_methods.py output"
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+CS_NOSRC="$PWD/target/csharp/empty-nuget.config"
+mkdir -p target/csharp
+printf '<configuration><packageSources><clear /></packageSources></configuration>\n' > "$CS_NOSRC"
+dotnet restore csharp/tests/RiceMath.Diamond.Tests.csproj --configfile "$CS_NOSRC"
+dotnet build csharp/tests/RiceMath.Diamond.Tests.csproj --no-restore -c Release
+dotnet format csharp/tests/RiceMath.Diamond.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_DIAMOND_LIB="$PWD/target/release/libricemath_diamond_capi.so" \
+  dotnet target/csharp/bin/RiceMath.Diamond.Tests/Release/net10.0/RiceMath.Diamond.Tests.dll
+
+step "C#: dotnet pack for this platform, replay from the local package, no library variable"
+case "$(uname -s)" in Darwin) CS_OS=osx; CS_EXT=dylib ;; *) CS_OS=linux; CS_EXT=so ;; esac
+case "$(uname -m)" in arm64 | aarch64) CS_ARCH=arm64 ;; *) CS_ARCH=x64 ;; esac
+CS_RID="$CS_OS-$CS_ARCH"
+CS_PKG="$PWD/target/csharp/pkg"
+CS_RT="$PWD/target/csharp/runtimes"
+CS_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+rm -rf "$CS_PKG" "$CS_RT" target/csharp/pkgcache target/csharp/bin/RiceMath.Diamond.PackageTests target/csharp/obj/RiceMath.Diamond.PackageTests
+mkdir -p "$CS_PKG" "$CS_RT/$CS_RID/native"
+cp "target/release/libricemath_diamond_capi.$CS_EXT" "$CS_RT/$CS_RID/native/"
+dotnet pack csharp/src/RiceMath.Diamond.csproj -c Release -o "$CS_PKG" -p:NativeDir="$CS_RT"
+python3 -I csharp/check_package.py "$CS_PKG/RiceMath.Diamond.$CS_VERSION.nupkg" Cargo.toml "$CS_RID"
+printf '<configuration><packageSources><clear /><add key="local" value="%s" /></packageSources></configuration>\n' "$CS_PKG" > target/csharp/package-nuget.config
+dotnet restore csharp/tests/package/RiceMath.Diamond.PackageTests.csproj --configfile target/csharp/package-nuget.config \
+  --packages "$PWD/target/csharp/pkgcache" -p:DiamondPackageVersion="$CS_VERSION"
+dotnet build csharp/tests/package/RiceMath.Diamond.PackageTests.csproj --no-restore -c Release -p:DiamondPackageVersion="$CS_VERSION"
+env -u RICEMATH_DIAMOND_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  dotnet target/csharp/bin/RiceMath.Diamond.PackageTests/Release/net10.0/RiceMath.Diamond.PackageTests.dll
+
+step "C#: bash csharp/pack.sh (pack, check, replay from the local package)"
+bash csharp/pack.sh || fail "csharp/pack.sh failed"
+python3 -I - .github/workflows/nuget.yml <<'PY' || fail "nuget.yml check failed"
+import re
+import sys
+
+text = open(sys.argv[1], encoding="utf-8").read()
+assert "name: nuget-package" in text, "nuget.yml uploads no nuget-package"
+assert "environment:" not in text and "NUGET_API_KEY" not in text, "nuget.yml publishes"
+for line in text.splitlines():
+    m = re.match(r"\s*(?:-\s+)?uses:\s+(\S+)", line)
+    if m:
+        assert re.fullmatch(r"[\w.-]+/[\w.-]+(/[\w./-]+)?@[0-9a-f]{40}", m.group(1)), f"action not pinned: {line}"
+PY
+
+step "Java jar: library packed under native/, replay from the jar, pom.xml and maven.yml checks"
+JAR_DIR="$JAVA_OUT/jar"
+rm -rf "$JAR_DIR"
+case "$(uname -s)" in Darwin) JAR_OS=macos ;; *) JAR_OS=linux ;; esac
+case "$(uname -m)" in arm64 | aarch64) JAR_ARCH=aarch64 ;; *) JAR_ARCH=x86_64 ;; esac
+mkdir -p "$JAR_DIR/stage/native/$JAR_OS-$JAR_ARCH"
+cp target/release/libricemath_diamond_capi.so "$JAR_DIR/stage/native/$JAR_OS-$JAR_ARCH/"
+jar --create --file "$JAR_DIR/ricemath-diamond.jar" -C "$JAVA_OUT/classes" . -C "$JAR_DIR/stage" native
+for t in CoverageTest ErrorTest ReplayTest ThreadTest; do
+  env -u RICEMATH_DIAMOND_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED \
+    -cp "$JAR_DIR/ricemath-diamond.jar:$JAVA_OUT/test-classes" "$t"
+done
+python3 -I - java/pom.xml Cargo.toml .github/workflows/maven.yml <<'PY' || fail "pom.xml or maven.yml check failed"
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+pom_path, cargo_path, workflow_path = sys.argv[1:4]
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse(pom_path).getroot()
+cargo = re.search(r'^version = "([^"]*)"', open(cargo_path, encoding="utf-8").read(), re.M).group(1)
+fields = {
+    "groupId": "com.ricemath",
+    "artifactId": "ricemath-diamond",
+    "version": cargo,
+    "name": None,
+    "description": None,
+    "url": "https://ricemath.com",
+}
+for key, want in fields.items():
+    node = root.find("m:" + key, ns)
+    assert node is not None and node.text, "pom.xml has no " + key
+    assert want is None or node.text == want, "pom.xml " + key + " is " + node.text
+licenses = [n.text for n in root.findall("m:licenses/m:license/m:name", ns)]
+assert len(licenses) == 2, "pom.xml needs the two licences"
+assert root.find("m:developers/m:developer", ns) is not None, "pom.xml has no developer"
+assert root.find("m:scm/m:url", ns) is not None, "pom.xml has no scm"
+assert root.find("m:dependencies", ns) is None, "pom.xml must have no dependency"
+text = open(workflow_path, encoding="utf-8").read()
+assert "environment: maven-central" in text, "maven.yml has no environment maven-central"
+assert "refs/tags/v" in text, "maven.yml publishes on no v tag"
+assert text.count("if: github.event_name == 'push'") == 1, "maven.yml must have one publish condition"
+for line in text.splitlines():
+    stripped = line.strip().removeprefix("- ")
+    if stripped.startswith("uses:"):
+        assert re.match(r"uses: [\w.-]+/[\w./-]+@[0-9a-f]{40} # \S+$", stripped), "bad uses line: " + line
+        assert "ricemath/" not in stripped, "uses names another repository workflow: " + line
+PY
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
@@ -347,12 +548,26 @@ cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-
 step "Python: wheel build (maturin, pyo3), install and replay"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing; the wheel step builds with it"
 rm -rf target/wheels target/wheel-venv
+bash tools/python/stage_licences.sh
 (cd python && CARGO_BUILD_JOBS=2 maturin build --release --offline --locked -o ../target/wheels)
-wheels=(target/wheels/pyrmathdiamond-0.1.2-cp311-abi3-*.whl)
-[ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathdiamond-0.1.2-cp311-abi3-*.whl in target/wheels"
+wheels=(target/wheels/pyrmathdiamond-0.2.0-cp311-abi3-*.whl)
+[ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathdiamond-0.2.0-cp311-abi3-*.whl in target/wheels"
 [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
+python3 -I tools/python/check_wheel_licences.py target/wheels || fail "the wheel licence files differ from the repository root"
 python3 -I -c 'import sys, zipfile; names = set(zipfile.ZipFile(sys.argv[1]).namelist()); need = {"pyrmathdiamond/_native_pyo3.abi3.so", "pyrmathdiamond/_functions.py", "pyrmathdiamond/_native.py"}; sys.exit(0 if need <= names else 1)' "${wheels[0]}" \
   || fail "the wheel does not hold the pyo3 module pyrmathdiamond/_native_pyo3.abi3.so and the ctypes layer"
+python3 -I - "${wheels[0]}" <<'PY' || fail "the wheel licence files differ from the repository root"
+import sys
+import zipfile
+from pathlib import Path
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = wheel.namelist()
+    for filename in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        matches = [name for name in names if name.rsplit("/", 1)[-1] == filename]
+        assert len(matches) == 1, (filename, matches)
+        assert wheel.read(matches[0]) == Path(filename).read_bytes(), filename
+PY
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
 (
@@ -366,6 +581,30 @@ target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${whee
     RICEMATH_DIAMOND_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_bdd_pyo3_wheel.py"
 )
+
+step "Python: keep.rs matches the C header"
+python3 -I tools/gen_keep.py --check
+
+step "Python: free-threaded feature checks with the normal Python"
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
+
+step "Python: source package holds the sources, no built library, and installs without _lib/"
+rm -rf target/sdist-out
+(cd python && maturin sdist --out ../target/sdist-out)
+python3 -I - target/sdist-out <<'PY' || fail "the source package has wrong contents"
+import sys, tarfile
+from pathlib import Path
+
+archives = list(Path(sys.argv[1]).glob("*.tar.gz"))
+assert len(archives) == 1, archives
+names = [n.split("/", 1)[1] for n in tarfile.open(archives[0]).getnames() if "/" in n]
+for need in ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs",
+             "python/pyo3/src/keep.rs", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    assert need in names, f"missing {need}"
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+assert not bad, bad
+PY
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
 
 step "C library: header is valid C99 and C++11"
 printf '#include "ricemath_diamond.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
@@ -395,6 +634,30 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
+step "Fortran: module matches the C header"
+python3 -I fortran/tools/gen_module.py --check
+
+step "Fortran: build and tests against the static C library, example output as in fortran/README.md"
+# fpm does not relink when only the library changes; a folder named by its hash makes it do so.
+fortran_lib="target/fortran/$(sha256sum target/release/libricemath_diamond_capi.a | cut -c1-16)"
+mkdir -p "$fortran_lib"
+cp target/release/libricemath_diamond_capi.a "$fortran_lib/"
+fortran_args=(--flag "-std=f2018 -fcheck=all" --c-flag "-I$PWD/capi/include -Wall -Wextra -Werror" --link-flag "-L$PWD/$fortran_lib")
+(cd fortran && fpm test "${fortran_args[@]}")
+(cd fortran && fpm run --example demo "${fortran_args[@]}") | grep -E '^(distance|kind|argument|reason):' > target/fortran/demo.actual
+awk '/<!-- program of fortran\/example\/demo.f90 -->/ { marked=1; next } marked && /^```fortran$/ { block=1; next } block && /^```$/ { exit } block { print }' fortran/README.md > target/fortran/readme-program
+awk '/<!-- expected output of fortran\/example\/demo.f90 -->/ { marked=1; next } marked && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' fortran/README.md > target/fortran/readme-expected
+diff -u target/fortran/readme-program fortran/example/demo.f90
+diff -u target/fortran/readme-expected target/fortran/demo.actual
+
+step "COBOL: build and run every test of cobol/ against the static C library"
+bash cobol/run_tests.sh
+cobc -x -free -I cobol/copy -fstatic-call -o target/cobol/demo cobol/example/demo.cob \
+  target/release/libricemath_diamond_capi.a -lm -ldl -lpthread
+target/cobol/demo > target/cobol/demo.actual
+awk '/<!-- expected output of cobol\/example\/demo.cob -->/ { marked=1; next } marked && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' cobol/README.md > target/cobol/readme-expected
+diff -u target/cobol/readme-expected target/cobol/demo.actual
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 
@@ -402,7 +665,7 @@ step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
 for copy in go/testdata/fixtures/*; do
-  orig="tests/fixtures/$(basename "$copy")"
+  orig="tests/fixtures/${copy##*/}"
   cmp -s "$copy" "$orig" || fail "$copy differs from $orig"
 done
 (cd go && go build ./... && go vet -tags ricemath_capi ./...)
@@ -440,6 +703,20 @@ node wasm/tests/check-types.mjs target/wasm/ricemath_diamond_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_diamond_wasm.wasm target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
+
+step "npm package licence files match the repository root"
+cp target/wasm/ricemath_diamond_wasm.wasm wasm/js/
+cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/
+for file in LICENSE-MIT LICENSE-APACHE NOTICE; do
+  cmp "$file" "wasm/js/$file"
+done
+python3 -I - <<'PY' || fail "the npm package file list omits a licence file"
+import json
+from pathlib import Path
+
+files = json.loads(Path("wasm/js/package.json").read_text(encoding="utf-8"))["files"]
+assert all(name in files for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")), files
+PY
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '/<!-- expected output of wasm\/js\/example.mjs -->/ { marked=1; next } marked && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' docs/wasm.md > target/wasm/example.expected
@@ -480,6 +757,17 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_DIAMOND_LIB="$PWD/target/release/libricemath_diamond_capi.so" RICEMATH_DIAMOND_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "R: build and install the package into a temporary library, run testthat (r/)"
+require_tool Rscript
+require_tool R
+Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+cargo build --offline --locked $J --release -p ricemath-diamond-capi
+r_lib=$(mktemp -d)
+R_LIBDIR="$PWD/target/release"
+RICEMATH_DIAMOND_LIBDIR="$R_LIBDIR" R CMD INSTALL --no-docs --library="$r_lib" r >/dev/null
+(cd r/tests && LD_LIBRARY_PATH="$R_LIBDIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" R_LIBS="$r_lib" Rscript -e 'library(testthat); library(ricemathdiamond); res <- as.data.frame(test_dir("testthat", reporter = "summary", stop_on_failure = TRUE)); cat("R tests:", nrow(res), "files-blocks\n")')
+rm -rf "$r_lib"
+
 step "Perl: standalone tarball test outside the repository"
 perl_lib="$PWD/target/release/libricemath_diamond_capi.so"
 test -f "$perl_lib" || perl_lib="$PWD/target/release/libricemath_diamond_capi.dylib"
@@ -487,8 +775,8 @@ perl_src=$(mktemp -d)
 perl_out=$(mktemp -d)
 cp -R perl/. "$perl_src/"
 (cd "$perl_src" && perl Makefile.PL && make distcheck && make dist)
-tar -xzf "$perl_src/Math-RiceMath-Diamond-v0.1.1.tar.gz" -C "$perl_out"
-(cd "$perl_out/Math-RiceMath-Diamond-v0.1.1" && perl Makefile.PL && RICEMATH_DIAMOND_LIB="$perl_lib" make test)
+tar -xzf "$perl_src/Math-RiceMath-Diamond-v0.2.0.tar.gz" -C "$perl_out"
+(cd "$perl_out/Math-RiceMath-Diamond-v0.2.0" && perl Makefile.PL && RICEMATH_DIAMOND_LIB="$perl_lib" make test)
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
@@ -611,5 +899,14 @@ if xll_ready; then
     echo "XLL wine harness: $((SECONDS-xll_start)) s"
   else echo "SKIPPED: wine"; fi
 fi
+
+step "Kotlin package tests"
+if [ -f kotlin/gate.sh ]; then "$BASH" kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
+step "PHP package tests"
+if [ -f php/gate.sh ]; then "$BASH" php/gate.sh; else echo "PHP: no php/gate.sh, the package is in preparation"; fi
+step "Swift package tests"
+if [ -f swift/gate.sh ]; then "$BASH" swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
+step "Visual Basic package tests"
+if [ -f vb/gate.sh ]; then "$BASH" vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 
 printf '\nGATE GREEN\n'

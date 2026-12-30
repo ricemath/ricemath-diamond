@@ -1,0 +1,2 @@
+rm_diamond_error_kind	the kind is read into ErrorKind; no status code reaches the caller
+rm_diamond_error_kind_name	the name of the kind is the name of the ErrorKind value

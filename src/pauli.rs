@@ -77,6 +77,9 @@ fn check_probabilities<T: Float>(name: &'static str, a: &[T], len: usize) -> Res
     Ok(())
 }
 
+/// Gives the exact diamond norm of a map built from Pauli operations with weights. Use it when you
+/// hold the weights, which may be negative, such as for a difference of two channels.
+///
 /// The exact diamond norm `sum_P |c_P|` of `X -> sum_P c_P P X P^dagger`.
 ///
 /// # Usage
@@ -101,10 +104,22 @@ fn check_probabilities<T: Float>(name: &'static str, a: &[T], len: usize) -> Res
 /// # Ok::<(), ricemath_diamond::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`pauli_channel_diamond`] does the same for two lists of probabilities.
+/// [`crate::diamond_bounds`] handles general maps, and its two limits meet for this kind of map.
+/// See the [Pauli group](https://en.wikipedia.org/wiki/Pauli_group).
+///
 /// # See also
 ///
 /// - [`pauli_channel_diamond`]: compares probability lists.
 /// - [`crate::diamond_bounds`]: handles general Choi matrices.
+///
+/// # References
+///
+/// - Method: `docs/methods/pauli.md#pauli_diagonal_diamond`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn pauli_diagonal_diamond<T: Float>(n: usize, c: &[T]) -> Result<T, Error> {
     let m = pauli_count(n)?;
     check_reals("c", c, m)?;
@@ -115,6 +130,9 @@ pub fn pauli_diagonal_diamond<T: Float>(n: usize, c: &[T]) -> Result<T, Error> {
     Ok(s)
 }
 
+/// Tells you how far apart two Pauli channels are. Use it when two noise models each give a chance
+/// for each Pauli error.
+///
 /// The exact diamond distance `sum_P |p_P - q_P|` of two Pauli channels.
 ///
 /// # Usage
@@ -139,10 +157,23 @@ pub fn pauli_diagonal_diamond<T: Float>(n: usize, c: &[T]) -> Result<T, Error> {
 /// # Ok::<(), ricemath_diamond::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`pauli_diagonal_diamond`] for signed weights and [`qubit_ptm_diamond`] for transfer
+/// diagonals. [`crate::pauli_twirl`] makes the probabilities from a Choi matrix. For two
+/// depolarizing channels, [`depolarizing_diamond`] is simpler. See the [Pauli
+/// group](https://en.wikipedia.org/wiki/Pauli_group).
+///
 /// # See also
 ///
 /// - [`pauli_diagonal_diamond`]: accepts signed coefficients.
 /// - [`qubit_ptm_diamond`]: accepts transfer diagonals.
+///
+/// # References
+///
+/// - Method: `docs/methods/pauli.md#pauli_channel_diamond`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn pauli_channel_diamond<T: Float>(n: usize, p: &[T], q: &[T]) -> Result<T, Error> {
     channel_distance(pauli_count(n)?, p, q)
 }
@@ -157,6 +188,9 @@ fn channel_distance<T: Float>(m: usize, p: &[T], q: &[T]) -> Result<T, Error> {
     Ok(s)
 }
 
+/// Tells you how far apart two one-qubit Pauli channels are, when you give them as three diagonal
+/// numbers each. Use it when your data is in this transfer-matrix form.
+///
 /// The exact distance of qubit maps with Pauli transfer diagonals `(1, a)` and `(1, b)`.
 ///
 /// # Usage
@@ -180,10 +214,22 @@ fn channel_distance<T: Float>(m: usize, p: &[T], q: &[T]) -> Result<T, Error> {
 /// # Ok::<(), ricemath_diamond::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`pauli_channel_diamond`] takes the four probabilities instead. [`depolarizing_diamond`] covers
+/// uniform mixing in any supported dimension. See [Pauli
+/// matrices](https://en.wikipedia.org/wiki/Pauli_matrices).
+///
 /// # See also
 ///
 /// - [`pauli_channel_diamond`]: accepts probability lists.
 /// - [`depolarizing_diamond`]: handles uniform mixing in any supported dimension.
+///
+/// # References
+///
+/// - Method: `docs/methods/pauli.md#qubit_ptm_diamond`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn qubit_ptm_diamond<T: Float>(a: &[T], b: &[T]) -> Result<T, Error> {
     check_reals("a", a, 3)?;
     check_reals("b", b, 3)?;
@@ -197,6 +243,9 @@ pub fn qubit_ptm_diamond<T: Float>(a: &[T], b: &[T]) -> Result<T, Error> {
     Ok(s * T::from_f64(0.25))
 }
 
+/// Tells you how far apart two depolarizing channels are. These channels blur a state toward the
+/// fully mixed state by a weight. Use it to compare two noise levels.
+///
 /// The exact distance `2 |p - q| (d^2 - 1) / d^2` of depolarizing maps.
 ///
 /// # Usage
@@ -220,10 +269,23 @@ pub fn qubit_ptm_diamond<T: Float>(a: &[T], b: &[T]) -> Result<T, Error> {
 /// # Ok::<(), ricemath_diamond::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`qubit_ptm_diamond`] and [`pauli_channel_diamond`] handle other Pauli noise.
+/// [`crate::discrim::depolarizing_discrimination`] gives the best chance to tell two such channels
+/// apart. See the [quantum depolarizing
+/// channel](https://en.wikipedia.org/wiki/Quantum_depolarizing_channel).
+///
 /// # See also
 ///
 /// - [`qubit_ptm_diamond`]: handles general qubit diagonals.
 /// - [`pauli_channel_diamond`]: handles general Pauli probabilities.
+///
+/// # References
+///
+/// - Method: `docs/methods/pauli.md#depolarizing_diamond`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn depolarizing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
     check_dim("d", d)?;
     check_reals("p", &[p], 1)?;
@@ -232,6 +294,10 @@ pub fn depolarizing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> 
     let f = T::from_usize(d * d);
     Ok((g + g) * ((f - T::ONE) / f))
 }
+/// Tells you how far apart two Weyl channels are, for any dimension `d`. A Weyl channel applies one
+/// of `d^2` shift-and-phase operations at random. It is the dimension-`d` form of
+/// [`pauli_channel_diamond`].
+///
 /// Exact diamond distance of Weyl maps with weights at index `x d + z`.
 /// # Usage
 /// For `d` in `1..=MAX_DIM`, supply `d^2` finite weights; normalization is a precondition.
@@ -242,16 +308,29 @@ pub fn depolarizing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> 
 /// use ricemath_diamond::pauli::weyl_channel_diamond;
 /// assert!(weyl_channel_diamond(1, &[1.0], &[1.0]).unwrap() < 1e-15);
 /// ```
+/// # How it fits
+/// [`pauli_channel_diamond`] covers qubits. [`weyl_channel_choi`] gives the Choi matrix of a Weyl
+/// channel. See [generalizations of Pauli
+/// matrices](https://en.wikipedia.org/wiki/Generalizations_of_Pauli_matrices).
 /// # See also
 /// [`weyl_channel_choi`], [`pauli_channel_diamond`].
 ///
 /// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `p` and `q` are `d^2` dimensionless
 /// probabilities in `[0, 1]` at index `x d + z`; the result is dimensionless in `[0, 2]`.
+///
+/// # References
+///
+/// - Method: `docs/methods/pauli.md#weyl_channel_diamond`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn weyl_channel_diamond<T: Float>(d: usize, p: &[T], q: &[T]) -> Result<T, Error> {
     check_dim("d", d)?;
     channel_distance(d * d, p, q)
 }
 
+/// Tells you how far apart two dephasing channels are. These channels keep the diagonal of a state
+/// and shrink the rest by a weight. Use it to compare two dephasing noise levels.
+///
 /// Exact diamond distance of `rho -> (1 - p) rho + p diag(rho)` maps.
 /// # Usage
 /// Returns `2 |p - q| (d - 1) / d`, also for finite signed parameters.
@@ -262,11 +341,21 @@ pub fn weyl_channel_diamond<T: Float>(d: usize, p: &[T], q: &[T]) -> Result<T, E
 /// use ricemath_diamond::pauli::dephasing_diamond;
 /// assert!(dephasing_diamond(2, 0.0, 1.0).unwrap() > 0.99);
 /// ```
+/// # How it fits
+/// [`depolarizing_diamond`] is the matching function for depolarizing noise.
+/// [`weyl_channel_diamond`] covers general Weyl channels. See
+/// [dephasing](https://en.wikipedia.org/wiki/Dephasing).
 /// # See also
 /// [`weyl_channel_diamond`], [`depolarizing_diamond`].
 ///
 /// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `p` and `q` are dimensionless finite
 /// parameters; the result is dimensionless, `2 |p - q| (d - 1) / d`.
+///
+/// # References
+///
+/// - Method: `docs/methods/pauli.md#dephasing_diamond`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn dephasing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
     check_dim("d", d)?;
     check_reals("p", &[p], 1)?;
@@ -276,6 +365,9 @@ pub fn dephasing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
     Ok((g + g) * ((f - T::ONE) / f))
 }
 
+/// Gives the Choi matrix of a Weyl channel for dimension 1 to 4. Use it to feed such a channel to
+/// the bound functions.
+///
 /// Input-first Choi matrix of a Weyl map, `W = S^x C^z`, index `x d + z`.
 /// # Usage
 /// `S|i> = |i+1 mod d>` and `C|i> = exp(2 pi i i/d)|i>`.
@@ -289,12 +381,22 @@ pub fn dephasing_diamond<T: Float>(d: usize, p: T, q: T) -> Result<T, Error> {
 /// weyl_channel_choi(1, &[1.0], &mut j).unwrap();
 /// assert!(j[0].re > 0.99);
 /// ```
+/// # How it fits
+/// [`weyl_channel_diamond`] gives the exact distance of two such channels.
+/// [`crate::choi_output_trace`] can check the result. See [generalizations of Pauli
+/// matrices](https://en.wikipedia.org/wiki/Generalizations_of_Pauli_matrices).
 /// # See also
 /// [`weyl_channel_diamond`], [`crate::choi_output_trace`].
 ///
 /// Units, range and layout: `d` is a count in `1..=4`; `p` is `d^2` dimensionless probabilities in
 /// `[0, 1]` at index `x d + z`; `out[..d^4]` is the row-major, input-first Choi matrix
 /// (dimensionless).
+///
+/// # References
+///
+/// - Method: `docs/methods/pauli.md#weyl_channel_choi`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn weyl_channel_choi<T: Float>(d: usize, p: &[T], out: &mut [Complex<T>]) -> Result<(), Error> {
     if !(1..=4).contains(&d) {
         return Err(invalid("d", "must be in 1..=4"));

@@ -13,6 +13,7 @@ formula: "W=S^x C^z, index x d+z; distance=sum abs(p-q); dephasing=2 abs(p-q)(d-
 range_note: "d 1..=16 for distances, 1..=4 for Choi; weights exactly d^2 finite values in [0,1], sums unchecked; dephasing scalars finite; out at least d^4, tail untouched; checks in argument order"
 citations:
   - source: "Watrous, The Theory of Quantum Information"
+    work: watrous2018
     locator: missing
     read: none
 validation:

@@ -44,3 +44,4 @@ The specifications in `spec/` record these citations. The column "Read" has one 
 | Helstrom, C. W., Quantum Detection and Estimation Theory | the discrimination of states and of unitary channels | missing | none |
 | Golub, G. H. and Van Loan, C. F., Matrix Computations | the Jacobi eigenvalue method | missing | none |
 | mpmath 1.4.1 (BSD-3-Clause) | routes O and S of the generator; documentation only | routes O and S of the generator; documentation only | none |
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |

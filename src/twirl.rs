@@ -42,6 +42,9 @@ use crate::float::Float;
 use crate::matrix::{get, get_real, herm_at, set, set_real};
 use crate::types::MAX_DIM;
 
+/// Turns a channel into the Pauli channel that has the same average error. Use it to get the chance
+/// of each Pauli error from a Choi matrix.
+///
 /// Pauli error probabilities `p_P = <<P|J|P>> / d^2` of the twirl of a channel on `n` qubits.
 ///
 /// # Usage
@@ -75,11 +78,24 @@ use crate::types::MAX_DIM;
 /// assert_eq!(probabilities.map(f64::to_bits), [1.0_f64, 0.0, 0.0, 0.0].map(f64::to_bits));
 /// ```
 ///
+/// # How it fits
+///
+/// Pass two such lists to [`crate::pauli_channel_diamond`] to compare two twirled channels.
+/// [`average_gate_fidelity`] gives one summary number instead. Build the Choi matrix with
+/// [`crate::choi_from_kraus`] or [`crate::choi_of_unitary`]. See the [Pauli
+/// group](https://en.wikipedia.org/wiki/Pauli_group).
+///
 /// # See also
 ///
 /// - [`crate::pauli_channel_diamond`]: distance between two Pauli probability lists.
 /// - [`crate::average_gate_fidelity`]: average channel fidelity against the identity.
 /// - [`crate::choi_from_kraus`]: construct the input Choi matrix from Kraus operators.
+///
+/// # References
+///
+/// - Method: `docs/methods/twirl.md#pauli_twirl`.
+/// - Nielsen et al. (2000) Quantum Computation and Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn pauli_twirl<T: Float>(n: usize, j: &[Complex<T>], out: &mut [T]) -> Result<(), Error> {
     if !(1..=2).contains(&n) {
         return Err(invalid("n", "must be in 1 ..= 2"));
@@ -97,6 +113,9 @@ pub fn pauli_twirl<T: Float>(n: usize, j: &[Complex<T>], out: &mut [T]) -> Resul
     Ok(())
 }
 
+/// Tells you how close a channel is to doing nothing, on average over all input states. A result of
+/// 1 means a perfect "do nothing". Use it as one summary number of a gate.
+///
 /// Average gate fidelity `(d F_pro + 1) / (d + 1)` of a channel against the identity.
 ///
 /// # Usage
@@ -126,11 +145,24 @@ pub fn pauli_twirl<T: Float>(n: usize, j: &[Complex<T>], out: &mut [T]) -> Resul
 /// assert_eq!(fidelity.to_bits(), 1.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`pauli_twirl`] gives the chance of each Pauli error. [`crate::diamond_distance_bounds`] bounds
+/// the worst-case distance of two channels. Build the Choi matrix with [`crate::choi_of_unitary`]
+/// or [`crate::choi_from_kraus`]. See [fidelity of quantum
+/// states](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states).
+///
 /// # See also
 ///
 /// - [`crate::pauli_twirl`]: individual Pauli error probabilities after twirling.
 /// - [`crate::choi_of_unitary`]: construct a unitary channel's Choi matrix.
 /// - [`crate::diamond_distance_bounds`]: bound the worst-case distance of two channels.
+///
+/// # References
+///
+/// - Method: `docs/methods/twirl.md#average_gate_fidelity`.
+/// - Nielsen et al. (2000) Quantum Computation and Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn average_gate_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, Error> {
     if !(1..=4).contains(&d) {
         return Err(invalid("d", "must be in 1 ..= 4"));
@@ -150,6 +182,9 @@ pub fn average_gate_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, 
     Ok(num / den)
 }
 
+/// Gives the full Pauli transfer matrix of a one- or two-qubit channel: how the channel changes
+/// each Pauli operation. Use it to see the channel in detail.
+///
 /// Pauli transfer matrix `R` of a channel on `n` qubits, `R[p 4^n + q] = re Tr(P_p Phi(P_q)) / d`.
 ///
 /// # Usage
@@ -184,11 +219,21 @@ pub fn average_gate_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, 
 /// assert_eq!(r[1].to_bits(), 0.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`pauli_twirl`] keeps only the diagonal of this matrix. [`unitarity`] and [`process_fidelity`]
+/// use the same Choi matrix. See [Pauli matrices](https://en.wikipedia.org/wiki/Pauli_matrices).
+///
 /// # See also
 ///
 /// - [`pauli_twirl`]: the diagonal of `R` as error probabilities.
 /// - [`unitarity`]: the unitarity from the same matrix.
 /// - [`process_fidelity`]: the process fidelity against the identity.
+///
+/// # References
+///
+/// - Method: `docs/methods/twirl.md#pauli_transfer_matrix`.
+/// - No outside source: the method is a definition or is derived here.
 pub fn pauli_transfer_matrix<T: Float>(
     n: usize,
     j: &[Complex<T>],
@@ -205,6 +250,9 @@ pub fn pauli_transfer_matrix<T: Float>(
     Ok(())
 }
 
+/// Tells you how close a channel is to doing nothing, in the process (entanglement) form. A result
+/// of 1 means a perfect "do nothing". Use it when a formula asks for this form.
+///
 /// Process fidelity `F_pro = sum_ij re J[(i d + i), (j d + j)] / d^2` of a channel against the identity.
 ///
 /// # Usage
@@ -230,11 +278,22 @@ pub fn pauli_transfer_matrix<T: Float>(
 /// assert_eq!(process_fidelity(2, &j).unwrap().to_bits(), 1.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`average_gate_fidelity`] is `(d F + 1) / (d + 1)` of this number. [`pauli_transfer_matrix`]
+/// gives the full matrix. See [fidelity of quantum
+/// states](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states).
+///
 /// # See also
 ///
 /// - [`crate::average_gate_fidelity`]: the average gate fidelity.
 /// - [`pauli_transfer_matrix`]: the full transfer matrix.
 /// - [`unitarity`]: the unitarity of the channel.
+///
+/// # References
+///
+/// - Method: `docs/methods/twirl.md#process_fidelity`.
+/// - No outside source: the method is a definition or is derived here.
 pub fn process_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, Error> {
     if !(1..=4).contains(&d) {
         return Err(invalid("d", "must be in 1 ..= 4"));
@@ -251,6 +310,9 @@ pub fn process_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, Error
     Ok(s / T::from_usize(dim))
 }
 
+/// Tells you how unitary a one- or two-qubit channel is, as a number up to 1. A perfect gate gives
+/// 1, and noise lowers it. Use it to see how much a channel mixes states.
+///
 /// Unitarity `sum_{p,q >= 1} R_pq^2 / (d^2 - 1)` of a channel on `n` qubits.
 ///
 /// # Usage
@@ -277,11 +339,22 @@ pub fn process_fidelity<T: Float>(d: usize, j: &[Complex<T>]) -> Result<T, Error
 /// assert_eq!(unitarity(1, &j).unwrap().to_bits(), 1.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// It sums the squares of the Pauli transfer matrix from [`pauli_transfer_matrix`].
+/// [`process_fidelity`] and [`average_gate_fidelity`] measure closeness to doing nothing. See
+/// [Pauli matrices](https://en.wikipedia.org/wiki/Pauli_matrices).
+///
 /// # See also
 ///
 /// - [`pauli_transfer_matrix`]: the matrix the sum runs over.
 /// - [`process_fidelity`]: the process fidelity against the identity.
 /// - [`pauli_twirl`]: the Pauli error probabilities.
+///
+/// # References
+///
+/// - Method: `docs/methods/twirl.md#unitarity`.
+/// - Wallman (2015) unitarity of a channel; role: see-also; locator: missing; not read.
 pub fn unitarity<T: Float>(n: usize, j: &[Complex<T>]) -> Result<T, Error> {
     if !(1..=2).contains(&n) {
         return Err(invalid("n", "must be in 1 ..= 2"));

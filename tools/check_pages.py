@@ -13,13 +13,16 @@ LANGUAGES = (
     "**Languages:** "
     f"[Rust]({BASE}README.md) | [Go]({BASE}go/README.md) | [Python]({BASE}python/README.md) | "
     f"[JavaScript and TypeScript]({BASE}wasm/js/README.md) | [C]({BASE}docs/c-api.md) | "
-    f"[R (under construction)]({UC}r) | [Perl]({BASE}docs/perl.md) | "
-    f"[Java (under construction)]({UC}java) | [Ada (under construction)]({UC}ada) | "
-    f"[Kotlin (under construction)]({UC}kotlin) | [Fortran (under construction)]({UC}fortran) | "
-    f"[MATLAB and Octave]({BASE}docs/matlab.md) | [C# and .NET (under construction)]({UC}csharp) | "
-    f"[Excel]({BASE}docs/excel.md) | [PHP (under construction)]({UC}php) | "
-    f"[Swift (under construction)]({UC}swift) | [Visual Basic (under construction)]({UC}vb)"
+    f"[R]({BASE}r/README.md) | [Perl]({BASE}docs/perl.md) | "
+    f"[Java]({BASE}java/README.md) | [Ada (under construction)]({UC}ada) | "
+    f"[Kotlin]({BASE}kotlin/README.md) | [Fortran]({BASE}fortran/README.md) | "
+    f"[COBOL]({BASE}cobol/README.md) | "
+    f"[MATLAB and Octave]({BASE}docs/matlab.md) | [C# and .NET]({BASE}csharp/README.md) | "
+    f"[Excel]({BASE}docs/excel.md) | [PHP]({BASE}php/README.md) | "
+    f"[Swift]({BASE}swift/README.md) | [Visual Basic]({BASE}vb/README.md)"
 )
+IN_PREPARATION = "<!-- package: in preparation -->"
+NEW_LANGUAGE_PAGES = ["kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md"]
 FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
@@ -31,7 +34,9 @@ FOOTER = (
 MARKER = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
+         "java/README.md", "csharp/README.md", "r/README.md", "cobol/README.md",
+         *NEW_LANGUAGE_PAGES]
 NO_RELEASE_NOTES = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 PLAIN = "**In plain words:**"
 
@@ -103,12 +108,16 @@ def check_page(
     if MARKER not in text:
         return False
     check_text(rel, text, errs)
-    body = text.split("\n## Technical notes", 1)[0].replace(LANGUAGES, "")
+    if IN_PREPARATION in text:
+        return True
+    body =text.split("\n## Technical notes", 1)[0].replace(LANGUAGES, "")
     scan = re.sub(r"^Not in this language:.*$", "", body, flags=re.MULTILINE)
     words = {norm(w) for w in re.findall(r"[A-Za-z0-9_]+", scan)}
     words |= {norm(w)[3:] for w in re.findall(r"New[A-Za-z0-9_]+", scan)}
     documented = [f for f in funcs if norm(f) in words]
     if not documented:
+        if rel in NEW_LANGUAGE_PAGES:
+            errs.append(f"{rel}: no function text and no '{IN_PREPARATION}' line")
         return True
     left_out: set[str] = set()
     for m in re.finditer(r"^Not in this language:\s*(.+)$", text, re.MULTILINE):
@@ -161,11 +170,20 @@ def self_test() -> int:
         ("header missing", fm.replace("### beta_fn", "### gamma"), page, "no ### header"),
         ("no paragraph", fm.replace(two, "Tells more."), page, "paragraph"),
     ]
+    prep = f"# K\n\n{LANGUAGES}\n\nThe Kotlin package is in preparation.\n\n"
+    prep = IN_PREPARATION + "\n" + prep + f"## Release notes\n\nNo release yet.\n\n{tail}"
+    kt = "kotlin/README.md"
+    cases += [
+        ("in preparation", fm, prep, None, kt),
+        ("in preparation, no footer", fm, prep.replace("justanyone.com", "x.com"), "footer", kt),
+        ("language page with no line and no functions", fm, prep.replace(IN_PREPARATION, ""),
+         "no function text", kt),
+    ]
     bad = 0
-    for name, functions_md, pg, want in cases:
+    for name, functions_md, pg, want, *rest in cases:
         with tempfile.TemporaryDirectory() as d:
             files = {"src/lib.rs": "pub use a::{alpha_fn, beta_fn};\npub use a::Thing;\n",
-                     "docs/pages/functions.md": functions_md, "go/README.md": pg}
+                     "docs/pages/functions.md": functions_md, (rest or ["go/README.md"])[0]: pg}
             for rel, text in files.items():
                 (Path(d) / rel).parent.mkdir(parents=True, exist_ok=True)
                 (Path(d) / rel).write_text(text)

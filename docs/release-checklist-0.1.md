@@ -169,9 +169,9 @@ Extra paths of `include` (tuple `EXTRA` in the gate step), with the test that re
    publisher: repository `ricemath/ricemath-diamond-rust`, workflow `release.yml`, environment `crates-io`.
 2. GitHub: in the repository settings, add the environment `crates-io` with required reviewers.
 3. Later versions: set the version in `Cargo.toml`, merge, and push the tag `v<version>`. The workflow
-   `.github/workflows/release.yml` runs the gate, checks the tag against the version, runs
-   `cargo publish --dry-run --locked`, and publishes only when the version is not on crates.io yet. Its
-   dry run fails while `publish = false` is set (see step 4).
+   `.github/workflows/release.yml` runs a light check (`cargo test --workspace --locked --release`, the tag
+   check and `cargo package --locked`). The job `publish-crate` publishes only when the version is not on
+   crates.io yet. It gets a short-lived token through trusted publishing; no stored token is used.
 
 ### Proof: packed files build and test outside the repository
 

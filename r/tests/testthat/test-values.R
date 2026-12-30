@@ -28,7 +28,7 @@ test_that("hermitian_eigen gives sorted values and a unitary", {
   a <- matrix(c(2, 1i, -1i, 2), 2, byrow = TRUE)
   e <- hermitian_eigen(a)
   expect_equal(sort(e$values), c(1, 3), tolerance = 1e-12)
-  expect_equal(Mod(det(e$vectors)), 1, tolerance = 1e-12)
+  expect_equal(Mod(Conj(t(e$vectors)) %*% e$vectors), diag(2), tolerance = 1e-12)
   expect_equal(hermitian_eigenvalues(a), e$values, tolerance = 1e-12)
 })
 

@@ -1,14 +1,10 @@
 # Math::RiceMath::Diamond, for Perl
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-diamond/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-diamond/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-diamond/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-diamond/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-diamond/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-diamond/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-diamond/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-diamond/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-diamond/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-diamond/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-diamond/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-diamond/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-diamond/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-diamond/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-diamond/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-diamond/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-diamond/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-diamond/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-diamond/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-diamond/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-diamond/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-diamond/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-diamond/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-diamond/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-diamond/blob/main/vb/README.md)
 
 The module `Math::RiceMath::Diamond` calculates diamond-norm distances between quantum channels, and bounds on the diamond norm from a Choi matrix. It calls the C library of the `ricemath-diamond` project.
 
 Some machines change a small quantum system in a known way. Examples are a quantum computer gate and a noisy wire. Two such machines can look alike and still act a little differently. This library gives a number for how different they are. A small number means that nothing can tell them apart easily. A large number means that a test can tell them apart almost every time.
-
-## Status
-
-The module is not on CPAN. It is in this repository, in no package registry. The version is the version of the Rust crate.
 
 ## Why this route
 
@@ -16,16 +12,15 @@ The module calls the C library of this project (`docs/c-api.md`) through `FFI::P
 
 ## Install
 
-Install the module from CPAN with `cpanm`. The module calls a C library, so you also need that library. Install it in one of two ways.
+The module is not on CPAN. It is in this repository, in no package registry. The version is the version of the Rust crate.
 
-1. Download a prebuilt C library from the releases page: `https://github.com/ricemath/ricemath-diamond/releases`. Set the environment variable `RICEMATH_DIAMOND_LIB` to the path of the file. Or copy the file to a folder that your system searches for shared libraries.
-2. Install the library in the system. Then the module finds it without extra settings.
-
-Then install the module:
+Install the module with `cpanm`. It installs the C library through the runtime prerequisite `Alien::RiceMath`:
 
 ```sh
 cpanm Math::RiceMath::Diamond
 ```
+
+The loader selects the Diamond library from `Alien::RiceMath`. To use a library that you installed yourself, set `RICEMATH_DIAMOND_LIB` to its file path. This variable takes precedence over Alien discovery. You can also install a prebuilt C library from `https://github.com/ricemath/ricemath-diamond/releases` or use a system library.
 
 The MetaCPAN page of the module is `https://metacpan.org/pod/Math::RiceMath::Diamond`.
 
@@ -962,16 +957,6 @@ A number is a Perl number. A complex number is an array reference `[re, im]`. A 
 
 The Perl module calls the same C library as the other bindings. The library uses the Rust code. Each Perl result was compared with the result of the Rust code for the same inputs, in single and in double precision. The tests accept a result that is inside the tolerance of its row, the same tolerance as in the Rust tests.
 
-## Lint and tests
-
-The gate (`tools/gate.sh`) checks the Perl part in these steps: `perl -c` and `podchecker` on each file, `perlcritic` at severity 3 with `perl/.perlcriticrc`, `perltidy` with no change, and `prove -I perl/lib -r perl/t` with the C library built. The tests include the replay of every reference row, the examples of this page, and a check that the distribution builds.
-
-A rule may be switched off for one line only, with this syntax and a reason:
-
-```text
-## no critic (Policy::Name) -- reason
-```
-
 ## Example
 
 The script `perl/examples/example.pl` calls five functions and catches one error. The test `perl/t/20-docs.t` runs it and compares its output with the block after the marker.
@@ -1026,6 +1011,16 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 ## Technical notes
 
 The module has three files in `perl/lib/Math/RiceMath/Diamond/`. `Diamond.pm` holds a table of the 37 functions with their argument forms and makes each public function and its `_f32` twin. `FFI.pm` loads the C library with `FFI::Platypus`, packs the arguments and reads the results. `Error.pm` turns a status of the C library into an error object. The tests are in `perl/t/`. They run with `prove -I perl/lib -r perl/t` from the root of the checkout, after the C library is built. The page test `perl/t/04-pages.t` runs each example of this page.
+
+### Lint and tests
+
+The gate (`tools/gate.sh`) checks the Perl part in these steps: `perl -c` and `podchecker` on each file, `perlcritic` at severity 3 with `perl/.perlcriticrc`, `perltidy` with no change, and `prove -I perl/lib -r perl/t` with the C library built. The tests include the replay of every reference row, the examples of this page, and a check that the distribution builds.
+
+A rule may be switched off for one line only, with this syntax and a reason:
+
+```text
+## no critic (Policy::Name) -- reason
+```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

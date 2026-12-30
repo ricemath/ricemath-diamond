@@ -2,7 +2,7 @@
 //!
 //! Design point C1 (`PLAN.md`): the trait is sealed, so only `f32` and `f64` implement it.
 //! Every function that is not exact in IEEE 754 arithmetic goes through the crate `libm`, so
-//! a function gives the same bits on every platform.
+//! a numeric result has the same bits on every platform; the sign and payload of a NaN can differ.
 
 use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
@@ -432,9 +432,19 @@ mod tests {
         )]
         let expected = v as f32;
         if expected.is_nan() {
+            // IEEE 754 leaves the sign and payload of a NaN from a conversion open
+            // (RISC-V and x86-64 differ), so only the NaN class is compared.
             assert!(got.is_nan(), "{b:#x}");
         } else {
             assert_eq!(got.to_bits(), expected.to_bits(), "{b:#x}");
         }
+    }
+
+    #[test]
+    fn nan_input_gives_nan_and_negative_zero_keeps_its_sign() {
+        let nan = <f32 as Float>::from_f64(f64::from_bits(0xfff0_0000_0000_0001));
+        assert!(nan.is_nan());
+        let neg_zero = <f32 as Float>::from_f64(-0.0);
+        assert_eq!(neg_zero.to_bits(), (-0.0_f32).to_bits());
     }
 }

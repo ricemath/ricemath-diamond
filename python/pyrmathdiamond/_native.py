@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import ctypes
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -184,14 +185,29 @@ def bind(lib: ctypes.CDLL) -> None:
     lib.rm_diamond_version.restype = ctypes.c_char_p
 
 
+def _module_file() -> Path | None:
+    """Return the file of the pyo3 module without importing it."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
 def load() -> ctypes.CDLL:
     """Find, open and bind the library."""
     bundled = Path(__file__).resolve().parent / "_lib" / _FILE
     default = Path(__file__).resolve().parents[2] / "target" / "release" / _FILE
+    module = _module_file()
     given = os.environ.get(ENV_NAME)
     path = Path(given) if given else bundled if bundled.is_file() else default
+    if not given and not bundled.is_file() and not default.is_file() and module is not None:
+        path = module  # the exports are kept in the module file (python/pyo3/src/keep.rs)
     if not path.is_file():
-        message = f"library not found: {ENV_NAME}={given!r}; wheel {bundled}; default {default}"
+        message = (
+            f"library not found: {ENV_NAME}={given!r}; wheel {bundled}; default {default};"
+            f" module file {module}"
+        )
         raise LibraryNotFoundError(message)
     lib = ctypes.CDLL(str(path))
     bind(lib)

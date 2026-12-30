@@ -1,7 +1,7 @@
 package Math::RiceMath::Diamond;
 use strict;
 use warnings;
-our $VERSION = 'v0.1.2';
+our $VERSION = 'v0.2.0';
 use Exporter 'import';
 use Math::RiceMath::Diamond::FFI;
 our @EXPORT_OK;
@@ -65,7 +65,7 @@ Math::RiceMath::Diamond - diamond norm distances between quantum channels, with 
 
 =head1 VERSION
 
-This document describes version v0.1.1.
+This document describes version v0.2.0.
 
 =head1 SYNOPSIS
 
@@ -109,12 +109,16 @@ Dimensions are at most 16, with C<d_in * d_out E<lt>= 16> for Choi matrices.
 
 =head1 INSTALLATION
 
-Install the prebuilt C<ricemath-diamond-capi> shared library from
-L<https://github.com/ricemath/ricemath-diamond/releases>.
-Or set C<RICEMATH_DIAMOND_LIB> to the path of the library file.
-Then install the module:
+Install the module with C<cpanm>. It installs the C library through the
+runtime prerequisite L<Alien::RiceMath>:
 
     cpanm Math::RiceMath::Diamond
+
+The loader selects the Diamond library from L<Alien::RiceMath>.
+To use a library that you installed yourself, set C<RICEMATH_DIAMOND_LIB>
+to its file path. This variable takes precedence over Alien discovery.
+Prebuilt libraries are available from
+L<https://github.com/ricemath/ricemath-diamond/releases>.
 
 The module needs Perl 5.20 or later and L<FFI::Platypus> 2.00 or later.
 

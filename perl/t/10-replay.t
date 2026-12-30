@@ -6,6 +6,7 @@ use FindBin    qw($Bin);
 use IPC::Open3 qw(open3);
 use Symbol     qw(gensym);
 use lib "$Bin/lib";
+use NativeLib;
 
 if ( !$ENV{RICEMATH_DIAMOND_RESULTS} && !-d "$Bin/../../.git" && !-f "$Bin/../../.git" ) {
     plan( skip_all => 'repository checkout required' );
@@ -17,11 +18,8 @@ plan( skip_all => 'RICEMATH_DIAMOND_RESULTS must name the native fixture results
     if !defined $path || !length $path;
 
 # Given no native library or no FFI::Platypus, the replay cannot run: skip with the reason.
-my $have_native
-    = eval  { require Math::RiceMath::Diamond::FFI;         1 }
-    && eval { Math::RiceMath::Diamond::FFI::find_library(); 1 }
-    && eval { require FFI::Platypus;                        1 };
-plan( skip_all => 'native library and FFI::Platypus required' ) if !$have_native;
+my $why = NativeLib::skip_reason();
+plan( skip_all => $why ) if $why;
 require Replay;
 
 # Given native fixture results, every public call must preserve status, bits and field.

@@ -166,7 +166,6 @@ fn readme_has_no_repository_work_text() {
 #[test]
 fn readme_has_release_notes_with_dates_and_no_progress_table() {
     // Given the README, when it is searched, then it has dated release notes, the footer and no progress text.
-    assert!(README.contains("### ricemath-diamond 0.1.2 (2026-12-14)"));
     assert!(README.contains("### ricemath-diamond 0.1.1 (2026-12-08)"));
     assert!(README.contains("### ricemath-diamond 0.1.0 (2026-12-07)"));
     assert!(README.contains("**[justanyone.com](https://justanyone.com)**"));

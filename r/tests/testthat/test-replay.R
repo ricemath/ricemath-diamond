@@ -46,7 +46,7 @@ LAYOUT <- list(
   operator_norm = list("c"),
   helstrom_success = list("s", "c", "c", first = function(i) 2 * i[1]^2),
   state_fidelity = list("c", "c", first = function(i) 2 * i[1]^2),
-  schatten_norm = list("c", "s"),
+  schatten_norm = list("s", "c"),
   choi_from_kraus = list("c"),
   choi_of_unitary = list("c"),
   choi_output_trace = list("c"),
@@ -70,13 +70,18 @@ COPIES <- c("unitary_diamond_copies_from_phases", "unitary_discrimination_copies
 
 as_cx <- function(x) {
   if (length(x) %% 2 == 1) x <- x[-length(x)]
+  if (length(x) == 0) return(complex(0))
   complex(real = x[seq(1, length(x), by = 2)], imaginary = x[seq(2, length(x), by = 2)])
 }
 
 # Turn one fixture row into the arguments of rmd_run.
 call_row <- function(fn, ints, args) {
   lay <- LAYOUT[[fn]]
-  kinds <- unlist(lay[names(lay) != "first"])
+  # The fixture row of schatten_norm lists the matrix pairs and then p; the layout takes p first.
+  if (fn == "schatten_norm") args <- c(args[length(args)], args[-length(args)])
+  nm <- names(lay)
+  if (is.null(nm)) nm <- rep("", length(lay))
+  kinds <- unlist(lay[nm != "first"])
   dbls <- numeric(0)
   vecs <- list()
   pos <- 1
@@ -113,6 +118,8 @@ replay_file <- function(path) {
   for (r in rows) {
     fn <- r[[1]]
     seen <- union(seen, fn)
+    # R makes the output room itself, so a row for a short output buffer cannot arise in R.
+    if (identical(r$error, "InvalidInput:out")) next
     ints <- as.integer(nums(r$ints))
     c <- call_row(fn, ints, nums(r$args))
     at <- paste(fn, r$case, r$ints)

@@ -40,6 +40,9 @@ use crate::error::{PHYSICAL_TOL, check_dim, check_hermitian, invalid};
 use crate::matrix::{get, get_real, herm_at, prefix_mut, set};
 use crate::{Complex, Error, Float, MAX_DIM};
 
+/// Gives the total size of a Hermitian matrix: the sum of the absolute values of its eigenvalues.
+/// Use it to measure how far apart two states are.
+///
 /// The trace norm `sum_k |lambda_k|` of the Hermitian matrix `a`.
 ///
 /// # Usage
@@ -64,16 +67,31 @@ use crate::{Complex, Error, Float, MAX_DIM};
 /// assert_eq!(trace_norm(1, &a).unwrap().to_bits(), 3.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`operator_norm`] takes the largest absolute eigenvalue and not the sum. [`helstrom_success`]
+/// applies this norm to a weighted difference of two states, and [`crate::diamond_bounds`] uses it
+/// for its lower limit. The [trace distance](https://en.wikipedia.org/wiki/Trace_distance) of two
+/// states is half of this norm of their difference.
+///
 /// # See also
 ///
 /// - [`operator_norm`]: takes the largest modulus.
 /// - [`helstrom_success`]: uses a weighted state difference.
+///
+/// # References
+///
+/// - Method: `docs/methods/norms.md#trace_norm`.
+/// - No outside source: the method is a definition or is derived here.
 pub fn trace_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("a", d, a)?;
     trace_lower(d, a)
 }
 
+/// Gives the largest size by which a Hermitian matrix can stretch a vector: the biggest absolute
+/// eigenvalue. Use it when you need the worst case and not the total.
+///
 /// The operator norm `max_k |lambda_k|` of the Hermitian matrix `a`.
 ///
 /// # Usage
@@ -98,6 +116,11 @@ pub fn trace_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
 /// assert_eq!(operator_norm(1, &a).unwrap().to_bits(), 3.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`trace_norm`] adds the absolute eigenvalues instead. [`crate::hermitian_eigenvalues`] returns
+/// the signed list. See [operator norm](https://en.wikipedia.org/wiki/Operator_norm).
+///
 /// # See also
 ///
 /// - [`trace_norm`]: sums absolute eigenvalues.
@@ -105,6 +128,11 @@ pub fn trace_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
 ///
 /// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `a` is `d * d` row-major entries; the
 /// result is in `[0, inf)` in the units of `a`.
+///
+/// # References
+///
+/// - Method: `docs/methods/norms.md#operator_norm`.
+/// - No outside source: the method is a definition or is derived here.
 pub fn operator_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("a", d, a)?;
@@ -116,6 +144,9 @@ pub fn operator_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
         .max(get_real(&values, d - 1).abs()))
 }
 
+/// Gives the best chance to name the right state when you hold one of two known states. Use it for
+/// a measurement test of two states, with your first guess (the prior) as the weight.
+///
 /// The Helstrom success probability `min(1, (1 + ||w rho - (1-w) sigma||_1) / 2)`.
 ///
 /// # Usage
@@ -142,10 +173,23 @@ pub fn operator_norm<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
 /// assert_eq!(helstrom_success(1, 0.5, &rho, &rho).unwrap().to_bits(), 0.5_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// The formula is the Helstrom formula of [quantum state
+/// discrimination](https://en.wikipedia.org/wiki/Quantum_state_discrimination). It calls the same
+/// norm as [`trace_norm`]. To tell two unitary channels apart, use
+/// [`crate::unitary_discrimination_qubit`] or [`crate::unitary_discrimination_from_phases`].
+///
 /// # See also
 ///
 /// - [`trace_norm`]: returns a norm rather than a probability.
 /// - [`crate::unitary_discrimination_qubit`]: distinguishes unitary channels.
+///
+/// # References
+///
+/// - Method: `docs/methods/norms.md#helstrom_success`.
+/// - Helstrom (1976) Quantum Detection and Estimation Theory; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn helstrom_success<T: Float>(
     d: usize,
     prior: T,
@@ -170,6 +214,9 @@ pub fn helstrom_success<T: Float>(
     Ok(T::ONE.min((T::ONE + trace_lower(d, m)?) * T::HALF))
 }
 
+/// Gives a family of sizes of a Hermitian matrix, set by a number `p` of 1 or more. Use it when the
+/// trace norm (`p = 1`) or the operator norm (large `p`) is not the right size.
+///
 /// The Schatten `p`-norm `(sum_k |lambda_k|^p)^(1/p)` of the Hermitian matrix `a`.
 ///
 /// # Usage
@@ -193,6 +240,11 @@ pub fn helstrom_success<T: Float>(
 /// assert_eq!(schatten_norm(1, &a, 2.0).unwrap().to_bits(), 3.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`trace_norm`] is the case `p = 1`. [`operator_norm`] is the limit for large `p`. See the
+/// [Schatten norm](https://en.wikipedia.org/wiki/Schatten_norm).
+///
 /// # See also
 ///
 /// - [`trace_norm`]: the case `p = 1`.
@@ -200,6 +252,11 @@ pub fn helstrom_success<T: Float>(
 ///
 /// Units, range and layout: `d` is a count in `1..=MAX_DIM`; `a` is `d * d` row-major entries; `p`
 /// is dimensionless in `[1, inf)`; the result is in `[0, inf)` in the units of `a`.
+///
+/// # References
+///
+/// - Method: `docs/methods/norms.md#schatten_norm`.
+/// - No outside source: the method is a definition or is derived here.
 pub fn schatten_norm<T: Float>(d: usize, a: &[Complex<T>], p: T) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("a", d, a)?;
@@ -222,6 +279,9 @@ pub fn schatten_norm<T: Float>(d: usize, a: &[Complex<T>], p: T) -> Result<T, Er
     Ok(top * s.powf(T::ONE / p))
 }
 
+/// Tells you how close two quantum states are, as a number from 0 to 1 (squared form). A result of
+/// 1 means equal states. Use it to compare a real state with a goal state.
+///
 /// The squared fidelity `(Tr sqrt(sqrt(rho) sigma sqrt(rho)))^2` of two states.
 ///
 /// # Usage
@@ -246,10 +306,21 @@ pub fn schatten_norm<T: Float>(d: usize, a: &[Complex<T>], p: T) -> Result<T, Er
 /// assert_eq!(state_fidelity(1, &rho, &rho).unwrap().to_bits(), 1.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`trace_norm`] measures the distance of the same states, and [`helstrom_success`] gives the
+/// chance to tell them apart. See [fidelity of quantum
+/// states](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states).
+///
 /// # See also
 ///
 /// - [`trace_norm`]: bounds the trace distance of the states with this fidelity.
 /// - [`helstrom_success`]: the discrimination probability of the same states.
+///
+/// # References
+///
+/// - Method: `docs/methods/norms.md#state_fidelity`.
+/// - No outside source: the method is a definition or is derived here.
 pub fn state_fidelity<T: Float>(
     d: usize,
     rho: &[Complex<T>],

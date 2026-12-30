@@ -22,6 +22,11 @@ pub(crate) const CHUNK: usize = 64;
 /// # See also
 ///
 /// - [`super::depolarizing_diamond_batch`]: a batch function.
+///
+/// # References
+///
+/// - Method: `docs/methods/kernel.md#batch_kernel`.
+/// - No outside source: the method is a definition or is derived here.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -52,6 +57,11 @@ pub fn batch_kernel() -> &'static str {
 /// # See also
 ///
 /// - [`batch_kernel`]: the name of the kernel in use.
+///
+/// # References
+///
+/// - Method: `docs/methods/kernel.md#force_scalar_kernel`.
+/// - No outside source: the method is a definition or is derived here.
 #[cfg(feature = "simd")]
 pub fn force_scalar_kernel(on: bool) {
     crate::simd::force_scalar(on);

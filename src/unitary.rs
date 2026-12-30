@@ -35,6 +35,10 @@ use crate::float::Float;
 use crate::matrix::{get, get_real, set_real};
 use crate::types::MAX_DIM;
 
+/// Tells you how far apart two perfect gates are, when you know the angles (eigenphases) of the
+/// gate ratio `U^dagger V`. A result of 0 means equal gates. A result of 2 means gates that a test
+/// can always tell apart.
+///
 /// The diamond-norm distance `||U . U^dagger - V . V^dagger||_diamond` of two unitary channels,
 /// from the eigenphases `theta_k` (radians, any finite values) of `W = U^dagger V`.
 ///
@@ -62,16 +66,33 @@ use crate::types::MAX_DIM;
 /// assert_eq!(distance.to_bits(), 2.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`unitary_diamond_qubit`] reads the same distance from two qubit matrices.
+/// [`crate::unitary_discrimination_from_phases`] turns the same arc into a success probability with
+/// a prior. For channels that are not unitary, use [`crate::diamond_distance_bounds`]. See the
+/// [unit circle](https://en.wikipedia.org/wiki/Unit_circle) and the [diamond
+/// norm](https://en.wikipedia.org/wiki/Diamond_norm).
+///
 /// # See also
 ///
 /// - [`crate::unitary_diamond_qubit`]: distance directly from two qubit matrices.
 /// - [`crate::unitary_discrimination_from_phases`]: optimal success probability with a prior.
 /// - [`crate::diamond_distance_bounds`]: bounds for channels supplied as Choi matrices.
+///
+/// # References
+///
+/// - Method: `docs/methods/unitary.md#unitary_diamond_from_phases`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn unitary_diamond_from_phases<T: Float>(phases: &[T]) -> Result<T, Error> {
     check_phases(phases)?;
     Ok(T::TWO * half_arc_sine(phases))
 }
 
+/// Tells you how far apart two one-qubit gates are, from their matrices. Use it to compare a real
+/// gate with the goal gate.
+///
 /// The diamond-norm distance of the unitary channels of the qubit unitaries `u` and `v`
 /// (row-major `2 x 2`, 4 entries each): `|lambda_1 - lambda_2|` for the eigenvalues of
 /// `W = U^dagger V`, by the form `sqrt(|(w_00 - w_11)^2 + 4 w_01 w_10|)`, at most 2.
@@ -103,11 +124,24 @@ pub fn unitary_diamond_from_phases<T: Float>(phases: &[T]) -> Result<T, Error> {
 /// assert_eq!(distance.to_bits(), 2.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`unitary_diamond_from_phases`] gives the same value from the eigenphases, and it works for
+/// larger gates. [`crate::unitary_discrimination_qubit`] gives a success probability with a prior.
+/// [`crate::choi_of_unitary`] makes a Choi matrix of a gate for the bounds. See [unitary
+/// matrix](https://en.wikipedia.org/wiki/Unitary_matrix).
+///
 /// # See also
 ///
 /// - [`crate::unitary_diamond_from_phases`]: distance from relative eigenphases.
 /// - [`crate::unitary_discrimination_qubit`]: optimal success probability with a prior.
 /// - [`crate::choi_of_unitary`]: represent a unitary channel as a Choi matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/unitary.md#unitary_diamond_qubit`.
+/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Open gap: the cited work was not read, so there is no locator.
 pub fn unitary_diamond_qubit<T: Float>(u: &[Complex<T>], v: &[Complex<T>]) -> Result<T, Error> {
     check_unitary("u", 2, u)?;
     check_unitary("v", 2, v)?;

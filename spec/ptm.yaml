@@ -14,6 +14,7 @@ formula: "R[p 4^n + q] = re sum_ijab P_q[i][j] P_p[b][a] J[(i d + a), (j d + b)]
 range_note: "n in 1..=2 (else InvalidInput n); d in 1..=4 (else InvalidInput d); j Hermitian with d^4 finite entries (else InvalidInput j); out at least 16^n entries (else InvalidInput out)"
 citations:
   - source: "Wallman, J. et al., 2015, unitarity of a channel (paper; not read)"
+    work: wallman2015
     locator: "missing"
     read: none
 validation:

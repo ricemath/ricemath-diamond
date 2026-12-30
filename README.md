@@ -1,6 +1,6 @@
 # ricemath-diamond
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-diamond/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-diamond/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-diamond/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-diamond/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-diamond/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-diamond/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-diamond/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-diamond/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-diamond/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-diamond/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-diamond/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-diamond/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-diamond/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-diamond/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-diamond/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-diamond/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-diamond/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-diamond/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-diamond/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-diamond/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-diamond/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-diamond/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-diamond/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-diamond/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-diamond/blob/main/vb/README.md)
 
 Some machines change a small quantum system in a known way. Examples are a quantum computer gate and a noisy wire. Two such machines can look alike and still act a little differently. This library gives a number for how different they are. A small number means that nothing can tell them apart easily. A large number means that a test can tell them apart almost every time. A quantum computer maker uses it to ask: "How far is my real gate from the perfect gate?" The library also tells you the best chance to guess which of two machines you hold. For example, a perfect "do nothing" gate and a gate that flips the system are far apart: the library gives the largest distance, 2. You can use the library from several languages. It needs no other library and no memory allocation.
 
@@ -12,7 +12,9 @@ It also calculates Pauli twirls and the average gate fidelity.
 - No allocation: results go into slices that you supply.
 - No unsafe code with the default features.
 - Works with `f32` and `f64`.
-- The same bits on every platform: all transcendental math goes through `libm`, the only dependency.
+- Each result that is a number has the same bits on every platform; the sign and payload of a NaN can differ.
+
+**Sources:** 22 of 48 public functions in the covered modules have a complete source and method; 26 are open gaps. See [the bibliography](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/bibliography.md) and [the gap list](https://github.com/ricemath/ricemath-diamond/blob/main/docs/missing-citations.txt).
 
 ## Install
 
@@ -29,10 +31,10 @@ ricemath-diamond = "0.1"
 ```
 
 - Supported Rust: version 1.85 or newer (edition 2024).
-- Supported platforms: any platform that Rust supports, with or without the standard library. The results have the same bits on every platform.
+- Supported platforms: any platform that Rust supports, with or without the standard library. Each result that is a number has the same bits on every platform; the sign and payload of a NaN can differ.
 - For `no_std`, set `default-features = false` on this dependency.
-- Releases on crates.io: 0.1.0 (2026-12-07) and 0.1.1 (2026-12-08).
-- Perl binding: install with `cpanm Math::RiceMath::Diamond`. See [docs/perl.md](https://github.com/ricemath/ricemath-diamond/blob/main/docs/perl.md).
+- Releases on crates.io: 0.1.0 (2026-12-07), 0.1.1 (2026-12-08) and 0.1.2.
+- Perl binding: the package is not on CPAN yet. Build it from the source: see the steps in [docs/perl.md](https://github.com/ricemath/ricemath-diamond/blob/main/docs/perl.md).
 
 Import what you need from the crate root, for example:
 
@@ -1304,12 +1306,6 @@ They also record the shared files from `ricemath-qinfo` (MIT OR Apache-2.0, same
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](https://github.com/ricemath/ricemath-diamond/blob/main/Cargo.toml).
 
 ## Release notes
-
-### ricemath-diamond 0.1.2 (2026-12-14)
-
-- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
-- New module `batch`: `depolarizing_diamond_batch`, `dephasing_diamond_batch` and `depolarizing_discrimination_batch` compute many lanes in one call. Each lane has the same bits or the same error as one call of the plain function. `batch_kernel` gives the name of the kernel. Slices of different lengths give the error `BatchError`.
-- No change to the other functions or their results.
 
 ### ricemath-diamond 0.1.1 (2026-12-08)
 

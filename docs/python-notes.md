@@ -155,3 +155,9 @@ The diamond norm has no factor of one half.
 
 `__version__` is the version of the native code.
 The dictionary `FUNCTIONS` maps each function name to its function.
+
+## Source package and free-threaded Python
+
+The source package is made with `maturin sdist`; it holds the Rust sources and no built C library, because the pyo3 module keeps every exported C function (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`) and the ctypes layer loads them from the module file as its last place to look.
+The wheels for free-threaded Python 3.14t are built with `--no-default-features --features free-threaded`, which turns off abi3 and declares that the module runs without the GIL.
+The release workflow uploads both as artifacts named `extra-...`, and the job `publish` does not take them.

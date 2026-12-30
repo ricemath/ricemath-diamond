@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 736" width="980" height="736" role="img">
+<title>Map of the functions of ricemath-diamond</title>
+<desc>Seven rows. Each row goes from what you hold, on the left, through the functions that use it, in the middle, to the result, on the right. The rows cover exact distances of two gates, the chance to name the right gate, Pauli channels, building a Choi matrix, bounds from a Choi matrix, twirling and fidelity, and the matrix tools.</desc>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<text x="20" y="30" font-family="sans-serif" font-size="16" font-weight="bold" fill="currentColor">What you hold</text>
+<text x="350" y="30" font-family="sans-serif" font-size="16" font-weight="bold" fill="currentColor">Function to call</text>
+<text x="740" y="30" font-family="sans-serif" font-size="16" font-weight="bold" fill="currentColor">What you get</text>
+<rect x="20" y="64" width="270" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="155.0" y="89.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">Two gate matrices u, v,</text><text x="155.0" y="107.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">or the eigenphases of U†V</text>
+<rect x="350" y="64" width="330" height="58" rx="8" fill="#4f8fd8" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5"/>
+<text x="515.0" y="89.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">unitary_diamond_qubit</text>
+<text x="515.0" y="107.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">unitary_diamond_from_phases</text>
+<rect x="740" y="64" width="220" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="850.0" y="89.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">Exact distance,</text><text x="850.0" y="107.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">0 to 2</text>
+<line x1="290" y1="93.0" x2="347" y2="93.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="680" y1="93.0" x2="737" y2="93.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="20" y="138" width="270" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="155.0" y="163.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">The same gates,</text><text x="155.0" y="181.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">and your prior</text>
+<rect x="350" y="138" width="330" height="58" rx="8" fill="#4f8fd8" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5"/>
+<text x="515.0" y="163.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">unitary_discrimination_qubit</text>
+<text x="515.0" y="181.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">unitary_discrimination_from_phases</text>
+<rect x="740" y="138" width="220" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="850.0" y="163.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">Best chance to name</text><text x="850.0" y="181.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">the right gate</text>
+<line x1="290" y1="167.0" x2="347" y2="167.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="680" y1="167.0" x2="737" y2="167.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="20" y="212" width="270" height="94" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="155.0" y="255.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">Pauli probabilities, weights,</text><text x="155.0" y="273.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">transfer diagonals or a weight p</text>
+<rect x="350" y="212" width="330" height="94" rx="8" fill="#4f8fd8" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5"/>
+<text x="515.0" y="237.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">pauli_channel_diamond</text>
+<text x="515.0" y="255.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">pauli_diagonal_diamond</text>
+<text x="515.0" y="273.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">qubit_ptm_diamond</text>
+<text x="515.0" y="291.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">depolarizing_diamond</text>
+<rect x="740" y="212" width="220" height="94" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="850.0" y="264.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">Exact distance</text>
+<line x1="290" y1="259.0" x2="347" y2="259.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="680" y1="259.0" x2="737" y2="259.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="20" y="322" width="270" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="155.0" y="347.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">Kraus operators,</text><text x="155.0" y="365.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">or one unitary matrix</text>
+<rect x="350" y="322" width="330" height="58" rx="8" fill="#4f8fd8" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5"/>
+<text x="515.0" y="347.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">choi_from_kraus</text>
+<text x="515.0" y="365.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">choi_of_unitary</text>
+<rect x="740" y="322" width="220" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="850.0" y="356.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">Choi matrix J</text>
+<line x1="290" y1="351.0" x2="347" y2="351.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="680" y1="351.0" x2="737" y2="351.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="20" y="396" width="270" height="94" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="155.0" y="448.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">Choi matrix J</text>
+<rect x="350" y="396" width="330" height="94" rx="8" fill="#4f8fd8" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5"/>
+<text x="515.0" y="421.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">diamond_bounds</text>
+<text x="515.0" y="439.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">diamond_distance_bounds</text>
+<text x="515.0" y="457.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">diamond_lower_at</text>
+<text x="515.0" y="475.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">diamond_lower_product</text>
+<rect x="740" y="396" width="220" height="94" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="850.0" y="439.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">Lower limit,</text><text x="850.0" y="457.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">and often an upper limit</text>
+<line x1="290" y1="443.0" x2="347" y2="443.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="680" y1="443.0" x2="737" y2="443.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="20" y="506" width="270" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="155.0" y="540.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">Choi matrix J</text>
+<rect x="350" y="506" width="330" height="58" rx="8" fill="#4f8fd8" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5"/>
+<text x="515.0" y="531.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">pauli_twirl</text>
+<text x="515.0" y="549.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">average_gate_fidelity</text>
+<rect x="740" y="506" width="220" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="850.0" y="531.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">Pauli error chances,</text><text x="850.0" y="549.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">gate fidelity</text>
+<line x1="290" y1="535.0" x2="347" y2="535.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="680" y1="535.0" x2="737" y2="535.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="20" y="580" width="270" height="130" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="155.0" y="650.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">Your own matrices</text>
+<rect x="350" y="580" width="330" height="130" rx="8" fill="#4f8fd8" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5"/>
+<text x="515.0" y="605.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">hermitian_eigenvalues</text>
+<text x="515.0" y="623.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">hermitian_eigen</text>
+<text x="515.0" y="641.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">psd_sqrt</text>
+<text x="515.0" y="659.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">trace_norm</text>
+<text x="515.0" y="677.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">operator_norm</text>
+<text x="515.0" y="695.0" text-anchor="middle" font-family="monospace" font-size="14" fill="currentColor">helstrom_success</text>
+<rect x="740" y="580" width="220" height="130" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="850.0" y="641.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">Eigenvalues, roots, norms,</text><text x="850.0" y="659.0" text-anchor="middle" font-family="sans-serif" font-size="14" fill="currentColor">state-guess chance</text>
+<line x1="290" y1="645.0" x2="347" y2="645.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="680" y1="645.0" x2="737" y2="645.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+</svg>

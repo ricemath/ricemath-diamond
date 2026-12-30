@@ -1,11 +1,11 @@
 # ricemath-diamond, for C
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-diamond/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-diamond/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-diamond/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-diamond/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-diamond/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-diamond/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-diamond/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-diamond/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-diamond/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-diamond/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-diamond/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-diamond/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-diamond/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-diamond/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-diamond/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-diamond/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-diamond/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-diamond/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-diamond/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-diamond/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-diamond/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-diamond/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-diamond/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-diamond/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-diamond/blob/main/vb/README.md)
 
 Some machines change a small quantum system in a known way. Examples are a quantum computer gate and a noisy wire. Two such machines can look alike and still act a little differently. This library gives a number for how different they are. A small number means that nothing can tell them apart easily. A large number means that a test can tell them apart almost every time. A quantum computer maker uses it to ask: "How far is my real gate from the perfect gate?" The library also tells you the best chance to guess which of two machines you hold. For example, a perfect "do nothing" gate and a gate that flips the system are far apart: the library gives the largest distance, 2. You can use the library from several languages. It needs no other library and no memory allocation.
 
 The C library is a thin C layer over the Rust crate. It has no formula of its own. Each result is the Rust result, with the same bits for each float.
-It uses stack arrays, no allocation and no state. The header `capi/include/ricemath_diamond.h` also works in C++ (the gate checks it as C++11).
+It uses stack arrays, no allocation and no state. The header `capi/include/ricemath_diamond.h` also works in C++ (it is checked as C++11).
 
 ## Install
 
@@ -33,8 +33,10 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_diamond_capi -lm
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library has the name `libricemath_diamond_capi.so` (Linux) or `@rpath/libricemath_diamond_capi.dylib` (macOS), not the folder of the build machine. A program finds it in a standard system folder, through `LD_LIBRARY_PATH` (`DYLD_LIBRARY_PATH` on macOS), or through a runtime path (rpath) set when the program is linked.
 
-- Version: 0.1.2 of the crate. Platform: Linux is tested. The header needs a C99 compiler.
+
+- Version: 0.2.0 of the crate. Platform: Linux is tested. The header needs a C99 compiler.
 - Include line: `#include "ricemath_diamond.h"`.
 
 ## Prebuilt archives
@@ -51,7 +53,17 @@ The archive name is `ricemath-diamond-capi-<version>-<target>.tar.gz`. Windows u
 | `aarch64-apple-darwin` | `.dylib` | `.a` |
 | `x86_64-pc-windows-msvc` | `.dll` with `.dll.lib` import library | `.lib`, when produced |
 
-Download `SHA256SUMS.txt` from the same release. Put all five archives and `SHA256SUMS.txt` in one directory. Run this command in that directory:
+The archives for a fixed processor level add `-<level>` to the name, for example `ricemath-diamond-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3.tar.gz`. Use the normal archive (baseline) unless you know that all your processors have the level. It runs on every processor of its target. The archives are:
+
+| Archive | Level | Use |
+|---|---|---|
+| `<target>` for each target in the table above, and `aarch64-pc-windows-msvc` (Windows on ARM64, `.zip`) | baseline | Normal, recommended |
+| `x86_64-unknown-linux-gnu-x86-64-v3`, `x86_64-pc-windows-msvc-x86-64-v3` | x86-64-v3 | Processors with AVX2 and BMI2 |
+| `x86_64-unknown-linux-gnu-x86-64-v4`, `x86_64-pc-windows-msvc-x86-64-v4` | x86-64-v4 | Processors with AVX-512 |
+
+The level builds do not use fused multiply-add, so the results have the same bits as the baseline build. To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help` and read the lines that end with `(supported, searched)`. A program stops on a processor below the level of its archive. The release text lists a level archive that was built and not run, because its build machine had no such processor.
+
+Download `SHA256SUMS.txt` from the same release. Put all ten archives and `SHA256SUMS.txt` in one directory. Run this command in that directory:
 
 ```sh
 sha256sum -c SHA256SUMS.txt
@@ -105,7 +117,7 @@ int main(void) {
 error 257 kind=invalid_input position=0 field=d
 ```
 
-A longer program is [capi/examples/example.c](https://github.com/ricemath/ricemath-diamond/blob/main/capi/examples/example.c). The gate compiles it with both libraries and compares each output with this block:
+A longer program is [capi/examples/example.c](https://github.com/ricemath/ricemath-diamond/blob/main/capi/examples/example.c). It is compiled with both libraries, and each output is compared with this block:
 
 <!-- expected output of capi/examples/example.c -->
 ```text

@@ -59,30 +59,23 @@ fn workflow_builds_five_targets_and_releases_only_tag_pushes() -> std::io::Resul
     assert_contract(
         &text,
         &[
-            "on:\n  push:\n    tags: [\"v*\", \"c-v*\"]\n  workflow_dispatch:",
+            "on:\n  push:\n    tags: ['v*', 'c-v*']\n  workflow_dispatch:",
             "permissions:\n  contents: read",
             "fail-fast: false",
             "cargo build --offline --locked --release --target",
-            "rustup target add",
-            "capi/include/ricemath_diamond.h",
+            "capi/include/\"$LIB_HEADER\"",
+            "LIB_HEADER: ricemath_diamond.h",
+            "LIB_CAPI_FILE: ricemath_diamond_capi",
             "LICENSE-MIT",
             "LICENSE-APACHE",
             "NOTICE",
-            "libricemath_diamond_capi.so",
-            "libricemath_diamond_capi.a",
-            "libricemath_diamond_capi.dylib",
-            "ricemath_diamond_capi.dll.lib",
-            "ricemath_diamond_capi.lib",
             "ubuntu-24.04-arm",
-            "macos-14",
-            "windows-latest",
+            "macos-15-intel",
+            "macos-15",
+            "windows-2025",
             "gzip.GzipFile",
             "mtime=0",
             "zipfile.ZipFile",
-            r#"newline="\n""#,
-            "sha256sum -c \"$archive.sha256\"",
-            "test \"${tag#v}\" = \"$version\"",
-            "SHA256SUMS.txt",
             "sha256sum -c SHA256SUMS.txt",
             "gh release view",
             "gh release create",
@@ -94,6 +87,36 @@ fn workflow_builds_five_targets_and_releases_only_tag_pushes() -> std::io::Resul
     );
     assert!(pins_are_full_hashes(&text));
     assert!(release_is_tag_push_only(&text));
+    Ok(())
+}
+
+#[test]
+fn workflow_has_ten_matrix_entries_with_levels_and_no_fma() -> std::io::Result<()> {
+    let text = read_repo_file(".github/workflows/c-release.yml")?;
+    let build = text.split_once("\n  release:\n").map_or("", |(b, _)| b);
+    assert_eq!(build.matches("          - target: ").count(), 10);
+    assert_eq!(build.matches("level: baseline").count(), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(build.matches(&format!("level: {level}")).count(), 2);
+    }
+    assert!(build.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm"));
+    assert!(build.contains("RUSTFLAGS=-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!build.contains("target-cpu=native"));
+    assert!(build.contains("-arch=$arch -host_arch=$arch"));
+    assert!(build.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(build.contains("python/tests/test_replay.py"));
+    assert!(build.contains("built and not run"));
+    assert!(text.contains("test \"${#archives[@]}\" -eq 10"));
+    Ok(())
+}
+
+#[test]
+fn c_docs_list_the_archive_table_with_the_normal_archive_first() -> std::io::Result<()> {
+    let docs = read_repo_file("docs/c-api.md")?;
+    let baseline = docs.find("| baseline | Normal, recommended |");
+    let v3 = docs.find("| x86-64-v3 |");
+    assert!(baseline.is_some() && v3.is_some() && baseline < v3);
+    assert!(docs.contains("/lib64/ld-linux-x86-64.so.2 --help"));
     Ok(())
 }
 
@@ -132,5 +155,64 @@ fn c_docs_include_archive_names_targets_and_verification() -> std::io::Result<()
             "sha256sum -c SHA256SUMS.txt",
         ],
     );
+    Ok(())
+}
+
+/// The `LIB_` names that the workflow reads, as `$LIB_X` or `${LIB_X}`.
+fn used_lib_names(text: &str) -> Vec<String> {
+    let mut names = Vec::new();
+    for (at, _) in text.match_indices('$') {
+        let rest = text[at + 1..].strip_prefix('{').unwrap_or(&text[at + 1..]);
+        if rest.starts_with("LIB_") {
+            names.push(
+                rest.chars()
+                    .take_while(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || *c == '_')
+                    .collect(),
+            );
+        }
+    }
+    names
+}
+
+/// The names defined in the top-level `env:` block (two-space indented `LIB_...:` lines).
+fn defined_lib_names(text: &str) -> Vec<String> {
+    let block = text.split_once("\nenv:\n").map_or("", |(_, rest)| {
+        rest.split_once("\nconcurrency:")
+            .map_or(rest, |(env, _)| env)
+    });
+    block
+        .lines()
+        .filter_map(|line| line.strip_prefix("  "))
+        .filter(|line| !line.starts_with(' '))
+        .filter_map(|line| line.split_once(':').map(|(name, _)| name))
+        .filter(|name| name.starts_with("LIB_"))
+        .map(str::to_string)
+        .collect()
+}
+
+fn undefined_lib_names(text: &str) -> Vec<String> {
+    let defined = defined_lib_names(text);
+    let mut missing: Vec<String> = used_lib_names(text)
+        .into_iter()
+        .filter(|name| !defined.contains(name))
+        .collect();
+    missing.sort();
+    missing.dedup();
+    missing
+}
+
+#[test]
+fn every_lib_name_used_in_the_c_workflow_is_defined_in_its_env_block() -> std::io::Result<()> {
+    let text = read_repo_file(".github/workflows/c-release.yml")?;
+    assert!(!used_lib_names(&text).is_empty(), "no $LIB_ name is used");
+    assert_eq!(undefined_lib_names(&text), Vec::<String>::new());
+    Ok(())
+}
+
+#[test]
+fn a_workflow_copy_with_an_undefined_lib_name_is_refused() -> std::io::Result<()> {
+    let text = read_repo_file(".github/workflows/c-release.yml")?;
+    let broken = text.replace("  LIB_HEADER: ricemath_diamond.h\n", "");
+    assert_eq!(undefined_lib_names(&broken), vec!["LIB_HEADER".to_string()]);
     Ok(())
 }

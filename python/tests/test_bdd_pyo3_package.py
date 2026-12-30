@@ -26,8 +26,12 @@ def test_pyo3_package_builds_clean() -> None:
     package = pyo3_build.MANIFEST.read_text(encoding="utf-8")
     assert package.endswith(ROOT_TOML[ROOT_TOML.index("[workspace.lints.rust]") :])
     assert 'crate-type = ["cdylib"]' in package
-    assert re.search(r'pyo3 = \{ version = "=[0-9.]+", features = \["abi3-py311", ', package)
-    assert '"extension-module"' in package
+    assert re.search(
+        r'pyo3 = \{ version = "=[0-9.]+", features = \["extension-module"\] \}', package
+    )
+    assert 'abi3 = ["pyo3/abi3-py311"]' in package
+    assert 'default = ["abi3"]' in package
+    assert "free-threaded = []" in package
     assert (pyo3_build.MANIFEST.parent / "Cargo.lock").is_file()
 
 

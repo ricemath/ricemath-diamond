@@ -1,0 +1,254 @@
+# One table for each public function of the covered modules. See docs/bibliography/README.md.
+
+["Complex::*"]
+kind = "definition"
+method = "docs/methods/complex.md#complex"
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/kernel.md#batch_kernel"
+
+["force_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/kernel.md#force_scalar_kernel"
+
+["diamond_bounds"]
+kind = "published"
+method = "docs/methods/bounds.md#diamond_bounds"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["diamond_distance_bounds"]
+kind = "published"
+method = "docs/methods/bounds.md#diamond_distance_bounds"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["choi_from_kraus"]
+kind = "derived"
+method = "docs/methods/choi.md#choi_from_kraus"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "see-also" },
+]
+
+["choi_of_unitary"]
+kind = "derived"
+method = "docs/methods/choi.md#choi_of_unitary"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "see-also" },
+]
+
+["choi_output_trace"]
+kind = "derived"
+method = "docs/methods/choi.md#choi_output_trace"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "see-also" },
+]
+
+["unitary_discrimination_from_phases"]
+kind = "published"
+method = "docs/methods/discrim.md#unitary_discrimination_from_phases"
+refs = [
+  { work = "helstrom1976", locator = "missing", read = "none", role = "formula" },
+]
+
+["unitary_discrimination_qubit"]
+kind = "published"
+method = "docs/methods/discrim.md#unitary_discrimination_qubit"
+refs = [
+  { work = "helstrom1976", locator = "missing", read = "none", role = "formula" },
+]
+
+["unitary_diamond_copies_from_phases"]
+kind = "published"
+method = "docs/methods/discrim.md#unitary_diamond_copies_from_phases"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["unitary_discrimination_copies_from_phases"]
+kind = "published"
+method = "docs/methods/discrim.md#unitary_discrimination_copies_from_phases"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["copies_for_perfect_discrimination"]
+kind = "published"
+method = "docs/methods/discrim.md#copies_for_perfect_discrimination"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["pauli_channel_discrimination"]
+kind = "published"
+method = "docs/methods/discrim.md#pauli_channel_discrimination"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["depolarizing_discrimination"]
+kind = "published"
+method = "docs/methods/discrim.md#depolarizing_discrimination"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["qubit_ptm_discrimination"]
+kind = "published"
+method = "docs/methods/discrim.md#qubit_ptm_discrimination"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["hermitian_eigenvalues"]
+kind = "algorithm"
+method = "docs/methods/eigen.md#hermitian_eigenvalues"
+refs = [
+  { work = "golub1996", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["hermitian_eigen"]
+kind = "algorithm"
+method = "docs/methods/eigen.md#hermitian_eigen"
+refs = [
+  { work = "golub1996", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["psd_sqrt"]
+kind = "derived"
+method = "docs/methods/eigen.md#psd_sqrt"
+refs = [
+  { work = "golub1996", locator = "missing", read = "none", role = "see-also" },
+]
+
+["trace_norm"]
+kind = "definition"
+method = "docs/methods/norms.md#trace_norm"
+
+["operator_norm"]
+kind = "definition"
+method = "docs/methods/norms.md#operator_norm"
+
+["schatten_norm"]
+kind = "definition"
+method = "docs/methods/norms.md#schatten_norm"
+
+["state_fidelity"]
+kind = "definition"
+method = "docs/methods/norms.md#state_fidelity"
+
+["helstrom_success"]
+kind = "published"
+method = "docs/methods/norms.md#helstrom_success"
+refs = [
+  { work = "helstrom1976", locator = "missing", read = "none", role = "formula" },
+]
+
+["pauli_diagonal_diamond"]
+kind = "published"
+method = "docs/methods/pauli.md#pauli_diagonal_diamond"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["pauli_channel_diamond"]
+kind = "published"
+method = "docs/methods/pauli.md#pauli_channel_diamond"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["qubit_ptm_diamond"]
+kind = "published"
+method = "docs/methods/pauli.md#qubit_ptm_diamond"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["depolarizing_diamond"]
+kind = "published"
+method = "docs/methods/pauli.md#depolarizing_diamond"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["weyl_channel_diamond"]
+kind = "published"
+method = "docs/methods/pauli.md#weyl_channel_diamond"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["dephasing_diamond"]
+kind = "published"
+method = "docs/methods/pauli.md#dephasing_diamond"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["weyl_channel_choi"]
+kind = "published"
+method = "docs/methods/pauli.md#weyl_channel_choi"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["pauli_twirl"]
+kind = "textbook"
+method = "docs/methods/twirl.md#pauli_twirl"
+refs = [
+  { work = "nielsen2000", locator = "missing", read = "none", role = "formula" },
+]
+
+["average_gate_fidelity"]
+kind = "textbook"
+method = "docs/methods/twirl.md#average_gate_fidelity"
+refs = [
+  { work = "nielsen2000", locator = "missing", read = "none", role = "formula" },
+]
+
+["pauli_transfer_matrix"]
+kind = "definition"
+method = "docs/methods/twirl.md#pauli_transfer_matrix"
+
+["process_fidelity"]
+kind = "definition"
+method = "docs/methods/twirl.md#process_fidelity"
+
+["unitarity"]
+kind = "definition"
+method = "docs/methods/twirl.md#unitarity"
+refs = [
+  { work = "wallman2015", locator = "missing", read = "none", role = "see-also" },
+]
+
+["unitary_diamond_from_phases"]
+kind = "published"
+method = "docs/methods/unitary.md#unitary_diamond_from_phases"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["unitary_diamond_qubit"]
+kind = "published"
+method = "docs/methods/unitary.md#unitary_diamond_qubit"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["diamond_lower_at"]
+kind = "published"
+method = "docs/methods/witness.md#diamond_lower_at"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["diamond_lower_product"]
+kind = "published"
+method = "docs/methods/witness.md#diamond_lower_product"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]

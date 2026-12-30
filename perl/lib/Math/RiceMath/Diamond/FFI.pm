@@ -2,7 +2,7 @@ package Math::RiceMath::Diamond::FFI;
 
 use strict;
 use warnings;
-use File::Basename qw(dirname);
+use File::Basename qw(basename dirname);
 use File::Spec;
 use Carp qw(croak);
 use Math::RiceMath::Diamond::Error;
@@ -53,14 +53,19 @@ sub _first_in {
 
 sub _alien_path {
     my ($names) = @_;
-    my @dirs;
+    my @files;
     eval {
         require Alien::RiceMath;
-        push @dirs, Alien::RiceMath->dynamic_libs if Alien::RiceMath->can('dynamic_libs');
+        if ( Alien::RiceMath->can('library_for') ) {
+            @files = Alien::RiceMath->library_for('ricemath_diamond_capi');
+        }
+        elsif ( Alien::RiceMath->can('dynamic_libs') ) {
+            @files = Alien::RiceMath->dynamic_libs;
+        }
         1;
     } or return;
-    for my $file (@dirs) {
-        return $file if -f $file;
+    for my $file ( grep { defined && length } @files ) {
+        return $file if -f $file && grep { basename($file) eq $_ } @{$names};
     }
     return;
 }
