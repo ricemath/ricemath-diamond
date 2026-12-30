@@ -5,9 +5,15 @@
 use std::fs;
 use std::path::PathBuf;
 
-fn read(path: &str) -> String {
+/// The text of a repository file, or `None` when the file is not there. The `.github` folder and
+/// the workflows are not in the crate package (`include` in Cargo.toml), so the tests of the
+/// unpacked package return early; `tools/gate.sh` runs them in the repository.
+fn read(path: &str) -> Option<String> {
     let full: PathBuf = [env!("CARGO_MANIFEST_DIR"), path].iter().collect();
-    fs::read_to_string(&full).unwrap_or_else(|e| panic!("cannot read {path}: {e}"))
+    if !full.exists() {
+        return None;
+    }
+    Some(fs::read_to_string(&full).unwrap_or_else(|e| panic!("cannot read {path}: {e}")))
 }
 
 const BUILD: &str = "cargo build --locked --release -p ricemath-diamond-capi";
@@ -15,7 +21,7 @@ const TEST: &str = "cargo test --workspace --locked --release";
 
 #[test]
 fn release_check_builds_the_c_library_before_the_tests() {
-    let text = read(".github/workflows/release.yml");
+    let Some(text) = read(".github/workflows/release.yml") else { return };
     let build = text.find(BUILD).expect("release.yml has no build step of the C library");
     let test = text.find(TEST).expect("release.yml has no test step");
     assert!(build < test, "the C library build must come before the test step");
@@ -24,7 +30,8 @@ fn release_check_builds_the_c_library_before_the_tests() {
 #[test]
 fn a_release_copy_without_the_build_step_is_refused() {
     // The check reads a copy with the build step removed: the test step is found, the build is not.
-    let text = read(".github/workflows/release.yml").replace(BUILD, "");
+    let Some(text) = read(".github/workflows/release.yml") else { return };
+    let text = text.replace(BUILD, "");
     assert!(!text.contains(BUILD));
     assert!(text.contains(TEST));
 }
@@ -48,7 +55,7 @@ fn job(text: &str, name: &str) -> String {
 
 #[test]
 fn each_cpan_job_installs_cpanm_before_its_first_call() {
-    let text = read(".github/workflows/cpan.yml");
+    let Some(text) = read(".github/workflows/cpan.yml") else { return };
     for name in ["test", "publish"] {
         let body = job(&text, name);
         let call = body
@@ -67,8 +74,8 @@ fn each_cpan_job_installs_cpanm_before_its_first_call() {
 
 #[test]
 fn a_cpan_job_without_the_install_step_is_refused() {
-    let text = read(".github/workflows/cpan.yml")
-        .replace("      - name: Install cpanm\n        run: sudo apt-get update && sudo apt-get install -y cpanminus\n", "");
+    let Some(text) = read(".github/workflows/cpan.yml") else { return };
+    let text = text.replace("      - name: Install cpanm\n        run: sudo apt-get update && sudo apt-get install -y cpanminus\n", "");
     let body = job(&text, "test");
     assert!(body.contains("run: cpanm"));
     assert!(!body.contains("- name: Install cpanm"));
@@ -76,7 +83,7 @@ fn a_cpan_job_without_the_install_step_is_refused() {
 
 #[test]
 fn changelog_unreleased_section_is_empty() {
-    let text = read("CHANGELOG.md");
+    let Some(text) = read("CHANGELOG.md") else { return };
     let start = text.find("## Unreleased").expect("no Unreleased section");
     let after = &text[start + "## Unreleased".len()..];
     let end = after.find("\n## ").unwrap_or(after.len());
