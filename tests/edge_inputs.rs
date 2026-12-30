@@ -226,7 +226,18 @@ fn unitary_channels() {
 fn whole_numbers() {
     let j = jm(jgood()[0], jgood()[1], jgood()[2], jgood()[3]);
     let m = h(HGOOD[0], HGOOD[1], HGOOD[2], HGOOD[3]);
-    for d in [0, 1, 3, 4, 5, 16, 17, usize::MAX, usize::MAX / 2 + 1, 1 << 32] {
+    for d in [
+        0,
+        1,
+        3,
+        4,
+        5,
+        16,
+        17,
+        usize::MAX,
+        usize::MAX / 2 + 1,
+        1 << 32,
+    ] {
         let n = |name: &str, call: &dyn Fn() -> Result<f64, Error>| run(name, &[], call);
         run("choi_of_unitary", &[], || {
             choi_of_unitary(d, &rotation(0.6, 0.2), &mut zeros(16))
@@ -265,8 +276,12 @@ fn whole_numbers() {
         n("schatten_norm", &|| schatten_norm(d, &m, 2.0));
         n("state_fidelity", &|| state_fidelity(d, &m, &m));
         n("helstrom_success", &|| helstrom_success(d, 0.5, &m, &m));
-        n("diamond_bounds", &|| diamond_bounds(d, 2, &j).map(|b| b.lower));
-        n("diamond_bounds_out", &|| diamond_bounds(2, d, &j).map(|b| b.upper));
+        n("diamond_bounds", &|| {
+            diamond_bounds(d, 2, &j).map(|b| b.lower)
+        });
+        n("diamond_bounds_out", &|| {
+            diamond_bounds(2, d, &j).map(|b| b.upper)
+        });
         n("diamond_distance_bounds", &|| {
             diamond_distance_bounds(d, d, &j, &j).map(|b| b.lower)
         });
@@ -277,13 +292,17 @@ fn whole_numbers() {
         n("pauli_diagonal_diamond", &|| {
             pauli_diagonal_diamond(d, &[1.0, 0.9, 0.8, 0.7])
         });
-        n("pauli_channel_diamond", &|| pauli_channel_diamond(d, &P, &Q));
+        n("pauli_channel_diamond", &|| {
+            pauli_channel_diamond(d, &P, &Q)
+        });
         n("pauli_channel_discrimination", &|| {
             pauli_channel_discrimination(0.5, d, &P, &Q)
         });
         n("weyl_channel_diamond", &|| weyl_channel_diamond(d, &P, &Q));
         n("dephasing_diamond", &|| dephasing_diamond(d, 0.3, 0.2));
-        n("depolarizing_diamond", &|| depolarizing_diamond(d, 0.3, 0.2));
+        n("depolarizing_diamond", &|| {
+            depolarizing_diamond(d, 0.3, 0.2)
+        });
         n("depolarizing_discrimination", &|| {
             depolarizing_discrimination(0.5, d, 0.3, 0.2)
         });
@@ -306,11 +325,21 @@ fn wrong_lengths() {
     let nothing: [Complex<f64>; 0] = [];
     let lists = [&nothing[..], &m[..1], &m[..3], &j[..5], &j[..15], &j[..]];
     for l in lists {
-        run("choi_from_kraus", &[], || choi_from_kraus(2, 2, l, &mut zeros(16)));
-        run("choi_of_unitary", &[], || choi_of_unitary(2, l, &mut zeros(16)));
-        run("choi_output_trace", &[], || choi_output_trace(2, 2, l, &mut zeros(4)));
-        run("hermitian_eigenvalues", &[], || hermitian_eigenvalues(2, l, &mut [0.0; 2]));
-        run("hermitian_eigen", &[], || hermitian_eigen(2, l, &mut [0.0; 2], &mut zeros(4)));
+        run("choi_from_kraus", &[], || {
+            choi_from_kraus(2, 2, l, &mut zeros(16))
+        });
+        run("choi_of_unitary", &[], || {
+            choi_of_unitary(2, l, &mut zeros(16))
+        });
+        run("choi_output_trace", &[], || {
+            choi_output_trace(2, 2, l, &mut zeros(4))
+        });
+        run("hermitian_eigenvalues", &[], || {
+            hermitian_eigenvalues(2, l, &mut [0.0; 2])
+        });
+        run("hermitian_eigen", &[], || {
+            hermitian_eigen(2, l, &mut [0.0; 2], &mut zeros(4))
+        });
         run("psd_sqrt", &[], || psd_sqrt(2, l, &mut zeros(4)));
         run("trace_norm", &[], || trace_norm(2, l));
         run("operator_norm", &[], || operator_norm(2, l));
@@ -319,52 +348,125 @@ fn wrong_lengths() {
         run("state_fidelity_sigma", &[], || state_fidelity(2, &m, l));
         run("helstrom_success", &[], || helstrom_success(2, 0.5, l, &m));
         run("diamond_bounds", &[], || diamond_bounds(2, 2, l));
-        run("diamond_distance_bounds", &[], || diamond_distance_bounds(2, 2, l, &j));
-        run("diamond_distance_bounds_second", &[], || diamond_distance_bounds(2, 2, &j, l));
+        run("diamond_distance_bounds", &[], || {
+            diamond_distance_bounds(2, 2, l, &j)
+        });
+        run("diamond_distance_bounds_second", &[], || {
+            diamond_distance_bounds(2, 2, &j, l)
+        });
         run("diamond_lower_at", &[], || diamond_lower_at(2, 2, l, &m));
-        run("diamond_lower_at_sigma", &[], || diamond_lower_at(2, 2, &j, l));
-        run("diamond_lower_product", &[], || diamond_lower_product(2, 2, &j, l));
-        run("diamond_lower_product_choi", &[], || diamond_lower_product(2, 2, l, &m));
+        run("diamond_lower_at_sigma", &[], || {
+            diamond_lower_at(2, 2, &j, l)
+        });
+        run("diamond_lower_product", &[], || {
+            diamond_lower_product(2, 2, &j, l)
+        });
+        run("diamond_lower_product_choi", &[], || {
+            diamond_lower_product(2, 2, l, &m)
+        });
         run("pauli_twirl", &[], || pauli_twirl(1, l, &mut [0.0; 4]));
-        run("pauli_transfer_matrix", &[], || pauli_transfer_matrix(1, l, &mut [0.0; 16]));
+        run("pauli_transfer_matrix", &[], || {
+            pauli_transfer_matrix(1, l, &mut [0.0; 16])
+        });
         run("process_fidelity", &[], || process_fidelity(2, l));
         run("average_gate_fidelity", &[], || average_gate_fidelity(2, l));
         run("unitarity", &[], || unitarity(1, l));
-        run("unitary_diamond_qubit", &[], || unitary_diamond_qubit(l, &m));
-        run("unitary_diamond_qubit_second", &[], || unitary_diamond_qubit(&m, l));
-        run("unitary_discrimination_qubit", &[], || unitary_discrimination_qubit(0.5, l, &m));
-        run("unitary_discrimination_qubit_second", &[], || unitary_discrimination_qubit(0.5, &m, l));
+        run("unitary_diamond_qubit", &[], || {
+            unitary_diamond_qubit(l, &m)
+        });
+        run("unitary_diamond_qubit_second", &[], || {
+            unitary_diamond_qubit(&m, l)
+        });
+        run("unitary_discrimination_qubit", &[], || {
+            unitary_discrimination_qubit(0.5, l, &m)
+        });
+        run("unitary_discrimination_qubit_second", &[], || {
+            unitary_discrimination_qubit(0.5, &m, l)
+        });
     }
     let short_out = [0_usize, 1, 3, 15];
     for k in short_out {
-        run("choi_from_kraus_out", &[], || choi_from_kraus(2, 2, &good_kraus(), &mut zeros(k)));
-        run("choi_of_unitary_out", &[], || choi_of_unitary(2, &rotation(0.6, 0.2), &mut zeros(k)));
-        run("choi_output_trace_out", &[], || choi_output_trace(2, 2, &j, &mut zeros(k)));
-        run("hermitian_eigenvalues_out", &[], || hermitian_eigenvalues(2, &m, &mut vec![0.0; k.min(1)]));
-        run("hermitian_eigen_out", &[], || hermitian_eigen(2, &m, &mut [0.0; 2], &mut zeros(k)));
+        run("choi_from_kraus_out", &[], || {
+            choi_from_kraus(2, 2, &good_kraus(), &mut zeros(k))
+        });
+        run("choi_of_unitary_out", &[], || {
+            choi_of_unitary(2, &rotation(0.6, 0.2), &mut zeros(k))
+        });
+        run("choi_output_trace_out", &[], || {
+            choi_output_trace(2, 2, &j, &mut zeros(k))
+        });
+        run("hermitian_eigenvalues_out", &[], || {
+            hermitian_eigenvalues(2, &m, &mut vec![0.0; k.min(1)])
+        });
+        run("hermitian_eigen_out", &[], || {
+            hermitian_eigen(2, &m, &mut [0.0; 2], &mut zeros(k))
+        });
         run("psd_sqrt_out", &[], || psd_sqrt(2, &m, &mut zeros(k)));
-        run("pauli_twirl_out", &[], || pauli_twirl(1, &j, &mut vec![0.0; k]));
-        run("pauli_transfer_matrix_out", &[], || pauli_transfer_matrix(1, &j, &mut vec![0.0; k]));
-        run("weyl_channel_choi_out", &[], || weyl_channel_choi(2, &P, &mut zeros(k)));
+        run("pauli_twirl_out", &[], || {
+            pauli_twirl(1, &j, &mut vec![0.0; k])
+        });
+        run("pauli_transfer_matrix_out", &[], || {
+            pauli_transfer_matrix(1, &j, &mut vec![0.0; k])
+        });
+        run("weyl_channel_choi_out", &[], || {
+            weyl_channel_choi(2, &P, &mut zeros(k))
+        });
     }
-    let reals: [&[f64]; 6] = [&[], &[0.5], &[0.5, 0.5], &[0.2, 0.3, 0.4], &[0.1; 5], &[0.1; 17]];
+    let reals: [&[f64]; 6] = [
+        &[],
+        &[0.5],
+        &[0.5, 0.5],
+        &[0.2, 0.3, 0.4],
+        &[0.1; 5],
+        &[0.1; 17],
+    ];
     for r in reals {
-        run("pauli_channel_diamond", &[], || pauli_channel_diamond(1, r, &Q));
-        run("pauli_channel_diamond_q", &[], || pauli_channel_diamond(1, &P, r));
-        run("pauli_channel_discrimination", &[], || pauli_channel_discrimination(0.5, 1, r, &Q));
-        run("pauli_channel_discrimination_q", &[], || pauli_channel_discrimination(0.5, 1, &P, r));
-        run("pauli_diagonal_diamond", &[], || pauli_diagonal_diamond(1, r));
+        run("pauli_channel_diamond", &[], || {
+            pauli_channel_diamond(1, r, &Q)
+        });
+        run("pauli_channel_diamond_q", &[], || {
+            pauli_channel_diamond(1, &P, r)
+        });
+        run("pauli_channel_discrimination", &[], || {
+            pauli_channel_discrimination(0.5, 1, r, &Q)
+        });
+        run("pauli_channel_discrimination_q", &[], || {
+            pauli_channel_discrimination(0.5, 1, &P, r)
+        });
+        run("pauli_diagonal_diamond", &[], || {
+            pauli_diagonal_diamond(1, r)
+        });
         run("qubit_ptm_diamond", &[], || qubit_ptm_diamond(r, &RGOOD));
         run("qubit_ptm_diamond_b", &[], || qubit_ptm_diamond(&RGOOD, r));
-        run("qubit_ptm_discrimination", &[], || qubit_ptm_discrimination(0.5, r, &RGOOD));
-        run("qubit_ptm_discrimination_b", &[], || qubit_ptm_discrimination(0.5, &RGOOD, r));
-        run("weyl_channel_diamond", &[], || weyl_channel_diamond(2, r, &Q));
-        run("weyl_channel_diamond_q", &[], || weyl_channel_diamond(2, &P, r));
-        run("weyl_channel_choi", &[], || weyl_channel_choi(2, r, &mut zeros(16)));
-        run("unitary_diamond_from_phases", &[], || unitary_diamond_from_phases(r));
-        run("unitary_diamond_copies_from_phases", &[], || unitary_diamond_copies_from_phases(r, 2));
-        run("unitary_discrimination_from_phases", &[], || unitary_discrimination_from_phases(0.5, r));
-        run("unitary_discrimination_copies_from_phases", &[], || unitary_discrimination_copies_from_phases(0.5, r, 2));
-        run("copies_for_perfect_discrimination", &[], || copies_for_perfect_discrimination(r));
+        run("qubit_ptm_discrimination", &[], || {
+            qubit_ptm_discrimination(0.5, r, &RGOOD)
+        });
+        run("qubit_ptm_discrimination_b", &[], || {
+            qubit_ptm_discrimination(0.5, &RGOOD, r)
+        });
+        run("weyl_channel_diamond", &[], || {
+            weyl_channel_diamond(2, r, &Q)
+        });
+        run("weyl_channel_diamond_q", &[], || {
+            weyl_channel_diamond(2, &P, r)
+        });
+        run("weyl_channel_choi", &[], || {
+            weyl_channel_choi(2, r, &mut zeros(16))
+        });
+        run("unitary_diamond_from_phases", &[], || {
+            unitary_diamond_from_phases(r)
+        });
+        run("unitary_diamond_copies_from_phases", &[], || {
+            unitary_diamond_copies_from_phases(r, 2)
+        });
+        run("unitary_discrimination_from_phases", &[], || {
+            unitary_discrimination_from_phases(0.5, r)
+        });
+        run("unitary_discrimination_copies_from_phases", &[], || {
+            unitary_discrimination_copies_from_phases(0.5, r, 2)
+        });
+        run("copies_for_perfect_discrimination", &[], || {
+            copies_for_perfect_discrimination(r)
+        });
     }
 }

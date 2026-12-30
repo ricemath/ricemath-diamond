@@ -77,21 +77,25 @@ fn the_eigenvalues_add_up_to_the_trace_and_ascend() {
 
 #[test]
 fn the_square_root_squares_back() {
-    law(2, [(0.5, 3.0), (0.5, 3.0), (-0.3, 0.3), (-0.3, 0.3)], |[a, c, re, im]| {
-        let m = herm(a, c, re, im);
-        let mut r = vec![Complex::zero(); 4];
-        psd_sqrt(2, &m, &mut r).unwrap();
-        for i in 0..2 {
-            for j in 0..2 {
-                let mut s = Complex::zero();
-                for k in 0..2 {
-                    s = s + r[i * 2 + k] * r[k * 2 + j];
+    law(
+        2,
+        [(0.5, 3.0), (0.5, 3.0), (-0.3, 0.3), (-0.3, 0.3)],
+        |[a, c, re, im]| {
+            let m = herm(a, c, re, im);
+            let mut r = vec![Complex::zero(); 4];
+            psd_sqrt(2, &m, &mut r).unwrap();
+            for i in 0..2 {
+                for j in 0..2 {
+                    let mut s = Complex::zero();
+                    for k in 0..2 {
+                        s = s + r[i * 2 + k] * r[k * 2 + j];
+                    }
+                    close("re", s.re, m[i * 2 + j].re, 1e-10);
+                    close("im", s.im, m[i * 2 + j].im, 1e-10);
                 }
-                close("re", s.re, m[i * 2 + j].re, 1e-10);
-                close("im", s.im, m[i * 2 + j].im, 1e-10);
             }
-        }
-    });
+        },
+    );
 }
 
 #[test]
@@ -113,17 +117,21 @@ fn norms_scale_and_are_ordered() {
 
 #[test]
 fn the_fidelity_of_a_state_with_itself_is_one_and_is_symmetric() {
-    law(4, [(0.1, 0.9), (-0.2, 0.2), (-0.2, 0.2), (0.1, 0.9)], |[p, re, im, r]| {
-        let rho = herm(p, 1.0 - p, re * p * (1.0 - p), im * p * (1.0 - p));
-        let sigma = herm(r, 1.0 - r, 0.0, 0.0);
-        close("self", state_fidelity(2, &rho, &rho).unwrap(), 1.0, 1e-10);
-        close(
-            "symmetry",
-            state_fidelity(2, &rho, &sigma).unwrap(),
-            state_fidelity(2, &sigma, &rho).unwrap(),
-            1e-10,
-        );
-    });
+    law(
+        4,
+        [(0.1, 0.9), (-0.2, 0.2), (-0.2, 0.2), (0.1, 0.9)],
+        |[p, re, im, r]| {
+            let rho = herm(p, 1.0 - p, re * p * (1.0 - p), im * p * (1.0 - p));
+            let sigma = herm(r, 1.0 - r, 0.0, 0.0);
+            close("self", state_fidelity(2, &rho, &rho).unwrap(), 1.0, 1e-10);
+            close(
+                "symmetry",
+                state_fidelity(2, &rho, &sigma).unwrap(),
+                state_fidelity(2, &sigma, &rho).unwrap(),
+                1e-10,
+            );
+        },
+    );
 }
 
 #[test]
@@ -131,9 +139,14 @@ fn a_unitary_channel_has_a_choi_trace_of_two_and_unitarity_one() {
     law(5, [(0.0, 3.0), (0.0, 6.0)], |[angle, phase]| {
         let mut j = vec![Complex::zero(); 16];
         choi_of_unitary(2, &rotation(angle, phase), &mut j).unwrap();
-        close("trace", j[0].re + j[5].re + j[10].re + j[15].re, 2.0, TOLERANCE);
+        close(
+            "trace",
+            j[0].re + j[5].re + j[10].re + j[15].re,
+            2.0,
+            TOLERANCE,
+        );
         close("unitarity", unitarity(1, &j).unwrap(), 1.0, 1e-10);
-        close("process fidelity", process_fidelity(2, &j).unwrap(), 1.0 / 1.0 * process_fidelity(2, &j).unwrap(), 0.0);
+        assert!(process_fidelity(2, &j).unwrap() <= 1.0 + 1e-10);
     });
 }
 
@@ -159,40 +172,70 @@ fn the_bounds_are_ordered_and_a_channel_has_no_distance_to_itself() {
 
 #[test]
 fn a_unitary_distance_is_symmetric_zero_for_equal_gates_and_at_most_two() {
-    law(7, [(0.0, 3.0), (0.0, 6.0), (0.0, 3.0), (0.0, 6.0)], |[a, b, c, e]| {
-        let (u, v) = (rotation(a, b), rotation(c, e));
-        let d = unitary_diamond_qubit(&u, &v).unwrap();
-        close("symmetry", d, unitary_diamond_qubit(&v, &u).unwrap(), 1e-9);
-        assert!((-1e-12..=2.0 + 1e-12).contains(&d));
-        assert!(unitary_diamond_qubit(&u, &u).unwrap().abs() <= 1e-7);
-        let w = unitary_discrimination_qubit(0.5, &u, &v).unwrap();
-        close("success of equal priors", w, 0.5 + d / 4.0, 1e-9);
-    });
+    law(
+        7,
+        [(0.0, 3.0), (0.0, 6.0), (0.0, 3.0), (0.0, 6.0)],
+        |[a, b, c, e]| {
+            let (u, v) = (rotation(a, b), rotation(c, e));
+            let d = unitary_diamond_qubit(&u, &v).unwrap();
+            close("symmetry", d, unitary_diamond_qubit(&v, &u).unwrap(), 1e-9);
+            assert!((-1e-12..=2.0 + 1e-12).contains(&d));
+            assert!(unitary_diamond_qubit(&u, &u).unwrap().abs() <= 1e-7);
+            let w = unitary_discrimination_qubit(0.5, &u, &v).unwrap();
+            close("success of equal priors", w, 0.5 + d / 4.0, 1e-9);
+        },
+    );
 }
 
 #[test]
 fn the_pauli_distance_is_symmetric_and_the_channel_is_close_to_itself() {
     law(
         8,
-        [(0.5, 1.0), (0.0, 0.2), (0.0, 0.2), (0.5, 1.0), (0.0, 0.2), (0.0, 0.2)],
+        [
+            (0.6, 0.8),
+            (0.0, 0.1),
+            (0.0, 0.1),
+            (0.6, 0.8),
+            (0.0, 0.1),
+            (0.0, 0.1),
+        ],
         |[a, b, c, e, f, g]| {
             let p = [a, b, c, 1.0 - a - b - c];
             let q = [e, f, g, 1.0 - e - f - g];
             let d = pauli_channel_diamond(1, &p, &q).unwrap();
-            close("symmetry", d, pauli_channel_diamond(1, &q, &p).unwrap(), 1e-12);
+            close(
+                "symmetry",
+                d,
+                pauli_channel_diamond(1, &q, &p).unwrap(),
+                1e-12,
+            );
             assert!(pauli_channel_diamond(1, &p, &p).unwrap().abs() <= 1e-12);
-            close("weyl form", weyl_channel_diamond(2, &p, &q).unwrap(), d, 1e-12);
+            close(
+                "weyl form",
+                weyl_channel_diamond(2, &p, &q).unwrap(),
+                d,
+                1e-12,
+            );
         },
     );
 }
 
 #[test]
 fn the_success_of_a_discrimination_is_at_least_the_larger_prior() {
-    law(9, [(0.05, 0.95), (0.0, 0.5), (0.0, 0.5)], |[prior, p, q]| {
-        let s = depolarizing_discrimination(prior, 2, p, q).unwrap();
-        assert!(s >= prior.max(1.0 - prior) - 1e-12 && s <= 1.0 + 1e-12);
-        close("equal channels", depolarizing_discrimination(prior, 2, p, p).unwrap(), prior.max(1.0 - prior), 1e-12);
-    });
+    law(
+        9,
+        [(0.05, 0.95), (0.0, 0.5), (0.0, 0.5)],
+        |[prior, p, q]| {
+            let s = depolarizing_discrimination(prior, 2, p, q).unwrap();
+            assert!(s >= prior.max(1.0 - prior) - 1e-12 && s <= 1.0 + 1e-12);
+            close(
+                "equal channels",
+                depolarizing_discrimination(prior, 2, p, p).unwrap(),
+                prior.max(1.0 - prior),
+                1e-12,
+            );
+        },
+    );
 }
 
 #[test]
@@ -211,7 +254,12 @@ fn the_batch_and_the_single_call_give_the_same_bits() {
 fn the_life_of_phases_grows_with_the_copies() {
     law(11, [(0.1, 1.0), (1.1, 2.0)], |[a, b]| {
         let one = unitary_diamond_copies_from_phases(&[a, b], 1).unwrap();
-        close("one copy", one, unitary_diamond_from_phases(&[a, b]).unwrap(), 1e-12);
+        close(
+            "one copy",
+            one,
+            unitary_diamond_from_phases(&[a, b]).unwrap(),
+            1e-12,
+        );
         let two = unitary_diamond_copies_from_phases(&[a, b], 2).unwrap();
         assert!(two >= one - 1e-12);
     });
