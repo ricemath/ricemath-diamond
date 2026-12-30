@@ -31,7 +31,6 @@ READ_WORDS = {
 PUB_FN = re.compile(r"^\s*pub\s+(?:const\s+)?fn\s+(\w+)")
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)(?:<[^>]*>)?\s*\{")
 MARK = "**Sources:**"
-SITE = "https://github.com/ricemath/ricemath-diamond/blob/main/"
 Register = tuple[dict[str, Any], dict[str, Any], dict[str, str], set[str]]
 
 
