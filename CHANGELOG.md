@@ -2,17 +2,6 @@
 
 ## Unreleased
 
-- Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation; the Languages line links them, and `tools/gate.sh` has a step for each language folder.
-- R: the package links the static library `libricemath_diamond_capi.a` (then `-ldl -lpthread -lm`) instead of the shared library, so it no longer stores the build folder and `library(ricemathdiamond)` works after that folder is removed. The R page says so. `r/tests/testthat/test-readme-examples.R` runs the R examples of `r/README.md` in order and checks the output shown after each one.
-- C library: the shared library is named `libricemath_diamond_capi.so` (Linux) and `@rpath/libricemath_diamond_capi.dylib` (macOS), not the build folder, so a program linked with it starts on another machine. The release workflow checks the name and runs the library from a folder with no build folder.
-- Licences: `NOTICE` ends with the licence texts of the crates that the compiled packages contain (libm, the Rust standard library notice and the others). `tools/third_party_notices.py --write` writes that section and the gate runs it with `--check`. The wheel, the npm package and the C archive carry the same `NOTICE`, `LICENSE-MIT` and `LICENSE-APACHE`; the gate compares them with the root files. `NOTICE` now states that libm is MIT only.
-
-- Wheels: each wheel job of `wheels.yml` stages `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` into `python/` before `maturin build` (`tools/python/stage_licences.sh`) and checks its wheels before the upload (`tools/python/check_wheel_licences.py`); `tests/wheel_licences.rs` refuses a workflow that skips either call.
-- Tests: the `f64` to `f32` rounding test checks a NaN input only as a NaN, because the sign and payload of a NaN from a conversion differ between processors (RISC-V gives 0x7fc00000, x86-64 gives 0xffc00000). Other inputs are still compared by bits, and a direct test checks that a NaN gives a NaN and that -0.0 keeps its sign. No result changed.
-- Tests: the gate and the platform run (`release-ci.yml`) test the crate package as a user gets it, unpacked, with no python3, node or git; tests of the repository itself (`bibliography`, `fn_docs`, `package_versions`, `repo_doc_links`, `repo_binding_inventory`) are no longer in the package, and `capi/tests/c_release_workflow.rs` no longer runs on the platforms.
-- Perl: `perl/LICENSE` has the full text of the Apache License 2.0 (copied from `LICENSE-APACHE`) in place of the pointer to it, and `perl/t/21-dist.t` checks that both full texts are there.
-- CI: the gate workflow runs for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests, not for each `task/...` branch push; a newer push cancels the older run except for tags and `release/` branches.
-
 ## 0.2.0
 
 ### Breaking changes
@@ -20,6 +9,16 @@
 None. The tag `v0.1.2` is not in this clone, so this list compares with the section 0.1.2 below. No public function, type or constant of the crate changed its name, its call or its result.
 
 ### Changes
+
+- Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation; the Languages line links them, and `tools/gate.sh` has a step for each language folder.
+- R: the package links the static library `libricemath_diamond_capi.a` (then `-ldl -lpthread -lm`) instead of the shared library, so it no longer stores the build folder and `library(ricemathdiamond)` works after that folder is removed. The R page says so. `r/tests/testthat/test-readme-examples.R` runs the R examples of `r/README.md` in order and checks the output shown after each one.
+- C library: the shared library is named `libricemath_diamond_capi.so` (Linux) and `@rpath/libricemath_diamond_capi.dylib` (macOS), not the build folder, so a program linked with it starts on another machine. The release workflow checks the name and runs the library from a folder with no build folder.
+- Licences: `NOTICE` ends with the licence texts of the crates that the compiled packages contain (libm, the Rust standard library notice and the others). `tools/third_party_notices.py --write` writes that section and the gate runs it with `--check`. The wheel, the npm package and the C archive carry the same `NOTICE`, `LICENSE-MIT` and `LICENSE-APACHE`; the gate compares them with the root files. `NOTICE` now states that libm is MIT only.
+- Wheels: each wheel job of `wheels.yml` stages `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` into `python/` before `maturin build` (`tools/python/stage_licences.sh`) and checks its wheels before the upload (`tools/python/check_wheel_licences.py`); `tests/wheel_licences.rs` refuses a workflow that skips either call.
+- Tests: the `f64` to `f32` rounding test checks a NaN input only as a NaN, because the sign and payload of a NaN from a conversion differ between processors (RISC-V gives 0x7fc00000, x86-64 gives 0xffc00000). Other inputs are still compared by bits, and a direct test checks that a NaN gives a NaN and that -0.0 keeps its sign. No result changed.
+- Tests: the gate and the platform run (`release-ci.yml`) test the crate package as a user gets it, unpacked, with no python3, node or git; tests of the repository itself (`bibliography`, `fn_docs`, `package_versions`, `repo_doc_links`, `repo_binding_inventory`) are no longer in the package, and `capi/tests/c_release_workflow.rs` no longer runs on the platforms.
+- Perl: `perl/LICENSE` has the full text of the Apache License 2.0 (copied from `LICENSE-APACHE`) in place of the pointer to it, and `perl/t/21-dist.t` checks that both full texts are there.
+- CI: the gate workflow runs for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests, not for each `task/...` branch push; a newer push cancels the older run except for tags and `release/` branches.
 - Python: the release workflow builds a source package that needs no built C library, and wheels for free-threaded Python 3.14t (feature `free-threaded`). Both are artifacts named `extra-...`, not on PyPI yet.
 
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows), built without fused multiply-add and replayed against the baseline results. The normal archives stay baseline.
