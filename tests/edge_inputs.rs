@@ -87,7 +87,7 @@ fn kraus(a: f64, b: f64, c: f64, e: f64) -> Vec<Complex<f64>> {
 }
 
 fn kgood() -> [f64; 4] {
-    [0.9137, 0.0411 * 0.0 + -0.0302, 0.0197, 0.8419]
+    [0.9137, -0.0302, 0.0197, 0.8419]
 }
 
 fn good_kraus() -> Vec<Complex<f64>> {
@@ -106,10 +106,8 @@ fn jm(a: f64, b: f64, c: f64, e: f64) -> Vec<Complex<f64>> {
 }
 
 fn jgood() -> [f64; 4] {
-    let j = jm(0.0, 0.0, 0.0, 0.0);
     let mut base = vec![Complex::zero(); 16];
     choi_from_kraus(2, 2, &good_kraus(), &mut base).unwrap();
-    drop(j);
     [base[0].re, base[15].re, base[1].re, base[1].im]
 }
 
@@ -148,7 +146,7 @@ fn channels_and_choi_matrices() {
         diamond_distance_bounds(a = jgood()[0], b = jgood()[1], c = jgood()[2], e = jgood()[3]) => diamond_distance_bounds(2, 2, &jm(a, b, c, e), &jm(jgood()[0], jgood()[1], 0.0, 0.0));
         diamond_lower_at(a = SGOOD[0], b = SGOOD[1], c = SGOOD[2], e = SGOOD[3]) => diamond_lower_at(2, 2, &jm(jgood()[0], jgood()[1], jgood()[2], jgood()[3]), &h(a, b, c, e));
         diamond_lower_at_choi(a = jgood()[0], b = jgood()[1], c = jgood()[2], e = jgood()[3]) => diamond_lower_at(2, 2, &jm(a, b, c, e), &h(0.5, 0.0, 0.5, 0.0));
-        diamond_lower_product_ket(a = 0.6 / 0.9327379053088815, b = 0.1 / 0.9327379053088815, c = 0.7 / 0.9327379053088815, e = 0.2 / 0.9327379053088815) => {
+        diamond_lower_product_ket(a = 0.6 / 0.9486832980505138, b = 0.1 / 0.9486832980505138, c = 0.7 / 0.9486832980505138, e = 0.2 / 0.9486832980505138) => {
             diamond_lower_product(2, 2, &jm(jgood()[0], jgood()[1], jgood()[2], jgood()[3]), &cx(&[a, b, c, e]))
         };
         pauli_transfer_matrix(a = jgood()[0], b = jgood()[1], c = jgood()[2], e = jgood()[3]) => {
