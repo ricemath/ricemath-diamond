@@ -111,10 +111,14 @@ fn each_cpanm_job_sets_perl5lib(text: &str) -> Result<(), String> {
             continue;
         };
         let Some(set) = body.find(PERL5LIB_LINE) else {
-            return Err(format!("job {name} calls cpanm and does not write PERL5LIB"));
+            return Err(format!(
+                "job {name} calls cpanm and does not write PERL5LIB"
+            ));
         };
         if set > call {
-            return Err(format!("job {name}: PERL5LIB is written after its first cpanm call"));
+            return Err(format!(
+                "job {name}: PERL5LIB is written after its first cpanm call"
+            ));
         }
     }
     Ok(())
