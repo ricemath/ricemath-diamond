@@ -16,7 +16,10 @@ fn read(path: &str) -> Option<String> {
             .current_dir(env!("CARGO_MANIFEST_DIR"))
             .output()
             .ok()?;
-        return out.status.success().then(|| String::from_utf8_lossy(&out.stdout).into_owned());
+        return out
+            .status
+            .success()
+            .then(|| String::from_utf8_lossy(&out.stdout).into_owned());
     }
     let full: PathBuf = [env!("CARGO_MANIFEST_DIR"), path].iter().collect();
     if !full.exists() {
