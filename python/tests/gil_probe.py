@@ -6,6 +6,7 @@ Run it in a fresh process: python3 -I gil_probe.py FOLDER, where FOLDER holds th
 
 from __future__ import annotations
 
+import importlib
 import sys
 
 
@@ -26,7 +27,7 @@ def main() -> None:
     """Read the state, import the package, read the state again."""
     sys.path.insert(0, sys.argv[1])
     before = state()
-    import pyrmathdiamond  # noqa: F401, PLC0415
+    importlib.import_module("pyrmathdiamond")
 
     print(before, state())
 

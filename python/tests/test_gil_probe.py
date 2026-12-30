@@ -16,8 +16,14 @@ FREE = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 
 def test_import_keeps_the_gil_state() -> None:
     """Given a fresh process, when the package is imported, then the two values agree."""
-    done = subprocess.run(  # noqa: S603
-        [sys.executable, "-I", str(Path(gil_probe.__file__)), str(PYTHON)],
+    script = (
+        "import runpy, sys; "
+        f"sys.argv = ['gil_probe', {str(PYTHON)!r}]; "
+        f"runpy.run_path({gil_probe.__file__!r}, run_name='__main__')"
+    )
+    done = subprocess.run(
+        [sys.executable, "-I", "-"],
+        input=script,
         capture_output=True,
         text=True,
         check=False,
