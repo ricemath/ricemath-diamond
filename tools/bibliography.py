@@ -2,7 +2,7 @@
 
 python3 -I tools/bibliography.py --check   fail when the register is wrong or a written file differs
 python3 -I tools/bibliography.py --write   write works.bib, the bibliography page, the rustdoc
-                                           "# References" parts, Sources lines, README line
+                                           "# References" parts, Sources lines (--check writes the two made files and compares the rest)
 Options for tests: --root DIR (repository root), --src FILE (a covered source file; repeatable).
 """
 
@@ -18,6 +18,7 @@ COVERED = [
     "src/eigen.rs", "src/norms.rs", "src/pauli.rs", "src/twirl.rs", "src/unitary.rs",
     "src/witness.rs",
 ]
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
@@ -220,7 +221,10 @@ def check(root: Path, files: list[str]) -> list[str]:
     errs += check_specs(root, works, funcs)
     for rel, text in generate(root, files).items():
         p = root / rel
-        if not p.exists() or p.read_text() != text:
+        if rel in MADE:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text)
+        elif not p.exists() or p.read_text() != text:
             errs.append(
                 f"{rel}: differs from what `python3 -I tools/bibliography.py --write` gives; "
                 "run it"
@@ -291,16 +295,8 @@ def generate(root: Path, files: list[str]) -> dict[str, str]:
     """Return {relative path: text} for every file that --write makes."""
     works, funcs, gaps, _ = load(root)
     pub = public_functions(root, files)
-    total = len(pub)
-    done = sum(1 for n in pub if n not in gaps and lookup(funcs, n))
     out = {"docs/bibliography/works.bib": bib(works),
            "docs/pages/bibliography.md": work_page(works, funcs)}
-    out["README.md"] = readme_line(
-        root,
-        f"{MARK} {done} of {total} public functions in the covered modules have a complete "
-        f"source and method; {len(gaps)} are open gaps. See [the bibliography]"
-        f"({SITE}docs/pages/bibliography.md) and [the gap list]({SITE}docs/missing-citations.txt).",
-    )
     fp = root / "docs/pages/functions.md"
     if fp.exists():
         out["docs/pages/functions.md"] = functions_page(fp.read_text(), funcs, works, gaps)
@@ -337,20 +333,6 @@ def bib(works: dict[str, Any]) -> str:
         ]
         out += ["}", ""]
     return "\n".join(out)
-
-
-def readme_line(root: Path, line: str) -> str:
-    """Return the README text with the one Sources line before the Install heading."""
-    p = root / "README.md"
-    if not p.exists():
-        return line + "\n"
-    ls = p.read_text().split("\n")
-    while any(x.startswith(MARK) for x in ls):
-        k = next(i for i, x in enumerate(ls) if x.startswith(MARK))
-        del ls[k:k + 2]
-    at = next((i for i, x in enumerate(ls) if x.startswith("## Install")), len(ls))
-    ls[at:at] = [line, ""]
-    return "\n".join(ls)
 
 
 def functions_page(text: str, funcs: dict[str, Any], works: dict[str, Any],
