@@ -1,1 +1,2 @@
 plan: add tools/check_basics.py, make_sbom.py, c_pkg_config.py, gate.d step, fix findings, edit workflows, gil probe
+wrote 3 tools, gitattributes, toolchain; next fix links, workflows
