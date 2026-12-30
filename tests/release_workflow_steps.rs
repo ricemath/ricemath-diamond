@@ -198,7 +198,9 @@ fn undefined_lib_names(text: &str) -> Vec<String> {
     while let Some(off) = text[i..].find("LIB_") {
         let s = i + off;
         let mut e = s + 4;
-        while e < bytes.len() && (bytes[e].is_ascii_uppercase() || bytes[e].is_ascii_digit() || bytes[e] == b'_') {
+        while e < bytes.len()
+            && (bytes[e].is_ascii_uppercase() || bytes[e].is_ascii_digit() || bytes[e] == b'_')
+        {
             e += 1;
         }
         let name = &text[s..e];
@@ -228,33 +230,42 @@ fn workflow_problems(file: &str, text: &str) -> Vec<String> {
     for (name, body) in all_jobs(text) {
         let first = |pat: &str| body.find(pat);
         if let Some(call) = first("pytest -").or_else(|| first("-m pytest")) {
-            let ok = body.find("pip install").is_some_and(|p| {
-                p < call && body[p..call].contains("pytest")
-            });
+            let ok = body
+                .find("pip install")
+                .is_some_and(|p| p < call && body[p..call].contains("pytest"));
             if !ok {
-                out.push(format!("{file}: job {name} calls pytest and does not install it first"));
+                out.push(format!(
+                    "{file}: job {name} calls pytest and does not install it first"
+                ));
             }
         }
         if let Some(call) = first("run: cpanm") {
             let ok = body.find("install -y cpanminus").is_some_and(|p| p < call)
                 && body.find(PERL5LIB_LINE).is_some_and(|p| p < call);
             if !ok {
-                out.push(format!("{file}: job {name} calls cpanm without install and PERL5LIB"));
+                out.push(format!(
+                    "{file}: job {name} calls cpanm without install and PERL5LIB"
+                ));
             }
         }
         let java_call = body.lines().find(|l| {
             let t = l.trim_start();
-            ["javac ", "java ", "mvn ", "env -u RICEMATH_DIAMOND_LIB java "]
-                .iter()
-                .any(|p| t.starts_with(p))
+            [
+                "javac ",
+                "java ",
+                "mvn ",
+                "env -u RICEMATH_DIAMOND_LIB java ",
+            ]
+            .iter()
+            .any(|p| t.starts_with(p))
         });
         if let Some(l) = java_call {
             let call = body.find(l).unwrap_or(0);
-            let ok = body
-                .find("actions/setup-java@")
-                .is_some_and(|p| p < call);
+            let ok = body.find("actions/setup-java@").is_some_and(|p| p < call);
             if !ok {
-                out.push(format!("{file}: job {name} uses Java and has no earlier setup-java step"));
+                out.push(format!(
+                    "{file}: job {name} uses Java and has no earlier setup-java step"
+                ));
             }
         }
     }
@@ -263,7 +274,9 @@ fn workflow_problems(file: &str, text: &str) -> Vec<String> {
 
 #[test]
 fn each_workflow_defines_installs_and_sets_up_what_it_uses() {
-    let dir: PathBuf = [env!("CARGO_MANIFEST_DIR"), ".github", "workflows"].iter().collect();
+    let dir: PathBuf = [env!("CARGO_MANIFEST_DIR"), ".github", "workflows"]
+        .iter()
+        .collect();
     if !dir.is_dir() {
         println!("no .github/workflows folder here (unpacked package): the check is skipped");
         return;
@@ -292,7 +305,11 @@ fn a_workflow_with_an_undefined_lib_name_is_refused() {
 #[test]
 fn a_java_job_without_setup_java_is_refused() {
     let text = "jobs:\n  j:\n    steps:\n      - run: |\n          mvn package\n";
-    assert!(workflow_problems("x.yml", text).iter().any(|m| m.contains("setup-java")));
+    assert!(
+        workflow_problems("x.yml", text)
+            .iter()
+            .any(|m| m.contains("setup-java"))
+    );
     let ok = "jobs:\n  j:\n    steps:\n      - uses: actions/setup-java@abc # v5\n      - run: |\n          mvn package\n";
     assert!(workflow_problems("x.yml", ok).is_empty());
 }
@@ -300,5 +317,9 @@ fn a_java_job_without_setup_java_is_refused() {
 #[test]
 fn a_pytest_job_without_install_is_refused() {
     let text = "jobs:\n  j:\n    steps:\n      - run: python -m pytest -q x\n";
-    assert!(workflow_problems("x.yml", text).iter().any(|m| m.contains("pytest")));
+    assert!(
+        workflow_problems("x.yml", text)
+            .iter()
+            .any(|m| m.contains("pytest"))
+    );
 }
