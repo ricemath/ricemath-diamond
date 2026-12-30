@@ -16,3 +16,5 @@ weyl_channel_diamond	compared with the oracle values of tests/data/weyl.tsv in t
 error_kind	C only: gives the kind of an error code; tested in the C tests
 error_kind_name	C only: gives a text for an error kind; tested in the C tests
 version	C only: gives a text; the Rust constant is VERSION
+batch_kernel	a helper that selects a SIMD kernel: compared with the scalar kernel in tests/batch_simd.rs
+force_scalar_kernel	a switch with no numbers: used in tests/batch_simd.rs

@@ -504,3 +504,6 @@ fn wrong_lengths_of_the_real_lists() {
         });
     }
 }
+
+// not here: batch_kernel: a SIMD kernel helper with no public numeric inputs; compared with the scalar kernel in tests/batch_simd.rs
+// not here: force_scalar_kernel: a switch with no numbers to test; used in tests/batch_simd.rs
