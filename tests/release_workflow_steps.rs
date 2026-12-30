@@ -91,7 +91,10 @@ fn a_cpan_job_without_the_install_step_is_refused() {
     let Some(text) = read(".github/workflows/cpan.yml") else {
         return;
     };
-    let text = text.replace("      - name: Install cpanm\n        run: sudo apt-get update && sudo apt-get install -y cpanminus\n", "");
+    let text = text.replace(
+        "      - name: Install cpanm\n        # cpanm installs in ~/perl5 when it is not root: the next steps must find the modules there.\n        run: |\n          sudo apt-get update && sudo apt-get install -y cpanminus\n          echo \"PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\"\n          echo \"$HOME/perl5/bin\" >> \"$GITHUB_PATH\"\n",
+        "",
+    );
     let body = job(&text, "test");
     assert!(body.contains("run: cpanm"));
     assert!(!body.contains("- name: Install cpanm"));
