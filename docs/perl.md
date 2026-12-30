@@ -12,9 +12,9 @@ The module calls the C library of this project (`docs/c-api.md`) through `FFI::P
 
 ## Install
 
-The module is not on CPAN. It is in this repository, in no package registry. The version is the version of the Rust crate.
+The module is on CPAN. The version is the version of the Rust crate.
 
-Install the module with `cpanm`. It installs the C library through the runtime prerequisite `Alien::RiceMath`:
+Install the module with `cpanm`. It also installs the C library through the runtime prerequisite `Alien::RiceMath`:
 
 ```sh
 cpanm Math::RiceMath::Diamond

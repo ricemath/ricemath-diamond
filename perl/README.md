@@ -7,7 +7,8 @@ It calls the ricemath-diamond C library through FFI::Platypus.
 
 ## Install
 
-The package is not on CPAN yet. Build it from the source: see the steps in
+Install it from CPAN with `cpanm Math::RiceMath::Diamond`. This also installs the C library through Alien::RiceMath.
+Second way: build it from the source, see the steps in
 [docs/perl.md](https://github.com/ricemath/ricemath-diamond/blob/HEAD/docs/perl.md#setup).
 
 Set `RICEMATH_DIAMOND_LIB` to the full path of the shared library
