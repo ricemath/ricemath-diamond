@@ -91,6 +91,8 @@ COBOL calls the C library with `CALL STATIC`, so every function here is there un
 
 The crate has more functions in its modules, such as batch versions, versions with several gate copies and channels for dimension `d`. They are in the Rust documentation, and this page shows the 23 that sit at the crate root.
 
+For a function named `name`, the plain call takes `f64`; `name_f32` takes `f32` and rounds each input one time. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. A ratio call returns an exact `Fraction` when its list gives an exact formula; otherwise it converts inputs once and returns the plain function’s `f64` result. An integer that `f64` cannot hold, such as `9_007_199_254_740_993_i64`, is an error. For example, `depolarizing_diamond(2, 0.0_f64, 1.0)` returns `2.0`, and its ratio form with `0_i64` and `1_i64` also returns `2.0`. The complete list is in `docs/number-forms.tsv`.
+
 ## Eigenvalues and norms
 
 ### hermitian_eigenvalues

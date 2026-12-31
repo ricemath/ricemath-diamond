@@ -562,7 +562,7 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
     """Return the test lines of `name_ratio`: it agrees with the plain form and refuses 2^53 + 1."""
     call = f"{f.name}_ratio({call_args(f, args, 'ratio', '')})"
     plain = f"super::super::{f.name}({call_args(f, args, 'f64', '')})"
-    checked = f.result.startswith("Result")
+    checked = f.result.endswith(", Error>")
     if formula:
         plain += ".unwrap()" * checked
         return [f"        number::agrees({call}, {plain});"]
@@ -592,7 +592,8 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
         if p.kind == "out":
             size = arg.rsplit(";", 1)[-1].strip(" ]")
             names = f"(mut {p.name}_f64, mut {p.name}_f32)"
-            lines += [f"        let {names} = ([0.0; {size}], [0.0; {size}]);"]
+            value = "Ok(0.0)" if "Result<" in p.type else "0.0"
+            lines += [f"        let {names} = ([{value}; {size}], [{value}; {size}]);"]
     if row["f32"] == "rounded":
         lines += f32_test(f, args)
     if row["ratio"] != "-":
@@ -674,10 +675,10 @@ def files_of(module: str) -> dict[Path, str]:
 
 def modules() -> list[str]:
     """Return the modules that have a public function."""
-    found = [
+    found = sorted(
         p.relative_to(ROOT / "src").with_suffix("").as_posix()
-        for p in sorted((ROOT / "src").rglob("*.rs"))
-    ]
+        for p in (ROOT / "src").rglob("*.rs")
+    )
     skip = {"lib", "number"}
     return [
         m for m in found if m not in skip and "generated/" not in m and read_module(m)

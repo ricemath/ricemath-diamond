@@ -186,3 +186,8 @@ pub fn depolarizing_discrimination_batch<T: Float>(
     kernel::run(p, q, out, f);
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;

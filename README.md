@@ -1246,6 +1246,10 @@ Each function returns a `Result`. The error type is the non-exhaustive [Error](h
 
 ## Number types
 
+For a function named `name`, the plain call takes `f64`; `name_f32` takes `f32` and rounds each input one time. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. A ratio call returns an exact `Fraction` when its list gives an exact formula; other ratio calls convert the inputs once and return the plain function’s `f64` result. An integer that `f64` cannot hold, such as `9_007_199_254_740_993_i64`, is an error.
+
+For example, `depolarizing_diamond(2, 0.0_f64, 1.0)` returns `2.0`; the same call with `0.0_f32` returns `2.0_f32`. The ratio call `depolarizing_diamond_ratio(2, 0_i64, 1_i64)` returns `2.0`. A measured-number call uses the same inputs and returns the same distance, `2.0`. The full list is in `docs/number-forms.tsv`.
+
 Matrices are row-major `Complex<T>` slices. `MAX_DIM = 16`, and dimensions are in `1..=MAX_DIM`.
 A Choi matrix requires `d_in*d_out <= MAX_DIM`.
 It uses the input-first index `i*d_out + a`, with `J = sum_ij |i><j| tensor Phi(|i><j|)`.
