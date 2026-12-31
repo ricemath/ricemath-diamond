@@ -48,6 +48,9 @@ workspace = true
 members = ["capi", "wasm"]
 exclude = ["python/pyo3"]
 
+[patch.crates-io]
+ricemath-core = { path = "vendor/generated/num-core" }
+
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
 missing_docs = "deny"
@@ -80,6 +83,3 @@ undocumented_unsafe_blocks = "deny"
 unimplemented = "deny"
 unreachable = "deny"
 unwrap_used = "deny"
-
-[patch.crates-io]
-ricemath-core = { path = "vendor/generated/num-core" }
