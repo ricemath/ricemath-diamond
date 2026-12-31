@@ -674,10 +674,10 @@ def files_of(module: str) -> dict[Path, str]:
 
 def modules() -> list[str]:
     """Return the modules that have a public function."""
-    found = [
+    found = sorted(
         p.relative_to(ROOT / "src").with_suffix("").as_posix()
-        for p in sorted((ROOT / "src").rglob("*.rs"))
-    ]
+        for p in (ROOT / "src").rglob("*.rs")
+    )
     skip = {"lib", "number"}
     return [
         m for m in found if m not in skip and "generated/" not in m and read_module(m)
