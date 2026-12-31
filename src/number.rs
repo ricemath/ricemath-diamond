@@ -216,6 +216,7 @@ mod tests {
         assert_eq!(of(1, 3).checked_sub(of(1, 3)), Some(of(0, 1)));
         assert_eq!(of(-2, 3).checked_mul(of(9, -4)), Some(of(3, 2)));
         assert_eq!(of(2, 3).checked_div(of(4, 9)), Some(of(3, 2)));
+        assert_eq!(ratio((1_i64, 3_i64), "x"), ratio(of(1, 3), "x"));
         assert_eq!(of(2, 3).checked_div(of(0, 9)), None);
         assert_eq!(of(i128::MAX, 1).checked_mul(of(2, 1)), None);
         assert_eq!(of(i128::MAX, 1).checked_add(of(1, 1)), None);
