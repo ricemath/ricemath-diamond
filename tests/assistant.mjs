@@ -35,6 +35,7 @@ test('package resource equals the documented catalogue', () => {
 test('output buffers and native records retain their documented structure', () => {
   python(['-c', [
     'import copy, importlib.util, json',
+    'from collections import namedtuple',
     'import pyrmathdiamond as package',
     'spec = importlib.util.spec_from_file_location("assistant_check", "tools/check_assistant.py")',
     'checker = importlib.util.module_from_spec(spec)',
@@ -51,6 +52,9 @@ test('output buffers and native records retain their documented structure', () =
     '    assert all(isinstance(part[key], str) and part[key] for part in entry["inputs"] + entry["outputs"] for key in ("name", "unit", "meaning"))',
     'assert checker.simple(package.DiamondBounds(0.0, 1.0)) == {"lower": 0.0, "upper": 1.0}',
     'assert checker.simple(1 + 2j) == {"re": 1.0, "im": 2.0}',
+    'Record = namedtuple("Record", "bounds samples")',
+    'record = Record(package.DiamondBounds(0.0, 1.0), [1 + 2j])',
+    'assert checker.simple(record) == {"bounds": {"lower": 0.0, "upper": 1.0}, "samples": [{"re": 1.0, "im": 2.0}]}',
     'assert checker.same({"x": [1.0]}, {"x": [1.0 + 1e-14]})',
     'assert not checker.same({"x": [1.0]}, {"x": [1.1]})',
     'assert not checker.same({"x": [1.0]}, {"x": [1.0, 1.0]})',

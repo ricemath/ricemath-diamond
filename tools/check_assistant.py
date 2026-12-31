@@ -78,8 +78,9 @@ def simple(value: object) -> object:
         return {k: simple(v) for k, v in asdict(value).items()}
     if isinstance(value, complex):
         return {"re": value.real, "im": value.imag}
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    record_fields = getattr(value, "_asdict", None)
+    if callable(record_fields):
+        return {k: simple(v) for k, v in record_fields().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
