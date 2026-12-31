@@ -5,8 +5,7 @@ The main Excel page, with every function in plain words, is [docs/excel.md](http
 ## Install
 
 The XLL in `excel-xll/` is a native add-in for 64-bit Excel for Windows only.
-It is not code-signed and it is not published: nothing goes to AppSource, a store
-or a release page. Each user function calls the C library `capi/`, which gives the results of the Rust crate.
+Each user function calls the C library `capi/`, which gives the results of the Rust crate.
 The XLL adds no numerical implementation of its own.
 
 ### Build

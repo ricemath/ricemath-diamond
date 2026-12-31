@@ -32,6 +32,11 @@ FOOTER = (
     f"[Apache Licence 2.0]({BASE}LICENSE-APACHE), at your option."
 )
 MARKER = "<!-- user-page -->"
+REGISTRY_ABSENCE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+"
+    r"(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
@@ -97,7 +102,12 @@ def check_text(rel: str, text: str, errs: list[str]) -> None:
         errs.append(f"{rel}: the footer text is missing or changed")
     if rel not in NO_RELEASE_NOTES and "\n## Release notes" not in "\n" + text:
         errs.append(f"{rel}: '## Release notes' is missing")
-    low = text.split("\n## Technical notes", 1)[0].replace(LANGUAGES, "").lower()
+    low = text.split("\n## Technical notes", 1)[0].replace(LANGUAGES, "")
+    for line, content in enumerate(low.splitlines(), 1):
+        if content.lstrip().startswith("|"):
+            continue
+        if REGISTRY_ABSENCE.search(content):
+            errs.append(f"{rel}:{line}: registry availability claim must use install instructions")
     errs.extend(f"{rel}: banned text '{b}'" for b in BANNED if b.lower() in low)
 
 
@@ -164,6 +174,12 @@ def self_test() -> int:
         ("changed words", fm, page.replace("a thing.", "a thing!"), "differs"),
         ("no footer", fm, page.replace("justanyone.com", "example.com"), "footer"),
         ("banned text", fm, page + "\nSee the fixture files.\n", "banned"),
+        (
+            "registry absence",
+            fm,
+            page.replace("NewBetaFn", "The package is not on NuGet yet.\n\nNewBetaFn"),
+            "go/README.md:",
+        ),
         ("banned in technical notes", fm, technical, None),
         ("no languages", fm, page.replace("**Languages:**", "**Tongues:**"), "Languages"),
         ("no release notes", fm, page.replace("## Release notes", "## News"), "Release notes"),

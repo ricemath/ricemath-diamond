@@ -23,6 +23,8 @@
 //! The crate has 37 public numerical functions (the spec inventory in `spec/`). Of these, 23 are
 //! available at the crate root; all 37 are available through their public modules.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! Arithmetic precision: a general algorithm runs in the float type `T` of the caller (`f32`
 //! or `f64`), with no hidden widening. The rule "compute in `f64`, then round" applies only
 //! where a published `f64` coefficient is used; a function without such a coefficient does not
@@ -69,6 +71,7 @@ mod complex;
 mod error;
 mod float;
 mod matrix;
+mod number;
 #[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
@@ -94,6 +97,7 @@ pub mod witness;
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use types::{DiamondBounds, MAX_DIM};
 
 pub use batch::BatchError;
