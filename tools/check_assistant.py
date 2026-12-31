@@ -101,7 +101,7 @@ def run(function: Function, entry: Entry) -> object:
     # The error helper annotates its ctypes record only under TYPE_CHECKING.
     local = {"Detail": importlib.import_module("pyrmathdiamond._native").Detail}
     kinds = typing.get_type_hints(function, localns=local)
-    arguments = entry["example"]["arguments"]
+    arguments = copy.deepcopy(entry["example"]["arguments"])
     return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
 
 
