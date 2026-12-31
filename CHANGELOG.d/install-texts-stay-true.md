@@ -1,0 +1,1 @@
+- Install pages put registry install instructions before source-build steps, and the gate rejects prose that says a package is absent from a registry.

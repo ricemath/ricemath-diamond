@@ -152,7 +152,9 @@ def registry_status(root: Path) -> list[str]:
     return [
         f"{name}: says a package is absent from a registry: {match.group(0)}"
         for name, text in user_pages(root).items()
-        for match in bad.finditer(text)
+        for line in text.splitlines()
+        if not line.lstrip().startswith("|")
+        for match in bad.finditer(line)
     ]
 
 
