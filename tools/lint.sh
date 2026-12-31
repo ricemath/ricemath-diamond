@@ -31,7 +31,7 @@ files() { # files FOLDER PATTERN...: tracked and new files below the folder
 }
 
 require_tool() {
-    command -v "$1" >/dev/null 2>&1 || { echo "lint: required tool $1 is not installed"; return 1; }
+    command -v "$1" >/dev/null 2>&1 || { echo "MISSING TOOL: $1"; return 1; }
 }
 
 lint_capi() {

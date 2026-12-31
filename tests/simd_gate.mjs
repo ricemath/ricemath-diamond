@@ -42,16 +42,19 @@ test("Given a failed ARM64 check, when the step runs, then the gate fails", () =
   assert.throws(() => run(true));
 });
 
-const helpers = gate.slice(gate.indexOf("fail() {"), gate.indexOf("for tool in "));
-const prerequisites = gate.slice(
-  gate.indexOf("for target in aarch64-unknown-linux-gnu;"),
-  gate.indexOf('step "gate prerequisite regression tests"'),
-);
+const helpers = gate.slice(gate.indexOf("fail() {"), gate.indexOf("# Report all unavailable"));
+const prerequisites = `
+require_target aarch64-unknown-linux-gnu || exit 1
+require_tool aarch64-linux-gnu-gcc || exit 1
+${gate.slice(gate.indexOf('  if command -v qemu-aarch64'), gate.indexOf('  if command -v perl'))}
+[ "$missing" -eq 0 ] || exit 1
+`;
 assert.ok(helpers && prerequisites);
 
 function requireArm64(missing) {
   return spawnSync("bash", ["-c", `
 set -euo pipefail
+missing=0
 ${helpers}
 rustup() {
   if [ "$MISSING" != target ]; then echo aarch64-unknown-linux-gnu; fi
@@ -69,14 +72,14 @@ printf 'emulator=%s\\n' "$QEMU"
 
 for (const [missing, name] of [
   ["target", "Rust target aarch64-unknown-linux-gnu"],
-  ["compiler", "tool aarch64-linux-gnu-gcc"],
-  ["emulator", "tool qemu-aarch64-static"],
+  ["compiler", "aarch64-linux-gnu-gcc"],
+  ["emulator", "qemu-aarch64 or qemu-aarch64-static"],
 ]) {
   test(`Given no ARM64 ${missing}, when prerequisites run, then the gate fails and names it`, () => {
     const result = requireArm64(missing);
     assert.equal(result.error, undefined);
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.ok(result.stderr.includes(`gate: ERROR: required ${name} is not installed`));
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${name}`));
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|emulator=/);
   });
 }
