@@ -1,7 +1,7 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
-batch	depolarizing_diamond_batch	yes	native	-	rounded	yes		2, &[0.0, 0.5], &[1.0, 0.5], &mut out	no scalar formula: each lane calls the scalar function
-batch	dephasing_diamond_batch	yes	native	-	rounded	yes		2, &[0.0], &[1.0], &mut out	no scalar formula: each lane calls the scalar function
-batch	depolarizing_discrimination_batch	yes	native	-	rounded	yes		0.5, 2, &[0.5], &[0.5], &mut out	no scalar formula: each lane calls the scalar function
+batch	depolarizing_diamond_batch	yes	native	-	rounded	yes		2, &[0.0, 0.5], &[1.0, 0.5], &mut [Ok(0.0); 2]	no scalar formula: each lane calls the scalar function
+batch	dephasing_diamond_batch	yes	native	-	rounded	yes		2, &[0.0], &[1.0], &mut [Ok(0.0); 1]	no scalar formula: each lane calls the scalar function
+batch	depolarizing_discrimination_batch	yes	native	-	rounded	yes		0.5, 2, &[0.5], &[0.5], &mut [Ok(0.0); 1]	no scalar formula: each lane calls the scalar function
 batch/kernel	batch_kernel	-	-	-	-	-			no real number
 batch/kernel	force_scalar_kernel	-	-	-	-	-			no real number
 bounds	diamond_bounds	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number

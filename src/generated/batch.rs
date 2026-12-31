@@ -62,20 +62,20 @@ mod tests {
 
     #[test]
     fn depolarizing_diamond_batch_forms() {
-        assert_eq!(depolarizing_diamond_batch_ratio(2, &[(0, 1), (1, 2)], &[(1, 1), (1, 2)], &mut out, &mut [0.0; 64]), super::super::depolarizing_diamond_batch(2, &[0.0, 0.5], &[1.0, 0.5], &mut out));
+        assert_eq!(depolarizing_diamond_batch_ratio(2, &[(0, 1), (1, 2)], &[(1, 1), (1, 2)], &mut [Ok(0.0); 2], &mut [0.0; 64]), Ok(super::super::depolarizing_diamond_batch(2, &[0.0, 0.5], &[1.0, 0.5], &mut [Ok(0.0); 2])));
     }
 
     #[test]
     fn dephasing_diamond_batch_forms() {
-        assert_eq!(dephasing_diamond_batch_ratio(2, &[0_i64], &[1_i64], &mut out, &mut [0.0; 64]), super::super::dephasing_diamond_batch(2, &[0.0], &[1.0], &mut out));
-        let big = dephasing_diamond_batch_ratio(2, &[9_007_199_254_740_993_i64], &[1_i64], &mut out, &mut [0.0; 64]);
+        assert_eq!(dephasing_diamond_batch_ratio(2, &[0_i64], &[1_i64], &mut [Ok(0.0); 1], &mut [0.0; 64]), Ok(super::super::dephasing_diamond_batch(2, &[0.0], &[1.0], &mut [Ok(0.0); 1])));
+        let big = dephasing_diamond_batch_ratio(2, &[9_007_199_254_740_993_i64], &[1_i64], &mut [Ok(0.0); 1], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("p")));
     }
 
     #[test]
     fn depolarizing_discrimination_batch_forms() {
-        assert_eq!(depolarizing_discrimination_batch_ratio((1, 2), 2, &[(1, 2)], &[(1, 2)], &mut out, &mut [0.0; 64]), super::super::depolarizing_discrimination_batch(0.5, 2, &[0.5], &[0.5], &mut out));
-        let big = depolarizing_discrimination_batch_ratio(9_007_199_254_740_993_i64, 2, &[(1, 2)], &[(1, 2)], &mut out, &mut [0.0; 64]);
+        assert_eq!(depolarizing_discrimination_batch_ratio((1, 2), 2, &[(1, 2)], &[(1, 2)], &mut [Ok(0.0); 1], &mut [0.0; 64]), Ok(super::super::depolarizing_discrimination_batch(0.5, 2, &[0.5], &[0.5], &mut [Ok(0.0); 1])));
+        let big = depolarizing_discrimination_batch_ratio(9_007_199_254_740_993_i64, 2, &[(1, 2)], &[(1, 2)], &mut [Ok(0.0); 1], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("prior")));
     }
 }
