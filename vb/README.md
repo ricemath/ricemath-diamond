@@ -12,7 +12,15 @@ Some machines change a small quantum system in a known way. Examples are a quant
 
 ## Install
 
-The package is not on a package index yet. Build it from the source. You need a Rust toolchain and the .NET SDK.
+Add the package to your project:
+
+```sh
+dotnet add package RiceMath.Diamond --version 0.2.0
+```
+
+If the registry does not have this version, build it from the source:
+
+You need a Rust toolchain and the .NET SDK.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-diamond
@@ -74,7 +82,6 @@ Each function has a form for `Double` and a form for `Single`. A function with a
 ## Functions
 
 The table has one line for each function. The sections after it tell more.
-
 | Function | Visual Basic call |
 | --- | --- |
 | [HermitianEigenvalues](#hermitianeigenvalues) | `Diamond.HermitianEigenvalues(...)` |
@@ -122,7 +129,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** Jacobi rotations on the lower triangle of the matrix.
 
-**Sources:** [method](../docs/methods/eigen.md#hermitian_eigenvalues); Golub et al. (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/eigen.md#hermitian_eigenvalues); Golub et al. (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### HermitianEigen
 
@@ -146,7 +153,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** Jacobi rotations on the lower triangle of the matrix, with the rotations collected for the vectors.
 
-**Sources:** [method](../docs/methods/eigen.md#hermitian_eigen); Golub et al. (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/eigen.md#hermitian_eigen); Golub et al. (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### PsdSqrt
 
@@ -169,7 +176,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** takes the eigenvalues and directions, then roots each eigenvalue and rebuilds the matrix.
 
-**Sources:** [method](../docs/methods/eigen.md#psd_sqrt); Golub et al. (not read).
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/eigen.md#psd_sqrt); Golub et al. (not read).
 
 ### TraceNorm
 
@@ -191,7 +198,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** sums the absolute values of the eigenvalues.
 
-**Sources:** [method](../docs/methods/norms.md#trace_norm).
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/norms.md#trace_norm).
 
 ### OperatorNorm
 
@@ -213,7 +220,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** takes the largest absolute value of the eigenvalues.
 
-**Sources:** [method](../docs/methods/norms.md#operator_norm).
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/norms.md#operator_norm).
 
 ### HelstromSuccess
 
@@ -237,7 +244,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** the Helstrom formula, one half of 1 plus the trace norm of the weighted difference of the states, with a limit of 1.
 
-**Sources:** [method](../docs/methods/norms.md#helstrom_success); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/norms.md#helstrom_success); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### ChoiFromKraus
 
@@ -261,7 +268,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** adds, for each Kraus block, the product of the block entries with the conjugate entries.
 
-**Sources:** [method](../docs/methods/choi.md#choi_from_kraus); Watrous (not read).
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/choi.md#choi_from_kraus); Watrous (not read).
 
 ### ChoiOfUnitary
 
@@ -284,7 +291,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** the Kraus form with one block, `u`.
 
-**Sources:** [method](../docs/methods/choi.md#choi_of_unitary); Watrous (not read).
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/choi.md#choi_of_unitary); Watrous (not read).
 
 ### ChoiOutputTrace
 
@@ -308,7 +315,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** adds the entries of `j` that have the same output index.
 
-**Sources:** [method](../docs/methods/choi.md#choi_output_trace); Watrous (not read).
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/choi.md#choi_output_trace); Watrous (not read).
 
 ### DiamondBounds
 
@@ -320,7 +327,7 @@ The table has one line for each function. The sections after it tell more.
 
 **How it fits:** Use [diamond_distance_bounds](#diamond_distance_bounds) to compare two channels. Use [diamond_lower_at](#diamond_lower_at) or [diamond_lower_product](#diamond_lower_product) to raise the lower limit for an input that you choose. For Pauli maps, [pauli_diagonal_diamond](#pauli_diagonal_diamond) gives the value directly.
 
-![A number line with the lower limit, the true diamond norm and the upper limit; for a Pauli-diagonal map the limits meet](../docs/images/diamond-bounds-line.svg)
+![A number line with the lower limit, the true diamond norm and the upper limit; for a Pauli-diagonal map the limits meet](https://github.com/ricemath/ricemath-diamond/blob/main/docs/images/diamond-bounds-line.svg)
 
 **Inputs:**
 - `d_in`: the input size, a count from 1 to 16.
@@ -333,7 +340,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** the lower limit is the trace norm of `j` over `d_in`; the upper limit is the largest eigenvalue of the output trace of the absolute value of `j`, and never below the lower limit.
 
-**Sources:** [method](../docs/methods/bounds.md#diamond_bounds); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/bounds.md#diamond_bounds); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### DiamondDistanceBounds
 
@@ -357,7 +364,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** the bounds of `diamond_bounds` for the difference `j1 - j2`.
 
-**Sources:** [method](../docs/methods/bounds.md#diamond_distance_bounds); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/bounds.md#diamond_distance_bounds); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### DiamondLowerAt
 
@@ -381,7 +388,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** takes the trace norm of the output of `j` with the square root of `sigma` on both sides of the input part.
 
-**Sources:** [method](../docs/methods/witness.md#diamond_lower_at); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/witness.md#diamond_lower_at); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### DiamondLowerProduct
 
@@ -405,7 +412,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** forms the output matrix for the input `ket` and takes its trace norm.
 
-**Sources:** [method](../docs/methods/witness.md#diamond_lower_product); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/witness.md#diamond_lower_product); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### UnitaryDiamondFromPhases
 
@@ -426,7 +433,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** finds the shortest arc that holds all phases, `a`, and gives 2 times the sine of `a / 2`, or 2 when `a` is at least a half turn.
 
-**Sources:** [method](../docs/methods/unitary.md#unitary_diamond_from_phases); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/unitary.md#unitary_diamond_from_phases); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### UnitaryDiamondQubit
 
@@ -448,7 +455,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** forms `W`, the conjugate transpose of `u` times `v`, and uses the gap of its two eigenvalues, with a stable formula.
 
-**Sources:** [method](../docs/methods/unitary.md#unitary_diamond_qubit); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/unitary.md#unitary_diamond_qubit); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### PauliDiagonalDiamond
 
@@ -470,7 +477,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** sums the absolute values of the weights.
 
-**Sources:** [method](../docs/methods/pauli.md#pauli_diagonal_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/pauli.md#pauli_diagonal_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### PauliChannelDiamond
 
@@ -493,7 +500,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** sums the absolute differences of the probabilities.
 
-**Sources:** [method](../docs/methods/pauli.md#pauli_channel_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/pauli.md#pauli_channel_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### QubitPtmDiamond
 
@@ -515,7 +522,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** turns each channel into four Pauli probabilities and sums their absolute differences.
 
-**Sources:** [method](../docs/methods/pauli.md#qubit_ptm_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/pauli.md#qubit_ptm_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### DepolarizingDiamond
 
@@ -538,7 +545,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** the formula 2 times `|p - q|` times `(d^2 - 1)` over `d^2`.
 
-**Sources:** [method](../docs/methods/pauli.md#depolarizing_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/pauli.md#depolarizing_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### UnitaryDiscriminationFromPhases
 
@@ -560,7 +567,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** a formula from the prior and the sine of half of the shortest arc that holds the phases.
 
-**Sources:** [method](../docs/methods/discrim.md#unitary_discrimination_from_phases); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/discrim.md#unitary_discrimination_from_phases); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### UnitaryDiscriminationQubit
 
@@ -583,7 +590,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** the same formula as for phases, with the half gap of the two eigenvalues of the conjugate of `u` times `v`.
 
-**Sources:** [method](../docs/methods/discrim.md#unitary_discrimination_qubit); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/discrim.md#unitary_discrimination_qubit); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### PauliTwirl
 
@@ -606,7 +613,7 @@ The table has one line for each function. The sections after it tell more.
 
 **Method:** projects the Choi matrix on each Pauli operation.
 
-**Sources:** [method](../docs/methods/twirl.md#pauli_twirl); Nielsen et al. (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/twirl.md#pauli_twirl); Nielsen et al. (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### AverageGateFidelity
 
@@ -636,7 +643,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 <!-- user-page -->
 
 
-**Sources:** [method](../docs/methods/twirl.md#average_gate_fidelity); Nielsen et al. (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/twirl.md#average_gate_fidelity); Nielsen et al. (not read). Open gap: the cited work was not read, so there is no locator.
 
 ## Release notes
 

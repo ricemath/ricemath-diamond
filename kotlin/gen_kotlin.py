@@ -155,7 +155,14 @@ def sections() -> str:
             continue
         name = camel(m.group(1))
         call = f"**Kotlin call:** `Diamond.{name}(...)`, with `DoubleArray` or with `FloatArray` arguments."
-        out.append(f"### {name}\n\n{call}\n{block[m.end():]}\n")
+        rest = block[m.end():].replace(
+            "../methods/",
+            "https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/",
+        ).replace(
+            "../images/",
+            "https://github.com/ricemath/ricemath-diamond/blob/main/docs/images/",
+        )
+        out.append(f"### {name}\n\n{call}\n{rest}\n")
     return "\n".join(out)
 
 
@@ -178,7 +185,19 @@ The package is a thin layer over the Java package. It has named arguments, defau
 
 ## Install
 
-The package is not on a package index. Build it from the source folder. You need a Rust toolchain, a JDK 22 or later, and `kotlinc`.
+Add the Java package to your project with Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-diamond</artifactId>
+  <version>0.2.0</version>
+</dependency>
+```
+
+If the registry does not have this version, build the Java and Kotlin sources from the source folder:
+
+You need a Rust toolchain, a JDK 22 or later, and `kotlinc`.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-diamond

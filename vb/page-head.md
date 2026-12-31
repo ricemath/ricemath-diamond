@@ -12,7 +12,15 @@ Some machines change a small quantum system in a known way. Examples are a quant
 
 ## Install
 
-The package is not on a package index yet. Build it from the source. You need a Rust toolchain and the .NET SDK.
+Add the package to your project:
+
+```sh
+dotnet add package RiceMath.Diamond --version 0.2.0
+```
+
+If the registry does not have this version, build it from the source:
+
+You need a Rust toolchain and the .NET SDK.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-diamond
@@ -74,4 +82,3 @@ Each function has a form for `Double` and a form for `Single`. A function with a
 ## Functions
 
 The table has one line for each function. The sections after it tell more.
-
