@@ -9,7 +9,7 @@ const root = new URL('../', import.meta.url);
 function python(args, env = {}) {
   const result = spawnSync(process.env.ASSISTANT_PYTHON || 'python3', args, {
     cwd: root,
-    env: { ...process.env, PYTHONPATH: 'python', ...env },
+    env: { ...process.env, PYTHONPATH: process.env.ASSISTANT_INSTALLED ? '' : 'python', ...env },
     encoding: 'utf8',
     timeout: 30000,
   });
