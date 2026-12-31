@@ -215,6 +215,11 @@ pub(crate) fn qubit_half_gap<T: Float>(u: &[Complex<T>], v: &[Complex<T>]) -> T 
     s.min(T::ONE)
 }
 
+#[rustfmt::skip]
+#[path = "generated/unitary.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{

@@ -28,7 +28,13 @@ def sections() -> str:
             message = "a function section has no heading"
             raise SystemExit(message)
         name = pascal(m.group(1))
-        rest = block[m.end():]
+        rest = block[m.end():].replace(
+            "../methods/",
+            "https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/",
+        ).replace(
+            "../images/",
+            "https://github.com/ricemath/ricemath-diamond/blob/main/docs/images/",
+        )
         call = f"**C# call:** `Diamond.{name}(...)`, with `double` or with `float` arguments."
         out.append(f"### {name}\n\n{call}\n{rest}\n")
     return "\n".join(out)
@@ -60,7 +66,18 @@ HEAD = (
         ".NET 10 or later is needed. Add the package to your project:\n"
         "\n"
         "```sh\n"
-        "dotnet add package RiceMath.Diamond --version 0.1.2\n"
+        "dotnet add package RiceMath.Diamond --version 0.2.0\n"
+        "```\n"
+        "\n"
+        "If the registry does not have this version, build it from the source:\n"
+        "\n"
+        "You need a Rust toolchain and the .NET SDK.\n"
+        "\n"
+        "```sh\n"
+        "git clone https://github.com/ricemath/ricemath-diamond\n"
+        "cd ricemath-diamond\n"
+        "cargo build --release --manifest-path capi/Cargo.toml\n"
+        "dotnet build csharp/src/RiceMath.Diamond.csproj\n"
         "```\n"
         "\n"
         "The package holds the C library for each platform, in the folder "
@@ -70,15 +87,6 @@ HEAD = (
         "and `win-x64`. The package has no C library for `win-arm64`: no workflow builds "
         "that platform. On `win-arm64`, build the C library and set "
         "`RICEMATH_DIAMOND_LIB`.\n"
-        "\n"
-        "Build the C library and the assembly from a checkout:\n"
-        "\n"
-        "```sh\n"
-        "git clone https://github.com/ricemath/ricemath-diamond\n"
-        "cd ricemath-diamond\n"
-        "cargo build --release --manifest-path capi/Cargo.toml\n"
-        "dotnet build csharp/src/RiceMath.Diamond.csproj\n"
-        "```\n"
         "\n"
         "The assembly finds the C library file `libricemath_diamond_capi.so` (`.dylib` "
         "on macOS, `ricemath_diamond_capi.dll` on Windows) in this order:\n"

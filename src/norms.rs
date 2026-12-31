@@ -409,3 +409,8 @@ fn trace_lower<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
     eigen_lower(d, a, &mut values, None, &mut work)?;
     Ok(values.iter().take(d).fold(T::ZERO, |s, v| s + v.abs()))
 }
+
+#[rustfmt::skip]
+#[path = "generated/norms.rs"]
+mod forms;
+pub use forms::*;

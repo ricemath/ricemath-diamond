@@ -27,7 +27,14 @@ def blocks() -> list[tuple[str, str]]:
         if m is None:
             message = "a function section has no heading"
             raise SystemExit(message)
-        out.append((pascal(m.group(1)), block[m.end():]))
+        rest = block[m.end():].replace(
+            "../methods/",
+            "https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/",
+        ).replace(
+            "../images/",
+            "https://github.com/ricemath/ricemath-diamond/blob/main/docs/images/",
+        )
+        out.append((pascal(m.group(1)), rest))
     return out
 
 
