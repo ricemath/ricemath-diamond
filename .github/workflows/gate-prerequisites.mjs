@@ -14,13 +14,13 @@ const tools = 'c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimpo
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
 const hash40 = 'a'.repeat(40);
 
-function runGate({ missingTool, missingTarget, rustupFails = false, module } = {}) {
+function runGate({ missingTool, missingTools = [], missingTarget, rustupFails = false, module } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
   try {
     const bin = join(root, 'bin');
     mkdirSync(bin);
     for (const tool of tools) {
-      if (tool === missingTool) continue;
+      if (tool === missingTool || missingTools.includes(tool)) continue;
       let body = 'exit 0';
       if (tool === 'cargo') body = 'echo "unexpected cargo invocation" >&2; exit 73';
       if (tool === 'rustup') {
@@ -33,7 +33,7 @@ function runGate({ missingTool, missingTarget, rustupFails = false, module } = {
       if (tool === 'python3' && module === 'pytest') body = 'exit 1';
       writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
-    return spawnSync('/bin/bash', [gatePath], {
+    return spawnSync('/bin/bash', ['-c', gateText.slice(0, gateText.indexOf('step "gate prerequisite regression tests"')), gatePath], {
       env: { HOME: root, PATH: bin },
       encoding: 'utf8',
       timeout: 5000,
@@ -53,7 +53,7 @@ function assertClosed(result, message) {
 
 for (const tool of tools) {
   test(`Given no ${tool}, when tools/gate.sh runs, then it exits 1 before cargo`, () => {
-    assertClosed(runGate({ missingTool: tool }), `gate: ERROR: required tool ${tool} is not installed`);
+    assertClosed(runGate({ missingTool: tool }), `MISSING TOOL: ${tool}`);
   });
 }
 
@@ -61,23 +61,29 @@ for (const target of targets) {
   test(`Given no ${target}, when tools/gate.sh runs, then it names that Rust target`, () => {
     assertClosed(
       runGate({ missingTarget: target }),
-      `gate: ERROR: required Rust target ${target} is not installed (rustup target add ${target})`,
+      `MISSING TOOL: Rust target ${target}`,
     );
   });
 }
 
 test('Given rustup cannot list targets, when tools/gate.sh runs, then it says so', () => {
-  assertClosed(runGate({ rustupFails: true }), 'gate: ERROR: cannot list installed Rust targets');
+  assertClosed(runGate({ rustupFails: true }), 'MISSING TOOL: Rust target list (rustup failed)');
 });
 
 for (const module of ['FFI::Platypus', 'Test2::V0']) {
   test(`Given Perl module ${module} is missing, when tools/gate.sh runs, then it says so`, () => {
-    assertClosed(runGate({ module }), `gate: ERROR: required Perl module ${module} is missing`);
+    assertClosed(runGate({ module }), `MISSING TOOL: Perl module ${module}`);
   });
 }
 
 test('Given Python module pytest is missing, when tools/gate.sh runs, then it says so', () => {
-  assertClosed(runGate({ module: 'pytest' }), 'gate: ERROR: required Python module pytest is missing');
+  assertClosed(runGate({ module: 'pytest' }), 'MISSING TOOL: Python module pytest');
+});
+
+test('Given several missing tools, when preflight runs, then it names all of them', () => {
+  const result = runGate({ missingTools: ['gcc', 'node', 'perl'] });
+  assertClosed(result, 'MISSING TOOL: gcc');
+  for (const tool of ['node', 'perl']) assert.match(result.stderr, new RegExp(`MISSING TOOL: ${tool}`));
 });
 
 function pinScript() {
