@@ -77,7 +77,9 @@ Gradle (Kotlin):
 implementation("com.ricemath:ricemath-diamond:0.2.0")
 ```
 
-If the registry does not have this version, build it from the source. You need a Rust toolchain and a JDK 22 or later.
+If the registry does not have this version, build it from the source:
+
+You need a Rust toolchain and a JDK 22 or later.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-diamond

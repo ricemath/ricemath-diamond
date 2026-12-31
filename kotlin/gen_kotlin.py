@@ -188,7 +188,9 @@ Add the Java package to your project with Maven:
 </dependency>
 ```
 
-If the registry does not have this version, build the Java and Kotlin sources from the source folder. You need a Rust toolchain, a JDK 22 or later, and `kotlinc`.
+If the registry does not have this version, build the Java and Kotlin sources from the source folder:
+
+You need a Rust toolchain, a JDK 22 or later, and `kotlinc`.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-diamond

@@ -18,7 +18,9 @@ Add the package to your project:
 dotnet add package RiceMath.Diamond --version 0.2.0
 ```
 
-If the registry does not have this version, build it from the source. You need a Rust toolchain and the .NET SDK.
+If the registry does not have this version, build it from the source:
+
+You need a Rust toolchain and the .NET SDK.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-diamond
