@@ -28,7 +28,10 @@ def sections() -> str:
             message = "a function section has no heading"
             raise SystemExit(message)
         name = pascal(m.group(1))
-        rest = block[m.end():]
+        rest = block[m.end():].replace(
+            "../methods/",
+            "https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/",
+        )
         call = f"**C# call:** `Diamond.{name}(...)`, with `double` or with `float` arguments."
         out.append(f"### {name}\n\n{call}\n{rest}\n")
     return "\n".join(out)

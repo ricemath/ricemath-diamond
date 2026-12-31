@@ -26,7 +26,10 @@ def sections() -> str:
         text_block = re.split(r"(?m)^## ", block)[0].rstrip()
         m = re.match(r"### `?([A-Za-z0-9_]+)`?\n", text_block)
         name = camel(m.group(1))
-        rest = text_block[m.end():]
+        rest = text_block[m.end():].replace(
+            "../methods/",
+            "https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/",
+        )
         call = f"**Java call:** `Diamond.{name}(...)`, with `double` or with `float` arguments."
         out.append(f"### {name}\n\n{call}\n{rest}\n")
     return "\n".join(out)

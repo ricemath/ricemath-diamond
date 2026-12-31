@@ -136,7 +136,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** Jacobi rotations on the lower triangle of the matrix.
 
-**Sources:** [method](../methods/eigen.md#hermitian_eigenvalues); Golub et al. (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/eigen.md#hermitian_eigenvalues); Golub et al. (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### hermitianEigen
 
@@ -160,7 +160,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** Jacobi rotations on the lower triangle of the matrix, with the rotations collected for the vectors.
 
-**Sources:** [method](../methods/eigen.md#hermitian_eigen); Golub et al. (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/eigen.md#hermitian_eigen); Golub et al. (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### psdSqrt
 
@@ -183,7 +183,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** takes the eigenvalues and directions, then roots each eigenvalue and rebuilds the matrix.
 
-**Sources:** [method](../methods/eigen.md#psd_sqrt); Golub et al. (not read).
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/eigen.md#psd_sqrt); Golub et al. (not read).
 
 ### traceNorm
 
@@ -205,7 +205,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** sums the absolute values of the eigenvalues.
 
-**Sources:** [method](../methods/norms.md#trace_norm).
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/norms.md#trace_norm).
 
 ### operatorNorm
 
@@ -227,7 +227,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** takes the largest absolute value of the eigenvalues.
 
-**Sources:** [method](../methods/norms.md#operator_norm).
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/norms.md#operator_norm).
 
 ### helstromSuccess
 
@@ -251,7 +251,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** the Helstrom formula, one half of 1 plus the trace norm of the weighted difference of the states, with a limit of 1.
 
-**Sources:** [method](../methods/norms.md#helstrom_success); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/norms.md#helstrom_success); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### choiFromKraus
 
@@ -275,7 +275,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** adds, for each Kraus block, the product of the block entries with the conjugate entries.
 
-**Sources:** [method](../methods/choi.md#choi_from_kraus); Watrous (not read).
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/choi.md#choi_from_kraus); Watrous (not read).
 
 ### choiOfUnitary
 
@@ -298,7 +298,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** the Kraus form with one block, `u`.
 
-**Sources:** [method](../methods/choi.md#choi_of_unitary); Watrous (not read).
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/choi.md#choi_of_unitary); Watrous (not read).
 
 ### choiOutputTrace
 
@@ -322,7 +322,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** adds the entries of `j` that have the same output index.
 
-**Sources:** [method](../methods/choi.md#choi_output_trace); Watrous (not read).
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/choi.md#choi_output_trace); Watrous (not read).
 
 ### diamondBounds
 
@@ -347,7 +347,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** the lower limit is the trace norm of `j` over `d_in`; the upper limit is the largest eigenvalue of the output trace of the absolute value of `j`, and never below the lower limit.
 
-**Sources:** [method](../methods/bounds.md#diamond_bounds); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/bounds.md#diamond_bounds); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### diamondDistanceBounds
 
@@ -371,7 +371,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** the bounds of `diamond_bounds` for the difference `j1 - j2`.
 
-**Sources:** [method](../methods/bounds.md#diamond_distance_bounds); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/bounds.md#diamond_distance_bounds); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### diamondLowerAt
 
@@ -395,7 +395,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** takes the trace norm of the output of `j` with the square root of `sigma` on both sides of the input part.
 
-**Sources:** [method](../methods/witness.md#diamond_lower_at); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/witness.md#diamond_lower_at); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### diamondLowerProduct
 
@@ -419,7 +419,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** forms the output matrix for the input `ket` and takes its trace norm.
 
-**Sources:** [method](../methods/witness.md#diamond_lower_product); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/witness.md#diamond_lower_product); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### unitaryDiamondFromPhases
 
@@ -440,7 +440,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** finds the shortest arc that holds all phases, `a`, and gives 2 times the sine of `a / 2`, or 2 when `a` is at least a half turn.
 
-**Sources:** [method](../methods/unitary.md#unitary_diamond_from_phases); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/unitary.md#unitary_diamond_from_phases); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### unitaryDiamondQubit
 
@@ -462,7 +462,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** forms `W`, the conjugate transpose of `u` times `v`, and uses the gap of its two eigenvalues, with a stable formula.
 
-**Sources:** [method](../methods/unitary.md#unitary_diamond_qubit); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/unitary.md#unitary_diamond_qubit); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### pauliDiagonalDiamond
 
@@ -484,7 +484,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** sums the absolute values of the weights.
 
-**Sources:** [method](../methods/pauli.md#pauli_diagonal_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/pauli.md#pauli_diagonal_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### pauliChannelDiamond
 
@@ -507,7 +507,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** sums the absolute differences of the probabilities.
 
-**Sources:** [method](../methods/pauli.md#pauli_channel_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/pauli.md#pauli_channel_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### qubitPtmDiamond
 
@@ -529,7 +529,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** turns each channel into four Pauli probabilities and sums their absolute differences.
 
-**Sources:** [method](../methods/pauli.md#qubit_ptm_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/pauli.md#qubit_ptm_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### depolarizingDiamond
 
@@ -552,7 +552,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** the formula 2 times `|p - q|` times `(d^2 - 1)` over `d^2`.
 
-**Sources:** [method](../methods/pauli.md#depolarizing_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/pauli.md#depolarizing_diamond); Watrous (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### unitaryDiscriminationFromPhases
 
@@ -574,7 +574,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** a formula from the prior and the sine of half of the shortest arc that holds the phases.
 
-**Sources:** [method](../methods/discrim.md#unitary_discrimination_from_phases); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/discrim.md#unitary_discrimination_from_phases); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### unitaryDiscriminationQubit
 
@@ -597,7 +597,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** the same formula as for phases, with the half gap of the two eigenvalues of the conjugate of `u` times `v`.
 
-**Sources:** [method](../methods/discrim.md#unitary_discrimination_qubit); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/discrim.md#unitary_discrimination_qubit); Helstrom (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### pauliTwirl
 
@@ -620,7 +620,7 @@ Every function of the C library has a Java method, except these two. The kind of
 
 **Method:** projects the Choi matrix on each Pauli operation.
 
-**Sources:** [method](../methods/twirl.md#pauli_twirl); Nielsen et al. (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/twirl.md#pauli_twirl); Nielsen et al. (not read). Open gap: the cited work was not read, so there is no locator.
 
 ### averageGateFidelity
 
@@ -650,7 +650,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 <!-- user-page -->
 
 
-**Sources:** [method](../methods/twirl.md#average_gate_fidelity); Nielsen et al. (not read). Open gap: the cited work was not read, so there is no locator.
+**Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/twirl.md#average_gate_fidelity); Nielsen et al. (not read). Open gap: the cited work was not read, so there is no locator.
 
 ## Release notes
 
