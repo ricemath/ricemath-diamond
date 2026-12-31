@@ -13,6 +13,7 @@ import re
 import sys
 import typing
 from collections.abc import Callable
+from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from types import ModuleType
 
@@ -53,7 +54,11 @@ def words(value: object) -> list[str]:
 
 def public(package: ModuleType) -> dict[str, Function]:
     """Return the plain public functions of the Python package."""
-    every = {n: f for n, f in vars(package).items() if inspect.isfunction(f) and n[0] != "_"}
+    every = {
+        n: f
+        for n, f in vars(package).items()
+        if (inspect.isfunction(f) or inspect.isbuiltin(f)) and n[0] != "_"
+    }
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
     return {n: f for n, f in every.items() if bases[n] not in every}
 
@@ -69,6 +74,10 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
+    if is_dataclass(value) and not isinstance(value, type):
+        return {k: simple(v) for k, v in asdict(value).items()}
+    if isinstance(value, complex):
+        return {"re": value.real, "im": value.imag}
     if hasattr(value, "_asdict"):
         return {k: simple(v) for k, v in value._asdict().items()}
     if isinstance(value, list | tuple):
@@ -89,7 +98,9 @@ def same(a: object, b: object) -> bool:
 
 def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example."""
-    kinds = typing.get_type_hints(function)
+    # The error helper annotates its ctypes record only under TYPE_CHECKING.
+    local = {"Detail": importlib.import_module("pyrmathdiamond._native").Detail}
+    kinds = typing.get_type_hints(function, localns=local)
     arguments = entry["example"]["arguments"]
     return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
 
