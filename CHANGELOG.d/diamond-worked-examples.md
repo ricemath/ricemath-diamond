@@ -1,0 +1,1 @@
+- Pages: `docs/pages/examples.md` has worked examples in Rust and Python with their printed results; `tests/worked_examples.rs` checks the printed results and the code of each example.
