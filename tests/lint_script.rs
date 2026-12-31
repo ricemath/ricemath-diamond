@@ -1,5 +1,7 @@
 //! Isolated checks of language selection, findings, and missing lint tools.
 
+#![cfg(unix)]
+
 #[cfg(test)]
 mod common;
 

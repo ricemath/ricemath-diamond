@@ -166,12 +166,15 @@ test('Given tools/gate.sh, when it is read, then only specified Excel and XLL sk
   assert.deepEqual(excelSkips.map((line) => line.match(/SKIPPED: [^"]+/)[0]), [
     'SKIPPED: node',
     'SKIPPED: excel/tools/addin.mjs',
+    'SKIPPED: eslint/typescript-eslint',
+    'SKIPPED: prettier',
     'SKIPPED: node',
     'SKIPPED: excel/manifest.xml',
     'SKIPPED: node or wasm target',
     'SKIPPED: node or tsc',
     'SKIPPED: excel/tools/addin.mjs',
   ]);
+  assert.ok(gateText.includes('  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests'));
   const xllSkips = gateText.slice(xllStart).split('\n').filter((line) => line.includes('SKIPPED'));
   assert.deepEqual(xllSkips.map((line) => line.match(/SKIPPED: [^"]+/)[0]), [
     'SKIPPED: $XLL_CC',
