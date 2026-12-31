@@ -9,3 +9,4 @@ The expanded preflight cases pass; remaining failures are old XLL regression tes
 Updated obsolete XLL skip expectations to assert exit 1, documented mandatory prerequisites, and added the task changelog part. Running Node regression cases and existing lint/scope Rust tests through mw-test.
 Node regression suite passed 147 cases in 9 seconds. The mw-test Rust adapter rejected its own injected pytest options, so I added direct shell-parse and scoped-step parser checks to the Node suite; no new Rust tests were added.
 All 153 focused Node cases passed, including real standalone missing-tool exits. Final checks cover shell syntax and scoped gate parsing; the whole gate remains reserved for merge checks.
+Finished implementation and regression coverage, including the lint helper diagnostic. Final focused Node run and diff whitespace check are the handoff evidence; the merge system must run the complete gate.
