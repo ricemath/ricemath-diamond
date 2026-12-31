@@ -80,43 +80,48 @@ await test("error mapping supports Office factory and preserves other exceptions
   );
 });
 
-const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
-// The steps of tools/gate.d/ need real tools; this test checks only the Excel steps.
-const excelGate = gate
-  .slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'))
-  .replace(/\nfor part in tools\/gate\.d[\s\S]*?\ndone\n/, "\n");
-assert.ok(excelGate.startsWith("JS_TOOLS="));
+const lint = await readFile(new URL("../../tools/lint.sh", import.meta.url), "utf8");
+const excelLint = lint.slice(lint.indexOf("lint_excel() {"), lint.indexOf("\nlint_xll() {"));
+const requireTool = lint.slice(lint.indexOf("require_tool() {"), lint.indexOf("\nlint_capi() {"));
+assert.ok(excelLint.startsWith("lint_excel() {"));
+assert.ok(requireTool.startsWith("require_tool() {"));
 
-function gateProbe(comment: string): ReturnType<typeof spawnSync> {
-  // Isolate the appended steps: earlier gate prerequisites deliberately require tsc.
-  return spawnSync("bash", ["-euo", "pipefail"], {
+function gateProbe(comment: string, missingTool = ""): ReturnType<typeof spawnSync> {
+  // Exercise the shared Excel lint function without compiling or running other languages.
+  return spawnSync("/bin/bash", ["-euo", "pipefail"], {
     encoding: "utf8",
-    env: { ...process.env, EXCEL_LINT_LINE: comment },
+    timeout: 5000,
+    env: { ...process.env, EXCEL_LINT_LINE: comment, EXCEL_MISSING_TOOL: missingTool },
     input: `
-step() { printf '\n== %s\n' "$*"; }
+JS=unused
 command() {
-  if [ "\${1:-}" = -v ]; then return 1; fi
+  if [ "\${1:-}" = -v ]; then [ "$2" != "$EXCEL_MISSING_TOOL" ]; return; fi
   builtin command "$@"
 }
+tsc() { :; }
+eslint() { :; }
+prettier() { :; }
 grep() {
   if [ "\${1:-}" = -rnE ]; then
-    if [ -n "$EXCEL_LINT_LINE" ]; then printf '%s\n' "$EXCEL_LINT_LINE"; fi
+    if [ -n "$EXCEL_LINT_LINE" ]; then printf '%s\\n' "$EXCEL_LINT_LINE"; fi
   else builtin command grep "$@"; fi
 }
-${excelGate}`,
+${requireTool}
+${excelLint}
+lint_excel`,
   });
 }
 
-await test("Excel gate skips missing optional tools and ends green", (): void => {
-  const result = gateProbe("");
-  assert.equal(result.status, 0, String(result.stderr));
-  for (const tool of ["tsc", "eslint/typescript-eslint", "prettier", "node or wasm target"]) {
-    assert.ok(String(result.stdout).includes(`SKIPPED: ${tool}`));
+await test("Excel lint fails when a required tool is missing", (): void => {
+  for (const tool of ["tsc", "eslint", "prettier"]) {
+    const result = gateProbe("", tool);
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1, String(result.stderr));
+    assert.ok(String(result.stdout).includes(`required tool ${tool} is not installed`));
   }
-  assert.ok(String(result.stdout).trimEnd().endsWith("GATE GREEN"));
 });
 
-await test("Excel gate rejects lint exceptions without a rule and reason", (): void => {
+await test("Excel lint rejects lint exceptions without a rule and reason", (): void => {
   for (const comment of [
     "// eslint-disable",
     "// eslint-disable-next-line -- reason",
