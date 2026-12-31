@@ -22,7 +22,7 @@ NUMBER = re.compile(
     r"[0-9][0-9_]*(?:\.(?!\.)(?:[0-9][0-9_]*|(?=[^\w]|$)))?"
     r"(?:[eE][+-]?[0-9][0-9_]*)?"
     r"(?:f(?:32|64)|[ui](?:8|16|32|64|128|size))?)|"
-    r"(?P<identifier>[^\W\d]\w*)|(?P<dot>\.)|(?P<other>\S)"
+    r"(?P<identifier>[^\W\d]\w*)|(?P<range>\.\.(?:=)?)|(?P<dot>\.)|(?P<other>\S)"
 )
 MARK = re.compile(r"^(cited|exact-ok)(-begin|-end)?(?::(.*))?$")
 TEST_LINE = re.compile(r"(?m)^[ \t]*#\[cfg\(test\)\][ \t]*$")
@@ -194,6 +194,8 @@ def failing_cases() -> tuple[str, ...]:
         "fn f<'a>() { 0.1; }",
         'r#"0.2"#; 0.1',
         "pair.0 + 0.1",
+        "1..0.1",
+        "1..=0.1",
         '"#[cfg(test)]";\n0.1',
         "/* #[cfg(test)] */\n0.1",
         "// cited: \n0.1",
