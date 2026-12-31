@@ -426,3 +426,8 @@ pub fn weyl_channel_choi<T: Float>(d: usize, p: &[T], out: &mut [Complex<T>]) ->
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/pauli.rs"]
+mod forms;
+pub use forms::*;

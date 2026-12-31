@@ -1,0 +1,3 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+diamond_bounds	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
+diamond_distance_bounds	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
