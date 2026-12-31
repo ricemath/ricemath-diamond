@@ -310,7 +310,13 @@ pub(crate) fn eigen_lower<T: Float>(
     }
     iterate(d, work, vectors.as_deref_mut())?;
     for i in 0..d {
-        set_real(values, i, get(work, i * d + i).re.scale_pow2(e));
+        let value = get(work, i * d + i).re.scale_pow2(e);
+        if !value.is_finite() {
+            return Err(Error::NoValue {
+                reason: "an eigenvalue is too large for the float type",
+            });
+        }
+        set_real(values, i, value);
     }
     sort(d, values, vectors);
     Ok(())

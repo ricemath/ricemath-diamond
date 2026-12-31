@@ -1,0 +1,20 @@
+# function	reason (the function has no row in docs/validation-report.json; its fixture file is named here)
+copies_for_perfect_discrimination	compared with the oracle values of tests/data/copies.tsv in tests/copies.rs
+dephasing_diamond	compared with the oracle values of tests/data/weyl.tsv in tests/weyl.rs
+depolarizing_discrimination	compared with the oracle values of tests/data/pdiscrim.tsv in tests/pdiscrim.rs
+pauli_channel_discrimination	compared with the oracle values of tests/data/pdiscrim.tsv in tests/pdiscrim.rs
+pauli_transfer_matrix	compared with the oracle values of tests/data/ptm.tsv in tests/ptm.rs
+process_fidelity	compared with the oracle values of tests/data/ptm.tsv in tests/ptm.rs
+qubit_ptm_discrimination	compared with the oracle values of tests/data/pdiscrim.tsv in tests/pdiscrim.rs
+schatten_norm	compared with the oracle values of tests/data/fidelity.tsv in tests/fidelity.rs
+state_fidelity	compared with the oracle values of tests/data/fidelity.tsv in tests/fidelity.rs
+unitarity	compared with the oracle values of tests/data/ptm.tsv in tests/ptm.rs
+unitary_diamond_copies_from_phases	compared with the oracle values of tests/data/copies.tsv in tests/copies.rs
+unitary_discrimination_copies_from_phases	compared with the oracle values of tests/data/copies.tsv in tests/copies.rs
+weyl_channel_choi	compared with the oracle values of tests/data/weyl.tsv in tests/weyl.rs
+weyl_channel_diamond	compared with the oracle values of tests/data/weyl.tsv in tests/weyl.rs
+error_kind	C only: gives the kind of an error code; tested in the C tests
+error_kind_name	C only: gives a text for an error kind; tested in the C tests
+version	C only: gives a text; the Rust constant is VERSION
+batch_kernel	a helper that selects a SIMD kernel: compared with the scalar kernel in tests/batch_simd.rs
+force_scalar_kernel	a switch with no numbers: used in tests/batch_simd.rs
