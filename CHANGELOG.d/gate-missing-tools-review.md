@@ -1,0 +1,1 @@
+- Update the Excel lint regression to require the missing-tool diagnostic from either output stream.

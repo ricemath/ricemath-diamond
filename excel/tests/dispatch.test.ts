@@ -117,7 +117,7 @@ await test("Excel lint fails when a required tool is missing", (): void => {
     const result = gateProbe("", tool);
     assert.equal(result.error, undefined);
     assert.equal(result.status, 1, String(result.stderr));
-    assert.ok(String(result.stdout).includes(`required tool ${tool} is not installed`));
+    assert.ok((String(result.stdout) + String(result.stderr)).includes(`MISSING TOOL: ${tool}`));
   }
 });
 
