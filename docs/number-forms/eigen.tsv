@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-hermitian_eigenvalues	yes	native	-	-	-			?
-hermitian_eigen	yes	native	-	-	-			?
-psd_sqrt	yes	native	-	-	-			?
+hermitian_eigenvalues	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
+hermitian_eigen	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
+psd_sqrt	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number

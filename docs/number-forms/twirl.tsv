@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-pauli_twirl	yes	native	-	-	-			?
-average_gate_fidelity	yes	native	-	-	-			?
-pauli_transfer_matrix	yes	native	-	-	-			?
-process_fidelity	yes	native	-	-	-			?
-unitarity	yes	native	-	-	-			?
+pauli_twirl	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
+average_gate_fidelity	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
+pauli_transfer_matrix	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
+process_fidelity	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
+unitarity	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number

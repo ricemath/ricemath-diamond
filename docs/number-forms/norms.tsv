@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-trace_norm	yes	native	-	-	-			?
-operator_norm	yes	native	-	-	-			?
-helstrom_success	yes	native	-	rounded	yes		?	?
-schatten_norm	yes	native	-	rounded	yes		?	?
-state_fidelity	yes	native	-	-	-			?
+trace_norm	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
+operator_norm	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
+helstrom_success	yes	native	-	rounded	yes		2, 0.5_f64, &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)], &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)]	uncertain: to do
+schatten_norm	yes	native	-	rounded	yes		2, &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)], 2.0_f64	uncertain: to do
+state_fidelity	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number

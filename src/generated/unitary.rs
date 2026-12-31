@@ -20,4 +20,10 @@ pub fn unitary_diamond_from_phases_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn unitary_diamond_from_phases_forms() {
+        assert_eq!(unitary_diamond_from_phases_ratio(&[0_i64, 1_i64], &mut [0.0; 64]), super::super::unitary_diamond_from_phases(&[0.0, 1.0]));
+        let big = unitary_diamond_from_phases_ratio(&[9_007_199_254_740_993_i64, 1_i64], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("phases")));
+    }
 }

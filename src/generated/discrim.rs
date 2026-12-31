@@ -130,6 +130,13 @@ mod tests {
     }
 
     #[test]
+    fn unitary_discrimination_qubit_forms() {
+        assert_eq!(unitary_discrimination_qubit_ratio((1, 2), &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)], &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)]), super::super::unitary_discrimination_qubit(0.5, &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)], &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)]));
+        let big = unitary_discrimination_qubit_ratio(9_007_199_254_740_993_i64, &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)], &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)]);
+        assert_eq!(big.err(), Some(number::refused("prior")));
+    }
+
+    #[test]
     fn unitary_diamond_copies_from_phases_forms() {
         assert_eq!(unitary_diamond_copies_from_phases_ratio(&[0_i64, 1_i64], 4, &mut [0.0; 64]), super::super::unitary_diamond_copies_from_phases(&[0.0, 1.0], 4));
         let big = unitary_diamond_copies_from_phases_ratio(&[9_007_199_254_740_993_i64, 1_i64], 4, &mut [0.0; 64]);
