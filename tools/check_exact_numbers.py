@@ -47,7 +47,7 @@ def literal_end(text: str, token: re.Match[str]) -> int:
         end = text.find(closing, token.end())
         return len(text) if end < 0 else end + len(closing)
     if token.lastgroup == "string":
-        closing_quote = re.search(r'\\.|"', text[token.end():], re.DOTALL)
+        closing_quote = re.search(r'\\.|"', text[token.end() :], re.DOTALL)
         position = token.end()
         while closing_quote is not None:
             position += closing_quote.end()
@@ -77,7 +77,9 @@ def code_and_comments(text: str) -> tuple[str, list[tuple[int, str]]]:
 
 
 def marked_lines(
-    text: str, comments: list[tuple[int, str]], filename: str,
+    text: str,
+    comments: list[tuple[int, str]],
+    filename: str,
 ) -> tuple[set[int], list[str]]:
     """Validate mark text and collect lines covered by inline or block marks."""
     allowed: set[int] = set()
@@ -115,7 +117,9 @@ def decimal_tokens(code: str) -> list[tuple[int, str]]:
     for token in NUMBER.finditer(code):
         literal = token[0]
         if token.lastgroup == "number" and previous != ".":
-            decimal = re.search(r"[.eE]|f(?:32|64)$", literal)
+            decimal = re.search(
+                r"[.eE]|f(?:32|64)$", re.sub(r"[ui](?:8|16|32|64|128|size)$", "", literal)
+            )
             if not literal.startswith(("0x", "0o", "0b")) and decimal:
                 found.append((code.count("\n", 0, token.start()) + 1, literal))
         previous = literal
@@ -128,7 +132,9 @@ def check_text(text: str, filename: str) -> list[str]:
     cutoff = TEST_LINE.search(code)
     end = cutoff.start() if cutoff else len(code)
     allowed, errors = marked_lines(
-        text[:end], [(offset, comment) for offset, comment in comments if offset < end], filename,
+        text[:end],
+        [(offset, comment) for offset, comment in comments if offset < end],
+        filename,
     )
     errors.extend(
         f"{filename}:{line}: literal {literal} is not exact; use a fraction or mark"
@@ -158,7 +164,7 @@ def passing_cases() -> tuple[str, ...]:
         "fn f<'a>(x: &'a f64) {}",
         "'x'; '\\x30'; '\\u{0030}'; b'0'; '\\''; '\\\\'",
         'b"0.1"; c"0.2"; br##"0.3"##; cr"0.4"',
-        '"escaped \\\" 0.1"; r###"0.2\"# 0.3"###',
+        '"escaped \\" 0.1"; r###"0.2"# 0.3"###',
         "0xff_u64; 0xDEAD; 1usize; 2i128; 0..=3; 1e+3; 2.; 0e-50",
         '"#[cfg(test)]"; /* #[cfg(test)] */ 0.5',
     )
@@ -167,15 +173,31 @@ def passing_cases() -> tuple[str, ...]:
 def failing_cases() -> tuple[str, ...]:
     """List rejected decimals, empty marks and misleading comment text."""
     return (
-        "0.3333333333333333", "0.1_f64", "0.1f32", "1e-7", "2.5e-3",
-        "3.1_41", "1_000.1", "1.1e0", "0.1; // cited:", "0.1; // exact-ok:",
-        "// cited-begin:", "// cited-end\n0.1", "0.1; // note: cited: x",
-        "// exact-ok-begin:", "// cited-begin: source\n0.1\n// cited-end\n0.1",
+        "0.3333333333333333",
+        "0.1_f64",
+        "0.1f32",
+        "1e-7",
+        "2.5e-3",
+        "3.1_41",
+        "1_000.1",
+        "1.1e0",
+        "0.1; // cited:",
+        "0.1; // exact-ok:",
+        "// cited-begin:",
+        "// cited-end\n0.1",
+        "0.1; // note: cited: x",
+        "// exact-ok-begin:",
+        "// cited-begin: source\n0.1\n// cited-end\n0.1",
         "// exact-ok-begin: formula\n0.1\n// exact-ok-end\n0.1",
-        '"// cited: fake"; 0.1', "/* // cited: fake */ 0.1",
-        "fn f<'a>() { 0.1; }", 'r#"0.2"#; 0.1', "pair.0 + 0.1",
-        '"#[cfg(test)]";\n0.1', "/* #[cfg(test)] */\n0.1",
-        "// cited: \n0.1", "// exact-ok-begin: \n0.1",
+        '"// cited: fake"; 0.1',
+        "/* // cited: fake */ 0.1",
+        "fn f<'a>() { 0.1; }",
+        'r#"0.2"#; 0.1',
+        "pair.0 + 0.1",
+        '"#[cfg(test)]";\n0.1',
+        "/* #[cfg(test)] */\n0.1",
+        "// cited: \n0.1",
+        "// exact-ok-begin: \n0.1",
     )
 
 
