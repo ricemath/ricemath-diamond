@@ -1,0 +1,3 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+unitary_diamond_from_phases	yes	native	-	rounded	yes		?	?
+unitary_diamond_qubit	yes	native	-	-	-			?

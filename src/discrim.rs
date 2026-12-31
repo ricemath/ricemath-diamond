@@ -525,3 +525,8 @@ fn check_finite3<T: Float>(name: &'static str, a: &[T]) -> Result<(), Error> {
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/discrim.rs"]
+mod forms;
+pub use forms::*;

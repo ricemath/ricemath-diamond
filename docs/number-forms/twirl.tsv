@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+pauli_twirl	yes	native	-	-	-			?
+average_gate_fidelity	yes	native	-	-	-			?
+pauli_transfer_matrix	yes	native	-	-	-			?
+process_fidelity	yes	native	-	-	-			?
+unitarity	yes	native	-	-	-			?

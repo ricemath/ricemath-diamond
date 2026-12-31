@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+trace_norm	yes	native	-	-	-			?
+operator_norm	yes	native	-	-	-			?
+helstrom_success	yes	native	-	rounded	yes		?	?
+schatten_norm	yes	native	-	rounded	yes		?	?
+state_fidelity	yes	native	-	-	-			?
