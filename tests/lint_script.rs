@@ -46,8 +46,11 @@ fn tree(name: &str) -> Option<Tree> {
     fs::copy(source.join("lint.sh"), tree.0.join("tools/lint.sh")).unwrap();
     fs::write(tree.0.join("wasm/check.mjs"), "// syntax check\n").unwrap();
     fs::write(tree.0.join("excel/.keep"), "").unwrap();
-    for tool in ["dirname", "mktemp", "sort", "cut", "grep", "cat", "touch", "rm", "git"] {
-        std::os::unix::fs::symlink(format!("/usr/bin/{tool}"), tree.0.join("bin").join(tool)).unwrap();
+    for tool in [
+        "dirname", "mktemp", "sort", "cut", "grep", "cat", "touch", "rm", "git",
+    ] {
+        std::os::unix::fs::symlink(format!("/usr/bin/{tool}"), tree.0.join("bin").join(tool))
+            .unwrap();
     }
     fake(&tree.0, "node", "exit 0");
     fake(&tree.0, "tsc", "exit 0");
@@ -75,7 +78,8 @@ fn run(root: &Path, args: &[&str]) -> (Output, String) {
         .env_remove("RICEMATH_JS_TOOLS")
         .output()
         .unwrap();
-    let text = String::from_utf8_lossy(&[output.stdout.clone(), output.stderr.clone()].concat()).into_owned();
+    let text = String::from_utf8_lossy(&[output.stdout.clone(), output.stderr.clone()].concat())
+        .into_owned();
     (output, text)
 }
 
@@ -88,21 +92,39 @@ fn clean_branch_names_no_language() {
 
 #[test]
 fn untracked_file_selects_only_its_language() {
-    let Some(tree) = tree("untracked") else { return };
+    let Some(tree) = tree("untracked") else {
+        return;
+    };
     fs::write(tree.0.join("wasm/new.mjs"), "// new\n").unwrap();
     let (output, text) = run(&tree.0, &[]);
     assert!(output.status.success(), "{text}");
-    assert!(text.contains("lint: wasm is done") && !text.contains("lint: excel"), "{text}");
+    assert!(
+        text.contains("lint: wasm is done") && !text.contains("lint: excel"),
+        "{text}"
+    );
 }
 
 #[test]
 fn committed_and_working_changes_select_only_their_language() {
-    let Some(tree) = tree("committed") else { return };
+    let Some(tree) = tree("committed") else {
+        return;
+    };
     fs::write(tree.0.join("wasm/check.mjs"), "// changed\n").unwrap();
-    for args in [&[][..], &["add", "wasm/check.mjs"][..], &["commit", "-qm", "Change wasm"][..]] {
-        if !args.is_empty() { git(&tree.0, args); }
+    for args in [
+        &[][..],
+        &["add", "wasm/check.mjs"][..],
+        &["commit", "-qm", "Change wasm"][..],
+    ] {
+        if !args.is_empty() {
+            git(&tree.0, args);
+        }
         let (output, text) = run(&tree.0, &[]);
-        assert!(output.status.success() && text.contains("lint: wasm is done") && !text.contains("lint: excel"), "{text}");
+        assert!(
+            output.status.success()
+                && text.contains("lint: wasm is done")
+                && !text.contains("lint: excel"),
+            "{text}"
+        );
     }
 }
 
@@ -112,7 +134,10 @@ fn finding_exits_one_and_names_language() {
     fake(&tree.0, "node", "echo syntax-finding; exit 1");
     let (output, text) = run(&tree.0, &["wasm"]);
     assert_eq!(output.status.code(), Some(1), "{text}");
-    assert!(text.contains("syntax-finding") && text.contains("lint: wasm has findings"), "{text}");
+    assert!(
+        text.contains("syntax-finding") && text.contains("lint: wasm has findings"),
+        "{text}"
+    );
 }
 
 #[test]
@@ -121,17 +146,29 @@ fn missing_tool_fails() {
     fs::remove_file(tree.0.join("bin/node")).unwrap();
     let (output, text) = run(&tree.0, &["wasm"]);
     assert_eq!(output.status.code(), Some(1), "{text}");
-    assert!(text.contains("node") && text.contains("lint: wasm has findings"), "{text}");
+    assert!(
+        text.contains("node") && text.contains("lint: wasm has findings"),
+        "{text}"
+    );
 }
 
 #[test]
 fn untracked_source_is_actually_linted() {
-    let Some(tree) = tree("new_finding") else { return };
+    let Some(tree) = tree("new_finding") else {
+        return;
+    };
     fs::write(tree.0.join("wasm/new.mjs"), "broken\n").unwrap();
-    fake(&tree.0, "node", "case \"$*\" in *new.mjs*) echo new-finding; exit 1;; esac");
+    fake(
+        &tree.0,
+        "node",
+        "case \"$*\" in *new.mjs*) echo new-finding; exit 1;; esac",
+    );
     let (output, text) = run(&tree.0, &[]);
     assert_eq!(output.status.code(), Some(1), "{text}");
-    assert!(text.contains("new-finding") && text.contains("lint: wasm has findings"), "{text}");
+    assert!(
+        text.contains("new-finding") && text.contains("lint: wasm has findings"),
+        "{text}"
+    );
 }
 
 #[test]
