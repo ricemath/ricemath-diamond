@@ -94,13 +94,19 @@ def join_lists() -> None:
 def check_lists(*, complete: bool) -> None:
     """Check module lists against source signatures."""
     listed = (
-        sorted(p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv"))
+        sorted(
+            p.relative_to(LISTS).with_suffix("").as_posix()
+            for p in LISTS.rglob("*.tsv")
+        )
         if LISTS.is_dir()
         else []
     )
     missing = [module for module in modules() if module not in listed]
     errors = (
-        [f"{module}: no docs/number-forms/{module}.tsv; run --write {module}" for module in missing]
+        [
+            f"{module}: no docs/number-forms/{module}.tsv; run --write {module}"
+            for module in missing
+        ]
         if complete
         else []
     )
@@ -117,7 +123,9 @@ def check_lists(*, complete: bool) -> None:
         )
     if errors:
         sys.exit("\n".join(errors))
-    print(f"number forms: ok, {len(listed)} modules; without a list: {' '.join(missing) or 'none'}")
+    print(
+        f"number forms: ok, {len(listed)} modules; without a list: {' '.join(missing) or 'none'}"
+    )
 
 
 def main() -> None:
