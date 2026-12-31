@@ -15,7 +15,7 @@ export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
 COBOL_FORM=-free
-LANGUAGES="capi wasm go r java csharp fortran cobol perl matlab excel excel-xll"
+LANGUAGES="capi wasm go r java csharp fortran cobol perl matlab excel excel-xll kotlin php swift vb"
 
 # The files with a change: commits that only this branch and its own task branch have, and the working tree.
 changed() {
@@ -169,6 +169,28 @@ lint_xll() {
     if [ -z "$XLL_SYS" ]; then XLL_SYS=/usr/x86_64-w64-mingw32; fi
     clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c excel-xll/tests/docs.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_SYS/include" || return 1
     cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c excel-xll/tests/docs.c
+}
+
+lint_kotlin() {
+    require_tool kotlinc || return 1
+    lint_java || return 1
+    kotlinc -Werror -jvm-target 22 -cp "$OUT/java/classes" -d "$OUT/kotlin" \
+        kotlin/src/main/kotlin/com/ricemath/diamond/kotlin/*.kt kotlin/src/test/kotlin/TestMain.kt
+}
+
+lint_php() {
+    require_tool php || return 1
+    for f in $(files php '*.php'); do php -l "$f" >/dev/null || return 1; done
+}
+
+lint_swift() {
+    require_tool swiftc || return 1
+    for f in $(files swift '*.swift'); do swiftc -frontend -parse -warnings-as-errors "$f" || return 1; done
+}
+
+lint_vb() {
+    require_tool dotnet || return 1
+    DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 dotnet format whitespace vb --folder --verify-no-changes
 }
 
 case "${1-}" in

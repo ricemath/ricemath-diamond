@@ -18,7 +18,6 @@ LIB="$PWD/target/release/libricemath_diamond_capi.so"
 [ -f "$LIB" ] || fail "the C library was not built"
 # The replay data is in tests/fixtures; the Java step of tools/gate.sh writes none, so no command is needed.
 [ -f tests/fixtures/values.tsv ] && [ -f tests/fixtures/values_f32.tsv ] || fail "tests/fixtures has no replay data"
-for f in php/src/*.php php/tests/*.php; do php -l "$f" >/dev/null; done
 run() {
   RICEMATH_DIAMOND_LIB="$LIB" RICEMATH_FIXTURES="$PWD/tests/fixtures" php -d ffi.enable=1 -d error_reporting=-1 "$@"
 }
