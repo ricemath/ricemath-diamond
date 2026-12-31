@@ -92,10 +92,12 @@ def marked_lines(
         mark = MARK.fullmatch(by_line.get(line, ""))
         if mark is not None:
             name, kind, reason = mark.groups()
-            if kind == "-end":
+            if kind == "-end" and reason is None:
                 active.discard(name)
             elif reason is None or not reason.strip():
                 errors.append(f"{filename}:{line}: mark {name}{kind or ''} needs text after colon")
+            elif kind == "-end":
+                errors.append(f"{filename}:{line}: end mark {name}-end must not have a colon")
             elif kind == "-begin":
                 active.add(name)
             else:
@@ -189,6 +191,9 @@ def failing_cases() -> tuple[str, ...]:
         "// cited-end\n0.1",
         "0.1; // note: cited: x",
         "// exact-ok-begin:",
+        "// cited-end:",
+        "// exact-ok-end:",
+        "// cited-end: unexpected",
         "// cited-begin: source\n0.1\n// cited-end\n0.1",
         "// exact-ok-begin: formula\n0.1\n// exact-ok-end\n0.1",
         '"// cited: fake"; 0.1',
