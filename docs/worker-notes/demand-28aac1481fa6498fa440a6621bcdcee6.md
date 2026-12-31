@@ -7,3 +7,4 @@ Added the early aggregate prerequisite function, mandatory target/module checks,
 Focused tests exposed a test-harness shell-context issue and quoting error; corrected the preflight isolation and expanded the mocks to include all real prerequisites. ARM64 regression cases already pass.
 The expanded preflight cases pass; remaining failures are old XLL regression tests that explicitly expected skipped checks to end green. Updating those to require failure, then checking shell parsing and scoped-gate parsing.
 Updated obsolete XLL skip expectations to assert exit 1, documented mandatory prerequisites, and added the task changelog part. Running Node regression cases and existing lint/scope Rust tests through mw-test.
+Node regression suite passed 147 cases in 9 seconds. The mw-test Rust adapter rejected its own injected pytest options, so I added direct shell-parse and scoped-step parser checks to the Node suite; no new Rust tests were added.

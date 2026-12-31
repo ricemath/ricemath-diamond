@@ -126,6 +126,34 @@ test('Given gate scripts, when searched for SKIPPED, then no missing-tool check 
   }
 });
 
+for (const [path, tool] of [['kotlin/gate.sh', 'kotlinc'], ['php/gate.sh', 'php'], ['swift/gate.sh', 'swift'], ['vb/gate.sh', 'dotnet'], ['csharp/pack.sh', 'dotnet'], ['cobol/run_tests.sh', 'cobc']]) {
+  test(`Given no ${tool}, when ${path} runs, then it exits 1 and names the tool`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'language-missing-'));
+    try {
+      writeFileSync(join(root, 'dirname'), '#!/bin/bash\nexec /usr/bin/dirname "$@"\n', { mode: 0o755 });
+      const result = spawnSync('/bin/bash', [join(repo, path)], {
+        env: { HOME: root, PATH: root }, encoding: 'utf8', timeout: 5000,
+      });
+      assertClosed(result, `MISSING TOOL: ${tool}`);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
+
+test('Given gate scripts, when checked by bash, then every changed script parses', () => {
+  for (const path of ['tools/gate.sh', 'tools/lint.sh', 'tools/gate.d/40-language-lint.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh', 'csharp/pack.sh', 'cobol/run_tests.sh']) {
+    const result = spawnSync('/bin/bash', ['-n', join(repo, path)], { encoding: 'utf8', timeout: 5000 });
+    assert.equal(result.status, 0, `${path}: ${result.stderr}`);
+  }
+});
+test('Given the updated gate, when scoped step parsing is tested, then it passes', () => {
+  const result = spawnSync('python3', ['-I', 'tools/gate_scope.py', '--self-test'], {
+    cwd: repo, encoding: 'utf8', timeout: 30000,
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
 function pinScript() {
   const start = gateText.indexOf('step "workflow actions are pinned by full commit hash"');
   const end = gateText.indexOf('\nstep ', start + 1);
