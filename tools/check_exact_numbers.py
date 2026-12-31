@@ -1,4 +1,6 @@
-# Exact fractions use integer division; cited marks measurements, exact-ok marks limits or tables.
+# Exact fractions use integer division; only integer/dyadic decimals pass unmarked.
+# cited: source or cited-begin: source / cited-end marks measurements.
+# exact-ok: reason marks limits; exact-ok-begin: formula or generator / exact-ok-end marks tables.
 """Check scoped Rust decimal literals without rounding their values to binary floats."""
 
 from __future__ import annotations
