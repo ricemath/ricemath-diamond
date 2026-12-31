@@ -10,7 +10,7 @@ import { test } from 'node:test';
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const gatePath = join(repo, 'tools/gate.sh');
 const gateText = readFileSync(gatePath, 'utf8');
-const tools = 'bash sh python3 cargo rustup c++ cc clang-tidy cppcheck dotnet g++ gcc go gofmt gofumpt goimports golangci-lint java javac javadoc jar nm node perl perlcritic perltidy podchecker prove ruff staticcheck tsc aarch64-linux-gnu-gcc fpm gfortran cobc maturin R Rscript octave mkoctfile eslint prettier mh_style mh_lint mh_metric x86_64-w64-mingw32-gcc wine kotlinc php swift swiftc git find sort grep sed awk head tail cat cp rm mkdir mktemp tar gzip diff cmp wc uname make readlink tee cut touch env nice'.split(' ');
+const tools = 'bash sh python3 cargo rustup c++ cc clang-tidy cppcheck dotnet g++ gcc go gofmt gofumpt goimports golangci-lint java javac javadoc jar nm node perl perlcritic perltidy podchecker prove ruff staticcheck tsc aarch64-linux-gnu-gcc fpm gfortran cobc maturin R Rscript octave mkoctfile eslint prettier mh_style mh_lint mh_metric x86_64-w64-mingw32-gcc wine kotlinc php swift swiftc git find sort grep sed awk head tail cat cp rm mkdir mktemp tar gzip diff cmp wc uname make readlink tee cut touch env nice ln dirname basename'.split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'aarch64-unknown-linux-gnu', 'x86_64-pc-windows-gnu'];
 const preflight = gateText.slice(0, gateText.indexOf('step "gate prerequisite regression tests"'))
   .replace(/here="[\s\S]*?cd "\$here\/\.\."\n/, '');
@@ -38,7 +38,7 @@ function runGate({ missingTool, missingTools = [], missingTarget, rustupFails = 
       if (tool === 'Rscript' && module) body = `[[ "$2" != *"'${module}'"* ]]`;
       writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
-    return spawnSync('/bin/bash', ['-c', preflight + (success ? '\nprintf 'emulator=%s\\n' "$QEMU"' : ''), gatePath], {
+    return spawnSync('/bin/bash', ['-c', preflight + (success ? `\nprintf 'emulator=%s\\n' "$QEMU"` : ''), gatePath], {
       env: { HOME: root, PATH: bin },
       encoding: 'utf8',
       timeout: 5000,

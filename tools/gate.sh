@@ -68,7 +68,7 @@ require_tools \
   aarch64-linux-gnu-gcc fpm gfortran cobc maturin R Rscript octave mkoctfile \
   eslint prettier mh_style mh_lint mh_metric x86_64-w64-mingw32-gcc wine \
   kotlinc php swift swiftc git find sort grep sed awk head tail cat cp rm mkdir \
-  mktemp tar gzip diff cmp wc uname make readlink tee cut touch env nice
+  mktemp tar gzip diff cmp wc uname make readlink tee cut touch env nice ln dirname basename
 
 # A review may run only the language steps selected by the indexed change query.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
