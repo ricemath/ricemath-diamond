@@ -174,7 +174,7 @@ lint_xll() {
 
 lint_kotlin() {
     require_tool kotlinc || return 1
-    lint_java || return 1
+    [ -d "$OUT/java/classes" ] || lint_java || return 1
     kotlinc -Werror -jvm-target 22 -cp "$OUT/java/classes" -d "$OUT/kotlin" \
         kotlin/src/main/kotlin/com/ricemath/diamond/kotlin/*.kt kotlin/src/test/kotlin/TestMain.kt
 }
