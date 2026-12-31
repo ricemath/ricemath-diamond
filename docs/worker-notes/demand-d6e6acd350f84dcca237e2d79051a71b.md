@@ -6,3 +6,4 @@ Reproduced the reported skip-list failure. Updated exact expectations and retain
 All 71 prerequisite regression tests pass, including retained Excel ESLint command. Running lint --all and Unix script tests; full gate remains reserved for merge tests.
 Nine lint-script tests pass in 0.47 seconds and again under empty HOME with PATH=/usr/bin:/bin. Package test and all-language lint still running.
 Packaged-crate lint_script tests pass (9/9); absent tools/ guard works. Gate-scope focused test passes (1/1). All-language lint has passed C, wasm, XLL, Go, R, and Java so far.
+Shell syntax and whitespace checks pass. All-language lint now also passed C#, Fortran, and COBOL; waiting for remaining checks.
