@@ -1,0 +1,1 @@
+- Exact input types: `ExactNumber` accepts 32-bit and 64-bit integers, `Fraction`, and integer pairs for exact ratio forms.
