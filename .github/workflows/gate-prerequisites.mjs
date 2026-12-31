@@ -10,19 +10,23 @@ import { test } from 'node:test';
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const gatePath = join(repo, 'tools/gate.sh');
 const gateText = readFileSync(gatePath, 'utf8');
-const tools = 'c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc'.split(' ');
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+const tools = 'bash sh python3 cargo rustup c++ cc clang-tidy cppcheck dotnet g++ gcc go gofmt gofumpt goimports golangci-lint java javac javadoc jar nm node perl perlcritic perltidy podchecker prove ruff staticcheck tsc aarch64-linux-gnu-gcc fpm gfortran cobc maturin R Rscript octave mkoctfile eslint prettier mh_style mh_lint mh_metric x86_64-w64-mingw32-gcc wine kotlinc php swift swiftc git find sort grep sed awk head tail cat cp rm mkdir mktemp tar gzip diff cmp wc uname make readlink tee cut touch env nice'.split(' ');
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'aarch64-unknown-linux-gnu', 'x86_64-pc-windows-gnu'];
+const preflight = gateText.slice(0, gateText.indexOf('step "gate prerequisite regression tests"'))
+  .replace(/here="[\s\S]*?cd "\$here\/\.\."\n/, '');
 const hash40 = 'a'.repeat(40);
 
-function runGate({ missingTool, missingTools = [], missingTarget, rustupFails = false, module } = {}) {
+function runGate({ missingTool, missingTools = [], missingTarget, rustupFails = false, module, component, noTypescript = false, noQemu = false, fallbackQemu = false, success = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
   try {
     const bin = join(root, 'bin');
     mkdirSync(bin);
+    if (!noTypescript) mkdirSync(join(root, '.local/share/ricemath-js-tools/node_modules/typescript-eslint'), { recursive: true });
+    if (!noQemu) writeFileSync(join(bin, fallbackQemu ? 'qemu-aarch64-static' : 'qemu-aarch64'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
     for (const tool of tools) {
       if (tool === missingTool || missingTools.includes(tool)) continue;
       let body = 'exit 0';
-      if (tool === 'cargo') body = 'echo "unexpected cargo invocation" >&2; exit 73';
+      if (tool === 'cargo') body = `if [[ "$2" == --version ]]; then [[ "$1" != '${component}' ]]; else echo "unexpected cargo invocation" >&2; exit 73; fi`;
       if (tool === 'rustup') {
         body = rustupFails
           ? 'exit 9'
@@ -30,10 +34,11 @@ function runGate({ missingTool, missingTools = [], missingTarget, rustupFails = 
       }
       if (tool === 'perl' && module === 'FFI::Platypus') body = "[[ \"$1\" != '-MFFI::Platypus' ]]";
       if (tool === 'perl' && module === 'Test2::V0') body = "[[ \"$1\" != '-MTest2::V0' ]]";
-      if (tool === 'python3' && module === 'pytest') body = 'exit 1';
+      if (tool === 'python3' && module) body = `[[ "$2" != 'import ${module}' ]]`;
+      if (tool === 'Rscript' && module) body = `[[ "$2" != *"'${module}'"* ]]`;
       writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
-    return spawnSync('/bin/bash', ['-c', gateText.slice(0, gateText.indexOf('step "gate prerequisite regression tests"')), gatePath], {
+    return spawnSync('/bin/bash', ['-c', preflight + (success ? '\nprintf 'emulator=%s\\n' "$QEMU"' : ''), gatePath], {
       env: { HOME: root, PATH: bin },
       encoding: 'utf8',
       timeout: 5000,
@@ -84,6 +89,41 @@ test('Given several missing tools, when preflight runs, then it names all of the
   const result = runGate({ missingTools: ['gcc', 'node', 'perl'] });
   assertClosed(result, 'MISSING TOOL: gcc');
   for (const tool of ['node', 'perl']) assert.match(result.stderr, new RegExp(`MISSING TOOL: ${tool}`));
+});
+
+for (const module of ['setuptools', 'wheel', 'pip', 'venv']) {
+  test(`Given no Python ${module}, when preflight runs, then it fails`, () => {
+    assertClosed(runGate({ module }), `MISSING TOOL: Python module ${module}`);
+  });
+}
+for (const module of ['testthat', 'codetools']) {
+  test(`Given no R ${module}, when preflight runs, then it fails`, () => {
+    assertClosed(runGate({ module }), `MISSING TOOL: R module ${module}`);
+  });
+}
+for (const component of ['fmt', 'clippy']) {
+  test(`Given no Rust ${component}, when preflight runs, then it fails`, () => {
+    assertClosed(runGate({ component }), `MISSING TOOL: Rust component ${component}`);
+  });
+}
+test('Given no typescript-eslint, when preflight runs, then it fails', () => {
+  assertClosed(runGate({ noTypescript: true }), 'MISSING TOOL: typescript-eslint');
+});
+test('Given no emulator, when preflight runs, then it fails', () => {
+  assertClosed(runGate({ noQemu: true }), 'MISSING TOOL: qemu-aarch64 or qemu-aarch64-static');
+});
+for (const fallbackQemu of [false, true]) {
+  test(`Given all prerequisites and fallback=${fallbackQemu}, when preflight runs, then it passes`, () => {
+    const result = runGate({ success: true, fallbackQemu });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(result.stdout, `emulator=${fallbackQemu ? 'qemu-aarch64-static' : 'qemu-aarch64'}\n`);
+    assert.equal(result.stderr, '');
+  });
+}
+test('Given gate scripts, when searched for SKIPPED, then no missing-tool check skips', () => {
+  for (const path of ['tools/gate.sh', 'tools/lint.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh', 'csharp/pack.sh', 'cobol/run_tests.sh']) {
+    assert.doesNotMatch(readFileSync(join(repo, path), 'utf8'), /SKIPPED/);
+  }
 });
 
 function pinScript() {
