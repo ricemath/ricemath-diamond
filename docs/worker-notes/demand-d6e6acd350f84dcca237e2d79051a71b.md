@@ -2,3 +2,5 @@ Review the existing lint script and retained gate findings.
 Restore required Excel gate wiring without weakening lint checks.
 Run focused regression tests; full gate is reserved for merge tests.
 Excel ESLint gate line is restored already; prerequisite regression expects stale skip list. Add precise expectation and Unix test guard, then rerun focused tests.
+Reproduced the reported skip-list failure. Updated exact expectations and retained ESLint command assertion; added Unix-only guard. Node regression and isolated Rust checks now running.
+All 71 prerequisite regression tests pass, including retained Excel ESLint command. Running lint --all and Unix script tests; full gate remains reserved for merge tests.
