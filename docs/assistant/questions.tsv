@@ -1,0 +1,38 @@
+How well does a noisy gate agree with doing nothing on average?	average_gate_fidelity
+How do I turn a native status code into a Python exception?	check
+Can I build a channel matrix from a list of noise operators?	choi_from_kraus
+What is the channel matrix of a perfect gate?	choi_of_unitary
+How do I sum out the output to check trace preservation?	choi_output_trace
+How many parallel gate uses give certainty when identifying two perfect gates?	copies_for_perfect_discrimination
+How far apart are two levels of noise that erase phase information?	dephasing_diamond
+What is the distance between two levels of uniform mixing noise?	depolarizing_diamond
+What is my best chance to identify a uniformly mixing noise channel?	depolarizing_discrimination
+What lower and upper limits enclose the size of one quantum map?	diamond_bounds
+What lower and upper limits enclose the distance between two channels?	diamond_distance_bounds
+What lower limit follows from a chosen state with an entangled reference system?	diamond_lower_at
+What lower limit follows from a pure input without a reference system?	diamond_lower_product
+What is my best chance to identify which quantum state I hold?	helstrom_success
+Can I get the signed matrix sizes and their orthogonal directions?	hermitian_eigen
+What are the signed matrix sizes sorted from smallest to largest?	hermitian_eigenvalues
+What is the largest factor by which this matrix stretches a vector?	operator_norm
+How far apart are these lists of random Pauli error probabilities?	pauli_channel_diamond
+What is my best chance to identify a random Pauli error channel?	pauli_channel_discrimination
+How large is a Pauli map with signed error weights?	pauli_diagonal_diamond
+What real table shows how a channel changes each Pauli operation?	pauli_transfer_matrix
+What Pauli error probabilities remain after averaging over Pauli operations?	pauli_twirl
+How much overlap does my channel have with the ideal identity process?	process_fidelity
+What positive matrix root multiplies by itself to recover the input?	psd_sqrt
+What is the distance between two one-qubit noise channels given three diagonal entries?	qubit_ptm_diamond
+What is my best chance to identify one-qubit noise from transfer diagonals?	qubit_ptm_discrimination
+How do I combine absolute matrix sizes using a chosen power?	schatten_norm
+What is the squared overlap of two mixed quantum states?	state_fidelity
+What is the total matrix size from the sum of absolute eigenvalues?	trace_norm
+How much coherent noise remains in a one-qubit channel?	unitarity
+How far apart are two perfect gates after several parallel uses?	unitary_diamond_copies_from_phases
+How far apart are two perfect gates given the angles of their ratio?	unitary_diamond_from_phases
+What is the distance between two perfect one-qubit gate matrices?	unitary_diamond_qubit
+What is my best chance to identify perfect gates after several parallel uses?	unitary_discrimination_copies_from_phases
+What is my best chance to identify perfect gates given their ratio angles?	unitary_discrimination_from_phases
+What is my best chance to identify which perfect one-qubit gate matrix I hold?	unitary_discrimination_qubit
+Can I build a channel matrix from probabilities of shifts and phase rotations?	weyl_channel_choi
+How far apart are random shift and phase noise channels in a larger dimension?	weyl_channel_diamond
