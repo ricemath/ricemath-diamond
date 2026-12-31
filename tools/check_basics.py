@@ -143,6 +143,21 @@ def words(root: Path) -> list[str]:
     ]
 
 
+def registry_status(root: Path) -> list[str]:
+    """Reject user-page text that says a package is absent from a registry."""
+    bad = re.compile(
+        r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b",
+        re.IGNORECASE,
+    )
+    return [
+        f"{name}: says a package is absent from a registry: {match.group(0)}"
+        for name, text in user_pages(root).items()
+        for line in text.splitlines()
+        if not line.lstrip().startswith("|")
+        for match in bad.finditer(line)
+    ]
+
+
 def packed(root: Path) -> list[str]:
     """Check that the crate file holds each test, example and bench that Cargo.toml names."""
     folders = {"test": "tests", "example": "examples", "bench": "benches"}
@@ -166,7 +181,15 @@ def packed(root: Path) -> list[str]:
     ]
 
 
-CHECKS: tuple[Callable[[Path], list[str]], ...] = (files, versions, workflows, links, words, packed)
+CHECKS: tuple[Callable[[Path], list[str]], ...] = (
+    files,
+    versions,
+    workflows,
+    links,
+    words,
+    registry_status,
+    packed,
+)
 
 
 def self_test() -> list[str]:
@@ -174,7 +197,7 @@ def self_test() -> list[str]:
     bad = {
         "Cargo.toml": '[package]\nname = "ricemath-demo"\nversion = "1.0.0"\n',
         "python/pyproject.toml": 'version = "0.9.0"\n',
-        "README.md": "[a](docs/none.md) DEMO-ADD-ONE-MORE\n",
+        "README.md": "[a](docs/none.md) DEMO-ADD-ONE-MORE The package is not on NuGet yet.\n",
         "docs/commit-msg.txt": "x\n",
         ".github/workflows/a.yml": "runs-on: macos-13\n  - uses: actions/checkout@v4\n",
         ".zenodo.json": json.dumps({"version": "1.0.0"}),
@@ -190,6 +213,7 @@ def self_test() -> list[str]:
         "retired runner",
         "broken link",
         "DEMO-ADD-ONE",
+        "README.md: says a package is absent from a registry: not on NuGet",
     )
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
