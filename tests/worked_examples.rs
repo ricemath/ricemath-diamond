@@ -1,10 +1,9 @@
 //! Worked examples of docs/pages/examples.md: each Rust block runs and gives the printed result of its page.
 
 use core::error::Error as StdError;
-use ricemath_diamond::unitary_diamond_from_phases;
-use ricemath_diamond::{Complex, helstrom_success, trace_norm};
 
 fn ex_gate_phase_drift() -> Result<String, ricemath_diamond::Error> {
+    use ricemath_diamond::unitary_diamond_from_phases;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -19,6 +18,7 @@ fn ex_gate_phase_drift() -> Result<String, ricemath_diamond::Error> {
 }
 
 fn ex_state_trace_norm() -> Result<String, ricemath_diamond::Error> {
+    use ricemath_diamond::{Complex, trace_norm};
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -34,6 +34,7 @@ fn ex_state_trace_norm() -> Result<String, ricemath_diamond::Error> {
 }
 
 fn ex_helstrom_guess() -> Result<String, ricemath_diamond::Error> {
+    use ricemath_diamond::{Complex, helstrom_success};
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
