@@ -766,6 +766,15 @@ if [ -f excel/tools/addin.mjs ]; then
   else echo "SKIPPED: node"; fi
 else echo "SKIPPED: excel/tools/addin.mjs"; fi
 
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+bad=$(grep -rnE '(^|[[:space:]])(//|/\*)[[:space:]]*eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE '// eslint-disable-next-line [@A-Za-z0-9_/-]+(, *[@A-Za-z0-9_/-]+)* -- [^[:space:]]' || true)
+if [ -n "$bad" ]; then printf 'lint exception needs a rule and reason:\n%s\n' "$bad"; exit 1; fi
+if command -v eslint >/dev/null 2>&1 && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+else echo "SKIPPED: eslint/typescript-eslint"; fi
+if command -v prettier >/dev/null 2>&1; then prettier --config excel/package.json --check excel
+else echo "SKIPPED: prettier"; fi
+
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   if command -v node >/dev/null 2>&1; then node excel/tools/addin.mjs check-manifest
