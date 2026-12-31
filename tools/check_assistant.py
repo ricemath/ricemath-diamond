@@ -80,7 +80,8 @@ def simple(value: object) -> object:
         return {"re": value.real, "im": value.imag}
     record_fields = getattr(value, "_asdict", None)
     if callable(record_fields):
-        return {k: simple(v) for k, v in record_fields().items()}
+        fields = typing.cast("dict[str, object]", record_fields())
+        return {k: simple(v) for k, v in fields.items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
