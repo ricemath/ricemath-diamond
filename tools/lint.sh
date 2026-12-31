@@ -92,8 +92,10 @@ lint_java() {
 
 lint_csharp() {
     require_tool dotnet || return 1
-    DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 dotnet format whitespace csharp --folder --verify-no-changes
-    # The project-aware format check needs restored references and stays in the gate.
+    export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+    printf '<configuration><packageSources><clear /></packageSources></configuration>\n' > "$OUT/empty-nuget.config"
+    dotnet restore csharp/tests/RiceMath.Diamond.Tests.csproj --configfile "$OUT/empty-nuget.config" || return 1
+    dotnet format csharp/tests/RiceMath.Diamond.Tests.csproj --verify-no-changes --no-restore
 }
 
 lint_fortran() { # a file waits until the modules that it uses exist
@@ -194,17 +196,29 @@ lint_vb() {
     DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 dotnet format whitespace vb --folder --verify-no-changes
 }
 
+lint_language() {
+    function=$1
+    [ "$1" != excel-xll ] || function=xll
+    (lint_"$function") >"$OUT/$1.txt" 2>&1 || { cat "$OUT/$1.txt"; echo "lint: $1 has findings"; touch "$OUT/red"; }
+    echo "lint: $1 is done"
+}
+
 case "${1-}" in
     --all | --list) selected=$LANGUAGES ;;
     "") changes=$(changed) || exit 1; selected=$(printf '%s\n' "$changes" | cut -d/ -f1 | sort -u) ;;
     *) selected=$* ;;
 esac
+# XLL analysis can overlap the sequential checks, with at most two language checks active.
+xll_pid=
+if [ "${1-}" != --list ] && [ -d excel-xll ] && printf '%s\n' $selected | grep -qx excel-xll; then
+    (lint_language excel-xll) &
+    xll_pid=$!
+fi
 for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi
-    function=$language
-    [ "$language" != excel-xll ] || function=xll
-    (lint_"$function") >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
-    echo "lint: $language is done"
+    [ "$language" != excel-xll ] || continue
+    lint_language "$language"
 done
+[ -z "$xll_pid" ] || wait "$xll_pid" || exit 1
 test ! -e "$OUT/red"

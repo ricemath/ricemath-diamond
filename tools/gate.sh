@@ -357,7 +357,7 @@ python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1: sanitizer smoke test over the compiled library"
 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
 C_INC="-I capi/include"
-  if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
+if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
 
 step "JavaScript syntax outside language folders"
 for f in $(find tools -name '*.js' -o -name '*.mjs'); do node --check "$f"; done
@@ -402,7 +402,6 @@ mkdir -p target/csharp
 printf '<configuration><packageSources><clear /></packageSources></configuration>\n' > "$CS_NOSRC"
 dotnet restore csharp/tests/RiceMath.Diamond.Tests.csproj --configfile "$CS_NOSRC"
 dotnet build csharp/tests/RiceMath.Diamond.Tests.csproj --no-restore -c Release
-dotnet format csharp/tests/RiceMath.Diamond.Tests.csproj --verify-no-changes --no-restore
 RICEMATH_DIAMOND_LIB="$PWD/target/release/libricemath_diamond_capi.so" \
   dotnet target/csharp/bin/RiceMath.Diamond.Tests/Release/net10.0/RiceMath.Diamond.Tests.dll
 
