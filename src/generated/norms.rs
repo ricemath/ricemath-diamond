@@ -35,15 +35,15 @@ mod tests {
 
     #[test]
     fn helstrom_success_forms() {
-        assert_eq!(helstrom_success_ratio(2, (1, 2), &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)], &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)]), super::super::helstrom_success(2, 0.5, &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)], &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)]));
-        let big = helstrom_success_ratio(2, 9_007_199_254_740_993_i64, &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)], &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)]);
+        assert_eq!(helstrom_success_ratio(2, (1, 2), &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)]), super::super::helstrom_success(2, 0.5, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)]));
+        let big = helstrom_success_ratio(2, 9_007_199_254_740_993_i64, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)]);
         assert_eq!(big.err(), Some(number::refused("prior")));
     }
 
     #[test]
     fn schatten_norm_forms() {
-        assert_eq!(schatten_norm_ratio(2, &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)], 2_i64), super::super::schatten_norm(2, &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)], 2.0));
-        let big = schatten_norm_ratio(2, &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)], 9_007_199_254_740_993_i64);
+        assert_eq!(schatten_norm_ratio(2, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], 2_i64), super::super::schatten_norm(2, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], 2.0));
+        let big = schatten_norm_ratio(2, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("p")));
     }
 }

@@ -131,8 +131,8 @@ mod tests {
 
     #[test]
     fn unitary_discrimination_qubit_forms() {
-        assert_eq!(unitary_discrimination_qubit_ratio((1, 2), &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)], &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)]), super::super::unitary_discrimination_qubit(0.5, &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)], &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)]));
-        let big = unitary_discrimination_qubit_ratio(9_007_199_254_740_993_i64, &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)], &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)]);
+        assert_eq!(unitary_discrimination_qubit_ratio((1, 2), &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)]), super::super::unitary_discrimination_qubit(0.5, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)]));
+        let big = unitary_discrimination_qubit_ratio(9_007_199_254_740_993_i64, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)]);
         assert_eq!(big.err(), Some(number::refused("prior")));
     }
 

@@ -5,4 +5,4 @@ qubit_ptm_diamond	yes	native	-	rounded	yes		&[1.0_f64; 3], &[0.0; 3]	uncertain: 
 depolarizing_diamond	yes	native	-	rounded	yes		2, 0.0_f64, 1.0	uncertain: to do
 weyl_channel_diamond	yes	native	-	rounded	yes		1, &[1.0], &[1.0]	uncertain: to do
 dephasing_diamond	yes	native	-	rounded	yes		2, 0.0, 1.0	uncertain: to do
-weyl_channel_choi	yes	native	-	rounded	yes		1, &[1.0], &mut j	uncertain: to do
+weyl_channel_choi	yes	-	-	-	-			uncertain: to do; f32 and ratio: the example needs an output matrix of complex numbers that the tool cannot write

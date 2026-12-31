@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 unitary_discrimination_from_phases	yes	native	-	rounded	yes		0.5_f64, &[0.0, 0.0]	uncertain: to do
-unitary_discrimination_qubit	yes	native	-	rounded	yes		0.5_f64, &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)], &[crate::Complex::new(1.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(0.0, 0.0), crate::Complex::new(1.0, 0.0)]	uncertain: to do
+unitary_discrimination_qubit	yes	native	-	rounded	yes		0.5_f64, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)]	uncertain: to do
 unitary_diamond_copies_from_phases	yes	native	-	rounded	yes		&[0.0_f64, 1.0], 4	uncertain: to do
 unitary_discrimination_copies_from_phases	yes	native	-	rounded	yes		0.5_f64, &[0.0, 1.0], 4	uncertain: to do
 copies_for_perfect_discrimination	yes	native	-	rounded	yes		&[0.0_f64, 1.0]	uncertain: the result is not a real number
