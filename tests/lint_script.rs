@@ -179,3 +179,15 @@ fn list_names_present_languages_without_running_tools() {
     assert!(output.status.success(), "{text}");
     assert_eq!(text, "wasm\nexcel\n");
 }
+
+#[test]
+fn all_checks_other_languages_after_a_finding() {
+    let Some(tree) = tree("all") else { return };
+    fake(&tree.0, "node", "echo syntax-finding; exit 1");
+    let (output, text) = run(&tree.0, &["--all"]);
+    assert_eq!(output.status.code(), Some(1), "{text}");
+    assert!(
+        text.contains("lint: wasm has findings") && text.contains("lint: excel is done"),
+        "{text}"
+    );
+}
