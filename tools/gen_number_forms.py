@@ -13,7 +13,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LISTS = ROOT / "docs/number-forms"
 JOINED = ROOT / "docs/number-forms.tsv"
-COLUMNS = ["function", "f64", "f32", "uncertain", "ratio", "integer", "formula", "example", "reason"]
+COLUMNS = [
+    "function",
+    "f64",
+    "f32",
+    "uncertain",
+    "ratio",
+    "integer",
+    "formula",
+    "example",
+    "reason",
+]
 HEAD = "\t".join(COLUMNS) + "\n"
 FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)", re.MULTILINE)
 FORM = re.compile(r"_(?:u|propagate|budget|f32|ratio)$")
@@ -59,68 +69,66 @@ def expected(module: str) -> str:
     return HEAD + notes + "".join(rows)
 
 
+def write_modules(names: list[str]) -> None:
+    """Write the module lists."""
+    for module in names:
+        path = LISTS / f"{module}.tsv"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(expected(module), encoding="utf-8")
+
+
+def join_lists() -> None:
+    """Join all module lists."""
+    out = "module\t" + HEAD
+    for module in modules():
+        path = LISTS / f"{module}.tsv"
+        if path.is_file():
+            out += "".join(
+                module + "\t" + line + "\n"
+                for line in path.read_text(encoding="utf-8").splitlines()[1:]
+                if line and not line.startswith("#")
+            )
+    JOINED.write_text(out, encoding="utf-8")
+
+
+def check_lists(*, complete: bool) -> None:
+    """Check module lists against source signatures."""
+    listed = (
+        sorted(p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv"))
+        if LISTS.is_dir()
+        else []
+    )
+    missing = [module for module in modules() if module not in listed]
+    errors = (
+        [f"{module}: no docs/number-forms/{module}.tsv; run --write {module}" for module in missing]
+        if complete
+        else []
+    )
+    for module in listed:
+        path = LISTS / f"{module}.tsv"
+        if path.read_text(encoding="utf-8") != expected(module):
+            errors.append(
+                f"{path.relative_to(ROOT)}: is old; run tools/gen_number_forms.py --write {module}"
+            )
+        errors.extend(
+            f"{path.relative_to(ROOT)}: replace the `?`"
+            for line in expected(module).splitlines()
+            if "?" in line.split("\t")
+        )
+    if errors:
+        sys.exit("\n".join(errors))
+    print(f"number forms: ok, {len(listed)} modules; without a list: {' '.join(missing) or 'none'}")
+
+
 def main() -> None:
     """Run the requested list operation."""
     args = sys.argv[1:]
     if args and args[0] == "--write" and len(args) > 1:
-        for module in args[1:]:
-            path = LISTS / f"{module}.tsv"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(expected(module), encoding="utf-8")
+        write_modules(args[1:])
     elif args == ["--join"]:
-        out = "module\t" + HEAD
-        for module in modules():
-            path = LISTS / f"{module}.tsv"
-            if path.is_file():
-                out += "".join(
-                    module + "\t" + line + "\n"
-                    for line in path.read_text(encoding="utf-8").splitlines()[1:]
-                    if line and not line.startswith("#")
-                )
-        JOINED.write_text(out, encoding="utf-8")
+        join_lists()
     elif args in (["--check"], ["--check", "--complete"], ["--complete", "--check"]):
-        complete = "--complete" in args
-        listed = (
-            sorted(p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv"))
-            if LISTS.is_dir()
-            else []
-        )
-        missing = [module for module in modules() if module not in listed]
-        errors = (
-            [
-                f"{module}: no docs/number-forms/{module}.tsv; run --write {module}"
-                for module in missing
-            ]
-            if complete
-            else []
-        )
-        for module in listed:
-            path = LISTS / f"{module}.tsv"
-            if path.read_text(encoding="utf-8") != expected(module):
-                errors.append(
-                    f"{path.relative_to(ROOT)}: is old; run "
-                    f"tools/gen_number_forms.py --write {module}"
-                )
-            errors.extend(
-                f"{path.relative_to(ROOT)}: replace the `?`"
-                for line in expected(module).splitlines()
-                if "?" in line.split("\t")
-            )
-        if JOINED.is_file() and JOINED.read_text(encoding="utf-8") != "module\t" + HEAD + "".join(
-            "".join(
-                m + "\t" + line + "\n"
-                for line in (LISTS / f"{m}.tsv").read_text(encoding="utf-8").splitlines()[1:]
-                if line and not line.startswith("#")
-            )
-            for m in listed
-        ):
-            errors.append("docs/number-forms.tsv: is old; run tools/gen_number_forms.py --join")
-        if errors:
-            sys.exit("\n".join(errors))
-        print(
-            f"number forms: ok, {len(listed)} modules; without a list: "
-            f"{' '.join(missing) or 'none'}"
-        )
+        check_lists(complete="--complete" in args)
     else:
         sys.exit(__doc__)
 
