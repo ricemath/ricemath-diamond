@@ -111,7 +111,7 @@ def main() -> int:
     """Check every Rust source file in the crate; return one on missing sections."""
     faults = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
-        # tools/gen_number_forms.py writes the documentation of src/generated/ from the plain function.
+        # gen_number_forms.py writes the docs of src/generated/ from the plain function.
         if "generated" in path.relative_to(ROOT / "src").parts:
             continue
         faults.extend(check_source(path.read_text(encoding="utf-8"), str(path.relative_to(ROOT))))
