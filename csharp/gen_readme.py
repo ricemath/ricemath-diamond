@@ -31,6 +31,9 @@ def sections() -> str:
         rest = block[m.end():].replace(
             "../methods/",
             "https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/",
+        ).replace(
+            "../images/",
+            "https://github.com/ricemath/ricemath-diamond/blob/main/docs/images/",
         )
         call = f"**C# call:** `Diamond.{name}(...)`, with `double` or with `float` arguments."
         out.append(f"### {name}\n\n{call}\n{rest}\n")

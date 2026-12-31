@@ -155,7 +155,14 @@ def sections() -> str:
             continue
         name = camel(m.group(1))
         call = f"**Kotlin call:** `Diamond.{name}(...)`, with `DoubleArray` or with `FloatArray` arguments."
-        out.append(f"### {name}\n\n{call}\n{block[m.end():]}\n")
+        rest = block[m.end():].replace(
+            "../methods/",
+            "https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/",
+        ).replace(
+            "../images/",
+            "https://github.com/ricemath/ricemath-diamond/blob/main/docs/images/",
+        )
+        out.append(f"### {name}\n\n{call}\n{rest}\n")
     return "\n".join(out)
 
 

@@ -197,7 +197,7 @@ def self_test() -> list[str]:
     bad = {
         "Cargo.toml": '[package]\nname = "ricemath-demo"\nversion = "1.0.0"\n',
         "python/pyproject.toml": 'version = "0.9.0"\n',
-        "README.md": '[a](docs/none.md) DEMO-ADD-ONE-MORE The package is not on NuGet yet.\n',
+        "README.md": "[a](docs/none.md) DEMO-ADD-ONE-MORE The package is not on NuGet yet.\n",
         "docs/commit-msg.txt": "x\n",
         ".github/workflows/a.yml": "runs-on: macos-13\n  - uses: actions/checkout@v4\n",
         ".zenodo.json": json.dumps({"version": "1.0.0"}),
