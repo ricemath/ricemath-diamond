@@ -765,16 +765,11 @@ python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: mkoctfile --mex build and Octave tests"
 require_tool octave
 require_tool mkoctfile
-{
   cargo build --offline --locked $J --release -p ricemath-diamond-capi
   mkdir -p target/matlab
   CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_diamond_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_diamond_mex.mex
   cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/matlab/fixture_results.tsv
   RICEMATH_DIAMOND_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-}
-
-JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
@@ -800,9 +795,7 @@ else echo "Excel: no excel/manifest.xml, the manifest is in preparation"; fi
 step "Excel: custom functions under Node over the wasm module"
 require_tool node
 [ -f target/wasm/ricemath_diamond_wasm.wasm ] || fail "wasm build output is missing"
-{
   RICEMATH_DIAMOND_WASM="$PWD/target/wasm/ricemath_diamond_wasm.wasm" RICEMATH_DIAMOND_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
-}
 
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
@@ -838,12 +831,10 @@ fi
 step "XLL: UDF harness under wine"
 if xll_ready; then
   require_tool wine
-  {
     xll_start=$SECONDS
     cargo run --offline --locked $J --quiet -p ricemath-diamond-wasm --example fixture_results > target/xll/fixture_results.tsv
     WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_diamond.xll target/xll/fixture_results.tsv tests/fixtures
     echo "XLL wine harness: $((SECONDS-xll_start)) s"
-  }
 fi
 
 step "Kotlin package tests"

@@ -1,0 +1,1 @@
+- Fail the gate before builds when required programs, Rust targets, or language modules are missing; report all missing prerequisites together and require language checks to run.
