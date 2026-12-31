@@ -14,7 +14,7 @@ It also calculates Pauli twirls and the average gate fidelity.
 - Works with `f32` and `f64`.
 - Each result that is a number has the same bits on every platform; the sign and payload of a NaN can differ.
 
-The [bibliography](https://github.com/ricemath/ricemath-diamond/blob/main/docs/bibliography/works.bib) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ## Install
 
