@@ -151,6 +151,7 @@ Use the [guide index and question map](https://github.com/ricemath/ricemath-diam
 - [Calculate Hermitian eigenvalues, matrix norms and square roots](https://github.com/ricemath/ricemath-diamond/blob/main/docs/guide/hermitian-eigenvalues-and-matrix-norms.md).
 - [Distinguish quantum states and unitary channels](https://github.com/ricemath/ricemath-diamond/blob/main/docs/guide/helstrom-state-and-channel-discrimination.md) with a prior probability.
 - [Calculate Pauli twirls and average gate fidelity](https://github.com/ricemath/ricemath-diamond/blob/main/docs/guide/pauli-twirl-and-average-gate-fidelity.md).
+- [Worked examples from daily work](https://github.com/ricemath/ricemath-diamond/blob/main/docs/pages/examples.md), with the printed result of each one.
 
 Each section below has the same parts: plain words, call, inputs, result, errors, example and method.
 The type parameter `T` is `f32` or `f64`: each function works with both.
