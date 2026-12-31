@@ -34,6 +34,5 @@ unitary_diamond_qubit_f32: cobol excel excel-xll matlab r wasm
 unitary_discrimination_copies_from_phases_f32: cobol excel excel-xll go matlab r wasm
 unitary_discrimination_from_phases_f32: cobol excel excel-xll matlab r wasm
 unitary_discrimination_qubit_f32: cobol excel excel-xll matlab r wasm
-version: cobol excel-xll
 weyl_channel_choi_f32: cobol excel excel-xll go matlab r wasm
 weyl_channel_diamond_f32: cobol excel excel-xll go matlab r wasm
