@@ -30,6 +30,9 @@ workspace = true
 # is excluded from the root workspace, so it is the root of its own workspace.
 [workspace]
 
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }
+
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
 missing_docs = "deny"
@@ -62,6 +65,3 @@ undocumented_unsafe_blocks = "deny"
 unimplemented = "deny"
 unreachable = "deny"
 unwrap_used = "deny"
-
-[patch.crates-io]
-ricemath-core = { path = "../../vendor/generated/num-core" }
