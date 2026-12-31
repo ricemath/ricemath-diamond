@@ -160,16 +160,12 @@ test('Given tools/gate.sh, when it is read, then only specified Excel and XLL sk
   const skips = gateText.slice(0, excelStart).split('\n').filter((line) => line.includes('SKIPPED'));
   assert.deepEqual(
     skips.map((line) => line.match(/SKIPPED: [^"]+/)[0]),
-    ['SKIPPED: no C files', 'SKIPPED: no JavaScript files'],
+    [],
   );
   const excelSkips = gateText.slice(excelStart, xllStart).split('\n').filter((line) => line.includes('SKIPPED'));
   assert.deepEqual(excelSkips.map((line) => line.match(/SKIPPED: [^"]+/)[0]), [
     'SKIPPED: node',
     'SKIPPED: excel/tools/addin.mjs',
-    'SKIPPED: @types/node',
-    'SKIPPED: tsc',
-    'SKIPPED: eslint/typescript-eslint',
-    'SKIPPED: prettier',
     'SKIPPED: node',
     'SKIPPED: excel/manifest.xml',
     'SKIPPED: node or wasm target',
@@ -180,8 +176,6 @@ test('Given tools/gate.sh, when it is read, then only specified Excel and XLL sk
   assert.deepEqual(xllSkips.map((line) => line.match(/SKIPPED: [^"]+/)[0]), [
     'SKIPPED: $XLL_CC',
     'SKIPPED: Rust target $XLL_TARGET',
-    'SKIPPED: clang-tidy',
-    'SKIPPED: cppcheck',
     'SKIPPED: wine',
   ]);
   assert.equal(/\bhave_go\b|\bhave\(\)/.test(gateText), false);
@@ -215,7 +209,7 @@ for (const missing of ['compiler', 'target', 'wine']) {
       assert.equal(result.error, undefined);
       assert.equal(result.status, 0, result.stdout + result.stderr);
       const reason = { compiler: 'x86_64-w64-mingw32-gcc', target: 'Rust target x86_64-pc-windows-gnu', wine: 'wine' }[missing];
-      assert.equal(result.stdout.split(`SKIPPED: ${reason}`).length - 1, missing === 'wine' ? 1 : 4);
+      assert.equal(result.stdout.split(`SKIPPED: ${reason}`).length - 1, missing === 'wine' ? 1 : 3);
       assert.match(result.stdout, /GATE GREEN\n$/);
     } finally {
       rmSync(root, { recursive: true, force: true });

@@ -12,6 +12,7 @@ PATH="$JS/.bin:$PATH"
 export PATH LC_ALL=C.UTF-8
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export GOMAXPROCS=2
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
 COBOL_FORM=-free
