@@ -121,7 +121,7 @@ for (const fallbackQemu of [false, true]) {
   });
 }
 test('Given gate scripts, when searched for SKIPPED, then no missing-tool check skips', () => {
-  for (const path of ['tools/gate.sh', 'tools/lint.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh', 'csharp/pack.sh', 'cobol/run_tests.sh']) {
+  for (const path of ['tools/gate.sh', 'tools/lint.sh', 'tools/gate.d/40-language-lint.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh', 'csharp/pack.sh', 'cobol/run_tests.sh']) {
     assert.doesNotMatch(readFileSync(join(repo, path), 'utf8'), /SKIPPED/);
   }
 });
@@ -152,6 +152,16 @@ test('Given the updated gate, when scoped step parsing is tested, then it passes
     cwd: repo, encoding: 'utf8', timeout: 30000,
   });
   assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('Given no lint tool, when the lint helper runs, then it returns 1 and names the tool', () => {
+  const lint = readFileSync(join(repo, 'tools/lint.sh'), 'utf8');
+  const helper = lint.slice(lint.indexOf('require_tool()'), lint.indexOf('lint_capi()'));
+  const result = spawnSync('/bin/sh', ['-c', `${helper}\nrequire_tool node`], {
+    env: { PATH: '' }, encoding: 'utf8', timeout: 5000,
+  });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout + result.stderr, /MISSING TOOL: node/);
 });
 
 function pinScript() {
