@@ -1,1 +1,2 @@
 - Add tools/lint.sh for independent language lint, changed-folder selection, and missing-tool errors; run it in the gate and test selection with isolated tools.
+- Keep staticcheck caches in writable temporary or gate output folders when no cache override is set.

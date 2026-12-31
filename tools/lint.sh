@@ -69,7 +69,7 @@ lint_go() {
         if [ -n "$out" ]; then printf '%s\n' "$out"; return 1; fi
     done
     # The ricemath_capi checks need the compiled library and stay in the gate.
-    (export STATICCHECK_CACHE="$OUT/staticcheck"
+    (export STATICCHECK_CACHE="${STATICCHECK_CACHE:-$OUT/staticcheck}"
      cd go && CGO_ENABLED=0 go vet ./... && CGO_ENABLED=0 staticcheck ./... && CGO_ENABLED=0 golangci-lint run ./...)
 }
 

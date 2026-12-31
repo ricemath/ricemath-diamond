@@ -666,6 +666,7 @@ done
 (cd go && go build ./... && go vet -tags ricemath_capi ./...)
 
 step "Go: staticcheck and golangci-lint"
+export STATICCHECK_CACHE="${STATICCHECK_CACHE:-$PWD/target/staticcheck}"
 (cd go && staticcheck -tags ricemath_capi ./...)
 (cd go && golangci-lint run --build-tags ricemath_capi ./...)
 
