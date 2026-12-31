@@ -1,0 +1,4 @@
+I will inspect the declared gate and its called scripts, then add fail-fast checks for required tools.
+I will preserve checks for absent repository content and the standalone crate test behavior.
+I will add focused missing-tool regression tests and run them without invoking the whole gate.
+The merge checks must validate the complete gate because this session forbids running it.
