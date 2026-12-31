@@ -178,7 +178,17 @@ The package is a thin layer over the Java package. It has named arguments, defau
 
 ## Install
 
-The package is not on a package index. Build it from the source folder. You need a Rust toolchain, a JDK 22 or later, and `kotlinc`.
+Add the Java package to your project with Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-diamond</artifactId>
+  <version>0.2.0</version>
+</dependency>
+```
+
+If the registry does not have this version, build the Java and Kotlin sources from the source folder. You need a Rust toolchain, a JDK 22 or later, and `kotlinc`.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-diamond

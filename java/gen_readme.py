@@ -61,20 +61,29 @@ Maven:
 <dependency>
   <groupId>com.ricemath</groupId>
   <artifactId>ricemath-diamond</artifactId>
-  <version>0.1.2</version>
+<version>0.2.0</version>
 </dependency>
 ```
 
 Gradle (Groovy):
 
 ```groovy
-implementation 'com.ricemath:ricemath-diamond:0.1.2'
+implementation 'com.ricemath:ricemath-diamond:0.2.0'
 ```
 
 Gradle (Kotlin):
 
 ```kotlin
-implementation("com.ricemath:ricemath-diamond:0.1.2")
+implementation("com.ricemath:ricemath-diamond:0.2.0")
+```
+
+If the registry does not have this version, build it from the source. You need a Rust toolchain and a JDK 22 or later.
+
+```sh
+git clone https://github.com/ricemath/ricemath-diamond
+cd ricemath-diamond
+cargo build --release --manifest-path capi/Cargo.toml
+mkdir -p out && javac --release 22 -d out java/src/main/java/com/ricemath/diamond/*.java
 ```
 
 Platforms in the jar (the folder `native/<os>-<arch>/` of the jar):
@@ -86,15 +95,6 @@ Platforms in the jar (the folder `native/<os>-<arch>/` of the jar):
 The loader copies the file of your platform to a private temporary folder, loads it and removes \
 it when the program ends. When the jar holds no file for your platform, the error names the \
 platform and the property `ricemath.diamond.lib`.
-
-Build the C library and the package from a checkout:
-
-```sh
-git clone https://github.com/ricemath/ricemath-diamond
-cd ricemath-diamond
-cargo build --release --manifest-path capi/Cargo.toml
-mkdir -p out && javac --release 22 -d out java/src/main/java/com/ricemath/diamond/*.java
-```
 
 The package finds the C library file `libricemath_diamond_capi.so` (`.dylib` on macOS, \
 `ricemath_diamond_capi.dll` on Windows) in this order:
