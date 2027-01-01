@@ -140,6 +140,8 @@ A function with a scalar or bound result also returns `Result`.
 - [`pauli_twirl`](#pauli_twirl): returns or writes Pauli probabilities (dimensionless); inputs `n`, channel Choi matrix (dimensionless). One or two qubits; Pauli order I, X, Y, Z.
 - [`average_gate_fidelity`](#average_gate_fidelity): returns or writes Average gate fidelity (dimensionless); inputs `d`, channel Choi matrix (dimensionless). Against the identity; this meaning requires a trace-preserving channel.
 
+- [`uncertain::pauli_channel_diamond_u`](#uncertainpauli_channel_diamond_u): dimensionless Pauli channel distance and standard deviation for independent measured probabilities.
+
 ### Guides
 
 Use the [guide index and question map](https://github.com/ricemath/ricemath-diamond/blob/main/docs/guide/index.md) to find the function that you need.
