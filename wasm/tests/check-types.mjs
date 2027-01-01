@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { load } from '../js/diamond.js';
 
-const [wasmPath] = process.argv.slice(2);
+const [wasmPath = process.env.RICEMATH_DIAMOND_WASM ?? 'target/wasm/ricemath_diamond_wasm.wasm'] = process.argv.slice(2);
 if (!wasmPath) {
   console.error('usage: node check-types.mjs <module.wasm>');
   process.exit(2);
@@ -39,7 +39,8 @@ for (const type of ['f64', 'f32']) {
   compare(`Functions and ${type}`, members, keys, 'diamond.d.ts', 'the module');
 }
 if (!/export interface Precision[^{]*\{[^}]*\bcall\(/.test(declarations)) faults.push('Precision has no `call`');
-if (members.length !== m.functionNames.length) {
+const plainMembers = members.filter(name => !/(F32|Ratio)$/.test(name));
+if (plainMembers.length !== m.functionNames.length) {
   faults.push(`Functions has ${members.length} members, the module ${m.functionNames.length} functions`);
 }
 

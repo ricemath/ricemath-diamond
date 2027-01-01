@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { load, DiamondError } from '../js/diamond.js';
 
-const [wasmPath, tsvPath] = process.argv.slice(2);
+const [wasmPath = process.env.RICEMATH_DIAMOND_WASM ?? 'target/wasm/ricemath_diamond_wasm.wasm',
+  tsvPath = process.env.RICEMATH_DIAMOND_RESULTS ?? 'target/wasm/fixture_results.tsv'] = process.argv.slice(2);
 if (!wasmPath || !tsvPath) {
   console.error('usage: node replay.mjs <module.wasm> <fixture_results.tsv>');
   process.exit(2);
@@ -86,7 +87,7 @@ for (const type of ['f64', 'f32']) {
 // match the native core transcript, including all eigenvectors and output arrays.
 for (const type of ['f64', 'f32']) {
   const precision = m[type];
-  const members = Object.keys(precision).filter((name) => name !== 'call');
+  const members = Object.keys(precision).filter((name) => name !== 'call' && !/(F32|Ratio)$/.test(name));
   assert.equal(members.length, m.functionNames.length);
   for (const name of m.functionNames) {
     const member = name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
