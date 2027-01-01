@@ -1,0 +1,1 @@
+- Keep the independent assessment grade check active in unpacked crates while requiring the follow-up ledger in the repository; correct the missing-companion package-test panic.
