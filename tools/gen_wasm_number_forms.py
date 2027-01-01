@@ -75,7 +75,11 @@ def generate() -> dict[str, str]:
             args = []
             for _kind, param, per in schema:
                 if param.endswith("_len"):
-                    args.append(len(values[param.removesuffix("_len")]) // per)
+                    items = values[param.removesuffix("_len")]
+                    if not isinstance(items, list):
+                        msg = f"{name}: {param} requires a list example"
+                        raise ValueError(msg)
+                    args.append(len(items) // per)
                 else:
                     args.append(values[param])
             examples.append([name, args])
@@ -103,13 +107,17 @@ def example(text: str) -> float | int | list:
         if ";" in inner:
             value, count = inner.split(";")
             return [example(value)] * int(count)
-        return [
-            v
-            for item in FORMS.split_top(inner)
-            for v in (
-                example(item) if item.startswith("Complex::new(") else [example(item)]
-            )
-        ]
+        items = []
+        for item in FORMS.split_top(inner):
+            value = example(item)
+            if item.startswith("Complex::new("):
+                if not isinstance(value, list):
+                    msg = f"cannot translate complex example {item}"
+                    raise ValueError(msg)
+                items.extend(value)
+            else:
+                items.append(value)
+        return items
     if text.startswith("Complex::new("):
         return [example(x) for x in FORMS.split_top(text[13:-1])]
     value = FORMS.number(text)
