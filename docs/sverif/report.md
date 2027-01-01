@@ -484,4 +484,14 @@ the follow-up list, and prevents the statement table from claiming the historica
 Followups.md is rewritten to list only unresolved work. This is a complete recheck with explicit
 limits; grade B remains until the listed evidence is supplied, not until prose says repaired.
 
+
+Final validation after the reported formatting findings: `cargo fmt --all --check`
+passes. E1 again passes all 104 sverif tests (zero ignored); E4 again passes 16 C
+tests; E5 again passes all five adapter checks (zero skipped), including 1,092-row
+wasm and Octave replays. E6's no-default-features replay again passes 104 tests.
+Workspace, SIMD and pyo3 Clippy checks pass with warnings denied; the configured
+Ruff checks and Python formatting check pass. E2 reproduces all 131 retained rows
+byte-for-byte. The six open limits/deferred checks and grade B remain unchanged.
+The full gate remains reserved for merge tests and is not claimed as passed here.
+
 SVERIF: B 2027-01-01 3cad3ce5087c048045b3b64da9c341d96d090860
