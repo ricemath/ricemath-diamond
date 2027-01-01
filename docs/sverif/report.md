@@ -494,4 +494,24 @@ Ruff checks and Python formatting check pass. E2 reproduces all 131 retained row
 byte-for-byte. The six open limits/deferred checks and grade B remain unchanged.
 The full gate remains reserved for merge tests and is not claimed as passed here.
 
+### Package-test review correction
+
+The retained merge-review failure was reproduced: the archive contains report.md
+but omits followups.md, so the assessment test panicked when it unwrapped the
+missing companion. The test now checks the report grade in both contexts. Only
+an unpacked archive, identified by Cargo.toml.orig, may omit the companion;
+the repository still requires its ledger and checks every open finding and grade.
+The checks are separate helpers to meet the existing complexity and length limits.
+No library code, package inclusion rule or lint exception changed.
+
+Focused validation: `mw-test --full tests/sverif.rs -j 2 --locked` passes all
+104 tests in the checkout and against the unpacked offline crate with
+`--manifest-path=<unpacked-crate>/Cargo.toml`. The no-default-features replay
+also passes 104 tests. The E1 group passes again. Negative checks in isolated
+scratch reject an incorrect final grade even without the companion, and reject
+a missing companion when Cargo.toml.orig is absent. The former unwrap reproduces
+the reported missing-file panic in that same archive layout. Formatting and
+focused Clippy checks use the existing rules. The complete gate remains reserved
+for merge tests; this correction does not close F1-gate or change grade B.
+
 SVERIF: B 2027-01-01 3cad3ce5087c048045b3b64da9c341d96d090860
