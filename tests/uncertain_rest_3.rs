@@ -118,3 +118,37 @@ fn exact_corners_uncertain_corners_and_bad_inputs() {
     assert_eq!(r.warning.unwrap().kind, WarningKind::NearLimit);
     assert_eq!(r.warning.unwrap().input, "p");
 }
+
+#[test]
+fn mixed_exact_coefficients_and_overflow() {
+    let c = [m(0.0, 0.0), m(-0.2, 0.003), m(0.4, 0.004), m(0.0, 0.0)];
+    let r = pauli_diagonal_diamond_u(1, &c).unwrap();
+    assert!((r.std_dev - 0.005).abs() <= 1e-6 * 0.005);
+    assert!(matches!(
+        pauli_diagonal_diamond_u(1, &[m(0.2, f64::MAX); 4]),
+        Err(UncertainFailure::Propagation(_))
+    ));
+    assert!(matches!(
+        weyl_channel_diamond_u(1, &[m(0.2, f64::MAX)], &[m(0.3, f64::MAX)]),
+        Err(UncertainFailure::Propagation(_))
+    ));
+    for (d, p, q) in [
+        (2, vec![], vec![m(0.0, 0.0); 4]),
+        (2, vec![m(0.0, 0.0); 4], vec![]),
+        (2, vec![m(0.2, 0.0); 4], vec![m(1.1, 0.0); 4]),
+        (17, vec![], vec![]),
+    ] {
+        let pv: Vec<_> = p.iter().map(Measured::value).collect();
+        let qv: Vec<_> = q.iter().map(Measured::value).collect();
+        assert_eq!(
+            weyl_channel_diamond_u(d, &p, &q),
+            pauli::weyl_channel_diamond(d, &pv, &qv)
+                .map(|value| num_core::measured::Uncertain {
+                    value,
+                    std_dev: 0.0,
+                    warning: None
+                })
+                .map_err(UncertainFailure::Input)
+        );
+    }
+}

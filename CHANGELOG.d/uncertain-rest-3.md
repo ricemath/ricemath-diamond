@@ -1,1 +1,3 @@
-- Add independent measured forms `uncertain::pauli_diagonal_diamond_u`, `uncertain::weyl_channel_diamond_u` and `uncertain::qubit_ptm_diamond_u`; resolve the other ten uncertainty marks with matrix/state correlation or phase-list reasons.
+- Add `uncertain::pauli_diagonal_diamond_u` with analytic propagation of independent signed coefficients.
+- Add `uncertain::weyl_channel_diamond_u` with analytic propagation of independent probabilities and domain warnings.
+- Add `uncertain::qubit_ptm_diamond_u` with checked numerical slopes; resolve the other ten uncertainty marks with matrix/state correlation or phase-list reasons.
