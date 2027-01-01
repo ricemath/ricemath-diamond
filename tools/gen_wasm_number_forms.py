@@ -75,10 +75,7 @@ def generate() -> dict[str, str]:
             args = []
             for _kind, param, per in schema:
                 if param.endswith("_len"):
-                    items = values[param.removesuffix("_len")]
-                    if not isinstance(items, list):
-                        msg = f"{name}: {param} requires a list example"
-                        raise ValueError(msg)
+                    items = example_list(values[param.removesuffix("_len")])
                     args.append(len(items) // per)
                 else:
                     args.append(values[param])
@@ -99,6 +96,14 @@ def generate() -> dict[str, str]:
     }
 
 
+def example_list(value: float | list) -> list:
+    """Require a list before counting or flattening a parsed example."""
+    if not isinstance(value, list):
+        msg = "expected a list example"
+        raise TypeError(msg)
+    return value
+
+
 def example(text: str) -> float | int | list:
     """Translate the existing Rust example literals, including complex lists."""
     text = text.strip()
@@ -111,10 +116,7 @@ def example(text: str) -> float | int | list:
         for item in FORMS.split_top(inner):
             value = example(item)
             if item.startswith("Complex::new("):
-                if not isinstance(value, list):
-                    msg = f"cannot translate complex example {item}"
-                    raise ValueError(msg)
-                items.extend(value)
+                items.extend(example_list(value))
             else:
                 items.append(value)
         return items
