@@ -112,7 +112,8 @@ def wrapper(name: str, adapter: str, params: list[tuple[str, str]], ending: str)
         elif kind == "in_real":
             out += [
                 "        // SAFETY: null checked; caller guarantees readable input storage.",
-                f'        let {arg}_work = unsafe {{ list({arg}, {arg}_len, "{arg}", {convert}) }}?;',
+                f'        let {arg}_work = unsafe {{\n'
+                f'            list({arg}, {arg}_len, "{arg}", {convert}) }}?;',
             ]
             expression = f"{arg}_work.as_ptr()"
         elif kind.startswith("out_"):
@@ -186,10 +187,13 @@ def examples(name: str, row: dict[str, str], params: list[tuple[str, str]]) -> s
         ("i64", zero),
         ("whole", zero),
     ]:
+        ending = "" if form in ("plain", "whole") else "_" + form
+        arguments = ", ".join(calls[form])
         out += [
             f"    let mut {form} = {value};",
             "    // SAFETY: input arrays and outputs are valid for this call.",
-            f"    let {form}_status = unsafe {{ c::rm_diamond_{name}{'' if form in ('plain', 'whole') else '_' + form}({', '.join(calls[form])}, &raw mut {form}, null_mut()) }};",
+            f"    let {form}_status = unsafe {{ c::rm_diamond_{name}{ending}("
+            f"{arguments}, &raw mut {form}, null_mut()) }};",
         ]
     out += [
         "    assert_eq!(plain_status, 0);",
@@ -214,14 +218,15 @@ def examples(name: str, row: dict[str, str], params: list[tuple[str, str]]) -> s
 
 def formatted(text: str) -> str:
     """Apply the repository Rust formatter to generated files."""
-    return subprocess.run(
-        [
+    command = [
             shutil.which("rustfmt") or "/usr/bin/rustfmt",
             "--edition",
             "2024",
             "--emit",
             "stdout",
-        ],
+        ]
+    return subprocess.run(
+        command,
         input=text,
         text=True,
         capture_output=True,
@@ -236,7 +241,8 @@ def main() -> int:
     source = NOTE + "//! C exact inputs with bounded stack conversion.\n" + HELPERS
     tests = (
         NOTE
-        + "//! Shared index examples.\nuse core::ptr::null_mut;\nuse ricemath_diamond_capi::{self as c, RmRatio};\n"
+        + "//! Shared index examples.\nuse core::ptr::null_mut;\n"
+        + "use ricemath_diamond_capi::{self as c, RmRatio};\n"
     )
     for name, adapter, params in bindings():
         row = rows.get(name)
