@@ -1,2 +1,3 @@
 - Add generated C ratio and signed integer input forms, index coverage, boundary tests, and number-type examples.
 - Fix the C export check to accept generated number forms while still rejecting missing, extra, duplicate or empty exports; add focused gate regression tests.
+- Defer C number forms in XLL export coverage only when the plain UDF exists, with regressions for orphan forms and missing ordinary exports; collect the C number-type guide in one section.

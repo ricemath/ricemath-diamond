@@ -138,3 +138,16 @@ fn a_zero_denominator_in_a_list_does_not_write_output() {
     assert_eq!(status, 257);
     assert_eq!(out.to_bits(), 123.0_f64.to_bits());
 }
+
+#[test]
+fn each_c_page_has_one_number_types_section() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+    for path in ["docs/c-api.md", "capi/README.md"] {
+        let page = fs::read_to_string(root.join(path)).unwrap();
+        assert_eq!(
+            page.lines().filter(|line| *line == "## Number types").count(),
+            1,
+            "{path} must explain all number forms in one section"
+        );
+    }
+}

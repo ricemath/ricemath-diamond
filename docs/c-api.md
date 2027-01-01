@@ -1863,52 +1863,6 @@ Pointer rules and ownership:
 - `RM_DIAMOND_MAX_DIM` is 16. Each complex input has at most `RM_DIAMOND_MAX_ENTRIES` (256) entries.
 - Kraus operators are consecutive row-major `d_out` by `d_in` blocks. Hermitian functions read the lower triangle and the real diagonal.
 
-## Accuracy
-
-The [validation report](https://github.com/ricemath/ricemath-diamond/blob/main/docs/validation-report.json) covers 23 functions of the Rust crate, for `f32` and `f64`.
-It compares them with numpy `float64` values and records the worst difference in `eps*scale` units.
-Here `eps` is `2^-52` for `f64` and `2^-23` for `f32`.
-The largest worst difference is 9.549 for `f64` and 7.634 for `f32`.
-The largest limit of a function is 128 for `f64` and 64 for `f32`.
-These limits apply to the test cases only, and are not general error guarantees.
-Each C result has the same bits as the Rust result in the tests.
-
-## Release notes
-
-Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-diamond/blob/main/CHANGELOG.md).
-
-- **Unreleased:** C library `capi/` (static and shared library, no_std build, generated header `capi/include/ricemath_diamond.h`, 37 functions in f64 and f32, error codes that keep no state, error details owned by the caller). Build it from a checkout.
-
-## Help
-
-Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-diamond/issues).
-
-## Technical notes
-
-`tools/gen_capi.py` generates [ricemath_diamond.h](https://github.com/ricemath/ricemath-diamond/blob/main/capi/include/ricemath_diamond.h). Do not edit it by hand.
-The gate builds a no_std static library for a microcontroller target with:
-
-```sh
-cargo rustc --offline --locked -j 2 --release -p ricemath-diamond-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
-```
-
-This requires the target to be installed. Its own panic handler loops forever. Firmware must link only one Rust static library, which supplies that handler.
-`rm_diamond_error_detail` has size 208; fields `code`, `set`, `expected`, `found`, `index`, `expected_value`, `found_value`, `field`, `reason` have offsets 0, 4, 8, 16, 24, 32, 40, 48, 80.
-`code` is int32_t, `set` uint32_t; the three integer values are uint64_t, the real values double; `field[32]` and `reason[128]` are nul-terminated UTF-8 and are cut at a UTF-8 boundary.
-`rm_diamond_complex` and `rm_diamond_bounds` have size 16 (offsets 0, 8); the f32 forms have size 8 (offsets 0, 4).
-The core Rust crate forbids unsafe code; unsafe operations occur at the C boundary.
-Physical assumptions and numerical tolerances are those of the [Rust API](https://github.com/ricemath/ricemath-diamond/blob/main/README.md#check-inputs-handle-errors-and-use-f32-f64-or-no_std).
-Output slices need at least: `d` reals for eigenvalues; `d*d` complex entries for eigenvectors or `psd_sqrt`; `(d_in*d_out)^2` complex entries for `choi_from_kraus`; `d^4` for `choi_of_unitary`; `d_in^2` for `choi_output_trace`; `4^n` reals for `pauli_twirl`. Extra output entries remain unchanged.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-diamond/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-diamond/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
-## Number types
-
 The plain function uses `double`. The `_f32` form takes and returns `float`
 (including float entries in arrays and structures). Use `_ratio` for real inputs
 written as `rm_ratio { int64_t num; int64_t den; }`. A zero denominator is an error.
@@ -1961,3 +1915,47 @@ exceptions; it does not repeat the function reference.
 | `helstrom_success` | `_i64` | The present binding takes complex structures; no exact complex layout exists. |
 | `schatten_norm` | `_ratio` | The present binding takes complex structures; no exact complex layout exists. |
 | `schatten_norm` | `_i64` | The present binding takes complex structures; no exact complex layout exists. |
+
+## Accuracy
+
+The [validation report](https://github.com/ricemath/ricemath-diamond/blob/main/docs/validation-report.json) covers 23 functions of the Rust crate, for `f32` and `f64`.
+It compares them with numpy `float64` values and records the worst difference in `eps*scale` units.
+Here `eps` is `2^-52` for `f64` and `2^-23` for `f32`.
+The largest worst difference is 9.549 for `f64` and 7.634 for `f32`.
+The largest limit of a function is 128 for `f64` and 64 for `f32`.
+These limits apply to the test cases only, and are not general error guarantees.
+Each C result has the same bits as the Rust result in the tests.
+
+## Release notes
+
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-diamond/blob/main/CHANGELOG.md).
+
+- **Unreleased:** C library `capi/` (static and shared library, no_std build, generated header `capi/include/ricemath_diamond.h`, 37 functions in f64 and f32, error codes that keep no state, error details owned by the caller). Build it from a checkout.
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-diamond/issues).
+
+## Technical notes
+
+`tools/gen_capi.py` generates [ricemath_diamond.h](https://github.com/ricemath/ricemath-diamond/blob/main/capi/include/ricemath_diamond.h). Do not edit it by hand.
+The gate builds a no_std static library for a microcontroller target with:
+
+```sh
+cargo rustc --offline --locked -j 2 --release -p ricemath-diamond-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
+```
+
+This requires the target to be installed. Its own panic handler loops forever. Firmware must link only one Rust static library, which supplies that handler.
+`rm_diamond_error_detail` has size 208; fields `code`, `set`, `expected`, `found`, `index`, `expected_value`, `found_value`, `field`, `reason` have offsets 0, 4, 8, 16, 24, 32, 40, 48, 80.
+`code` is int32_t, `set` uint32_t; the three integer values are uint64_t, the real values double; `field[32]` and `reason[128]` are nul-terminated UTF-8 and are cut at a UTF-8 boundary.
+`rm_diamond_complex` and `rm_diamond_bounds` have size 16 (offsets 0, 8); the f32 forms have size 8 (offsets 0, 4).
+The core Rust crate forbids unsafe code; unsafe operations occur at the C boundary.
+Physical assumptions and numerical tolerances are those of the [Rust API](https://github.com/ricemath/ricemath-diamond/blob/main/README.md#check-inputs-handle-errors-and-use-f32-f64-or-no_std).
+Output slices need at least: `d` reals for eigenvalues; `d*d` complex entries for eigenvectors or `psd_sqrt`; `(d_in*d_out)^2` complex entries for `choi_from_kraus`; `d^4` for `choi_of_unitary`; `d_in^2` for `choi_output_trace`; `4^n` reals for `pauli_twirl`. Extra output entries remain unchanged.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-diamond/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-diamond/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
