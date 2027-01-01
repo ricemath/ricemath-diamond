@@ -35,7 +35,7 @@ fn diamond_matches_the_analytic_slope_and_the_plain_value() {
 
 #[test]
 fn discrimination_matches_the_analytic_slope_and_the_plain_value() {
-    // For d=2, c0>0 and c1<0 here, so f=1/2+prior/2-3 prior p/4+3(1-prior)q/4.
+    // For d=2, c0>0 and c1<0 here, so f=prior-3 prior p/4+3(1-prior)q/4.
     for (prior, p, q) in [(0.5, 0.2, 0.6), (0.4, 0.1, 0.8)] {
         let r = depolarizing_discrimination_u(m(prior, 0.01), 2, m(p, 0.02), m(q, 0.03)).unwrap();
         assert_eq!(
@@ -45,7 +45,7 @@ fn discrimination_matches_the_analytic_slope_and_the_plain_value() {
                 .to_bits()
         );
         let want = libm::hypot(
-            (0.5 - 0.75 * (p + q)) * 0.01,
+            (1.0 - 0.75 * (p + q)) * 0.01,
             libm::hypot(0.75 * prior * 0.02, 0.75 * (1.0 - prior) * 0.03),
         );
         assert!((r.std_dev - want).abs() <= 1e-6 * want);
@@ -82,6 +82,6 @@ fn domain_boundary_has_one_sided_slopes_and_a_warning() {
     let r = depolarizing_discrimination_u(m(0.5, 0.01), 2, m(0.0, 0.01), m(0.6, 0.01)).unwrap();
     assert_eq!(r.warning.unwrap().kind, WarningKind::NearLimit);
     assert_eq!(r.warning.unwrap().input, "p");
-    let want = libm::hypot(0.05 * 0.01, libm::hypot(0.375 * 0.01, 0.375 * 0.01));
+    let want = libm::hypot(0.55 * 0.01, libm::hypot(0.375 * 0.01, 0.375 * 0.01));
     assert!((r.std_dev - want).abs() <= 1e-6 * want);
 }

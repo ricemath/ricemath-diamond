@@ -86,8 +86,8 @@ fn propagate<const N: usize>(
 ///
 /// # References
 ///
-/// - Method: `docs/methods/discrim.md#depolarizing_discrimination`.
-/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Method: `docs/methods/uncertain.md#depolarizing_discrimination_u`.
+/// - Watrous (2018) The Theory of Quantum Information; role: see-also; locator: missing; not read.
 pub fn depolarizing_discrimination_u(
     prior: Measured<f64>,
     d: usize,
@@ -133,8 +133,8 @@ pub fn depolarizing_discrimination_u(
 ///
 /// # References
 ///
-/// - Method: `docs/methods/pauli.md#depolarizing_diamond`.
-/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Method: `docs/methods/uncertain.md#depolarizing_diamond_u`.
+/// - Watrous (2018) The Theory of Quantum Information; role: see-also; locator: missing; not read.
 pub fn depolarizing_diamond_u(
     d: usize,
     p: Measured<f64>,
@@ -177,8 +177,8 @@ pub fn depolarizing_diamond_u(
 ///
 /// # References
 ///
-/// - Method: `docs/methods/pauli.md#dephasing_diamond`.
-/// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
+/// - Method: `docs/methods/uncertain.md#dephasing_diamond_u`.
+/// - Watrous (2018) The Theory of Quantum Information; role: see-also; locator: missing; not read.
 pub fn dephasing_diamond_u(
     d: usize,
     p: Measured<f64>,
