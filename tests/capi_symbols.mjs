@@ -1,7 +1,7 @@
 //! The C export check follows the generated header and rejects symbol drift.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import test from 'node:test';
 
 const root = new URL('../', import.meta.url);
@@ -16,6 +16,10 @@ assert.ok(names.some((name) => name.endsWith('_ratio')));
 assert.ok(names.some((name) => name.endsWith('_i64')));
 
 function run(symbols, emptyHeader = false) {
+  const parent = new URL('target/', root);
+  mkdirSync(parent, { recursive: true });
+  const scratch = mkdtempSync(new URL('capi-symbols-', parent));
+  try {
   // Replace only external input and scratch-file tools; execute the actual gate step.
   return spawnSync('bash', ['-c', `
 set -euo pipefail
@@ -29,18 +33,33 @@ sed() {
   fi
 }
 nm() { printf '%s' "$SYMBOLS"; }
-${section.replaceAll('target/capi/header-names.txt', '/dev/fd/3')
-    .replaceAll('target/capi/symbols.txt', '/dev/fd/4')}
+${section.replaceAll('target/capi/header-names.txt', '"$SCRATCH/header"')
+    .replaceAll('target/capi/symbols.txt', '"$SCRATCH/symbols"')}
 `], {
     cwd: root,
     encoding: 'utf8',
     env: { ...process.env, SYMBOLS: symbols.map((name) => `00000000 T ${name}\n`).join(''),
-      EMPTY_HEADER: emptyHeader ? '1' : '0' },
+      SCRATCH: scratch, EMPTY_HEADER: emptyHeader ? '1' : '0' },
     timeout: 5000,
   });
+  } finally {
+    rmSync(scratch, { recursive: true });
+  }
 }
 
 test('Given every C form, when exports match the header, then the check passes', () => {
   const result = run(names);
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
+
+for (const [what, symbols, empty] of [
+  ['missing ratio form', names.filter((name) => name !== names.find((item) => item.endsWith('_ratio'))), false],
+  ['extra export', [...names, 'rm_diamond_unknown'], false],
+  ['duplicate export', [...names, names[0]], false],
+  ['empty header and library', [], true],
+]) {
+  test(`Given ${what}, when exports are checked, then the check fails`, () => {
+    const result = run(symbols, empty);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+  });
+}
