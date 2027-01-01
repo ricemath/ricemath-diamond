@@ -7,17 +7,15 @@ import ast
 import csv
 import ctypes
 import re
-import sys
 from fractions import Fraction
 from pathlib import Path
 
+import pyrmathdiamond as package
 import pytest
+from pyrmathdiamond import _forms, _forms_table
+from pyrmathdiamond._native import Detail
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "python"))
-import pyrmathdiamond as package  # noqa: E402
-from pyrmathdiamond import _forms, _forms_table  # noqa: E402
-from pyrmathdiamond._native import Detail  # noqa: E402
 
 README = (ROOT / "python/README.md").read_text(encoding="utf-8")
 FORMS = _forms_table.FORMS
@@ -28,16 +26,13 @@ def _listed() -> list[dict[str, str]]:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 
-def _evaluate(text: str) -> object:
-    """Evaluate a tuple of numbers and lists, with `[x] * n` for a repeated list."""
-    return eval(compile(ast.parse(text, mode="eval"), "<example>", "eval"), {"__builtins__": {}})  # noqa: S307
-
-
 def _example(text: str) -> list[object]:
     """Read the Rust example of the list as Python arguments."""
     text = re.sub(r"_f(32|64)\b", "", text.replace("&mut ", "").replace("&", ""))
-    text = re.sub(r"\[([^;\]]+);\s*(\d+)\]", lambda m: f"[{m[1]}] * {m[2]}", text)
-    return list(_evaluate(f"({text},)"))
+    text = re.sub(
+        r"\[([^;\]]+);\s*(\d+)\]", lambda m: ", ".join([m[1]] * int(m[2])).join("[]"), text
+    )
+    return list(ast.literal_eval(f"({text},)"))
 
 
 class _F32(float):

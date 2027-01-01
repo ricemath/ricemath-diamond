@@ -15,6 +15,7 @@ from fractions import Fraction
 from typing import TYPE_CHECKING, Any
 
 from ._forms_table import FORMS
+from ._native import Detail, load
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -33,8 +34,6 @@ class Ratio(ctypes.Structure):
 @functools.cache
 def library() -> ctypes.CDLL:
     """Open the C library on the first integer or ratio call."""
-    from ._native import load  # noqa: PLC0415 (the library is not opened at import)
-
     return load()
 
 
@@ -76,11 +75,14 @@ def _one(value: object, ending: str) -> Ratio | ctypes.c_int64:
     return ctypes.c_int64(numerator)
 
 
-def _exact_call(name: str, kinds: list[tuple[str, str]], values: list[Any], ending: str) -> object:
+def _exact_call(
+    check: Callable[..., None],
+    name: str,
+    kinds: list[tuple[str, str]],
+    values: list[Any],
+    ending: str,
+) -> object:
     """Call `rm_diamond_NAME_ratio` or `_i64` and return the number that it writes."""
-    from . import check  # noqa: PLC0415 (the package is complete only after import)
-    from ._native import Detail  # noqa: PLC0415
-
     function = getattr(library(), f"rm_diamond_{name}_{ending}")
     number = Ratio if ending == "ratio" else ctypes.c_int64
     c_args: list[Any] = []
@@ -105,7 +107,12 @@ def _exact_call(name: str, kinds: list[tuple[str, str]], values: list[Any], endi
     return out.value
 
 
-def wrap(name: str, plain: Callable[..., object], f32: Callable[..., object]) -> Callable[..., Any]:
+def wrap(
+    name: str,
+    plain: Callable[..., object],
+    f32: Callable[..., object],
+    check: Callable[..., None],
+) -> Callable[..., Any]:
     """Return the public function of `name`: it picks the form from the types of its reals."""
     spec, forms = FORMS[name]
     kinds = [tuple(item.split(":")) for item in spec.split()]
@@ -130,9 +137,12 @@ def wrap(name: str, plain: Callable[..., object], f32: Callable[..., object]) ->
         exact = all(isinstance(v, int | Fraction) for v in numbers)
         if exact and "ratio" in forms:
             ints = all(isinstance(v, int) for v in numbers)
-            return _exact_call(name, kinds, values, "i64" if ints else "ratio")
+            return _exact_call(check, name, kinds, values, "i64" if ints else "ratio")
         for index, kind in reals:  # a float beside the others: the plain form, each int checked
-            convert = lambda v: _int_to_float(v, name) if isinstance(v, int) else float(v)  # noqa: E731
+
+            def convert(v: object, name: str = name) -> float:
+                return _int_to_float(v, name) if isinstance(v, int) else float(v)
+
             bound.arguments[kinds[index][0]] = (
                 [convert(v) for v in values[index]] if kind == "in_real" else convert(values[index])
             )

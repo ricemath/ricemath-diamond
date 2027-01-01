@@ -1445,6 +1445,7 @@ A function with real inputs has one name. The name looks at the types of its rea
 
   ```python
   import pyrmathdiamond as p
+
   print(p.depolarizing_diamond(2, 0.5, 0.25))
   ```
 
@@ -1461,6 +1462,7 @@ A function with real inputs has one name. The name looks at the types of its rea
   ```python
   from fractions import Fraction
   import pyrmathdiamond as p
+
   print(p.depolarizing_diamond(2, Fraction(1, 2), Fraction(1, 4)))
   print(p.depolarizing_diamond(2, 1, 0))
   ```
@@ -1477,6 +1479,7 @@ A function with real inputs has one name. The name looks at the types of its rea
 
   ```python
   import pyrmathdiamond as p
+
   print(p.depolarizing_diamond(2, 1, 0.5))
   ```
 
@@ -1492,6 +1495,7 @@ A function with real inputs has one name. The name looks at the types of its rea
   ```python
   import numpy
   import pyrmathdiamond as p
+
   print(p.depolarizing_diamond(2, numpy.float32(0.5), numpy.float32(0.25)))
   ```
 

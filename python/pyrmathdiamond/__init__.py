@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import importlib
 
+from ._forms import wrap as _wrap
+from ._forms_table import FORMS as _FORMS
 from ._native import PROTOTYPES, TYPES, LibraryNotFoundError
 
 try:
@@ -40,14 +42,11 @@ else:
 
 _NAMES = [name + suffix for name, _ in PROTOTYPES for suffix in TYPES]
 FUNCTIONS = {name: getattr(_impl, "FUNCTIONS", vars(_impl))[name] for name in _NAMES}
-from ._forms import wrap as _wrap  # noqa: E402
-from ._forms_table import FORMS as _FORMS  # noqa: E402
-
 # `FUNCTIONS` keeps the backend functions; the public name of a function with number forms looks
 # at the types of its arguments (docs/number-forms.tsv) and calls the backend for float input.
 globals().update(FUNCTIONS)
 for _name in _FORMS:
-    globals()[_name] = _wrap(_name, FUNCTIONS[_name], FUNCTIONS[_name + "_f32"])
+    globals()[_name] = _wrap(_name, FUNCTIONS[_name], FUNCTIONS[_name + "_f32"], check)
 __all__ = [
     "DiamondBounds",
     "DiamondError",
