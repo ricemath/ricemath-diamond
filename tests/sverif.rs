@@ -3621,6 +3621,7 @@ fn assessment_grade_matches_open_findings() {
     let grades = ["A", "B", "C", "D", "F"];
     let mut worst = 0;
     let mut count = 0;
+    let mut unresolved = 0;
     for row in current
         .lines()
         .filter(|line| line.starts_with("| F") && !line.starts_with("| Finding"))
@@ -3647,6 +3648,7 @@ fn assessment_grade_matches_open_findings() {
                 .position(|g| *g == grade)
                 .expect("invalid grade");
             worst = worst.max(rank);
+            unresolved += 1;
             assert_eq!(open.len(), 1, "{id}: missing or duplicate open follow-up");
             let fields: Vec<_> = open[0].split('|').map(str::trim).collect();
             assert_eq!(fields[2], grade, "{id}: follow-up grade differs");
@@ -3654,6 +3656,11 @@ fn assessment_grade_matches_open_findings() {
         count += 1;
     }
     assert!(count >= 13, "missing finding ledger");
+    let listed = followups
+        .lines()
+        .filter(|line| line.starts_with("| F") && !line.starts_with("| Finding"))
+        .count();
+    assert_eq!(listed, unresolved, "unassessed follow-up finding");
     let summary: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
     assert_eq!(summary.len(), 4);
     assert_eq!(summary[0], "SVERIF:");

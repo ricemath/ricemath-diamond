@@ -1,5 +1,6 @@
 // Recheck existing binding tests with fresh native artifacts; no implementation is repaired.
 // Build artifacts and the native transcript as documented in docs/sverif/report.md first.
+import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
@@ -26,6 +27,7 @@ function check(command, args) {
     maxBuffer: 4 * 1024 * 1024,
   });
   process.stdout.write(output);
+  assert.doesNotMatch(output, /--- SKIP:/, 'a named binding check was skipped');
 }
 
 test('wasm declaration inventory', () => {
