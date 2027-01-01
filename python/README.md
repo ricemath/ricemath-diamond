@@ -1436,6 +1436,87 @@ True
 - In the signatures, `Reals` is a sequence of `float` values and `Cs` is a sequence of `complex` values. `OutReals` and `OutCs` are writable lists of `float` and `complex` values.
 - A result with two bounds is a `DiamondBounds` object with the fields `lower` and `upper`.
 
+### Forms of one function
+
+A function with real inputs has one name. The name looks at the types of its real arguments.
+
+- All arguments are `float`: the plain form. The result has the same bits as the function of the
+  compiled module.
+
+  ```python
+  import pyrmathdiamond as p
+
+  print(p.depolarizing_diamond(2, 0.5, 0.25))
+  ```
+
+  Output:
+
+  ```text
+  0.375
+  ```
+
+- An `int` or a `fractions.Fraction` in the arguments, and no `float`: the ratio form. The library
+  reads the numbers as exact ratios and rounds once. A `bool` is refused with `TypeError`. An integer
+  that a float cannot hold, such as `2**53 + 1`, is an error (`InvalidInputError`).
+
+  ```python
+  from fractions import Fraction
+  import pyrmathdiamond as p
+
+  print(p.depolarizing_diamond(2, Fraction(1, 2), Fraction(1, 4)))
+  print(p.depolarizing_diamond(2, 1, 0))
+  ```
+
+  Output:
+
+  ```text
+  0.375
+  1.5
+  ```
+
+- An `int` beside a `float`: the plain form. Each `int` is checked, and an `int` that a float cannot
+  hold is a `ValueError`.
+
+  ```python
+  import pyrmathdiamond as p
+
+  print(p.depolarizing_diamond(2, 1, 0.5))
+  ```
+
+  Output:
+
+  ```text
+  0.75
+  ```
+
+- `numpy.float32` in all real arguments: the `f32` form. The package does not import numpy for this;
+  it reads the type name.
+
+  ```python
+  import numpy
+  import pyrmathdiamond as p
+
+  print(p.depolarizing_diamond(2, numpy.float32(0.5), numpy.float32(0.25)))
+  ```
+
+  Output:
+
+  ```text
+  0.375
+  ```
+
+A result is a `float`, or an `int` for `copies_for_perfect_discrimination`. No function has an exact
+`Fraction` result: the list `docs/number-forms.tsv` gives only rounded results here.
+`NAME_f32` stays as a name for code that wants the `f32` form with `float` input.
+
+These functions have no ratio or integer form in Python: the C forms for `unitary_discrimination_qubit`,
+`helstrom_success` and `schatten_norm` take a complex matrix, and a complex matrix has no integer form.
+The functions with `-` in the list (`hermitian_eigenvalues`, `trace_norm` and the others with complex
+input or a result that is not one number) have no such form in any language. The `_batch` functions
+(`depolarizing_diamond_batch`, `dephasing_diamond_batch`, `depolarizing_discrimination_batch`) are not
+in the Python package: they need an output list for each call, which the binding does not carry with no
+allocation by the library.
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-diamond/blob/main/docs/validation-report.json) covers 23 functions of the Rust crate, for `f32` and `f64`.
