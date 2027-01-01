@@ -29,10 +29,19 @@ fn named_functions_have_resolved_uncertainty_marks() {
     ] {
         let text = std::fs::read_to_string(lists.join(format!("{module}.tsv"))).unwrap();
         let mut lines = text.lines();
-        let reason_column = lines.next().unwrap().split('\t').position(|s| s == "reason").unwrap();
-        let row = lines.find(|line| line.split('\t').next() == Some(name))
+        let reason_column = lines
+            .next()
+            .unwrap()
+            .split('\t')
+            .position(|s| s == "reason")
+            .unwrap();
+        let row = lines
+            .find(|line| line.split('\t').next() == Some(name))
             .unwrap_or_else(|| panic!("missing {module}::{name}"));
         let reason = row.split('\t').nth(reason_column).unwrap();
-        assert!(!reason.contains("to do"), "unresolved {module}::{name}: {reason}");
+        assert!(
+            !reason.contains("to do"),
+            "unresolved {module}::{name}: {reason}"
+        );
     }
 }

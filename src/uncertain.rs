@@ -190,3 +190,116 @@ pub fn dephasing_diamond_u(
         &[p, q],
     )
 }
+
+/// Tells how far apart two Pauli channels are, with a standard deviation.
+///
+/// # Usage
+///
+/// `n` is an exact qubit count in `1..=4`. Each list contains `4^n` measured,
+/// dimensionless probabilities in Pauli order. All input errors are independent;
+/// normalized probabilities with correlated errors require propagation by the caller.
+/// The value equals [`pauli::pauli_channel_diamond`] bit for bit.
+///
+/// # Examples
+///
+/// ```
+/// use num_core::measured::Measured;
+/// use ricemath_diamond::uncertain::pauli_channel_diamond_u;
+/// let p = [Measured::new(0.2, 0.001).unwrap(); 4];
+/// let q = [Measured::new(0.3, 0.002).unwrap(); 4];
+/// let result = pauli_channel_diamond_u(1, &p, &q).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`pauli::pauli_channel_diamond`], [`depolarizing_diamond_u`].
+///
+/// # Errors
+///
+/// [`UncertainFailure::Input`] follows the plain function's validation order.
+/// [`UncertainFailure::Propagation`] means an uncertain input is at `p_i = q_i`,
+/// or the propagated standard deviation is not finite. Exact ties are accepted.
+/// A two-standard-deviation interval beyond `[0, 1]` gives a near-limit warning.
+///
+/// Precision: the value is bit-identical to the plain f64 result. Away from ties,
+/// each derivative has magnitude one; the standard deviation is the first-order
+/// independent-input quadrature sum, accumulated with `libm::hypot`.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#pauli_channel_diamond_u`.
+/// - No outside source: differentiation of the existing absolute-value sum.
+pub fn pauli_channel_diamond_u(
+    n: usize,
+    p: &[Measured<f64>],
+    q: &[Measured<f64>],
+) -> Result<Uncertain<f64>, UncertainFailure> {
+    use num_core::measured::{Unavailable, Warning, WarningKind};
+
+    if !(1..=4).contains(&n) {
+        return Err(UncertainFailure::Input(crate::error::invalid(
+            "n",
+            "must be in 1..=4",
+        )));
+    }
+    let count = (0..n).fold(1, |m, _| m * 4);
+    let mut pv = [0.0; crate::MAX_DIM * crate::MAX_DIM];
+    let mut qv = pv;
+    for (name, inputs, values) in [("p", p, &mut pv), ("q", q, &mut qv)] {
+        if inputs.len() != count {
+            return Err(UncertainFailure::Input(crate::error::invalid(
+                name,
+                "has the wrong length",
+            )));
+        }
+        for (input, value) in inputs.iter().zip(values.iter_mut()) {
+            if !(0.0..=1.0).contains(&input.value()) {
+                return Err(UncertainFailure::Input(crate::error::invalid(
+                    name,
+                    "each entry must be in [0, 1]",
+                )));
+            }
+            *value = input.value();
+        }
+    }
+    let value = pauli::pauli_channel_diamond(
+        n,
+        pv.get(..count).unwrap_or_default(),
+        qv.get(..count).unwrap_or_default(),
+    )
+    .map_err(UncertainFailure::Input)?;
+    let unavailable = || {
+        UncertainFailure::Propagation(UncertainError::Unavailable(Unavailable {
+            reason: "no single finite slope or standard deviation at this input",
+        }))
+    };
+    let mut std_dev = 0.0;
+    for (a, b) in p.iter().zip(q) {
+        if (a.value() - b.value()).abs() <= 0.0 && (a.std_dev() > 0.0 || b.std_dev() > 0.0) {
+            return Err(unavailable());
+        }
+        std_dev = libm::hypot(std_dev, a.std_dev());
+        std_dev = libm::hypot(std_dev, b.std_dev());
+    }
+    if !std_dev.is_finite() {
+        return Err(unavailable());
+    }
+    let warning = [("p", p), ("q", q)].into_iter().find_map(|(name, inputs)| {
+        inputs
+            .iter()
+            .any(|m| {
+                m.std_dev() > 0.0
+                    && (m.value() - 2.0 * m.std_dev() < 0.0 || m.value() + 2.0 * m.std_dev() > 1.0)
+            })
+            .then_some(Warning {
+                kind: WarningKind::NearLimit,
+                input: name,
+            })
+    });
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
+}
