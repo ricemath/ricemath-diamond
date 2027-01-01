@@ -3506,3 +3506,34 @@ fn d4_inputs_are_not_fixture_inputs() {
     }
     assert!(vectors > 500, "{vectors}");
 }
+
+/// F1: every fresh row must explain a missing upstream comparison instead of a bare dash.
+#[test]
+fn fresh_upstream_has_value_or_per_function_reason() {
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv"
+    )).unwrap();
+    let mut lines = text.lines();
+    lines.next().unwrap();
+    let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+    let at = |name: &str| columns.iter().position(|c| *c == name)
+        .unwrap_or_else(|| panic!("missing upstream metadata column {name}"));
+    let (function, upstream, reason) = (at("function"), at("upstream"), at("upstream_reason"));
+    let mut covered = std::collections::BTreeSet::new();
+    for line in lines {
+        let row: Vec<_> = line.split('\t').collect();
+        assert_eq!(row.len(), columns.len());
+        covered.insert(row[function]);
+        if row[upstream] == "-" {
+            assert!(row[reason].starts_with(&format!("SKIPPED: {}: ", row[function])),
+                "{}: missing per-function upstream reason", row[function]);
+            assert!(row[reason].contains("no adapter") && row[reason].contains("no read locator"),
+                "{}", row[reason]);
+        } else {
+            let values = nums(row[upstream]);
+            assert!(!values.is_empty() && values.iter().all(|v| v.is_finite()));
+            assert!(row[reason].starts_with("CHECKED: "), "missing upstream provenance");
+        }
+    }
+    assert_eq!(covered.len(), 37);
+}
