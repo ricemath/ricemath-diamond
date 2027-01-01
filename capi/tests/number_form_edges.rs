@@ -145,7 +145,9 @@ fn each_c_page_has_one_number_types_section() {
     for path in ["docs/c-api.md", "capi/README.md"] {
         let page = fs::read_to_string(root.join(path)).unwrap();
         assert_eq!(
-            page.lines().filter(|line| *line == "## Number types").count(),
+            page.lines()
+                .filter(|line| *line == "## Number types")
+                .count(),
             1,
             "{path} must explain all number forms in one section"
         );
