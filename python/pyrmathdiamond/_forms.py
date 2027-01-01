@@ -61,6 +61,17 @@ def _parts(value: object) -> tuple[int, int]:
     return fraction.numerator, fraction.denominator
 
 
+def _one(value: object, ending: str) -> _Ratio | ctypes.c_int64:
+    """Make the C number of an int (`i64`) or of an int or a Fraction (`ratio`)."""
+    if ending == "ratio":
+        return _Ratio(*_parts(value))
+    numerator, denominator = _parts(value)
+    if denominator != 1:
+        message = f"{value} is not an integer"
+        raise ValueError(message)
+    return ctypes.c_int64(numerator)
+
+
 def _exact_call(name: str, kinds: list[tuple[str, str]], values: list[Any], ending: str) -> object:
     """Call `rm_diamond_NAME_ratio` or `_i64` and return the number that it writes."""
     from . import check  # noqa: PLC0415 (the package is complete only after import)
@@ -75,21 +86,16 @@ def _exact_call(name: str, kinds: list[tuple[str, str]], values: list[Any], endi
             if not 0 <= count < (_UINT32 if kind == "u32" else 1 << 64):
                 message = f"{item} is out of range"
                 raise OverflowError(message)
-            c_args.append(count)
+            c_args.append(ctypes.c_uint32(count) if kind == "u32" else ctypes.c_size_t(count))
         elif kind == "real":
-            c_args.append(_Ratio(*_parts(value)) if ending == "ratio" else _parts(value)[0])
+            c_args.append(_one(value, ending))
         else:
-            items = [_Ratio(*_parts(v)) if ending == "ratio" else _parts(v)[0] for v in value]
+            items = [_one(v, ending) for v in value]
             c_args.append((number * max(len(items), 1))(*items))
-            c_args.append(len(items))
+            c_args.append(ctypes.c_size_t(len(items)))
     out = ctypes.c_uint32() if name == "copies_for_perfect_discrimination" else ctypes.c_double()
     detail = Detail()
     arguments = [*c_args, ctypes.byref(out), ctypes.byref(detail)]
-    function.argtypes = [
-        *(ctypes.c_size_t if isinstance(a, int) else type(a) for a in c_args),
-        ctypes.POINTER(type(out)),
-        ctypes.POINTER(Detail),
-    ]
     function.restype = ctypes.c_int32
     check(function(*arguments), detail)
     return out.value
