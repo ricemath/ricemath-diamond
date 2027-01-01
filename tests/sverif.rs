@@ -1754,12 +1754,16 @@ fn d3_12_weights_and_scalars<T: Float>() {
             .unwrap()
             .is_finite()
     );
-    assert!(pauli_channel_diamond(1, &[one; 4], &[z; 4])
-        .unwrap()
-        .is_finite());
-    assert!(weyl_channel_diamond(2, &[one; 4], &[z; 4])
-        .unwrap()
-        .is_finite());
+    assert!(
+        pauli_channel_diamond(1, &[one; 4], &[z; 4])
+            .unwrap()
+            .is_finite()
+    );
+    assert!(
+        weyl_channel_diamond(2, &[one; 4], &[z; 4])
+            .unwrap()
+            .is_finite()
+    );
     for bad in [-T::MIN_POSITIVE, one + T::EPSILON] {
         assert_eq!(
             name(pauli_channel_diamond(1, &[bad, z, z, z], &[z; 4])),
@@ -2117,11 +2121,7 @@ fn maxdiff(a: &[Z], b: &[Z]) -> f64 {
     }
     a.iter().zip(b).fold(0.0_f64, |m, (p, q)| {
         let e = (p.0 - q.0).hypot(p.1 - q.1);
-        if e.is_nan() {
-            f64::INFINITY
-        } else {
-            m.max(e)
-        }
+        if e.is_nan() { f64::INFINITY } else { m.max(e) }
     })
 }
 
