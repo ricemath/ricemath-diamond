@@ -3598,3 +3598,50 @@ fn followup_ledger_covers_findings_and_limits() {
         );
     }
 }
+
+/// The independent assessment must grade unresolved limits and list only open follow-ups.
+#[test]
+fn assessment_grade_matches_open_findings() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let Ok(report) = std::fs::read_to_string(root.join("docs/sverif/report.md")) else {
+        println!("docs/sverif absent from this package: skipped");
+        return;
+    };
+    let current = report
+        .split_once("## Recheck 4: independent assessment")
+        .expect("missing independent assessment")
+        .1;
+    let followups = std::fs::read_to_string(root.join("docs/sverif/followups.md")).unwrap();
+    let grades = ["A", "B", "C", "D", "F"];
+    let mut worst = 0;
+    let mut count = 0;
+    for row in current.lines().filter(|line| line.starts_with("| F")) {
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        assert_eq!(cells.len(), 6, "{row}");
+        let (id, disposition, evidence, grade) = (cells[1], cells[2], cells[3], cells[4]);
+        assert!(evidence.len() > 40, "{id}: missing evidence");
+        let prefix = format!("| {id} |");
+        let open: Vec<_> = followups.lines().filter(|line| line.starts_with(&prefix)).collect();
+        if disposition == "closed" {
+            assert_eq!(grade, "-", "{id}: closed finding has a grade");
+            assert!(open.is_empty(), "{id}: closed finding is still a follow-up");
+        } else {
+            assert!(matches!(disposition, "limit" | "deferred"), "{id}: {disposition}");
+            let rank = grades.iter().position(|g| *g == grade).expect("invalid grade");
+            worst = worst.max(rank);
+            assert_eq!(open.len(), 1, "{id}: missing or duplicate open follow-up");
+            let fields: Vec<_> = open[0].split('|').map(str::trim).collect();
+            assert_eq!(fields[2], grade, "{id}: follow-up grade differs");
+        }
+        count += 1;
+    }
+    assert!(count >= 13, "missing finding ledger");
+    let summary: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
+    assert_eq!(summary.len(), 4);
+    assert_eq!(summary[0], "SVERIF:");
+    assert_eq!(summary[1], grades[worst]);
+    assert_eq!(summary[3].len(), 40, "assessment must identify its base commit");
+    let table = report.split_once("## Recheck 1").unwrap().0;
+    let gate = table.lines().find(|line| line.starts_with("| D7.4 |")).unwrap();
+    assert!(gate.contains("| SKIPPED |"), "current gate must not claim a historical pass");
+}
