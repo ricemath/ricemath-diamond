@@ -229,7 +229,7 @@ pub fn dephasing_diamond_u(
 /// # References
 ///
 /// - Method: `docs/methods/uncertain.md#pauli_channel_diamond_u`.
-/// - No outside source: differentiation of the existing absolute-value sum.
+/// - No outside source: the method is a definition or is derived here.
 pub fn pauli_channel_diamond_u(
     n: usize,
     p: &[Measured<f64>],

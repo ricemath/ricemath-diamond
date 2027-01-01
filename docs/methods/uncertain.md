@@ -37,3 +37,19 @@ For `d=1` the function is constant. For other dimensions a measured corner gives
 Precision: the value is the plain f64 result bit for bit. The tests in `tests/uncertain.rs` bound
 relative deviation errors by `1e-6` against the derivatives above, in both orders of `p` and `q`
 and for multiple dimensions. They also check zero uncertainty, invalid inputs and domain boundaries.
+
+## pauli_channel_diamond_u
+
+The measured inputs are two lists of dimensionless Pauli weights; the qubit count is exact.
+The plain value is computed by `pauli_channel_diamond` in the same summation order.
+For each nonzero difference, differentiating `|p_i-q_i|` gives opposite signs with magnitude one.
+Independent-input variance is therefore `sum_i (s_p_i^2 + s_q_i^2)`, accumulated with `libm::hypot`.
+An uncertain weight at a tie has no single derivative and gives an unavailable error; an exact
+tie contributes no variance. A non-finite combined deviation is also unavailable. An interval
+of two standard deviations outside `[0, 1]` gives a near-limit warning, first for `p`, then `q`.
+Normalized weight errors may be correlated; the independent-input form does not model them.
+No outside source was read: the derivative follows directly from the existing sum definition.
+
+Precision: `tests/uncertain_pauli_channel.rs` compares value bits to the plain function and bounds
+relative error by `1e-6` against the analytic derivative for all supported qubit counts. It also
+checks exact and uncertain ties, mixed exact inputs, invalid input order, domain limits and overflow.
