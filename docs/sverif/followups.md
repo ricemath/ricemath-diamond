@@ -8,7 +8,6 @@ The historical repair label `repaired` has no grading force.
 
 | Finding | Grade | Remaining check or explicit limit |
 |---|---|---|
-| Finding | Grade | Evidence or remaining limit |
 | F1-native | B | C, wasm, Python and Go focused runtime replay is being rechecked; no historical runtime result is counted as current evidence. |
 | F1-upstream | B | E1 metadata test confirms 131 rows spanning 37 functions have per-function reasons; the retained upstream column is entirely missing. No installed independent package adapter or read permitted locator establishes an upstream API comparison. A licensed source or independent implementation is required. |
 | F1-versions | B | E2: the available interpreter imports mpmath 1.3.0 and numpy 2.3.5; the requested 1.4.1 / 2.5.5 reproduction is not established. Retained reference data is unchanged. |
