@@ -21,7 +21,12 @@ export class DiamondError extends Error {
   input: string;
   reason: string;
 }
+/** Exact ratio input; each part must fit a signed 64-bit integer. */
+export interface Ratio { readonly num: bigint; readonly den: bigint; }
+export type ExactInput = bigint | Ratio;
+export type ExactArg = ExactInput | readonly ExactArg[];
 export interface Functions {
+/* NUMBER_FORM_TYPES */
   pauliDiagonalDiamond(...args: Arg[]): number;
   pauliChannelDiamond(...args: Arg[]): number;
   qubitPtmDiamond(...args: Arg[]): number;

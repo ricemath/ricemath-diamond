@@ -67,7 +67,7 @@ def generate():
                 else:
                     args.append(values[param])
             examples.append([name, args])
-    js = js.replace('/* NUMBER_FORM_TABLE */', 'const NUMBER_FORMS = ' + json.dumps(metadata, indent=2) + ';')
+    js = js.replace('/* NUMBER_FORM_TABLE */', '/** @type {[string, string, string, boolean, boolean, [string, string, number][]][]} */\nconst NUMBER_FORMS = ' + json.dumps(metadata, indent=2) + ';')
     declarations = declarations.replace('/* NUMBER_FORM_TYPES */', '\n'.join(types))
     return {
         'wasm/js/diamond.js': NOTE + js,

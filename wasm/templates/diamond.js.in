@@ -86,6 +86,66 @@ const TABLE = [
   ['qubitPtmDiscrimination', 'qubit_ptm_discrimination', 'prior a b', 'v'],
 ];
 
+/* NUMBER_FORM_TABLE */
+
+/** @param {unknown} value @param {string} input */
+function roundedRatio(value, input) {
+  const fail = () => { throw new DiamondError(STATUS.INVALID_INPUT, input, 'requires a signed 64-bit integer or ratio with a nonzero denominator; integer values must be exactly representable'); };
+  const part = (/** @type {unknown} */ x) => {
+    if (typeof x !== 'bigint' || x < -(1n << 63n) || x >= (1n << 63n)) return fail();
+    return x;
+  };
+  const pair = /** @type {{num?: unknown, den?: unknown} | null} */ (value);
+  const num = part(typeof value === 'bigint' ? value : pair?.num);
+  const den = typeof value === 'bigint' ? 1n : part(pair?.den);
+  if (den === 0n) return fail();
+  if (num % den === 0n) {
+    const integer = num / den;
+    const result = Number(integer);
+    if (BigInt(result) !== integer) return fail();
+    return result;
+  }
+  return Number(num) / Number(den);
+}
+
+/** Convert real values while preserving counts and slice length prefixes.
+ * @param {unknown[]} args
+ * @param {[string, string, number][]} schema
+ * @param {(value: unknown, name: string) => number} convert
+ */
+function formArgs(args, schema, convert) {
+  const flat = args.flat(Infinity);
+  const out = [];
+  let at = 0;
+  for (const [kind, name, per] of schema) {
+    if (kind === 'list') {
+      const prefixed = schema.some(([k, n]) => k === 'count' && n === `${name}_len`);
+      const prefix = prefixed ? Number(out[out.length - 1]) : 0;
+      const length = prefixed ? prefix * per : flat.length - at;
+      if (!Number.isInteger(length) || length < 0 || at + length > flat.length) {
+        throw new DiamondError(STATUS.BAD_CALL, name, 'wrong slice length');
+      }
+      for (let i = 0; i < length; i += 1) out.push(convert(flat[at++], name));
+    } else {
+      const value = flat[at++];
+      if (kind === 'count') {
+        if (typeof value !== 'number') throw new DiamondError(STATUS.BAD_CALL, name, 'count must be a number');
+        out.push(value);
+      } else out.push(convert(value, name));
+    }
+  }
+  if (at !== flat.length) throw new DiamondError(STATUS.BAD_CALL, '', 'wrong argument count');
+  return out;
+}
+
+/** @param {Float64Array} result @param {string} shape @param {boolean} single */
+function formResult(result, shape, single) {
+  const r = single ? result.map(Math.fround) : result;
+  if (shape === 'v') return r[0];
+  if (shape === 'b') return Object.freeze({ lower: r[0], upper: r[1] });
+  return r;
+}
+
 /** @param {Uint8Array} bytes @param {number} at */
 function cstring(bytes, at) {
   let end = at;
@@ -121,6 +181,10 @@ function precision(x, call, names) {
     const ptr = fn('rm_diamond_wasm_result_ptr')();
     return new Float64Array(mem().buffer.slice(ptr, ptr + 8 * len));
   };
+  const precisionRun = (/** @type {string} */ name, /** @type {unknown[]} */ args) => {
+    if (call === 'rm_diamond_wasm_call_f32') return run(name, args);
+    return precision(x, 'rm_diamond_wasm_call_f32', names).call(name, args);
+  };
   /** @type {{ call(name: string, args: unknown[]): Float64Array } & Record<string, Function>} */
   const api = {
     /** @param {string} name @param {unknown[]} args */
@@ -136,6 +200,12 @@ function precision(x, call, names) {
       if (shape === 'b') return Object.freeze({ lower: r[0], upper: r[1] });
       return r;
     };
+  }
+  for (const [member, name, shape, single, ratio, schema] of NUMBER_FORMS) {
+    if (single) api[member + 'F32'] = (...args) => formResult(
+      precisionRun(name, formArgs(args, schema, (value) => Math.fround(Number(value)))), shape, true);
+    if (ratio) api[member + 'Ratio'] = (...args) => formResult(
+      run(name, formArgs(args, schema, roundedRatio)), shape, false);
   }
   return Object.freeze(api);
 }
