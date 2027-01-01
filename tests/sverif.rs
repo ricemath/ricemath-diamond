@@ -3621,7 +3621,7 @@ fn assessment_grade_matches_open_findings() {
     let grades = ["A", "B", "C", "D", "F"];
     let mut worst = 0;
     let mut count = 0;
-    for row in current.lines().filter(|line| line.starts_with("| F")) {
+    for row in current.lines().filter(|line| line.starts_with("| F") && !line.starts_with("| Finding")) {
         let cells: Vec<_> = row.split('|').map(str::trim).collect();
         assert_eq!(cells.len(), 6, "{row}");
         let (id, disposition, evidence, grade) = (cells[1], cells[2], cells[3], cells[4]);
