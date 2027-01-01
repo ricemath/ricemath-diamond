@@ -3,7 +3,6 @@
 import csv
 import re
 import runpy
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -112,8 +111,10 @@ def wrapper(name: str, adapter: str, params: list[tuple[str, str]], ending: str)
         elif kind == "in_real":
             out += [
                 "        // SAFETY: null checked; caller guarantees readable input storage.",
-                f'        let {arg}_work = unsafe {{\n'
-                f'            list({arg}, {arg}_len, "{arg}", {convert}) }}?;',
+                (
+                    f"        let {arg}_work = unsafe {{\n"
+                    f'            list({arg}, {arg}_len, "{arg}", {convert}) }}?;'
+                ),
             ]
             expression = f"{arg}_work.as_ptr()"
         elif kind.startswith("out_"):
@@ -192,8 +193,10 @@ def examples(name: str, row: dict[str, str], params: list[tuple[str, str]]) -> s
         out += [
             f"    let mut {form} = {value};",
             "    // SAFETY: input arrays and outputs are valid for this call.",
-            f"    let {form}_status = unsafe {{ c::rm_diamond_{name}{ending}("
-            f"{arguments}, &raw mut {form}, null_mut()) }};",
+            (
+                f"    let {form}_status = unsafe {{ c::rm_diamond_{name}{ending}("
+                f"{arguments}, &raw mut {form}, null_mut()) }};"
+            ),
         ]
     out += [
         "    assert_eq!(plain_status, 0);",
@@ -219,12 +222,13 @@ def examples(name: str, row: dict[str, str], params: list[tuple[str, str]]) -> s
 def formatted(text: str) -> str:
     """Apply the repository Rust formatter to generated files."""
     command = [
-            shutil.which("rustfmt") or "/usr/bin/rustfmt",
-            "--edition",
-            "2024",
-            "--emit",
-            "stdout",
-        ]
+        "/usr/bin/env",
+        "rustfmt",
+        "--edition",
+        "2024",
+        "--emit",
+        "stdout",
+    ]
     return subprocess.run(
         command,
         input=text,
