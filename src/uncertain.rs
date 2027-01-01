@@ -276,7 +276,9 @@ pub fn pauli_channel_diamond_u(
     };
     let mut std_dev = 0.0;
     for (a, b) in p.iter().zip(q) {
-        if (a.value() - b.value()).abs() <= 0.0 && (a.std_dev() > 0.0 || b.std_dev() > 0.0) {
+        if crate::float::Float::abs(a.value() - b.value()) <= 0.0
+            && (a.std_dev() > 0.0 || b.std_dev() > 0.0)
+        {
             return Err(unavailable());
         }
         std_dev = libm::hypot(std_dev, a.std_dev());

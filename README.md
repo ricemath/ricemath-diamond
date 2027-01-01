@@ -1232,6 +1232,27 @@ Ok::<(), ricemath_diamond::Error>(())
 
 - **Method:** finds the process fidelity from the diagonal terms of `j`, then uses `(d * F + 1) / (d + 1)`.
 
+### `uncertain::pauli_channel_diamond_u`
+
+Use `uncertain::pauli_channel_diamond_u(n, &p, &q)` for the dimensionless distance
+between two lists of independent measured Pauli probabilities. Each list has `4^n`
+entries of `num_core::measured::Measured<f64>`, with `n` in `1..=4`.
+The result holds the plain value, its standard deviation and an optional limit warning.
+An uncertain tie has no derivative and gives an error. Correlated probability errors
+require propagation by the caller.
+
+```rust
+use num_core::measured::Measured;
+use ricemath_diamond::uncertain::pauli_channel_diamond_u;
+let p = [Measured::new(0.2, 0.001).unwrap(); 4];
+let q = [Measured::new(0.3, 0.002).unwrap(); 4];
+let result = pauli_channel_diamond_u(1, &p, &q).unwrap();
+assert!(result.std_dev > 0.0);
+```
+
+Precision: the value is bit-identical to `pauli_channel_diamond`; the standard
+deviation uses the analytic first-order rule for independent inputs.
+
 ## Errors
 
 Each function returns a `Result`. The error type is the non-exhaustive [Error](https://github.com/ricemath/ricemath-diamond/blob/main/src/error.rs) enum when it fails.
