@@ -664,3 +664,9 @@ The code is at https://github.com/ricemath/ricemath-diamond/tree/main/java . Rep
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-diamond/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-diamond/blob/main/LICENSE-APACHE), at your option.
+
+## C number forms
+
+The forms of this language come with its own task. These C exports are excluded:
+
+`rm_diamond_pauli_diagonal_diamond_ratio`, `rm_diamond_pauli_diagonal_diamond_i64`, `rm_diamond_pauli_channel_diamond_ratio`, `rm_diamond_pauli_channel_diamond_i64`, `rm_diamond_qubit_ptm_diamond_ratio`, `rm_diamond_qubit_ptm_diamond_i64`, `rm_diamond_depolarizing_diamond_ratio`, `rm_diamond_depolarizing_diamond_i64`, `rm_diamond_unitary_diamond_from_phases_ratio`, `rm_diamond_unitary_diamond_from_phases_i64`, `rm_diamond_unitary_discrimination_from_phases_ratio`, `rm_diamond_unitary_discrimination_from_phases_i64`, `rm_diamond_weyl_channel_diamond_ratio`, `rm_diamond_weyl_channel_diamond_i64`, `rm_diamond_dephasing_diamond_ratio`, `rm_diamond_dephasing_diamond_i64`, `rm_diamond_unitary_diamond_copies_from_phases_ratio`, `rm_diamond_unitary_diamond_copies_from_phases_i64`, `rm_diamond_unitary_discrimination_copies_from_phases_ratio`, `rm_diamond_unitary_discrimination_copies_from_phases_i64`, `rm_diamond_copies_for_perfect_discrimination_ratio`, `rm_diamond_copies_for_perfect_discrimination_i64`, `rm_diamond_pauli_channel_discrimination_ratio`, `rm_diamond_pauli_channel_discrimination_i64`, `rm_diamond_depolarizing_discrimination_ratio`, `rm_diamond_depolarizing_discrimination_i64`, `rm_diamond_qubit_ptm_discrimination_ratio`, `rm_diamond_qubit_ptm_discrimination_i64`.
