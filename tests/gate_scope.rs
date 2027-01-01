@@ -57,6 +57,10 @@ short, skipped = m['shorten'](m['GATE'].read_text(), {'php'})
 assert 'step "PHP package tests"' in short
 assert not ({m['language'](t) for t, _ in m['sections'](short)} - {None, 'php'})
 assert 'step "Python lint v1"' in short
+assert 'prove -I perl/lib' not in short
+assert 'octave --no-gui' not in short
+step = 'step "Perl: tests"\nRESULT="value" prove -r perl/t\n'
+assert m['split_setup']('Perl: tests', step) == [('Perl: tests', step)]
 assert 'step "user pages: plain words, Languages line, footer (standard-library check)"' in short
 "#,
     );

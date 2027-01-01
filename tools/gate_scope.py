@@ -61,7 +61,10 @@ TOGETHER = re.compile(
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md")
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
-SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
+# Only assignment-only lines move to the next step. An environment assignment
+# followed by a command is part of the current test step.
+SHELL_WORD = r"""(?:[^\s\"'`]|"(?:\\.|[^"\\])*"|'[^']*'|`[^`]*`)+"""
+SETUP = re.compile(rf"\s*(#.*|(export\s+)?[A-Za-z_]\w*={SHELL_WORD}|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
