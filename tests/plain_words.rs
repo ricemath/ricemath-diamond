@@ -43,9 +43,11 @@ fn assigned_function_texts_are_short_distinct_paragraphs() {
         let sentences: Vec<_> = text.split('.').filter(|s| !s.trim().is_empty()).collect();
         assert!((2..=3).contains(&sentences.len()), "sentence count: {name}");
         assert!(
-            ["Tells ", "Gives ", "Finds ", "Counts ", "Answers ", "Builds "]
-                .iter()
-                .any(|verb| text.starts_with(verb))
+            [
+                "Tells ", "Gives ", "Finds ", "Counts ", "Answers ", "Builds "
+            ]
+            .iter()
+            .any(|verb| text.starts_with(verb))
         );
         assert!(text.contains(". Use it "), "practical use: {name}");
         assert!(
