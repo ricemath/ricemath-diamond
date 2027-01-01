@@ -132,7 +132,8 @@ def parse() -> dict[str, list[tuple[str, str]]]:
     out = {}
     pattern = r"^(?:int32_t|const char \*) ?(rm_diamond_\w+)\((.*)\);$"
     for m in re.finditer(pattern, HEADER.read_text(), re.MULTILINE):
-        if m.group(1).endswith(("_ratio", "_i64")):
+        if (m.group(1).endswith(("_ratio", "_i64"))
+                and m.group(1).rsplit("_", 1)[0] + "(" in HEADER.read_text()):
             continue  # The forms of this language come with its own task.
         params = []
         for p in m.group(2).split(", "):

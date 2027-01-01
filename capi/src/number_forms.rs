@@ -28,8 +28,11 @@ fn ratio_real(value: RmRatio, name: &'static str) -> Result<f64, Fail> {
         .to_fraction()
         .ok_or_else(|| refused(name))?;
     if fraction.denom() == 1 {
-        let whole = i64::try_from(fraction.numer()).map_err(|_| refused(name))?;
-        whole.to_f64().ok_or_else(|| refused(name))
+        let size = fraction.numer().unsigned_abs();
+        if 128 - size.leading_zeros() > 53 + size.trailing_zeros() {
+            return Err(refused(name));
+        }
+        fraction.to_f64().ok_or_else(|| refused(name))
     } else {
         fraction.to_f64().ok_or_else(|| refused(name))
     }

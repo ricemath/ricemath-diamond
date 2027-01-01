@@ -105,3 +105,40 @@ fn single_precision_rejects_input_above_its_range() {
     assert_ne!(status, 0);
     assert_eq!(out.to_bits(), 123.0_f32.to_bits());
 }
+
+#[test]
+fn representable_ratio_with_positive_two_to_the_63_is_accepted() {
+    let phases = [RmRatio {
+        num: i64::MIN,
+        den: -1,
+    }];
+    let mut out = 123.0_f64;
+    // SAFETY: input and output storage are valid for the declared lengths.
+    let status = unsafe {
+        c::rm_diamond_unitary_diamond_from_phases_ratio(
+            phases.as_ptr(),
+            1,
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert_eq!(out.to_bits(), 0.0_f64.to_bits());
+}
+
+#[test]
+fn a_zero_denominator_in_a_list_does_not_write_output() {
+    let ratios = [RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 0 }];
+    let mut out = 123.0_f64;
+    // SAFETY: input and output storage are valid for the declared lengths.
+    let status = unsafe {
+        c::rm_diamond_unitary_diamond_from_phases_ratio(
+            ratios.as_ptr(),
+            ratios.len(),
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(status, 257);
+    assert_eq!(out.to_bits(), 123.0_f64.to_bits());
+}
