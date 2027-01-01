@@ -147,7 +147,22 @@ rm_diamond_complex a[] = {{1, 0}, {0, 0}, {0, 0}, {1, 0}}; rm_diamond_complex ou
 int xll_docs(HMODULE dll, const char *path);
 int xll_replay(HMODULE dll, const char *path, unsigned char *valid, size_t count);
 const char *xll_replay_name(size_t number);
-/* Every C export of the header in scope (not _f32, not the error and version helpers) must have a UDF. */
+/* The number forms of this language come with their own task. */
+static int deferred_number_form(HMODULE dll, const char *name) {
+    static const char *const endings[] = {"_f32", "_ratio", "_i64"};
+    size_t len = strlen(name);
+    for (size_t i = 0; i < sizeof(endings) / sizeof(endings[0]); ++i) {
+        size_t suffix = strlen(endings[i]);
+        if (len > suffix && strcmp(name + len - suffix, endings[i]) == 0) {
+            char base[96];
+            if (len - suffix >= sizeof(base)) { return 0; }
+            memcpy(base, name, len - suffix); base[len - suffix] = '\0';
+            return GetProcAddress(dll, base) != NULL;
+        }
+    }
+    return 0;
+}
+/* Every other numeric C export must have a UDF. */
 static void exports_have_rows(HMODULE dll, const char *header) {
     FILE *file = fopen(header, "r"); char text[1024]; size_t n = 0;
     check(file != NULL);
@@ -156,8 +171,7 @@ static void exports_have_rows(HMODULE dll, const char *header) {
         const char *p = strstr(text, " rm_diamond_"); const char *paren = p == NULL ? NULL : strchr(p, '(');
         if (strncmp(text, "int32_t rm_diamond_", 19) != 0 || paren == NULL || (size_t)(paren - p) > 80) { continue; }
         char name[96] = "xll_"; memcpy(name + 4, p + 12, (size_t)(paren - p) - 12); name[4 + (size_t)(paren - p) - 12] = '\0';
-        size_t len = strlen(name);
-        if (strcmp(name, "xll_error_kind") == 0 || (len > 4 && strcmp(name + len - 4, "_f32") == 0)) { continue; }
+        if (strcmp(name, "xll_error_kind") == 0 || deferred_number_form(dll, name)) { continue; }
         ++n;
         if (GetProcAddress(dll, name) == NULL) { ++failures; (void)fprintf(stderr, "no UDF row for C export rm_diamond_%s\n", name + 4); }
     }

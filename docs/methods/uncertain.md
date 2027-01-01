@@ -37,3 +37,44 @@ For `d=1` the function is constant. For other dimensions a measured corner gives
 Precision: the value is the plain f64 result bit for bit. The tests in `tests/uncertain.rs` bound
 relative deviation errors by `1e-6` against the derivatives above, in both orders of `p` and `q`
 and for multiple dimensions. They also check zero uncertainty, invalid inputs and domain boundaries.
+
+## pauli_channel_diamond_u
+
+The measured inputs are two lists of dimensionless Pauli weights; the qubit count is exact.
+The plain value is computed by `pauli_channel_diamond` in the same summation order.
+For each nonzero difference, differentiating `|p_i-q_i|` gives opposite signs with magnitude one.
+Independent-input variance is therefore `sum_i (s_p_i^2 + s_q_i^2)`, accumulated with `libm::hypot`.
+An uncertain weight at a tie has no single derivative and gives an unavailable error; an exact
+tie contributes no variance. A non-finite combined deviation is also unavailable. An interval
+of two standard deviations outside `[0, 1]` gives a near-limit warning, first for `p`, then `q`.
+Normalized weight errors may be correlated; the independent-input form does not model them.
+No outside source was read: the derivative follows directly from the existing sum definition.
+
+Precision: `tests/uncertain_pauli_channel.rs` compares value bits to the plain function and bounds
+relative error by `1e-6` against the analytic derivative for all supported qubit counts. It also
+checks exact and uncertain ties, mixed exact inputs, invalid input order, domain limits and overflow.
+
+## pauli_diagonal_diamond_u
+
+The norm is `sum_i |c_i|`; for nonzero coefficients each derivative has magnitude one.
+For independent coefficients the variance is `sum_i s_i^2`. An uncertain zero has no
+single derivative; an exact zero contributes no variance. The value calls the plain function.
+
+## weyl_channel_diamond_u
+
+The distance is `sum_i |p_i-q_i|`; each derivative away from a tie has magnitude one.
+The independent-input variance is `sum_i (s_p_i^2+s_q_i^2)`. Uncertain ties are unavailable;
+exact ties are accepted. A two-standard-deviation interval beyond `[0, 1]` gives a warning.
+Normalized weights may be correlated; this independent-input form does not model that covariance.
+
+## qubit_ptm_diamond_u
+
+Six independent real diagonal entries form fixed arrays for the plain function. Checked
+numerical slopes propagate their deviations. In the linear piece with differences `(0.6, 0.2, 0.1)`
+the distance equals the first difference, so its only nonzero derivatives are `+1` and `-1`.
+In the piece with differences `(0.3, 0.2, 0.2)` all six derivative magnitudes are one half.
+
+Precision: all three values preserve the plain f64 result bits. Tests in
+`tests/uncertain_rest_3.rs` compare standard deviations with these analytic derivatives at
+relative tolerance `1e-6`, and cover exact inputs, corners, invalid inputs and domain limits.
+No outside source was read; these derivatives follow from the existing definitions.

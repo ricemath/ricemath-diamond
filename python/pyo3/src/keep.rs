@@ -7,7 +7,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer for each exported C function.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 77] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 105] = [
     AtomicPtr::new(ricemath_diamond_capi::rm_diamond_pauli_diagonal_diamond as *mut ()),
     AtomicPtr::new(ricemath_diamond_capi::rm_diamond_pauli_diagonal_diamond_f32 as *mut ()),
     AtomicPtr::new(ricemath_diamond_capi::rm_diamond_pauli_channel_diamond as *mut ()),
@@ -85,4 +85,32 @@ pub(crate) static KEEP: [AtomicPtr<()>; 77] = [
     AtomicPtr::new(ricemath_diamond_capi::rm_diamond_error_kind as *mut ()),
     AtomicPtr::new(ricemath_diamond_capi::rm_diamond_error_kind_name as *mut ()),
     AtomicPtr::new(ricemath_diamond_capi::rm_diamond_version as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_pauli_diagonal_diamond_ratio as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_pauli_diagonal_diamond_i64 as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_pauli_channel_diamond_ratio as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_pauli_channel_diamond_i64 as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_qubit_ptm_diamond_ratio as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_qubit_ptm_diamond_i64 as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_depolarizing_diamond_ratio as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_depolarizing_diamond_i64 as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_unitary_diamond_from_phases_ratio as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_unitary_diamond_from_phases_i64 as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_unitary_discrimination_from_phases_ratio as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_unitary_discrimination_from_phases_i64 as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_weyl_channel_diamond_ratio as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_weyl_channel_diamond_i64 as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_dephasing_diamond_ratio as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_dephasing_diamond_i64 as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_unitary_diamond_copies_from_phases_ratio as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_unitary_diamond_copies_from_phases_i64 as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_unitary_discrimination_copies_from_phases_ratio as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_unitary_discrimination_copies_from_phases_i64 as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_copies_for_perfect_discrimination_ratio as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_copies_for_perfect_discrimination_i64 as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_pauli_channel_discrimination_ratio as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_pauli_channel_discrimination_i64 as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_depolarizing_discrimination_ratio as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_depolarizing_discrimination_i64 as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_qubit_ptm_discrimination_ratio as *mut ()),
+    AtomicPtr::new(ricemath_diamond_capi::rm_diamond_qubit_ptm_discrimination_i64 as *mut ()),
 ];

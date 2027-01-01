@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 unitary_discrimination_from_phases	yes	native	-	rounded	yes		0.5_f64, &[0.0, 0.0]	uncertain: list input, use Monte Carlo of the caller
 unitary_discrimination_qubit	yes	native	-	rounded	yes		0.5_f64, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)]	uncertain: matrix input; one number for each element without the correlations is misleading
-unitary_diamond_copies_from_phases	yes	native	-	rounded	yes		&[0.0_f64, 1.0], 4	uncertain: to do
+unitary_diamond_copies_from_phases	yes	native	-	rounded	yes		&[0.0_f64, 1.0], 4	uncertain: list input, use Monte Carlo of the caller
 unitary_discrimination_copies_from_phases	yes	native	-	rounded	yes		0.5_f64, &[0.0, 1.0], 4	uncertain: list input, use Monte Carlo of the caller
 copies_for_perfect_discrimination	yes	native	-	rounded	yes		&[0.0_f64, 1.0]	uncertain: the result is not a real number
 pauli_channel_discrimination	yes	native	-	rounded	yes		0.5_f64, 1, &[1.0, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0]	uncertain: list input, use Monte Carlo of the caller

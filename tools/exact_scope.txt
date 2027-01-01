@@ -19,3 +19,5 @@ src/twirl.rs
 src/types.rs
 src/unitary.rs
 src/witness.rs
+
+capi/src/number_forms.rs
