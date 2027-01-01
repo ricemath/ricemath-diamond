@@ -274,7 +274,8 @@ def selection_errors(short: str, left_out: list[str], langs: set[str]) -> list[s
         'step "cargo test"' not in short or 'step "cargo clippy -D warnings"' not in short
     ):
         errors.append("tests: Rust test or clippy step left out")
-    unwanted = {language(title) for title, _ in sections(short)} - {None, *langs}
+    present = {language(title) for title, _ in sections(short)}
+    unwanted = {lang for lang in present if lang is not None} - langs
     if unwanted:
         errors.append(f"unrelated language steps remain: {sorted(unwanted)}")
     return errors
