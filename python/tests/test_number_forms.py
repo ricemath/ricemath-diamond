@@ -80,7 +80,7 @@ ROWS = [r for r in _listed() if r["function"] in FORMS]
 
 
 def test_every_form_of_the_list_is_here_or_on_the_page() -> None:
-    """Given a form in the list, when the coverage runs, then the package has it or the page says."""
+    """Given a form in the list, when coverage runs, then the package has it or the page says."""
     assert ROWS
     section = README.split("## Number types", 1)[1].split("\n## ", 1)[0]
     for row in _listed():
@@ -105,9 +105,9 @@ def test_each_form_matches_the_plain_function(row: dict[str, str]) -> None:
             package.FUNCTIONS[name + "_f32"], args
         )
     if "ratio" in FORMS[name][1]:
-        exact = _map(name, args, lambda v: Fraction(v))
+        exact = _map(name, args, Fraction)
         assert _outcome(getattr(package, name), exact) == expected  # ratio form
-        whole = _map(name, args, lambda v: round(v))
+        whole = _map(name, args, round)
         same = _outcome(plain, _map(name, whole, float))
         assert _outcome(getattr(package, name), whole) == same  # integer form
 
@@ -129,20 +129,22 @@ def test_integer_above_2_pow_53_is_an_error() -> None:
         package.depolarizing_diamond(2, Fraction(big), 0)
     with pytest.raises(ValueError, match="not exactly representable"):
         package.depolarizing_diamond(2, big, 0.5)
-    assert package.depolarizing_diamond(2, 2**53, 0) == package.depolarizing_diamond(2, 2.0**53, 0.0)
+    assert package.depolarizing_diamond(2, 2**53, 0) == package.depolarizing_diamond(
+        2, 2.0**53, 0.0
+    )
 
 
 def test_denominator_zero_is_an_error() -> None:
     """Given a denominator of 0, when the ratio function runs, then the result is an error."""
     with pytest.raises(ZeroDivisionError):
         Fraction(1, 0)
-    lib = _forms._library()
+    lib = _forms.library()
     function = lib.rm_diamond_depolarizing_diamond_ratio
     out, detail = ctypes.c_double(), Detail()
     status = function(
         ctypes.c_size_t(2),
-        _forms._Ratio(1, 0),
-        _forms._Ratio(1, 2),
+        _forms.Ratio(1, 0),
+        _forms.Ratio(1, 2),
         ctypes.byref(out),
         ctypes.byref(detail),
     )
@@ -150,17 +152,18 @@ def test_denominator_zero_is_an_error() -> None:
 
 
 def test_value_above_the_range_of_f32_is_an_error() -> None:
-    """Given a value above the range of f32, when the f32 form runs, then the result is an error."""
+    """Given a value above the range of f32, when the f32 form runs, then it is an error."""
     with pytest.raises(package.DiamondError):
         package.depolarizing_diamond(2, _F32(1e39), _F32(0.5))
 
 
 def test_bool_is_refused() -> None:
     """Given a bool, when a function with forms gets it, then it raises TypeError."""
+    yes = bool(1)
     with pytest.raises(TypeError):
-        package.depolarizing_diamond(2, True, 0.5)
+        package.depolarizing_diamond(2, yes, 0.5)
     with pytest.raises(TypeError):
-        package.unitary_diamond_from_phases([0.0, False])
+        package.unitary_diamond_from_phases([0.0, yes])
 
 
 def test_big_numerator_does_not_fit() -> None:

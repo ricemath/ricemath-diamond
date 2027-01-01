@@ -6,7 +6,7 @@ from fractions import Fraction
 from typing import Protocol, TypeAlias
 
 Reals: TypeAlias = Sequence[float]
-# A number of a function with number forms: float (f64), int or Fraction (ratio), numpy.float32 (f32).
+# A number of a function with number forms: float (f64), int or Fraction (ratio), numpy.float32.
 Number: TypeAlias = float | int | Fraction | _F32
 Numbers: TypeAlias = Sequence[Number]
 Cs: TypeAlias = Sequence[complex]
@@ -16,8 +16,6 @@ OutCs: TypeAlias = MutableSequence[complex]
 __version__: str
 
 class _F32(Protocol):
-    """numpy.float32, read by its type name."""
-
     def __float__(self) -> float: ...
 
 class LibraryNotFoundError(OSError): ...

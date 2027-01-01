@@ -10,6 +10,7 @@ from __future__ import annotations
 import ctypes
 import functools
 import inspect
+import math
 from fractions import Fraction
 from typing import TYPE_CHECKING, Any
 
@@ -23,14 +24,14 @@ _INT64 = 1 << 63
 _UINT32 = 1 << 32
 
 
-class _Ratio(ctypes.Structure):
+class Ratio(ctypes.Structure):
     """Mirror of `rm_ratio`."""
 
     _fields_ = (("num", ctypes.c_int64), ("den", ctypes.c_int64))
 
 
 @functools.cache
-def _library() -> ctypes.CDLL:
+def library() -> ctypes.CDLL:
     """Open the C library on the first integer or ratio call."""
     from ._native import load  # noqa: PLC0415 (the library is not opened at import)
 
@@ -45,8 +46,11 @@ def _is_f32(value: object) -> bool:
 
 def _int_to_float(value: int, name: str) -> float:
     """Return the float of an int that a float holds; else raise `ValueError`."""
-    result = float(value) if abs(value) <= 1 << 1024 else float("inf")
-    if result != result or result in {float("inf"), float("-inf")} or int(result) != value:
+    try:
+        result = float(value)
+    except OverflowError:
+        result = math.inf
+    if not math.isfinite(result) or int(result) != value:
         message = f"{name}: the integer {value} is not exactly representable in a float"
         raise ValueError(message)
     return result
@@ -61,10 +65,10 @@ def _parts(value: object) -> tuple[int, int]:
     return fraction.numerator, fraction.denominator
 
 
-def _one(value: object, ending: str) -> _Ratio | ctypes.c_int64:
+def _one(value: object, ending: str) -> Ratio | ctypes.c_int64:
     """Make the C number of an int (`i64`) or of an int or a Fraction (`ratio`)."""
     if ending == "ratio":
-        return _Ratio(*_parts(value))
+        return Ratio(*_parts(value))
     numerator, denominator = _parts(value)
     if denominator != 1:
         message = f"{value} is not an integer"
@@ -77,8 +81,8 @@ def _exact_call(name: str, kinds: list[tuple[str, str]], values: list[Any], endi
     from . import check  # noqa: PLC0415 (the package is complete only after import)
     from ._native import Detail  # noqa: PLC0415
 
-    function = getattr(_library(), f"rm_diamond_{name}_{ending}")
-    number = _Ratio if ending == "ratio" else ctypes.c_int64
+    function = getattr(library(), f"rm_diamond_{name}_{ending}")
+    number = Ratio if ending == "ratio" else ctypes.c_int64
     c_args: list[Any] = []
     for (item, kind), value in zip(kinds, values, strict=True):
         if kind in {"size", "u32"}:
