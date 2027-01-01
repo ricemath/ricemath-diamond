@@ -8,6 +8,7 @@ import csv
 import ctypes
 import re
 from fractions import Fraction
+from operator import itemgetter
 from pathlib import Path
 from typing import Any
 
@@ -90,7 +91,7 @@ _FUNCTIONS: dict[str, Any] = getattr(package, "FUNCTIONS")  # noqa: B009
 package_all: list[str] = getattr(package, "__all__")  # noqa: B009
 
 
-@pytest.mark.parametrize("row", ROWS, ids=lambda r: r["function"])
+@pytest.mark.parametrize("row", ROWS, ids=itemgetter("function"))
 def test_each_form_matches_the_plain_function(row: dict[str, str]) -> None:
     """Given the example of the list, when each form runs, then it matches the plain function."""
     name = row["function"]

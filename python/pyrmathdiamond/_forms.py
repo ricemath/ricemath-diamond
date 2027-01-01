@@ -97,8 +97,7 @@ def _exact_call(
             c_args.append(_one(value, ending))
         else:
             items = [_one(v, ending) for v in value]
-            c_args.append((number * max(len(items), 1))(*items))
-            c_args.append(ctypes.c_size_t(len(items)))
+            c_args.extend(((number * max(len(items), 1))(*items), ctypes.c_size_t(len(items))))
     out = ctypes.c_uint32() if name == "copies_for_perfect_discrimination" else ctypes.c_double()
     detail = Detail()
     arguments = [*c_args, ctypes.byref(out), ctypes.byref(detail)]
