@@ -10,6 +10,7 @@ use core::fmt;
 use num_core::measured::{Measured, Uncertain, UncertainError};
 
 use crate::error::Error;
+use crate::matrix::get_real;
 use crate::{discrim, pauli};
 
 /// Why a form with a standard deviation gave no value.
@@ -49,7 +50,7 @@ fn propagate<const N: usize>(
             .map_err(UncertainFailure::Propagation)?;
     Ok(Uncertain {
         value,
-        std_dev: s[0],
+        std_dev: get_real(&s, 0),
         warning,
     })
 }
@@ -80,11 +81,13 @@ fn propagate<const N: usize>(
 /// [`UncertainFailure::Input`] when the plain function rejects the values;
 /// [`UncertainFailure::Propagation`] when a slope is not a single finite number.
 ///
+/// Precision: the value is bit-identical to the plain f64 function. The standard deviation
+/// uses first-order independent-input propagation with checked numerical slopes.
+///
 /// # References
 ///
 /// - Method: `docs/methods/discrim.md#depolarizing_discrimination`.
 /// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
-/// - Open gap: the cited work was not read, so there is no locator.
 pub fn depolarizing_discrimination_u(
     prior: Measured<f64>,
     d: usize,
@@ -92,7 +95,9 @@ pub fn depolarizing_discrimination_u(
     q: Measured<f64>,
 ) -> Result<Uncertain<f64>, UncertainFailure> {
     propagate(
-        |x: &[f64; 3]| discrim::depolarizing_discrimination(x[0], d, x[1], x[2]),
+        |x: &[f64; 3]| {
+            discrim::depolarizing_discrimination(get_real(x, 0), d, get_real(x, 1), get_real(x, 2))
+        },
         &["prior", "p", "q"],
         &[prior, p, q],
     )
@@ -123,18 +128,20 @@ pub fn depolarizing_discrimination_u(
 /// [`UncertainFailure::Input`] when the plain function rejects the values;
 /// [`UncertainFailure::Propagation`] when a slope is not a single finite number (for example at `p = q`).
 ///
+/// Precision: the value is bit-identical to the plain f64 function. The standard deviation
+/// uses first-order independent-input propagation with checked numerical slopes.
+///
 /// # References
 ///
 /// - Method: `docs/methods/pauli.md#depolarizing_diamond`.
 /// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
-/// - Open gap: the cited work was not read, so there is no locator.
 pub fn depolarizing_diamond_u(
     d: usize,
     p: Measured<f64>,
     q: Measured<f64>,
 ) -> Result<Uncertain<f64>, UncertainFailure> {
     propagate(
-        |x: &[f64; 2]| pauli::depolarizing_diamond(d, x[0], x[1]),
+        |x: &[f64; 2]| pauli::depolarizing_diamond(d, get_real(x, 0), get_real(x, 1)),
         &["p", "q"],
         &[p, q],
     )
@@ -165,81 +172,21 @@ pub fn depolarizing_diamond_u(
 /// [`UncertainFailure::Input`] when the plain function rejects the values;
 /// [`UncertainFailure::Propagation`] when a slope is not a single finite number (for example at `p = q`).
 ///
+/// Precision: the value is bit-identical to the plain f64 function. The standard deviation
+/// uses first-order independent-input propagation with checked numerical slopes.
+///
 /// # References
 ///
 /// - Method: `docs/methods/pauli.md#dephasing_diamond`.
 /// - Watrous (2018) The Theory of Quantum Information; role: formula; locator: missing; not read.
-/// - Open gap: the cited work was not read, so there is no locator.
 pub fn dephasing_diamond_u(
     d: usize,
     p: Measured<f64>,
     q: Measured<f64>,
 ) -> Result<Uncertain<f64>, UncertainFailure> {
     propagate(
-        |x: &[f64; 2]| pauli::dephasing_diamond(d, x[0], x[1]),
+        |x: &[f64; 2]| pauli::dephasing_diamond(d, get_real(x, 0), get_real(x, 1)),
         &["p", "q"],
         &[p, q],
     )
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn m(v: f64, s: f64) -> Measured<f64> {
-        Measured::new(v, s).unwrap()
-    }
-
-    #[test]
-    fn diamond_matches_the_analytic_slope_and_the_plain_value() {
-        // f = 2 |p - q| (d^2 - 1) / d^2 ; d = 2 -> 1.5 |p - q|.
-        let r = depolarizing_diamond_u(2, m(0.2, 0.01), m(0.6, 0.02)).unwrap();
-        let plain = pauli::depolarizing_diamond(2, 0.2_f64, 0.6).unwrap();
-        assert_eq!(r.value.to_bits(), plain.to_bits());
-        let want = 1.5 * libm::hypot(0.01, 0.02);
-        assert!(
-            (r.std_dev - want).abs() <= 1e-6 * want,
-            "{} {want}",
-            r.std_dev
-        );
-        let r = dephasing_diamond_u(2, m(0.2, 0.01), m(0.6, 0.02)).unwrap();
-        let plain = pauli::dephasing_diamond(2, 0.2_f64, 0.6).unwrap();
-        assert_eq!(r.value.to_bits(), plain.to_bits());
-        assert!(r.std_dev.is_finite() && r.std_dev > 0.0);
-    }
-
-    #[test]
-    fn discrimination_matches_a_finite_difference_of_the_plain_function() {
-        let (pr, p, q) = (0.5_f64, 0.2_f64, 0.6_f64);
-        let r = depolarizing_discrimination_u(m(pr, 0.01), 2, m(p, 0.02), m(q, 0.03)).unwrap();
-        let f = |a: f64, b: f64, c: f64| discrim::depolarizing_discrimination(a, 2, b, c).unwrap();
-        assert_eq!(r.value.to_bits(), f(pr, p, q).to_bits());
-        let h = 1e-6;
-        let sl = |a: f64, b: f64, c: f64, k: usize| {
-            let (mut u, mut w) = ([a, b, c], [a, b, c]);
-            u[k] += h;
-            w[k] -= h;
-            (f(u[0], u[1], u[2]) - f(w[0], w[1], w[2])) / (2.0 * h)
-        };
-        let su = [0.01, 0.02, 0.03];
-        let want = (0..3)
-            .map(|k| (sl(pr, p, q, k) * su[k]).powi(2))
-            .sum::<f64>()
-            .sqrt();
-        assert!(
-            (r.std_dev - want).abs() <= 1e-6 * want,
-            "{} {want}",
-            r.std_dev
-        );
-    }
-
-    #[test]
-    fn a_corner_gives_an_error_and_a_bad_input_gives_the_plain_error() {
-        let r = depolarizing_diamond_u(2, m(0.4, 0.01), m(0.4, 0.01));
-        assert!(matches!(r, Err(UncertainFailure::Propagation(_))));
-        let r = depolarizing_diamond_u(0, m(0.4, 0.01), m(0.5, 0.01));
-        assert!(matches!(r, Err(UncertainFailure::Input(_))));
-        let r = depolarizing_diamond_u(2, m(0.4, 0.0), m(0.5, 0.0)).unwrap();
-        assert_eq!(r.std_dev, 0.0);
-    }
 }

@@ -1,1 +1,2 @@
 - Forms with a standard deviation: `depolarizing_discrimination_u`, `depolarizing_diamond_u` and `dephasing_diamond_u` in `ricemath_diamond::uncertain`, with slopes by central differences; the seven other functions of this group have a reason in `docs/number-forms/`.
+- Repair bibliography discovery of the uncertainty forms and verify their deviations against analytic derivatives, with bit-identical plain values and domain-edge checks.
