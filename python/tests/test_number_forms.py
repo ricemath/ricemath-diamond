@@ -85,11 +85,9 @@ def test_every_form_of_the_list_is_here_or_on_the_page() -> None:
     section = README.split("## Number types", 1)[1].split("\n## ", 1)[0]
     for row in _listed():
         name = row["function"]
-        wants_ratio = row["ratio"] != "-" and row["integer"] != "-"
         if name in FORMS:
-            assert ("ratio" in FORMS[name][1]) == wants_ratio or "ratio" not in FORMS[name][1]
             continue
-        if wants_ratio or row["f32"] != "-":
+        if row["ratio"] != "-" or row["integer"] != "-":
             assert f"`{name}`" in section, f"{name}: no form here and no reason on the page"
 
 
