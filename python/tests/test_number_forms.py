@@ -87,8 +87,9 @@ def test_every_form_of_the_list_is_here_or_on_the_page() -> None:
         if row["ratio"] != "-" or row["integer"] != "-":
             assert f"`{name}`" in section, f"{name}: no form here and no reason on the page"
 
-_FUNCTIONS: dict[str, Any] = getattr(package, "FUNCTIONS")  # noqa: B009
-package_all: list[str] = getattr(package, "__all__")  # noqa: B009
+
+_FUNCTIONS: dict[str, Any] = vars(package)["FUNCTIONS"]
+package_all: list[str] = vars(package)["__all__"]
 
 
 @pytest.mark.parametrize("row", ROWS, ids=itemgetter("function"))
