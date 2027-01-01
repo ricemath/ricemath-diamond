@@ -115,7 +115,9 @@ def wrap(
 ) -> Callable[..., Any]:
     """Return the public function of `name`: it picks the form from the types of its reals."""
     spec, forms = FORMS[name]
-    kinds = [tuple(item.split(":")) for item in spec.split()]
+    kinds: list[tuple[str, str]] = [
+        (item.split(":")[0], item.split(":")[1]) for item in spec.split()
+    ]
     signature = inspect.signature(plain)
     reals = [(i, kind) for i, (_, kind) in enumerate(kinds) if kind in {"real", "in_real"}]
 
@@ -141,7 +143,7 @@ def wrap(
         for index, kind in reals:  # a float beside the others: the plain form, each int checked
 
             def convert(v: object, name: str = name) -> float:
-                return _int_to_float(v, name) if isinstance(v, int) else float(v)
+                return _int_to_float(v, name) if isinstance(v, int) else float(v)  # type: ignore[arg-type]
 
             bound.arguments[kinds[index][0]] = (
                 [convert(v) for v in values[index]] if kind == "in_real" else convert(values[index])

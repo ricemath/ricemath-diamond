@@ -9,6 +9,7 @@ import ctypes
 import re
 from fractions import Fraction
 from pathlib import Path
+from typing import Any
 
 import pyrmathdiamond as package
 import pytest
@@ -85,19 +86,22 @@ def test_every_form_of_the_list_is_here_or_on_the_page() -> None:
         if row["ratio"] != "-" or row["integer"] != "-":
             assert f"`{name}`" in section, f"{name}: no form here and no reason on the page"
 
+_FUNCTIONS: dict[str, Any] = getattr(package, "FUNCTIONS")  # noqa: B009
+package_all: list[str] = getattr(package, "__all__")  # noqa: B009
+
 
 @pytest.mark.parametrize("row", ROWS, ids=lambda r: r["function"])
 def test_each_form_matches_the_plain_function(row: dict[str, str]) -> None:
     """Given the example of the list, when each form runs, then it matches the plain function."""
     name = row["function"]
     args = _example(row["example"])
-    plain = package.FUNCTIONS[name]
+    plain = _FUNCTIONS[name]
     expected = _outcome(plain, args)
     assert _outcome(getattr(package, name), args) == expected  # the f64 form
     if "f32" in FORMS[name][1]:
         wrapped = _map(name, args, _wrap_f32)
         assert _outcome(getattr(package, name), wrapped) == _outcome(
-            package.FUNCTIONS[name + "_f32"], args
+            _FUNCTIONS[name + "_f32"], args
         )
     if "ratio" in FORMS[name][1]:
         exact = _map(name, args, Fraction)
@@ -109,10 +113,10 @@ def test_each_form_matches_the_plain_function(row: dict[str, str]) -> None:
 
 def test_plain_names_are_unchanged() -> None:
     """Given the plain call, then the public name gives the bits of the backend function."""
-    assert package.depolarizing_diamond(2, 0.25, 0.5) == package.FUNCTIONS["depolarizing_diamond"](
+    assert package.depolarizing_diamond(2, 0.25, 0.5) == _FUNCTIONS["depolarizing_diamond"](
         2, 0.25, 0.5
     )
-    assert not any(n.endswith(("_ratio", "_i64")) for n in package.__all__)
+    assert not any(n.endswith(("_ratio", "_i64")) for n in package_all)
 
 
 def test_integer_above_2_pow_53_is_an_error() -> None:
