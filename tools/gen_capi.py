@@ -7,10 +7,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = ROOT / "capi/include/ricemath_diamond.h"
 TYPES = {
-    "usize": "size_t", "i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t",
-    "f64": "double", "i64": "int64_t", "RmRatio": "rm_ratio",
-    "*const RmRatio": "const rm_ratio *", "*const i64": "const int64_t *",
-    "*mut f64": "double *", "*mut u32": "uint32_t *", "*const c_char": "const char *",
+    "usize": "size_t",
+    "i32": "int32_t",
+    "u32": "uint32_t",
+    "u64": "uint64_t",
+    "f64": "double",
+    "i64": "int64_t",
+    "RmRatio": "rm_ratio",
+    "*const RmRatio": "const rm_ratio *",
+    "*const i64": "const int64_t *",
+    "*mut f64": "double *",
+    "*mut u32": "uint32_t *",
+    "*const c_char": "const char *",
     "*mut RmDiamondErrorDetail": "rm_diamond_error_detail *",
 }
 STRUCTS = {
@@ -20,9 +28,13 @@ STRUCTS = {
     "RmRatio": "rm_ratio",
 }
 KINDS = {
-    "size": "size_t", "u32": "uint32_t", "out_u32": "uint32_t *",
-    "real": "{real}", "in_real": "const {real} *",
-    "out_real": "{real} *", "in_complex": "const rm_diamond_complex{suffix} *",
+    "size": "size_t",
+    "u32": "uint32_t",
+    "out_u32": "uint32_t *",
+    "real": "{real}",
+    "in_real": "const {real} *",
+    "out_real": "{real} *",
+    "in_complex": "const rm_diamond_complex{suffix} *",
     "out_complex": "rm_diamond_complex{suffix} *",
     "out_bounds": "rm_diamond_bounds{suffix} *",
 }
@@ -114,7 +126,9 @@ def structure(lines: list[str], start: int) -> tuple[list[str], int]:
     if index >= len(lines):
         raise ValueError(line)
     result = []
-    for suffix, real in [("", "double"), ("_f32", "float")] if "<T>" in name else [("", "")]:
+    for suffix, real in (
+        [("", "double"), ("_f32", "float")] if "<T>" in name else [("", "")]
+    ):
         entries = []
         for field, kind, field_line in fields:
             array = re.fullmatch(r"\[c_char; (32|128)\]", kind)
@@ -153,7 +167,9 @@ def function(line: str) -> str:
     match = require(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.+?) \{', line)
     name, arguments, result = match.groups()
     arguments = arguments.rstrip(" ,")
-    if name not in FIXED and not arguments.endswith("detail: *mut RmDiamondErrorDetail"):
+    if name not in FIXED and not arguments.endswith(
+        "detail: *mut RmDiamondErrorDetail"
+    ):
         raise ValueError(line)
     args = []
     for arg in arguments.split(",") if arguments else []:
@@ -170,7 +186,9 @@ def generate(source: str) -> str:
         r'pub unsafe extern "C" fn \$f\([^\n]*,?\s*detail: \*mut RmDiamondErrorDetail\) -> i32',
         macro[1],
     ):
-        raise ValueError(macro[0] if macro else "macro_rules! export: missing definition")
+        raise ValueError(
+            macro[0] if macro else "macro_rules! export: missing definition"
+        )
     lines = source.splitlines()
     out = [PREAMBLE.rstrip()]
     index = 0
