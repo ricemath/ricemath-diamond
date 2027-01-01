@@ -1,9 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-unitary_discrimination_from_phases	yes	native	-	rounded	yes		0.5_f64, &[0.0, 0.0]	uncertain: to do
-unitary_discrimination_qubit	yes	native	-	rounded	yes		0.5_f64, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)]	uncertain: to do
+unitary_discrimination_from_phases	yes	native	-	rounded	yes		0.5_f64, &[0.0, 0.0]	uncertain: list input, use Monte Carlo of the caller
+unitary_discrimination_qubit	yes	native	-	rounded	yes		0.5_f64, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)]	uncertain: matrix input; one number for each element without the correlations is misleading
 unitary_diamond_copies_from_phases	yes	native	-	rounded	yes		&[0.0_f64, 1.0], 4	uncertain: to do
-unitary_discrimination_copies_from_phases	yes	native	-	rounded	yes		0.5_f64, &[0.0, 1.0], 4	uncertain: to do
+unitary_discrimination_copies_from_phases	yes	native	-	rounded	yes		0.5_f64, &[0.0, 1.0], 4	uncertain: list input, use Monte Carlo of the caller
 copies_for_perfect_discrimination	yes	native	-	rounded	yes		&[0.0_f64, 1.0]	uncertain: the result is not a real number
-pauli_channel_discrimination	yes	native	-	rounded	yes		0.5_f64, 1, &[1.0, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0]	uncertain: to do
-depolarizing_discrimination	yes	native	-	rounded	yes		0.5_f64, 2, 0.5, 0.5	uncertain: to do
-qubit_ptm_discrimination	yes	native	-	rounded	yes		0.5_f64, &[1.0; 3], &[1.0; 3]	uncertain: to do
+pauli_channel_discrimination	yes	native	-	rounded	yes		0.5_f64, 1, &[1.0, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0]	uncertain: list input, use Monte Carlo of the caller
+depolarizing_discrimination	yes	native	yes	rounded	yes		0.5_f64, 2, 0.5, 0.5	
+qubit_ptm_discrimination	yes	native	-	rounded	yes		0.5_f64, &[1.0; 3], &[1.0; 3]	uncertain: matrix input; one number for each element without the correlations is misleading
