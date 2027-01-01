@@ -4,3 +4,4 @@ Run focused tests through mw-test; the full gate belongs to merge tests.
 Base already includes core documentation, O/X, edge/property and comparator repairs; report recheck text is stale. Next: add explicit upstream skip reasons and regression coverage.
 mw-test selected zero files and added an unsupported Cargo flag; use --full with explicitly named integration tests. No tests passed in that attempt.
 New upstream-metadata regression failed on missing upstream_reason; generator now annotates all retained rows without changing numerical columns. Next: reconcile current findings and rerun focused suites.
+Both new regressions demonstrated red before repair. Follow-up ledger now accounts for all finding subsets and tool limits; batch example status and binding-test references corrected. Focused suites running.
