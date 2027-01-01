@@ -1,1 +1,2 @@
 - Add generated C ratio and signed integer input forms, index coverage, boundary tests, and number-type examples.
+- Fix the C export check to accept generated number forms while still rejecting missing, extra, duplicate or empty exports; add focused gate regression tests.
