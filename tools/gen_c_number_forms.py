@@ -76,8 +76,7 @@ def wrapper(name: str, adapter: str, params: list[tuple[str, str]], ending: str)
     """Render full exports so source-based inventories can find every name."""
     number = "RmRatio" if ending == "ratio" else "i64"
     convert = "ratio_real" if ending == "ratio" else "integer_real"
-    types = {
-        **KINDS,
+    types = KINDS | {
         "real": number,
         "in_real": f"*const {number}",
         "out_real": "*mut f64",
@@ -192,10 +191,10 @@ def example_case(name: str, kind: str, calls: dict, setup: dict, form: str) -> s
     zero = "0_u32" if kind == "out_u32" else "0.0_f64"
     single = "0_u32" if kind == "out_u32" else "0.0_f32"
     out = ["#[test]", f"fn {name}_{form}_example() {{", *setup[reference], *setup[form]]
-    for label, variable, value, ending in [
+    for label, variable, value, ending in (
         (reference, "expected", zero, ""),
         (form, "actual", single if form == "f32" else zero, "_" + form),
-    ]:
+    ):
         arguments = ", ".join(calls[label])
         out += [
             f"    let mut {variable} = {value};",
@@ -255,10 +254,10 @@ def main() -> int:
             source += wrapper(name, adapter, params, "i64")
         tests += examples(name, row, params)
     stale = []
-    for relative, text in [
+    for relative, text in (
         ("capi/src/number_forms.rs", formatted(source)),
         ("capi/tests/number_forms.rs", formatted(tests)),
-    ]:
+    ):
         path = ROOT / relative
         if "--check" in sys.argv:
             if not path.exists() or path.read_text() != text:
