@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { load, DiamondError } from '../js/diamond.js';
 
-const [wasmPath, tsvPath] = process.argv.slice(2);
+const [wasmPath = process.env.RICEMATH_DIAMOND_WASM ?? 'target/wasm/ricemath_diamond_wasm.wasm',
+  tsvPath = process.env.RICEMATH_DIAMOND_RESULTS ?? 'target/wasm/fixture_results.tsv'] = process.argv.slice(2);
 if (!wasmPath || !tsvPath) {
   console.error('usage: node replay.mjs <module.wasm> <fixture_results.tsv>');
   process.exit(2);

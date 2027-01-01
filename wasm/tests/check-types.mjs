@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { load } from '../js/diamond.js';
 
-const [wasmPath] = process.argv.slice(2);
+const [wasmPath = process.env.RICEMATH_DIAMOND_WASM ?? 'target/wasm/ricemath_diamond_wasm.wasm'] = process.argv.slice(2);
 if (!wasmPath) {
   console.error('usage: node check-types.mjs <module.wasm>');
   process.exit(2);

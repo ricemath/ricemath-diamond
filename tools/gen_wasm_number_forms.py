@@ -95,7 +95,7 @@ def generate() -> dict[str, str]:
     }
 
 
-def example(text: str) -> Any:
+def example(text: str) -> float | int | list:
     """Translate the existing Rust example literals, including complex lists."""
     text = text.strip()
     if text.startswith("&["):
