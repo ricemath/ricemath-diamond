@@ -21,7 +21,7 @@ fn coefficient_sum_has_unit_slope_magnitudes() {
         let c: Vec<_> = (0..count)
             .map(|i| m(if i % 2 == 0 { 0.2 } else { -0.3 }, 0.001))
             .collect();
-        let values: Vec<_> = c.iter().map(|x| x.value()).collect();
+        let values: Vec<_> = c.iter().map(Measured::value).collect();
         let r = pauli_diagonal_diamond_u(n as usize, &c).unwrap();
         assert_eq!(
             r.value.to_bits(),
@@ -29,7 +29,7 @@ fn coefficient_sum_has_unit_slope_magnitudes() {
                 .unwrap()
                 .to_bits()
         );
-        let want = (count as f64).sqrt() * 0.001;
+        let want = f64::from(u32::try_from(count).unwrap()).sqrt() * 0.001;
         assert!((r.std_dev - want).abs() <= 1e-6 * want);
     }
 }
@@ -46,7 +46,7 @@ fn weyl_sum_has_unit_slope_magnitudes() {
                 .unwrap()
                 .to_bits()
         );
-        let want = (d as f64) * libm::hypot(0.001, 0.002);
+        let want = f64::from(u32::try_from(d).unwrap()) * libm::hypot(0.001, 0.002);
         assert!((r.std_dev - want).abs() <= 1e-6 * want);
     }
 }
