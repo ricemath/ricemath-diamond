@@ -1,0 +1,1 @@
+- Generate JavaScript F32 and Ratio methods and TypeScript declarations from the number-form inventory. Accept mixed bigint and ratio inputs, reject zero denominators and lossy integer conversion, and retain existing wasm calls and results.

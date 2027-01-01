@@ -4,7 +4,7 @@
 
 Some machines change a small quantum system in a known way. Examples are a quantum computer gate and a noisy wire. Two such machines can look alike and still act a little differently. This library gives a number for how different they are. A small number means that nothing can tell them apart easily. A large number means that a test can tell them apart almost every time. A quantum computer maker uses it to ask: "How far is my real gate from the perfect gate?" The library also tells you the best chance to guess which of two machines you hold. For example, a perfect "do nothing" gate and a gate that flips the system are far apart: the library gives the largest distance, 2. You can use the library from several languages. It needs no other library and no memory allocation.
 
-This package is the JavaScript and TypeScript form of the library. It has types for every function. Every number comes from a packaged `ricemath_diamond_wasm.wasm` file. The JavaScript code computes nothing itself.
+This package is the JavaScript and TypeScript form of the library. It has types for every function. Every number comes from a packaged `ricemath_diamond_wasm.wasm` file. The JavaScript code converts number forms before it calls the module.
 
 ## Install
 
@@ -1243,7 +1243,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 The module ABI, the function table with the argument lists and the error codes are in
 [docs/wasm.md](https://github.com/ricemath/ricemath-diamond/blob/main/docs/wasm.md).
-The wrapper `diamond.js` computes nothing: every number comes from the packaged `ricemath_diamond_wasm.wasm` file.
+The wrapper `diamond.js` converts number forms; numeric results come from the packaged `ricemath_diamond_wasm.wasm` file.
 The tests compare these numbers with the native build with the same bits. The comparison bounds are `k*eps*scale`.
 They check the test cases. They are not general error guarantees.
 The state of the module is in one instance. Use one instance for each thread.

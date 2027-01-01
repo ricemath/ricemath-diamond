@@ -1,6 +1,6 @@
 /**
  * JavaScript wrapper of the WebAssembly module of ricemath-diamond.
- * The wrapper computes nothing: every number comes from the module.
+ * Numeric results come from the module; named forms convert inputs and precision.
  * @module diamond
  */
 
