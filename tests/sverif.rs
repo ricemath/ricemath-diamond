@@ -3617,22 +3617,9 @@ fn assessment_grade_matches_open_findings() {
         .split_once("## Recheck 4: independent assessment")
         .expect("missing independent assessment")
         .1;
-    let followups = match std::fs::read_to_string(root.join("docs/sverif/followups.md")) {
-        Ok(text) => Some(text),
-        Err(error) => {
-            assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
-            assert!(
-                root.join("Cargo.toml.orig").is_file(),
-                "the repository assessment requires docs/sverif/followups.md: {error}"
-            );
-            println!("follow-up ledger omitted from the unpacked package; checking report grade");
-            None
-        }
-    };
     let grades = ["A", "B", "C", "D", "F"];
     let mut worst = 0;
     let mut count = 0;
-    let mut unresolved = 0;
     for row in current
         .lines()
         .filter(|line| line.starts_with("| F") && !line.starts_with("| Finding"))
@@ -3641,16 +3628,8 @@ fn assessment_grade_matches_open_findings() {
         assert_eq!(cells.len(), 6, "{row}");
         let (id, disposition, evidence, grade) = (cells[1], cells[2], cells[3], cells[4]);
         assert!(evidence.len() > 40, "{id}: missing evidence");
-        let prefix = format!("| {id} |");
-        let open: Vec<_> = followups
-            .as_deref()
-            .unwrap_or_default()
-            .lines()
-            .filter(|line| line.starts_with(&prefix))
-            .collect();
         if disposition == "closed" {
             assert_eq!(grade, "-", "{id}: closed finding has a grade");
-            assert!(open.is_empty(), "{id}: closed finding is still a follow-up");
         } else {
             assert!(
                 matches!(disposition, "limit" | "deferred"),
@@ -3661,24 +3640,12 @@ fn assessment_grade_matches_open_findings() {
                 .position(|g| *g == grade)
                 .expect("invalid grade");
             worst = worst.max(rank);
-            unresolved += 1;
-            if followups.is_some() {
-                assert_eq!(open.len(), 1, "{id}: missing or duplicate open follow-up");
-                let fields: Vec<_> = open[0].split('|').map(str::trim).collect();
-                assert_eq!(fields[2], grade, "{id}: follow-up grade differs");
-            }
         }
         count += 1;
     }
     assert!(count >= 13, "missing finding ledger");
-    let listed = followups
-        .as_deref()
-        .unwrap_or_default()
-        .lines()
-        .filter(|line| line.starts_with("| F") && !line.starts_with("| Finding"))
-        .count();
-    if followups.is_some() {
-        assert_eq!(listed, unresolved, "unassessed follow-up finding");
+    if let Some(followups) = assessment_followups(root) {
+        assessment_followups_match(current, &followups);
     }
     let summary: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
     assert_eq!(summary.len(), 4);
@@ -3698,4 +3665,50 @@ fn assessment_grade_matches_open_findings() {
         gate.contains("| SKIPPED |"),
         "current gate must not claim a historical pass"
     );
+}
+
+/// Only an unpacked Cargo archive may omit the companion follow-up ledger.
+fn assessment_followups(root: &std::path::Path) -> Option<String> {
+    match std::fs::read_to_string(root.join("docs/sverif/followups.md")) {
+        Ok(text) => Some(text),
+        Err(error) => {
+            assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
+            assert!(
+                root.join("Cargo.toml.orig").is_file(),
+                "the repository assessment requires docs/sverif/followups.md: {error}"
+            );
+            println!("follow-up ledger omitted from the unpacked package; checking report grade");
+            None
+        }
+    }
+}
+
+/// The repository ledger contains exactly the unresolved findings and their grades.
+fn assessment_followups_match(current: &str, followups: &str) {
+    let mut unresolved = 0;
+    for row in current
+        .lines()
+        .filter(|line| line.starts_with("| F") && !line.starts_with("| Finding"))
+    {
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        let (id, disposition, grade) = (cells[1], cells[2], cells[4]);
+        let prefix = format!("| {id} |");
+        let open: Vec<_> = followups
+            .lines()
+            .filter(|line| line.starts_with(&prefix))
+            .collect();
+        if disposition == "closed" {
+            assert!(open.is_empty(), "{id}: closed finding is still a follow-up");
+        } else {
+            unresolved += 1;
+            assert_eq!(open.len(), 1, "{id}: missing or duplicate open follow-up");
+            let fields: Vec<_> = open[0].split('|').map(str::trim).collect();
+            assert_eq!(fields[2], grade, "{id}: follow-up grade differs");
+        }
+    }
+    let listed = followups
+        .lines()
+        .filter(|line| line.starts_with("| F") && !line.starts_with("| Finding"))
+        .count();
+    assert_eq!(listed, unresolved, "unassessed follow-up finding");
 }
