@@ -86,7 +86,7 @@ for (const type of ['f64', 'f32']) {
 // match the native core transcript, including all eigenvectors and output arrays.
 for (const type of ['f64', 'f32']) {
   const precision = m[type];
-  const members = Object.keys(precision).filter((name) => name !== 'call');
+  const members = Object.keys(precision).filter((name) => name !== 'call' && !/(F32|Ratio)$/.test(name));
   assert.equal(members.length, m.functionNames.length);
   for (const name of m.functionNames) {
     const member = name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());

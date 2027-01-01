@@ -77,6 +77,13 @@ function argumentsOf(name: string, values: number[]): (number | number[][])[] {
 await test("every f64 wrapper member has exactly one custom function", (): void => {
   const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
   for (const member of Object.keys(diamond.f64).filter((name): boolean => name !== "call")) {
+    // Excel cells carry numbers, not bigint ratios; precision is selected by the existing wrapper.
+    if (/(F32|Ratio)$/.test(member)) {
+      const plain = member.replace(/(F32|Ratio)$/, "");
+      const base = plain.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
+      assert.equal(typeof functions[base as keyof typeof functions], "function", member);
+      continue;
+    }
     const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
     assert.equal(
       typeof functions[name as keyof typeof functions],

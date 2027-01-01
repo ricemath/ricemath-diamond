@@ -1179,10 +1179,42 @@ A panic in the core is a `WebAssembly.RuntimeError`, not a `DiamondError`. Call 
 
 ## Number types
 
-- `f64` calls the core in 64-bit floats. `f32` rounds each float argument to 32 bits, calls the core in 32 bits and widens the result to 64 bits.
-- A value must be a finite number inside the limit of the function. A count is an integer from 0 to 16777216.
-- A JavaScript `number` is a 64-bit float. An integer count is a `number` with an integer value.
-- Use one instance for each thread.
+`m.f64` uses 64-bit numbers. `m.f32` uses the 32-bit core. Both keep their existing methods.
+The named `F32` ending uses `Math.fround` for real inputs and results and calls the 32-bit core.
+Counts and slice length prefixes stay integer numbers. An input that rounds to infinity is rejected by the core.
+
+The named `Ratio` ending accepts a `bigint` or `{ num, den }` for each real input, including entries of lists and complex pairs.
+You can mix these two forms. Counts and slice length prefixes still use `number`.
+Each bigint part must fit a signed 64-bit integer. A denominator cannot be zero.
+These functions have rounded results: the current inventory has no exact-result formulas.
+An integer value such as `2n ** 53n + 1n` that cannot be represented exactly as a number throws `DiamondError`.
+Other fractions are divided as 64-bit numbers before the core call. A ratio result is a `number`.
+An exact-result form, if provided by the inventory in a later release, would return `{ num, den }`.
+
+```js
+console.log(m.f64.depolarizingDiamond(2, 0, 1));
+console.log(m.f64.depolarizingDiamondF32(2, 0, 1));
+console.log(m.f64.depolarizingDiamondRatio(2, 0n, 1n));
+console.log(m.f64.depolarizingDiamondRatio(2, { num: 1n, den: 2n }, 0n));
+```
+
+```text
+1.5
+1.5
+1.5
+0.75
+```
+
+A named form exists only when its column in the shared number-form inventory is available.
+`weyl_channel_choi` has no named F32 or Ratio form: the inventory excludes these forms for its complex output matrix.
+The matrix and structured-result functions whose ratio column is `-` retain their plain and native f32 methods; they have no Ratio ending.
+These are `diamond_bounds`, `diamond_distance_bounds`, `choi_from_kraus`, `choi_of_unitary`, `choi_output_trace`,
+`hermitian_eigenvalues`, `hermitian_eigen`, `psd_sqrt`, `trace_norm`, `operator_norm`, `state_fidelity`,
+`pauli_twirl`, `average_gate_fidelity`, `pauli_transfer_matrix`, `process_fidelity`, `unitarity`,
+`unitary_diamond_qubit`, `diamond_lower_at` and `diamond_lower_product`.
+`depolarizing_diamond_batch`, `dephasing_diamond_batch` and `depolarizing_discrimination_batch` have no wasm forms:
+the present ABI has no batch calls or per-lane result/error structure. Call the scalar methods for each lane.
+Use one instance for each thread.
 
 ## Accuracy
 
