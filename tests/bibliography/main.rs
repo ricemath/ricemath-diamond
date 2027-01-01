@@ -197,3 +197,19 @@ fn made_file_is_written_by_check() {
     assert!(out.status.success(), "a made file is written, not compared");
     assert!(bib.contains("@book{w1,"), "{bib}");
 }
+
+#[test]
+fn default_sources_cover_the_uncertainty_forms() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let out = Command::new("python3")
+        .current_dir(&root)
+        .args(["-I", "tools/bibliography.py", "--check"])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
