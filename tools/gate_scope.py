@@ -50,13 +50,14 @@ NEEDS = {
 }
 # Slow steps that a change of languages only does not need.
 CORE = re.compile(
-    r"(cargo (test|clippy|doc)|SIMD|no_std|ARM64|Microcontroller|(crate|crates\.io) package)\b"
+    r"(cargo (test|clippy|doc)|SIMD(?! benchmark document)|no_std|ARM64|Microcontroller|"
+    r"validation report|(crate|crates\.io) package)\b"
 )
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(
     r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every example"
 )
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md")
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -65,8 +66,8 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
+    if name.startswith("tests/"):
+        return "rust"
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -74,23 +75,49 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    # Gate parts and shared-tool folders name their language as a complete token.
+    if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
+        leaf = Path(name).name
+        matches = {
+            lang
+            for lang, (_, _, stems) in LANGUAGES.items()
+            if any(re.search(rf"(?:^|[-_.]){re.escape(stem)}(?:$|[-_.])", leaf) for stem in stems)
+        }
+        return matches.pop() if len(matches) == 1 else None
+    if name in {"AGENTS.md", "README.md"} or name.startswith(NEUTRAL):
+        return ""
+    if name.startswith("docs/") and Path(name).suffix in {".md", ".txt", ".rst"}:
+        return ""
     return None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
-    langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
-    for _ in NEEDS:
-        langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
-    return langs
+    # A changed dependency affects its consumers, transitively. Only then add the
+    # prerequisites of those consumers; a prerequisite is not itself a change.
+    while True:
+        expanded = langs | {lang for lang, uses in NEEDS.items() if langs & set(uses)}
+        if expanded == langs:
+            break
+        langs = expanded
+    while True:
+        expanded = langs | {use for lang in langs for use in NEEDS.get(lang, ())}
+        if expanded == langs:
+            return langs
+        langs = expanded
 
 
 def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
+    # These Python-titled checks scan tools/tests or the entire repository.
+    if title in {"Python lint v1", "Python: package name prefix is pyrmath"}:
+        return None
+    if title == "npm package licence files match the repository root":
+        return "wasm"
     found = [
         k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
@@ -163,7 +190,12 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or ("rust" not in langs and CORE.match(title))
+            or TOGETHER.search(title)
+            or (langs <= {"rust"} and title.startswith(("C library:", "C lint v1:")))
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -177,6 +209,16 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         if i in out and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
+    # Shared gate parts stay; a part owned by another language is omitted.
+    gate_parts = [
+        part.relative_to(ROOT).as_posix()
+        for part in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh"))
+        if owner(part.relative_to(ROOT).as_posix()) in {None, "", *langs}
+    ]
+    short = short.replace(
+        "for part in tools/gate.d/[0-9][0-9]-*.sh; do",
+        "for part in " + (" ".join(gate_parts) or "tools/gate.d/.no-scoped-parts") + "; do",
+    )
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
         parts[i][0] for i in sorted(out) if parts[i][0]
     ]
