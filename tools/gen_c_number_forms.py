@@ -161,7 +161,7 @@ def examples(name: str, row: dict[str, str], params: list[tuple[str, str]]) -> s
         message = f"no usable C example: {name}"
         raise ValueError(message)
     calls = {"plain": [], "f32": [], "ratio": [], "i64": [], "whole": []}
-    setup = []
+    setup = {form: [] for form in calls}
     for param, text in zip(function.params, example, strict=True):
         if param.kind not in ("real", "list"):
             for args in calls.values():
@@ -173,49 +173,47 @@ def examples(name: str, row: dict[str, str], params: list[tuple[str, str]]) -> s
             items = example_items(form, exact)
             if param.kind == "list":
                 var = f"{param.name}_{form}"
-                setup.append(f"    let {var} = [{', '.join(items)}];")
+                setup[form].append(f"    let {var} = [{', '.join(items)}];")
                 args.extend([f"{var}.as_ptr()", str(len(items))])
             else:
                 args.append(items[0])
     kind = next(k for _, k in params if k.startswith("out_"))
+    return "".join(
+        example_case(name, kind, calls, setup, form) for form in ("f32", "ratio", "i64")
+    )
+
+
+def example_case(name: str, kind: str, calls: dict, setup: dict, form: str) -> str:
+    """Generate one comparison per test to keep each test small and independent."""
+    reference = "whole" if form == "i64" else "plain"
     zero = "0_u32" if kind == "out_u32" else "0.0_f64"
     single = "0_u32" if kind == "out_u32" else "0.0_f32"
-    out = ["#[test]", f"fn {name}_examples() {{", *setup]
-    for form, value in [
-        ("plain", zero),
-        ("f32", single),
-        ("ratio", zero),
-        ("i64", zero),
-        ("whole", zero),
+    out = ["#[test]", f"fn {name}_{form}_example() {{", *setup[reference], *setup[form]]
+    for label, variable, value, ending in [
+        (reference, "expected", zero, ""),
+        (form, "actual", single if form == "f32" else zero, "_" + form),
     ]:
-        ending = "" if form in ("plain", "whole") else "_" + form
-        arguments = ", ".join(calls[form])
+        arguments = ", ".join(calls[label])
         out += [
-            f"    let mut {form} = {value};",
+            f"    let mut {variable} = {value};",
             "    // SAFETY: input arrays and outputs are valid for this call.",
             (
-                f"    let {form}_status = unsafe {{ c::rm_diamond_{name}{ending}("
-                f"{arguments}, &raw mut {form}, null_mut()) }};"
+                f"    let {variable}_status = unsafe {{ c::rm_diamond_{name}{ending}("
+                f"{arguments}, &raw mut {variable}, null_mut()) }};"
             ),
         ]
-    out += [
-        "    assert_eq!(plain_status, 0);",
-        "    assert_eq!(f32_status, 0);",
-        "    assert_eq!(ratio_status, 0);",
-        "    assert_eq!(i64_status, whole_status);",
-    ]
+    out += ["    assert_eq!(actual_status, expected_status);"]
+    if form != "i64":
+        out.append("    assert_eq!(expected_status, 0);")
     if kind == "out_u32":
-        out += [
-            "    assert_eq!(f32, plain);",
-            "    assert_eq!(ratio, plain);",
-            "    assert_eq!(i64, whole);",
-        ]
+        out.append("    assert_eq!(actual, expected);")
+    elif form == "f32":
+        out.append(
+            "    assert!((f64::from(actual) - expected).abs() <= "
+            "1e-6 * expected.abs().max(1.0));"
+        )
     else:
-        out += [
-            "    assert!((f64::from(f32) - plain).abs() <= 1e-6 * plain.abs().max(1.0));",
-            "    assert_eq!(ratio.to_bits(), plain.to_bits());",
-            "    assert_eq!(i64.to_bits(), whole.to_bits());",
-        ]
+        out.append("    assert_eq!(actual.to_bits(), expected.to_bits());")
     return "\n".join([*out, "}", ""])
 
 

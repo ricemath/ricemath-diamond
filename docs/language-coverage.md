@@ -12,8 +12,6 @@ function, the reason is in the table below. The functions that are not written y
 | excel-xll | version | An XLL worksheet function is registered with a fixed number type; the version string of the library is shown by the add-in manager, not by a cell function. |
 | wasm | *_ratio | the forms of this language come with its own task |
 | wasm | *_i64 | the forms of this language come with its own task |
-| python | *_ratio | the forms of this language come with its own task |
-| python | *_i64 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | r | *_ratio | the forms of this language come with its own task |
