@@ -430,7 +430,8 @@ def upstream_reason(function: str) -> str:
     """Describe the absent independent API route without relabeling O/X as upstream."""
     return (
         f"SKIPPED: {function}: no adapter for an independently packaged API and no read locator "
-        "in permitted provenance; local mpmath/numpy value routes do not establish an upstream API comparison"
+        "in permitted provenance; local mpmath/numpy value routes do not establish "
+        "an upstream API comparison"
     )
 
 
@@ -446,7 +447,8 @@ def annotate_upstream() -> None:
     for line in lines[2:]:
         row = line.split("\t")
         if row[upstream] != "-":
-            raise ValueError("an upstream value needs an adapter with checked source provenance")
+            message = "an upstream value needs an adapter with checked source provenance"
+            raise ValueError(message)
         if len(row) == reason:
             row.append(upstream_reason(row[function]))
         else:
