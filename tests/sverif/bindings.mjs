@@ -27,7 +27,7 @@ function check(command, args) {
     maxBuffer: 4 * 1024 * 1024,
   });
   const shown = command === 'go'
-    ? output.split('\n').filter((line) => /^(=== RUN|--- |PASS|ok\s)/.test(line)).join('\n') + '\n'
+    ? output.split('\n').filter((line) => /^(=== RUN   [^/]+$|--- |PASS|ok\s)/.test(line)).join('\n') + '\n'
     : output;
   process.stdout.write(shown);
   assert.doesNotMatch(output, /--- SKIP:|\b[1-9][0-9]* skipped\b/, 'a named binding check was skipped');
