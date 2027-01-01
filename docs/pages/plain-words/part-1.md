@@ -25,7 +25,7 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### qubit_ptm_discrimination
 
-**In plain words:** Gives the best chance of distinguishing two noise models for a quantum bit from how each shrinks its state along fixed directions. Use it when laboratory results describe those changes and you know how likely each model is.
+**In plain words:** Gives the best chance of distinguishing two noise models for a quantum bit from how each changes its state along fixed directions. Use it when laboratory results describe those changes and you know how likely each model is.
 
 ### schatten_norm
 
