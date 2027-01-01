@@ -1,7 +1,7 @@
 # SVERIF release assessment
 
 Assessment date: 2027-01-01. Base: 3cad3ce5087c048045b3b64da9c341d96d090860. Grade B, limited by the open limits and deferred checks in Recheck 4. The initial assessment and Rechecks 1-3 are historical evidence; the statement table and Recheck 4 give the current assessment.
-The retained implementation supplied 88 fresh rows for B23; ExactNumber adds one public type inventory row. Both type replays pass (13 tests total, final focused run 0.20 s); no wrong numerical result was observed. Standard-library comparison against tests/fixtures/ and tests/data/ found zero input collisions after separate f32 and f64 rounding.
+Initial assessment (historical): the retained implementation supplied 88 fresh rows for B23; ExactNumber adds one public type inventory row. Both type replays pass (13 tests total, final focused run 0.20 s); no wrong numerical result was observed. Standard-library comparison against tests/fixtures/ and tests/data/ found zero input collisions after separate f32 and f64 rounding.
 
 Current evidence: the focused five-file regression command in Recheck 4 passes on the task base.
 The report does not treat the repair ledger's word `repaired` as an independent result.
@@ -109,7 +109,7 @@ execution evidence is listed separately. Later API additions are outside the ori
 | D6.5 | yes | closed (F2): src/lib.rs now says 37 public functions, 23 at the crate root; tests/fn_docs.rs release-wording test passes. |
 | D7.1 | yes | Recheck 4 E2 independently reruns the mathematical generator without calling the crate. Retained header is mpmath 1.3.0 / numpy 2.3.5; version-specific validation remains F1-versions. |
 | D7.2 | yes | closed (F3): tests/common/mod.rs::max_diff rejects NaN; tests/replay_guard.rs and tests/sverif.rs eigenvectors_reconstruct_f32/f64 pass (cargo test --offline --test sverif: 17 passed, 0 ignored). |
-| D7.3 | SKIPPED | Fresh O/X replay covers all 37 functions; PLAN route P properties are checked by d4 tests. The supplemental upstream comparison has no adapter or read licensed locator. Each fresh row now has a generated per-function upstream_reason, checked by tests/sverif.rs::fresh_upstream_has_value_or_per_function_reason. No upstream comparison pass is claimed. |
+| D7.3 | SKIPPED | E1 fresh O/X replay and PLAN route P properties pass for all original 37 functions in both types, with zero ignored sverif tests. Requested version-pinned O/X reproduction remains unproved (F1-versions). Supplemental upstream API comparison is a separate limit (F1-upstream), with a per-function reason on each fresh row. |
 | D7.4 | SKIPPED | F1-gate: the worker instruction prohibits the whole gate. Prior GATE GREEN output is historical; merge tests must run tools/gate.sh on this change. |
 | D7.5 | yes | Recheck 4 changes only verification documents/tests, the task changelog and required worker record. No fixture edit, service access, board read or logfile read; focused sverif execution is under one second. |
 
@@ -417,12 +417,12 @@ The current findings ledger and focused evidence are recorded below.
 | F1-routes | closed | E1: fresh_points_f32/f64 replay all 37 functions with per-row k; fresh input nonreuse and per-function upstream metadata regressions pass. | - |
 | F1-boundaries | closed | E1: d3_01 through d3_18 pass in both precisions, including nonfinite arguments, finite thresholds, dimensions, tails, cutoffs, priors, counts, ranges and named errors. This is the stated test scope, not an exhaustive input proof. | - |
 | F1-properties | closed | E1: d4_01 through d4_21 pass; original B37 properties cover both precisions, and eigenvectors_reconstruct_f32/f64 separately check residuals and orthonormality. | - |
-| F1-native | deferred | C, wasm, Python and Go focused runtime replay is being rechecked; no historical runtime result is counted as current evidence. | B |
-| F1-upstream | limit | E1 metadata test confirms 131 rows spanning 37 functions have per-function reasons; the retained upstream column is entirely missing. No installed independent package adapter or read permitted locator establishes an upstream API comparison. A licensed source or independent implementation is required. | B |
+| F1-native | closed | E4: all 16 C replay tests pass. E5: wasm declarations and replay, Python ctypes replay/errors and five named Go tests pass; TestNativeReplay executes with the newly generated transcript. No skipped check counts as proof. | - |
+| F1-upstream | limit | E1 metadata test confirms 131 rows spanning 37 functions have per-function reasons; all retained upstream values are '-'. No installed independent package adapter or read permitted locator establishes an upstream API comparison. A licensed source or independent implementation is required. | B |
 | F1-versions | limit | E2: the available interpreter imports mpmath 1.3.0 and numpy 2.3.5; the requested 1.4.1 / 2.5.5 reproduction is not established. Retained reference data is unchanged. | B |
 | F1-public-api | limit | E3: cargo's installed command list has no public-api command; E1 checks declaration inventory but is not cargo-public-api output. That optional-tool result remains unavailable. | B |
 | F1-coverage | deferred | E3: llvm-tools is now installed, correcting the earlier missing-tool explanation; instrumented coverage is explicitly reserved for merge tests and was not run. No coverage percentage is claimed. | B |
-| F1-matlab | deferred | Example-file presence is checked by E1; MATLAB/Octave runtime validation has not yet been rechecked. The old optional have-command failure proves no runtime execution. | B |
+| F1-matlab | closed | E5: a freshly linked MEX gateway under Octave replays 1,092 rows with zero differences; test_replay passes 2/2, test_errors 4/4 and test_part1 4/4 blocks. This establishes the project gate's Octave runtime path, with no proprietary MATLAB run claimed. | - |
 | F1-absent | closed | D5.12 grades the original present surfaces only. Later pyo3 additions and cgo functions outside original B23 do not create failures of that original inventory; no unavailable upstream module inventory is claimed (F1-upstream). | - |
 | F1-no-value | limit | E1: copies_error_paths proves public core NoValue. Original cgo B23 has no known deterministic supported nonconvergence witness; Panic/Unknown cannot be forced through supported core calls. Synthetic translation checks are not native triggers. | B |
 | F1-gate | deferred | The worker instruction explicitly prohibits tools/gate.sh and whole-gate commands. Merge tests must run the declared gate and establish exit 0 with final line GATE GREEN; historical gate text cannot close this finding. | B |
@@ -431,9 +431,50 @@ The current findings ledger and focused evidence are recorded below.
 
 Focused evidence:
 
-- E1: `mw-test --full tests/sverif.rs tests/repo_binding_inventory.rs tests/fn_docs.rs tests/replay_guard.rs tests/batch.rs -j 2 --locked` exited 0 before the assessment edit; sverif 103 passed, zero failed or ignored, 0.67 seconds test execution. The final rerun includes the new assessment regression.
-- E2: `python3 -I -c 'import mpmath, numpy; print(mpmath.__version__, numpy.__version__)'` prints `1.3.0 2.3.5`. Mathematical generator reproduction is checked in an ignored run-output directory, leaving retained data untouched.
-- E3: `cargo --list` contains llvm-cov but no public-api; `rustup component list --installed` contains llvm-tools. Coverage was not run because of the worker instruction.
+- E1: `mw-test --full tests/sverif.rs tests/repo_binding_inventory.rs tests/fn_docs.rs tests/replay_guard.rs tests/batch.rs -j 2 --locked` exited 0 after the assessment edit; sverif 104 passed, zero failed or ignored, 0.66 seconds test execution, including assessment_grade_matches_open_findings. The earlier 103-test baseline also passed.
+- E2: `python3 -I -c 'import mpmath, numpy; print(mpmath.__version__, numpy.__version__)'` prints `1.3.0 2.3.5`. The isolated generator command below writes 131 rows, compares byte-identically to the retained table, and confirms annotation idempotence. It leaves retained data untouched. toqito and qiskit are unavailable to the same interpreter (importlib.util.find_spec).
+- E3: `cargo --list` contains llvm-cov but no public-api; `rustup component list --installed` contains llvm-tools. Coverage was not run because of the worker instruction. Original-surface scope is defined in docs/sverif/dod.md D5.12; current python/pyo3 is a later addition and is outside that inventory.
+- E4: `mw-test --full capi/tests/replay.rs -p ricemath-diamond-capi -j 2 --locked` exits 0: 16 passed, zero failed or ignored (0.21 seconds).
+- E5: `mw-test --full tests/sverif/bindings.mjs` exits 0: five focused checks pass with zero skipped checks. wasm inventory and replay, Python ctypes replay/errors, five named Go tests and Octave replay/errors/examples run against freshly built artifacts. The Go test originally skipped because its fixed-path transcript was absent; after supplying the generated transcript, TestNativeReplay passes. The adapter rejects skipped checks and limits each child to 55 seconds; the successful rerun takes 12 seconds total.
+- E6: `cargo doc --offline --locked -j 2 --no-deps` exits 0 with no warnings. `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` exits 0; `python3 -I tools/lint/check_lints.py` reports lint standard v1 ok, four unchanged baseline exceptions; `python3 -I tools/check_fixtures.py` reports five manifest matches; `python3 -I tools/check_specs.py` reports 14 specs and 37 implemented functions, all consistent.
+
+Reproduce E2 without changing retained reference data:
+
+```sh
+mkdir -p target/sverif-recheck
+python3 -I - <<'PY'
+import importlib.util
+import pathlib
+import sys
+spec = importlib.util.spec_from_file_location('fresh_recheck', 'tools/sverif/fresh_points.py')
+g = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(g)
+g.OUT = pathlib.Path('target/sverif-recheck/fresh_points.tsv').resolve()
+sys.argv = ['fresh_points.py']
+g.main()
+retained = pathlib.Path('tests/sverif/generated/fresh_points.tsv').read_bytes()
+assert g.OUT.read_bytes() == retained
+g.annotate_upstream()
+assert g.OUT.read_bytes() == retained
+print('131 rows identical; annotation idempotent; retained data unchanged')
+for name in ('toqito', 'qiskit'):
+    print(name, 'available' if importlib.util.find_spec(name) else 'unavailable')
+PY
+```
+
+Prepare E5 artifacts with these offline build and generation commands, then run the focused
+adapter. These commands build only the bindings under assessment; no whole gate is invoked.
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-diamond-capi -p ricemath-diamond-wasm
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-diamond-wasm
+mkdir -p target/sverif-recheck/matlab target/python
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-diamond-wasm --example fixture_results > target/sverif-recheck/fixture_results.tsv
+cp target/sverif-recheck/fixture_results.tsv target/python/fixture_results.tsv
+CFLAGS="-std=c99 -Wall -Wextra -Werror" nice -n 10 mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_diamond_capi.a -ldl -lpthread -lm -o target/sverif-recheck/matlab/ricemath_diamond_mex.mex
+mw-test --full tests/sverif/bindings.mjs
+```
+
 
 The new assessment regression first fails on the missing independent-assessment section. It
 requires the final grade to match the worst unresolved finding, keeps closed findings out of

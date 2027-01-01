@@ -26,8 +26,11 @@ function check(command, args) {
     timeout: 55000,
     maxBuffer: 4 * 1024 * 1024,
   });
-  process.stdout.write(output);
-  assert.doesNotMatch(output, /--- SKIP:/, 'a named binding check was skipped');
+  const shown = command === 'go'
+    ? output.split('\n').filter((line) => /^(=== RUN|--- |PASS|ok\s)/.test(line)).join('\n') + '\n'
+    : output;
+  process.stdout.write(shown);
+  assert.doesNotMatch(output, /--- SKIP:|\b[1-9][0-9]* skipped\b/, 'a named binding check was skipped');
 }
 
 test('wasm declaration inventory', () => {
