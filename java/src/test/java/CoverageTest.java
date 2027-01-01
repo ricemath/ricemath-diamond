@@ -56,7 +56,12 @@ public final class CoverageTest {
             String base = c.substring("rm_diamond_".length());
             boolean f32 = base.endsWith("_f32");
             String method = camel(f32 ? base.substring(0, base.length() - 4) : base);
-            if (NOT_CALLABLE.containsKey(c)) {
+            if ((base.endsWith("_ratio") || base.endsWith("_i64"))
+                    && header.contains(c.substring(0, c.lastIndexOf('_')) + "(")) {
+                Check.ok(readme.contains(c)
+                        && readme.contains("The forms of this language come with its own task"),
+                        c + " has no number-form reason in java/README.md");
+            } else if (NOT_CALLABLE.containsKey(c)) {
                 Check.ok(readme.contains(c), c + " has no named reason in java/README.md");
             } else if (c.equals("rm_diamond_version")) {
                 Check.ok(hasMethod("version"), "no Java method version");

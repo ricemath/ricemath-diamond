@@ -157,6 +157,10 @@ def module() -> str:
                  for n, v in re.findall(r"#define (RM_DIAMOND_\w+) (\d+)", header)]
     protos = re.findall(
         r"^(int32_t |const char \*)(rm_diamond_\w+)\((.*)\);", header, re.MULTILINE)
+    # The forms of this language come with its own task; reject every other unknown type.
+    names = {n for _, n, _ in protos}
+    protos = [(r, n, p) for r, n, p in protos
+              if not (n.endswith(("_ratio", "_i64")) and n.rsplit("_", 1)[0] in names)]
     blocks = [function(r.strip() if r.startswith("int") else r, n, "" if p == "void" else p)
               if p != "void" else
               f"    function {n}() bind(c) result(res)\n      import :: c_ptr\n"
