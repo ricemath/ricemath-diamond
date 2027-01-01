@@ -197,3 +197,69 @@ fn made_file_is_written_by_check() {
     assert!(out.status.success(), "a made file is written, not compared");
     assert!(bib.contains("@book{w1,"), "{bib}");
 }
+
+#[test]
+fn default_sources_cover_the_uncertainty_forms() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let out = Command::new("python3")
+        .current_dir(&root)
+        .args(["-I", "tools/bibliography.py", "--check"])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
+#[test]
+fn requested_uncertainty_forms_have_implementations_or_specific_reasons() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    for (module, names) in [
+        ("pauli", &["depolarizing_diamond", "dephasing_diamond"][..]),
+        ("discrim", &["depolarizing_discrimination"][..]),
+    ] {
+        let list =
+            fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv"))).unwrap();
+        let source = fs::read_to_string(root.join("src/uncertain.rs")).unwrap();
+        for name in names {
+            let row = list
+                .lines()
+                .find(|line| line.starts_with(&format!("{name}\t")))
+                .unwrap();
+            assert_eq!(row.split('\t').nth(3), Some("yes"), "{name}");
+            assert!(source.contains(&format!("pub fn {name}_u(")), "{name}");
+        }
+    }
+    for (module, names) in [
+        (
+            "discrim",
+            &[
+                "unitary_discrimination_from_phases",
+                "unitary_discrimination_qubit",
+                "unitary_discrimination_copies_from_phases",
+                "pauli_channel_discrimination",
+                "qubit_ptm_discrimination",
+            ][..],
+        ),
+        ("norms", &["helstrom_success", "schatten_norm"][..]),
+    ] {
+        let list =
+            fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv"))).unwrap();
+        for name in names {
+            let row = list
+                .lines()
+                .find(|line| line.starts_with(&format!("{name}\t")))
+                .unwrap();
+            let reason = row.split('\t').nth(8).unwrap();
+            assert!(reason.starts_with("uncertain: "), "{name}: {reason}");
+            assert!(!reason.contains("to do"), "{name}: {reason}");
+            assert!(
+                reason.contains("list input") || reason.contains("correlations"),
+                "{name}: {reason}"
+            );
+        }
+    }
+}

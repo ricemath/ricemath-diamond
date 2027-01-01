@@ -1,0 +1,39 @@
+# Methods of src/uncertain.rs
+
+These wrappers define first-order propagation for independent measured inputs. They evaluate the
+existing plain function once for the reported value. They do not supply a new derivation of the
+plain channel formulas, whose source gaps remain recorded under their own names. No outside source
+text was read for the propagation rule supplied in the task.
+
+Derivation: write each input as `x_i + e_i`. The linear term of the plain function is
+`sum_i (df/dx_i) e_i`. Independent errors have zero cross covariance, hence its variance is
+`sum_i (df/dx_i)^2 s_i^2`. Accumulating `hypot` of the slope times each input standard deviation
+computes its square root without forming squares that could overflow. The numerical slope helper
+compares both sides and two step widths, using a one-sided estimate at a domain boundary. A slope
+that fails these checks yields an unavailable error. Zero standard deviations require no slope.
+This is a local first-order approximation, not a guarantee for large errors or correlated inputs.
+
+## depolarizing_discrimination_u
+
+`prior`, `p` and `q` are measured dimensionless inputs; dimension `d` is exact. The value is the
+unchanged result of `depolarizing_discrimination`. In the `d=2`, `c0>0`, `c1<0` region of its
+absolute-value expression, the result is `prior - 3 prior p/4 + 3(1-prior)q/4`. Its derivatives are
+`1 - 3(p+q)/4`, `-3 prior/4` and `3(1-prior)/4`; tests use these independently of the slope helper.
+
+## depolarizing_diamond_u
+
+`p` and `q` are measured dimensionless inputs; dimension `d` is exact. The plain value is unchanged.
+For `p != q`, the two derivative magnitudes of `2 |p-q| (d^2-1)/d^2` are `2(d^2-1)/d^2`.
+The independent-input standard deviation is therefore that factor times `hypot(s_p, s_q)`.
+For `d=1` the function is constant. For other dimensions a measured corner gives an error.
+
+## dephasing_diamond_u
+
+`p` and `q` are measured dimensionless inputs; dimension `d` is exact. The plain value is unchanged.
+For `p != q`, the two derivative magnitudes of `2 |p-q| (d-1)/d` are `2(d-1)/d`.
+The independent-input standard deviation is therefore that factor times `hypot(s_p, s_q)`.
+For `d=1` the function is constant. For other dimensions a measured corner gives an error.
+
+Precision: the value is the plain f64 result bit for bit. The tests in `tests/uncertain.rs` bound
+relative deviation errors by `1e-6` against the derivatives above, in both orders of `p` and `q`
+and for multiple dimensions. They also check zero uncertainty, invalid inputs and domain boundaries.

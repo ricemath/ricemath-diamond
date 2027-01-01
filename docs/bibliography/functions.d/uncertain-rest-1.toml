@@ -1,0 +1,20 @@
+["depolarizing_discrimination_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#depolarizing_discrimination_u"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "see-also" },
+]
+
+["depolarizing_diamond_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#depolarizing_diamond_u"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "see-also" },
+]
+
+["dephasing_diamond_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#dephasing_diamond_u"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "see-also" },
+]
