@@ -2,6 +2,9 @@
 use std::path::Path;
 use std::process::Command;
 
+#[cfg(test)]
+mod common;
+
 #[test]
 fn gate_scope_self_test_passes() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
