@@ -87,7 +87,7 @@ assert m['kept'](['capi/src/lib.rs']) is None
 #[test]
 fn given_language_tool_paths_when_scoped_then_ownership_is_recognized() {
     check_scope(
-        r#"
+        r"
 import runpy
 from unittest.mock import patch
 m = runpy.run_path('tools/gate_scope.py')
@@ -101,7 +101,7 @@ with patch('pathlib.Path.glob', return_value=parts):
 assert 'tools/gate.d/80-php.sh' in short
 assert 'tools/gate.d/81-go.sh' not in short
 assert 'tools/gate.d/82-shared.sh' in short
-"#,
+",
     );
 }
 
