@@ -1,0 +1,1 @@
+- Forms with a standard deviation: `depolarizing_discrimination_u`, `depolarizing_diamond_u` and `dephasing_diamond_u` in `ricemath_diamond::uncertain`, with slopes by central differences; the seven other functions of this group have a reason in `docs/number-forms/`.

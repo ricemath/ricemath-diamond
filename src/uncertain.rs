@@ -71,6 +71,10 @@ fn propagate<const N: usize>(
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
+/// # See also
+///
+/// [`discrim::depolarizing_discrimination`]
+///
 /// # Errors
 ///
 /// [`UncertainFailure::Input`] when the plain function rejects the values;
@@ -110,6 +114,10 @@ pub fn depolarizing_discrimination_u(
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
+/// # See also
+///
+/// [`pauli::depolarizing_diamond`]
+///
 /// # Errors
 ///
 /// [`UncertainFailure::Input`] when the plain function rejects the values;
@@ -147,6 +155,10 @@ pub fn depolarizing_diamond_u(
 /// let r = dephasing_diamond_u(2, m(0.2), m(0.6)).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`pauli::dephasing_diamond`]
 ///
 /// # Errors
 ///
