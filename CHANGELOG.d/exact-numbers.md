@@ -1,0 +1,2 @@
+- Check exact decimal values in all 21 hand-written Rust source files in the gate; no hand-written source file is outside the scope.
+- Add in-memory lexer and mark regression tests without changing library numbers.
