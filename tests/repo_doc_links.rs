@@ -12,7 +12,7 @@ use std::process::Command;
 #[test]
 fn readme_and_guide_links_resolve_inside_repository() -> Result<(), Box<dyn core::error::Error>> {
     // Given README and guides, when links are followed, then each target exists in this repo.
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).canonicalize()?;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).canonicalize()?;
     let mut pages = vec![root.join("README.md")];
     for entry in std::fs::read_dir(root.join("docs/guide"))? {
         let path = entry?.path();
