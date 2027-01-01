@@ -1,0 +1,1 @@
+- Independently recheck verification repairs, record grade B with explicit remaining limits, and replace stale follow-up tasks with the open evidence requirements.

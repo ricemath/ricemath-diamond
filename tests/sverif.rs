@@ -3559,16 +3559,19 @@ fn fresh_upstream_has_value_or_per_function_reason() {
     assert_eq!(covered.len(), 37);
 }
 
-/// F1/F2/F3: the follow-up ledger must retain evidence or an explicit repository limit.
+/// F1/F2/F3: the current assessment must retain evidence or an explicit repository limit.
 #[test]
 fn followup_ledger_covers_findings_and_limits() {
     let Ok(text) = std::fs::read_to_string(
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/sverif/followups.md"),
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/sverif/report.md"),
     ) else {
         println!("docs/sverif absent from this package: skipped");
         return;
     };
-    let text = text.as_str();
+    let text = text
+        .split_once("## Recheck 4: independent assessment")
+        .expect("missing current assessment")
+        .1;
     for id in [
         "F1-docs",
         "F1-bindings",
@@ -3591,10 +3594,121 @@ fn followup_ledger_covers_findings_and_limits() {
             .collect();
         assert_eq!(rows.len(), 1, "missing or duplicate follow-up {id}");
         let cells: Vec<_> = rows[0].split('|').map(str::trim).collect();
-        assert_eq!(cells[2], "repaired", "{id}: no repair disposition");
+        assert!(
+            matches!(cells[2], "closed" | "limit" | "deferred"),
+            "{id}: no assessment disposition"
+        );
         assert!(
             cells[3].len() > 40,
             "{id}: missing proof or repository limit"
         );
     }
+}
+
+/// The independent assessment must grade unresolved limits and list only open follow-ups.
+#[test]
+fn assessment_grade_matches_open_findings() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let Ok(report) = std::fs::read_to_string(root.join("docs/sverif/report.md")) else {
+        println!("docs/sverif absent from this package: skipped");
+        return;
+    };
+    let current = report
+        .split_once("## Recheck 4: independent assessment")
+        .expect("missing independent assessment")
+        .1;
+    let grades = ["A", "B", "C", "D", "F"];
+    let mut worst = 0;
+    let mut count = 0;
+    for row in current
+        .lines()
+        .filter(|line| line.starts_with("| F") && !line.starts_with("| Finding"))
+    {
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        assert_eq!(cells.len(), 6, "{row}");
+        let (id, disposition, evidence, grade) = (cells[1], cells[2], cells[3], cells[4]);
+        assert!(evidence.len() > 40, "{id}: missing evidence");
+        if disposition == "closed" {
+            assert_eq!(grade, "-", "{id}: closed finding has a grade");
+        } else {
+            assert!(
+                matches!(disposition, "limit" | "deferred"),
+                "{id}: {disposition}"
+            );
+            let rank = grades
+                .iter()
+                .position(|g| *g == grade)
+                .expect("invalid grade");
+            worst = worst.max(rank);
+        }
+        count += 1;
+    }
+    assert!(count >= 13, "missing finding ledger");
+    if let Some(followups) = assessment_followups(root) {
+        assessment_followups_match(current, &followups);
+    }
+    let summary: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
+    assert_eq!(summary.len(), 4);
+    assert_eq!(summary[0], "SVERIF:");
+    assert_eq!(summary[1], grades[worst]);
+    assert_eq!(
+        summary[3].len(),
+        40,
+        "assessment must identify its base commit"
+    );
+    let table = report.split_once("## Recheck 1").unwrap().0;
+    let gate = table
+        .lines()
+        .find(|line| line.starts_with("| D7.4 |"))
+        .unwrap();
+    assert!(
+        gate.contains("| SKIPPED |"),
+        "current gate must not claim a historical pass"
+    );
+}
+
+/// Only an unpacked Cargo archive may omit the companion follow-up ledger.
+fn assessment_followups(root: &std::path::Path) -> Option<String> {
+    match std::fs::read_to_string(root.join("docs/sverif/followups.md")) {
+        Ok(text) => Some(text),
+        Err(error) => {
+            assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
+            assert!(
+                root.join("Cargo.toml.orig").is_file(),
+                "the repository assessment requires docs/sverif/followups.md: {error}"
+            );
+            println!("follow-up ledger omitted from the unpacked package; checking report grade");
+            None
+        }
+    }
+}
+
+/// The repository ledger contains exactly the unresolved findings and their grades.
+fn assessment_followups_match(current: &str, followups: &str) {
+    let mut unresolved = 0;
+    for row in current
+        .lines()
+        .filter(|line| line.starts_with("| F") && !line.starts_with("| Finding"))
+    {
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        let (id, disposition, grade) = (cells[1], cells[2], cells[4]);
+        let prefix = format!("| {id} |");
+        let open: Vec<_> = followups
+            .lines()
+            .filter(|line| line.starts_with(&prefix))
+            .collect();
+        if disposition == "closed" {
+            assert!(open.is_empty(), "{id}: closed finding is still a follow-up");
+        } else {
+            unresolved += 1;
+            assert_eq!(open.len(), 1, "{id}: missing or duplicate open follow-up");
+            let fields: Vec<_> = open[0].split('|').map(str::trim).collect();
+            assert_eq!(fields[2], grade, "{id}: follow-up grade differs");
+        }
+    }
+    let listed = followups
+        .lines()
+        .filter(|line| line.starts_with("| F") && !line.starts_with("| Finding"))
+        .count();
+    assert_eq!(listed, unresolved, "unassessed follow-up finding");
 }

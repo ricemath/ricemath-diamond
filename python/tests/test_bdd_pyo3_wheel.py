@@ -63,7 +63,9 @@ def test_replay_goes_through_pyo3() -> None:
     assert package.FUNCTIONS
     for name, function in package.FUNCTIONS.items():
         assert function is getattr(_native_pyo3, name), name
-        assert getattr(package, name) is function, name
+        public = getattr(package, name)
+        # A function with number forms wraps the backend function (pyrmathdiamond/_forms.py).
+        assert public is function or public.__wrapped__ is function, name
 
 
 @needs_wheel
