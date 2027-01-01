@@ -3617,7 +3617,18 @@ fn assessment_grade_matches_open_findings() {
         .split_once("## Recheck 4: independent assessment")
         .expect("missing independent assessment")
         .1;
-    let followups = std::fs::read_to_string(root.join("docs/sverif/followups.md")).unwrap();
+    let followups = match std::fs::read_to_string(root.join("docs/sverif/followups.md")) {
+        Ok(text) => Some(text),
+        Err(error) => {
+            assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
+            assert!(
+                root.join("Cargo.toml.orig").is_file(),
+                "the repository assessment requires docs/sverif/followups.md: {error}"
+            );
+            println!("follow-up ledger omitted from the unpacked package; checking report grade");
+            None
+        }
+    };
     let grades = ["A", "B", "C", "D", "F"];
     let mut worst = 0;
     let mut count = 0;
@@ -3632,6 +3643,8 @@ fn assessment_grade_matches_open_findings() {
         assert!(evidence.len() > 40, "{id}: missing evidence");
         let prefix = format!("| {id} |");
         let open: Vec<_> = followups
+            .as_deref()
+            .unwrap_or_default()
             .lines()
             .filter(|line| line.starts_with(&prefix))
             .collect();
@@ -3649,18 +3662,24 @@ fn assessment_grade_matches_open_findings() {
                 .expect("invalid grade");
             worst = worst.max(rank);
             unresolved += 1;
-            assert_eq!(open.len(), 1, "{id}: missing or duplicate open follow-up");
-            let fields: Vec<_> = open[0].split('|').map(str::trim).collect();
-            assert_eq!(fields[2], grade, "{id}: follow-up grade differs");
+            if followups.is_some() {
+                assert_eq!(open.len(), 1, "{id}: missing or duplicate open follow-up");
+                let fields: Vec<_> = open[0].split('|').map(str::trim).collect();
+                assert_eq!(fields[2], grade, "{id}: follow-up grade differs");
+            }
         }
         count += 1;
     }
     assert!(count >= 13, "missing finding ledger");
     let listed = followups
+        .as_deref()
+        .unwrap_or_default()
         .lines()
         .filter(|line| line.starts_with("| F") && !line.starts_with("| Finding"))
         .count();
-    assert_eq!(listed, unresolved, "unassessed follow-up finding");
+    if followups.is_some() {
+        assert_eq!(listed, unresolved, "unassessed follow-up finding");
+    }
     let summary: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
     assert_eq!(summary.len(), 4);
     assert_eq!(summary[0], "SVERIF:");
