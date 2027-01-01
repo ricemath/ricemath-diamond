@@ -221,16 +221,8 @@ def examples(name: str, row: dict[str, str], params: list[tuple[str, str]]) -> s
 
 def formatted(text: str) -> str:
     """Apply the repository Rust formatter to generated files."""
-    command = [
-        "/usr/bin/env",
-        "rustfmt",
-        "--edition",
-        "2024",
-        "--emit",
-        "stdout",
-    ]
     return subprocess.run(
-        command,
+        ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
         input=text,
         text=True,
         capture_output=True,
