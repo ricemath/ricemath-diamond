@@ -3559,16 +3559,16 @@ fn fresh_upstream_has_value_or_per_function_reason() {
     assert_eq!(covered.len(), 37);
 }
 
-/// F1/F2/F3: the follow-up ledger must retain evidence or an explicit repository limit.
+/// F1/F2/F3: the current assessment must retain evidence or an explicit repository limit.
 #[test]
 fn followup_ledger_covers_findings_and_limits() {
     let Ok(text) = std::fs::read_to_string(
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/sverif/followups.md"),
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/sverif/report.md"),
     ) else {
         println!("docs/sverif absent from this package: skipped");
         return;
     };
-    let text = text.as_str();
+    let text = text.split_once("## Recheck 4: independent assessment").expect("missing current assessment").1;
     for id in [
         "F1-docs",
         "F1-bindings",
@@ -3591,7 +3591,7 @@ fn followup_ledger_covers_findings_and_limits() {
             .collect();
         assert_eq!(rows.len(), 1, "missing or duplicate follow-up {id}");
         let cells: Vec<_> = rows[0].split('|').map(str::trim).collect();
-        assert_eq!(cells[2], "repaired", "{id}: no repair disposition");
+        assert!(matches!(cells[2], "closed" | "limit" | "deferred"), "{id}: no assessment disposition");
         assert!(
             cells[3].len() > 40,
             "{id}: missing proof or repository limit"
