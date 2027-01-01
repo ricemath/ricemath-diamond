@@ -1760,16 +1760,12 @@ fn d3_12_weights_and_scalars<T: Float>() {
             .unwrap()
             .is_finite()
     );
-    assert!(
-        pauli_channel_diamond(1, &[one; 4], &[z; 4])
-            .unwrap()
-            .is_finite()
-    );
-    assert!(
-        weyl_channel_diamond(2, &[one; 4], &[z; 4])
-            .unwrap()
-            .is_finite()
-    );
+    assert!(pauli_channel_diamond(1, &[one; 4], &[z; 4])
+        .unwrap()
+        .is_finite());
+    assert!(weyl_channel_diamond(2, &[one; 4], &[z; 4])
+        .unwrap()
+        .is_finite());
     for bad in [-T::MIN_POSITIVE, one + T::EPSILON] {
         assert_eq!(
             name(pauli_channel_diamond(1, &[bad, z, z, z], &[z; 4])),
@@ -2127,7 +2123,11 @@ fn maxdiff(a: &[Z], b: &[Z]) -> f64 {
     }
     a.iter().zip(b).fold(0.0_f64, |m, (p, q)| {
         let e = (p.0 - q.0).hypot(p.1 - q.1);
-        if e.is_nan() { f64::INFINITY } else { m.max(e) }
+        if e.is_nan() {
+            f64::INFINITY
+        } else {
+            m.max(e)
+        }
     })
 }
 
@@ -3568,7 +3568,10 @@ fn followup_ledger_covers_findings_and_limits() {
         println!("docs/sverif absent from this package: skipped");
         return;
     };
-    let text = text.split_once("## Recheck 4: independent assessment").expect("missing current assessment").1;
+    let text = text
+        .split_once("## Recheck 4: independent assessment")
+        .expect("missing current assessment")
+        .1;
     for id in [
         "F1-docs",
         "F1-bindings",
@@ -3591,7 +3594,10 @@ fn followup_ledger_covers_findings_and_limits() {
             .collect();
         assert_eq!(rows.len(), 1, "missing or duplicate follow-up {id}");
         let cells: Vec<_> = rows[0].split('|').map(str::trim).collect();
-        assert!(matches!(cells[2], "closed" | "limit" | "deferred"), "{id}: no assessment disposition");
+        assert!(
+            matches!(cells[2], "closed" | "limit" | "deferred"),
+            "{id}: no assessment disposition"
+        );
         assert!(
             cells[3].len() > 40,
             "{id}: missing proof or repository limit"
@@ -3621,13 +3627,22 @@ fn assessment_grade_matches_open_findings() {
         let (id, disposition, evidence, grade) = (cells[1], cells[2], cells[3], cells[4]);
         assert!(evidence.len() > 40, "{id}: missing evidence");
         let prefix = format!("| {id} |");
-        let open: Vec<_> = followups.lines().filter(|line| line.starts_with(&prefix)).collect();
+        let open: Vec<_> = followups
+            .lines()
+            .filter(|line| line.starts_with(&prefix))
+            .collect();
         if disposition == "closed" {
             assert_eq!(grade, "-", "{id}: closed finding has a grade");
             assert!(open.is_empty(), "{id}: closed finding is still a follow-up");
         } else {
-            assert!(matches!(disposition, "limit" | "deferred"), "{id}: {disposition}");
-            let rank = grades.iter().position(|g| *g == grade).expect("invalid grade");
+            assert!(
+                matches!(disposition, "limit" | "deferred"),
+                "{id}: {disposition}"
+            );
+            let rank = grades
+                .iter()
+                .position(|g| *g == grade)
+                .expect("invalid grade");
             worst = worst.max(rank);
             assert_eq!(open.len(), 1, "{id}: missing or duplicate open follow-up");
             let fields: Vec<_> = open[0].split('|').map(str::trim).collect();
@@ -3640,8 +3655,18 @@ fn assessment_grade_matches_open_findings() {
     assert_eq!(summary.len(), 4);
     assert_eq!(summary[0], "SVERIF:");
     assert_eq!(summary[1], grades[worst]);
-    assert_eq!(summary[3].len(), 40, "assessment must identify its base commit");
+    assert_eq!(
+        summary[3].len(),
+        40,
+        "assessment must identify its base commit"
+    );
     let table = report.split_once("## Recheck 1").unwrap().0;
-    let gate = table.lines().find(|line| line.starts_with("| D7.4 |")).unwrap();
-    assert!(gate.contains("| SKIPPED |"), "current gate must not claim a historical pass");
+    let gate = table
+        .lines()
+        .find(|line| line.starts_with("| D7.4 |"))
+        .unwrap();
+    assert!(
+        gate.contains("| SKIPPED |"),
+        "current gate must not claim a historical pass"
+    );
 }
