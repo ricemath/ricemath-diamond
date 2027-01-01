@@ -406,6 +406,8 @@ This assessment rechecks repairs and preserves unavailable checks as limits or d
 `closed` means the named focused evidence was rerun; `limit` and `deferred` remain open at B.
 No source text was fetched, no unavailable locator inferred and no implementation code repaired.
 PLAN route P means properties; the supplemental upstream API comparison is a separate check.
+The missing independent reference is unavailable in the permitted offline inputs. Paid
+standards and GPL/LGPL sources cannot close this limit under AGENTS.md; no such source was read.
 
 The final grade is the lowest grade among open findings; it is A only if none remains.
 The current findings ledger and focused evidence are recorded below.
@@ -436,7 +438,7 @@ Focused evidence:
 - E3: `cargo --list` contains llvm-cov but no public-api; `rustup component list --installed` contains llvm-tools. Coverage was not run because of the worker instruction. Original-surface scope is defined in docs/sverif/dod.md D5.12; current python/pyo3 is a later addition and is outside that inventory.
 - E4: `mw-test --full capi/tests/replay.rs -p ricemath-diamond-capi -j 2 --locked` exits 0: 16 passed, zero failed or ignored (0.21 seconds).
 - E5: `mw-test --full tests/sverif/bindings.mjs` exits 0: five focused checks pass with zero skipped checks. wasm inventory and replay, Python ctypes replay/errors, five named Go tests and Octave replay/errors/examples run against freshly built artifacts. The Go test originally skipped because its fixed-path transcript was absent; after supplying the generated transcript, TestNativeReplay passes. The adapter rejects skipped checks and limits each child to 55 seconds; successful reruns take 12 to 16 seconds total.
-- E6: `cargo doc --offline --locked -j 2 --no-deps` exits 0 with no warnings. `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` exits 0; `python3 -I tools/lint/check_lints.py` reports lint standard v1 ok, four unchanged baseline exceptions; `python3 -I tools/check_fixtures.py` reports five manifest matches; `python3 -I tools/check_specs.py` reports 14 specs and 37 implemented functions, all consistent.
+- E6: `mw-test --full tests/sverif.rs -j 2 --locked --no-default-features` exits 0 with 104 passed and zero ignored (0.68 seconds). `cargo doc --offline --locked -j 2 --no-deps` exits 0 with no warnings. `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` exits 0; `python3 -I tools/lint/check_lints.py` reports lint standard v1 ok, four unchanged baseline exceptions; `python3 -I tools/check_fixtures.py` reports five manifest matches; `python3 -I tools/check_specs.py` reports 14 specs and 37 implemented functions, all consistent.
 
 Reproduce E2 without changing retained reference data:
 
