@@ -403,3 +403,4 @@ Focused validation of this repair:
 
 These are focused checks, not a current-head GATE GREEN result. Merge tests must run the
 configured project gate; the worker was instructed not to run it.
+| `uncertain::pauli_channel_diamond_u` | CHECKED: tests/uncertain_pauli_channel.rs: analytic derivative and value bits for all qubit counts | CHECKED: dimensionless independent probabilities in Usage and limits in Errors of src/uncertain.rs | CHECKED: measured ties, exact ties, invalid input order, limits and overflow |
