@@ -40,10 +40,12 @@ const fromBits = text => {
   return view.getFloat64(0);
 };
 const samples = new Map(examples);
+const validSamples = new Map();
 for (const row of transcript.split('\n').filter(line => line.startsWith('R\tf64\t'))) {
   const [, , id, , args, , status] = row.split('\t');
   const name = m.functionNames[Number(id)];
-  if (status === '0' && !samples.has(name)) samples.set(name, args.split(',').map(fromBits));
+  if (status === '0' && !validSamples.has(name)) validSamples.set(name, args.split(',').map(fromBits));
+  if (status === '0' && !samples.has(name)) samples.set(name, validSamples.get(name));
 }
 const resultOf = fn => {
   try { return fn(); } catch (e) {
@@ -100,6 +102,29 @@ for (const [, name, , f32, , ratio] of rows) {
       const rounded = value => Array.isArray(value) ? value.map(rounded) : typeof value === 'bigint' ? Number(value) : typeof value === 'object' ? Number(value.num) / Number(value.den) : value;
       const plain = exactArgs.map(rounded);
       for (const type of ['f64', 'f32']) assert.deepEqual(resultOf(() => m[type][member + 'Ratio'](...exactArgs)), resultOf(() => m[type][member](...plain)));
+    }
+  });
+}
+
+for (const [, name, , , , ratio] of rows) {
+  if (ratio === '-' || !m.functionNames.includes(name)) continue;
+  test(`Given valid ${name} fixture inputs, Ratio succeeds and rejects bad exact values`, () => {
+    const member = camel(name);
+    const args = validSamples.get(name);
+    assert.ok(args, 'no successful fixture for ' + name);
+    const converted = ratioArgs(name, args);
+    for (const type of ['f64', 'f32']) assert.deepEqual(m[type][member + 'Ratio'](...converted), m[type][member](...args));
+    for (const bad of [2n ** 53n + 1n, {num: 1n, den: 0n}, 2n ** 63n]) {
+      let changed = false;
+      const change = value => {
+        if (Array.isArray(value)) return value.map(change);
+        if (changed || typeof value === 'number') return value;
+        changed = true;
+        return bad;
+      };
+      const invalid = converted.map(change);
+      assert.ok(changed, name);
+      assert.throws(() => m.f64[member + 'Ratio'](...invalid), DiamondError);
     }
   });
 }
