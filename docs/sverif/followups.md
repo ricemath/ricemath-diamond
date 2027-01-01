@@ -64,3 +64,8 @@ missing upstream_reason column. `followup_ledger_covers_findings_and_limits` fir
 the missing F1-docs disposition. Both tests must pass with this repair. Removing the generated
 reason column or the repair ledger reproduces those failures. The fresh numerical values,
 scales, mirror errors and k columns are unchanged by the metadata migration.
+
+Validation after repair: the named five-file `mw-test --full` command in report.md exits 0;
+sverif has 103 passing tests, with zero ignored tests and less than one second of test execution.
+Focused Clippy, lint standard v1 and the original fixture-manifest check also pass.
+The full gate is reserved for merge tests and is not reported as passed on this head.

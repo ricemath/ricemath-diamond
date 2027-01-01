@@ -7,3 +7,4 @@ New upstream-metadata regression failed on missing upstream_reason; generator no
 Both new regressions demonstrated red before repair. Follow-up ledger now accounts for all finding subsets and tool limits; batch example status and binding-test references corrected. Focused suites running.
 Focused sverif suite passes 103 tests. Lint checker caught three new Python lint violations; fix them before final validation. Fixture manifest still matches all five files.
 Lint standard passes after fixing Python line length and exception wording; all five original fixture hashes match. Supplemental inventory/docs/replay/batch tests pass. Checking focused Clippy and metadata preservation.
+Focused Clippy passes with warnings denied; metadata comparison proves all original columns unchanged on 131 rows. Annotation idempotence and refusal of unchecked upstream values pass. Final focused suite and documentation evidence complete; gate reserved for merge tests.

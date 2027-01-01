@@ -384,6 +384,18 @@ and supplemental upstream comparisons remain explicitly limited in the ledger. T
 PLAN route P property checks are distinct from that supplemental upstream comparison.
 
 The new upstream-metadata and follow-up-ledger regressions each failed before their repair.
-Current focused results are recorded below after execution. Whole-gate and coverage runs are
+Current focused results are recorded below. Whole-gate and coverage runs are
 reserved for merge tests by the worker instruction; historical GATE GREEN text is not a new
 head validation result. No new grade is assigned here.
+
+Focused validation of this repair:
+
+- `mw-test --full tests/sverif.rs tests/repo_binding_inventory.rs tests/fn_docs.rs tests/replay_guard.rs tests/batch.rs -j 2 --locked`: exit 0; sverif 103 passed, 0 failed, 0 ignored, under one second of test execution. Both new regressions are included.
+- `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`: exit 0.
+- `python3 -I tools/lint/check_lints.py`: lint standard v1 passes with the unchanged four baseline exceptions.
+- `python3 -I tools/check_fixtures.py`: five files match the original fixture MANIFEST.
+- Metadata comparison against task base c2b00eff26151b9d4b5a905c49dbaece46064a86: all pre-existing columns on all 131 rows and the version header are identical; only upstream_reason is added.
+- Direct generator checks: annotation is idempotent; a non-dash upstream value without an adapter raises ValueError and leaves the table unchanged.
+
+These are focused checks, not a current-head GATE GREEN result. Merge tests must run the
+configured project gate; the worker was instructed not to run it.
