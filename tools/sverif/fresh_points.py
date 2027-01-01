@@ -5,6 +5,7 @@ public function (main range, range ends, both sides of a regime change), checks 
 equals a fixture input, and writes tests/sverif/generated/fresh_points.tsv with the route O value
 (mpmath, 60 digits, 17 significant digits written). Never types a reference value by hand.
 Usage: python3 tools/sverif/fresh_points.py [--upstream-src PATH]
+Use --annotate-upstream to add provenance limits to the retained rows without recomputing values.
 """
 
 import argparse
@@ -425,11 +426,48 @@ def _write_rows(fx: types.ModuleType, cases: list, ns: dict) -> list:
     return rows
 
 
+def upstream_reason(function: str) -> str:
+    """Describe the absent independent API route without relabeling O/X as upstream."""
+    return (
+        f"SKIPPED: {function}: no adapter for an independently packaged API and no read locator "
+        "in permitted provenance; local mpmath/numpy value routes do not establish "
+        "an upstream API comparison"
+    )
+
+
+def annotate_upstream() -> None:
+    """Migrate only upstream metadata; retain every numerical column byte for byte."""
+    lines = OUT.read_text().splitlines()
+    columns = lines[1].split("\t")
+    function, upstream = columns.index("function"), columns.index("upstream")
+    if "upstream_reason" not in columns:
+        columns.append("upstream_reason")
+    reason = columns.index("upstream_reason")
+    rows = []
+    for line in lines[2:]:
+        row = line.split("\t")
+        if row[upstream] != "-":
+            message = "an upstream value needs an adapter with checked source provenance"
+            raise ValueError(message)
+        if len(row) == reason:
+            row.append(upstream_reason(row[function]))
+        else:
+            row[reason] = upstream_reason(row[function])
+        rows.append("\t".join(row))
+    OUT.write_text("\n".join([lines[0], "\t".join(columns), *rows]) + "\n")
+    print(f"{len(rows)} upstream reasons written; numerical columns retained")
+
+
 def main() -> None:
     """Generate fresh independent oracle rows."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
+    ap.add_argument("--annotate-upstream", action="store_true",
+                    help="annotate retained rows without recomputing numerical values")
     opts = ap.parse_args()
+    if opts.annotate_upstream:
+        annotate_upstream()
+        return
     mp.mp.dps = 60
     fx = load("gen_fixtures")
     fx.RNG = np.random.default_rng(SEED)
@@ -448,6 +486,8 @@ def main() -> None:
     }
     mp.mp.dps = 60
     rows = _write_rows(fx, cases, ns)
+    for row in rows:
+        row.append(upstream_reason(row[0]))
     up = "none"
     if opts.upstream_src:
         print("SKIPPED: no upstream adapter for", opts.upstream_src, file=sys.stderr)
@@ -459,7 +499,7 @@ def main() -> None:
     )
     cols = [
         "function", "case", "ints", "args", "o", "scale", "k64", "k32",
-        "mirror_error64", "mirror_error32", "x", "upstream",
+        "mirror_error64", "mirror_error32", "x", "upstream", "upstream_reason",
     ]
     OUT.write_text("\n".join([head, "\t".join(cols), *("\t".join(r) for r in rows)]) + "\n")
     print(f"{len(rows)} rows written to {OUT.relative_to(ROOT)}")

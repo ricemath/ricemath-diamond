@@ -106,11 +106,11 @@ Binding inspection: C replay/smoke evidence is unchanged by this recheck. See th
 | D6.1 | yes | closed (R3-5): every core item has CHECKED units/range/layout evidence; the 55 items that were SKIPPED now carry a `Units, range and layout:` rustdoc line, and `tests/sverif.rs::public_inventory_has_checked_example_or_skipped_reason` asserts the line in the source. |
 | D6.2 | yes | closed (F2): spec/*.md carry source, locator and read status per citation (tests/fn_docs.rs::given_public_functions_when_docs_checked_then_precision_rule_and_read_status_are_stated passes); no spec claims a read source. The crate docs state the rule once; per-function prose in src/discrim.rs is unchanged. |
 | D6.3 | yes | closed (F2): src/lib.rs states the caller-type arithmetic rule and the published-f64-coefficient rule; fn_docs test passes. |
-| D6.4 | yes | closed (R3-5): core inventory checked item by item; the binding example inventory (R3-5 section) names a usage example per function and binding, checked by `tests/sverif.rs::binding_inventory_names_usage_example_per_function`. |
+| D6.4 | yes | closed (R3-5): core inventory checked item by item; the binding example inventory (R3-5 section) names a usage example per function and binding, checked by `tests/repo_binding_inventory.rs::binding_inventory_names_usage_example_per_function`. |
 | D6.5 | yes | closed (F2): src/lib.rs now says 37 public functions, 23 at the crate root; tests/fn_docs.rs release-wording test passes. |
 | D7.1 | yes | Fresh generator calls repository mpmath/numpy formulas; no Rust/native call. Header records mpmath 1.3.0; version-specific checks remain F1. |
 | D7.2 | yes | closed (F3): tests/common/mod.rs::max_diff rejects NaN; tests/replay_guard.rs and tests/sverif.rs eigenvectors_reconstruct_f32/f64 pass (cargo test --offline --test sverif: 17 passed, 0 ignored). |
-| D7.3 | SKIPPED | Fresh O/X replay with per-row k now covers all 37 B37 functions (tests/sverif.rs fresh_points_f32, fresh_points_f64; R3-1). Route P (upstream) is not established: tools/sverif/fresh_points.py has no upstream adapter, so every row has upstream '-'. |
+| D7.3 | SKIPPED | Fresh O/X replay covers all 37 functions; PLAN route P properties are checked by d4 tests. The supplemental upstream comparison has no adapter or read licensed locator. Each fresh row now has a generated per-function upstream_reason, checked by tests/sverif.rs::fresh_upstream_has_value_or_per_function_reason. No upstream comparison pass is claimed. |
 | D7.4 | yes | Run-local TMPDIR/XDG_CACHE_HOME gate exited 0; final line GATE GREEN. |
 | D7.5 | yes | Protected source/fixtures unchanged; no service/log access; focused tests finish in 0.06 seconds. |
 
@@ -186,7 +186,7 @@ Final gate evidence: `XDG_CACHE_HOME=<run-local cache> GOLANGCI_LINT_CACHE=<run-
 
 ## Binding example inventory (R3-5)
 
-Given each present binding function, when `tests/sverif.rs::binding_inventory_names_usage_example_per_function` reads the table below, then each cell names an existing usage example or test file and, except the numbered wasm dispatcher, the file contains the function name in snake or lower camel case. C, Python, Go, Perl, Excel and wasm files are compiled and executed by `tools/gate.sh`. MATLAB files are present but are not executed on this machine (no MATLAB); that column is evidence of a written example only. Go cgo `absent` means the cgo wrapper does not declare the function.
+Given each present binding function, when `tests/repo_binding_inventory.rs::binding_inventory_names_usage_example_per_function` reads the table below, then each cell names an existing usage example or test file and, except the numbered wasm dispatcher, the file contains the function name in snake or lower camel case. C, Python, Go, Perl, Excel and wasm files are compiled and executed by `tools/gate.sh`. MATLAB files are present but are not executed on this machine (no MATLAB); that column is evidence of a written example only. Go cgo `absent` means the cgo wrapper does not declare the function.
 
 | Binding function | C | Python | Go cgo / pure Go | Perl | Excel | MATLAB | wasm |
 |---|---|---|---|---|---|---|---|
@@ -264,10 +264,10 @@ D2.1/2/4/5/7/8/11/12/14 have fresh O/X replay with per-case k. D2.3/6/9/10/13 ha
 | `eigen::hermitian_eigen` | CHECKED: rustdoc; examples_and_nonfinite_edges_f32/f64 | CHECKED: Usage/Errors/Examples sections; explicit units and input representation in src/eigen.rs | CHECKED: all-coordinate nonfinite probes; dimension/empty/prior boundary probes in invalid_dimensions_and_parameters_f32/f64 |
 | `eigen::hermitian_eigenvalues` | CHECKED: rustdoc; examples_and_nonfinite_edges_f32/f64 | CHECKED: Units, range and layout line in the item rustdoc of src/eigen.rs; checked by public_inventory_has_checked_example_or_skipped_reason | CHECKED: all-coordinate nonfinite probes; dimension/empty/prior boundary probes in invalid_dimensions_and_parameters_f32/f64 |
 | `eigen::psd_sqrt` | CHECKED: rustdoc; examples_and_nonfinite_edges_f32/f64 | CHECKED: Units, range and layout line in the item rustdoc of src/eigen.rs; checked by public_inventory_has_checked_example_or_skipped_reason | CHECKED: all-coordinate nonfinite probes; dimension/empty/prior boundary probes in invalid_dimensions_and_parameters_f32/f64 |
-| `batch::BatchError` | SKIPPED: the checked example is in the rustdoc and tests/batch.rs | CHECKED: Usage, Errors and Examples sections and the length fields in src/batch.rs | CHECKED: length mismatch, NaN, infinity and invalid dimension lanes in tests/batch.rs |
-| `batch::dephasing_diamond_batch` | SKIPPED: the checked example is in the rustdoc and tests/batch.rs | CHECKED: Usage, Errors and Examples sections and the length fields in src/batch.rs | CHECKED: length mismatch, NaN, infinity and invalid dimension lanes in tests/batch.rs |
-| `batch::depolarizing_diamond_batch` | SKIPPED: the checked example is in the rustdoc and tests/batch.rs | CHECKED: Usage, Errors and Examples sections and the length fields in src/batch.rs | CHECKED: length mismatch, NaN, infinity and invalid dimension lanes in tests/batch.rs |
-| `batch::depolarizing_discrimination_batch` | SKIPPED: the checked example is in the rustdoc and tests/batch.rs | CHECKED: Usage, Errors and Examples sections and the length fields in src/batch.rs | CHECKED: length mismatch, NaN, infinity and invalid dimension lanes in tests/batch.rs |
+| `batch::BatchError` | CHECKED: the example is in the rustdoc and tests/batch.rs | CHECKED: Usage, Errors and Examples sections and the length fields in src/batch.rs | CHECKED: length mismatch, NaN, infinity and invalid dimension lanes in tests/batch.rs |
+| `batch::dephasing_diamond_batch` | CHECKED: the example is in the rustdoc and tests/batch.rs | CHECKED: Usage, Errors and Examples sections and the length fields in src/batch.rs | CHECKED: length mismatch, NaN, infinity and invalid dimension lanes in tests/batch.rs |
+| `batch::depolarizing_diamond_batch` | CHECKED: the example is in the rustdoc and tests/batch.rs | CHECKED: Usage, Errors and Examples sections and the length fields in src/batch.rs | CHECKED: length mismatch, NaN, infinity and invalid dimension lanes in tests/batch.rs |
+| `batch::depolarizing_discrimination_batch` | CHECKED: the example is in the rustdoc and tests/batch.rs | CHECKED: Usage, Errors and Examples sections and the length fields in src/batch.rs | CHECKED: length mismatch, NaN, infinity and invalid dimension lanes in tests/batch.rs |
 | `error::Error` | CHECKED: public_structural_examples (both float types) | CHECKED: Units, range and layout line in the item rustdoc of src/error.rs; checked by public_inventory_has_checked_example_or_skipped_reason | CHECKED: constants/flags/conversions/arithmetic and both error variants in public_structural_examples |
 | `error::InvalidInput` | CHECKED: public_structural_examples (both float types) | CHECKED: Units, range and layout line in the item rustdoc of src/error.rs; checked by public_inventory_has_checked_example_or_skipped_reason | CHECKED: constants/flags/conversions/arithmetic and both error variants in public_structural_examples |
 | `error::NoValue` | CHECKED: public_structural_examples (both float types) | CHECKED: Units, range and layout line in the item rustdoc of src/error.rs; checked by public_inventory_has_checked_example_or_skipped_reason | CHECKED: constants/flags/conversions/arithmetic and both error variants in public_structural_examples |
@@ -364,3 +364,38 @@ Tools: `python3 -I -c 'import mpmath'` succeeds with mpmath 1.3.0 and numpy 2.3.
 Grade: B, the grade of the open F1 parts. No code defect found, so no failing test is ignored. Follow-up rows are in docs/sverif/followups.md.
 
 SVERIF: B 2026-12-07 5fe6212
+
+
+## Repair evidence for DIAMOND-SVERIF-FIX-OPEN-FINDINGS
+
+Rechecks 1-3 above are historical snapshots, not a current open-finding inventory.
+The current repair ledger is the final section of docs/sverif/followups.md. It accounts for
+F1's documentation, binding, upstream, tool and boundary subsets, and retains F2/F3 proof.
+The D6.1/D6.4 repairs already exist on this base, including the separately compiled repository
+binding inventory test. The four batch example cells now correctly describe existing checked
+examples. There is no ignored numerical defect test in tests/sverif.rs to enable.
+
+The fresh generator now records a per-function reason for each missing upstream value.
+`--annotate-upstream` migrates only that metadata on the 131 retained rows and leaves every
+numerical column unchanged. It does not read an upstream package or claim a missing locator.
+The retained header actually records mpmath 1.3.0 / numpy 2.3.5; older statements about a retained
+1.4.1 / 2.5.5 file describe earlier snapshots. Version-pinned reproduction, optional tool checks
+and supplemental upstream comparisons remain explicitly limited in the ledger. The existing
+PLAN route P property checks are distinct from that supplemental upstream comparison.
+
+The new upstream-metadata and follow-up-ledger regressions each failed before their repair.
+Current focused results are recorded below. Whole-gate and coverage runs are
+reserved for merge tests by the worker instruction; historical GATE GREEN text is not a new
+head validation result. No new grade is assigned here.
+
+Focused validation of this repair:
+
+- `mw-test --full tests/sverif.rs tests/repo_binding_inventory.rs tests/fn_docs.rs tests/replay_guard.rs tests/batch.rs -j 2 --locked`: exit 0; sverif 103 passed, 0 failed, 0 ignored, under one second of test execution. Both new regressions are included.
+- `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`: exit 0.
+- `python3 -I tools/lint/check_lints.py`: lint standard v1 passes with the unchanged four baseline exceptions.
+- `python3 -I tools/check_fixtures.py`: five files match the original fixture MANIFEST.
+- Metadata comparison against task base c2b00eff26151b9d4b5a905c49dbaece46064a86: all pre-existing columns on all 131 rows and the version header are identical; only upstream_reason is added.
+- Direct generator checks: annotation is idempotent; a non-dash upstream value without an adapter raises ValueError and leaves the table unchanged.
+
+These are focused checks, not a current-head GATE GREEN result. Merge tests must run the
+configured project gate; the worker was instructed not to run it.
