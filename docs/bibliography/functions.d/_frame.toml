@@ -252,3 +252,24 @@ method = "docs/methods/witness.md#diamond_lower_product"
 refs = [
   { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
 ]
+
+["depolarizing_discrimination_u"]
+kind = "published"
+method = "docs/methods/discrim.md#depolarizing_discrimination"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["depolarizing_diamond_u"]
+kind = "published"
+method = "docs/methods/pauli.md#depolarizing_diamond"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
+
+["dephasing_diamond_u"]
+kind = "published"
+method = "docs/methods/pauli.md#dephasing_diamond"
+refs = [
+  { work = "watrous2018", locator = "missing", read = "none", role = "formula" },
+]
