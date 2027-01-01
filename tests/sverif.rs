@@ -3537,3 +3537,21 @@ fn fresh_upstream_has_value_or_per_function_reason() {
     }
     assert_eq!(covered.len(), 37);
 }
+
+/// F1/F2/F3: the follow-up ledger must retain evidence or an explicit repository limit.
+#[test]
+fn followup_ledger_covers_findings_and_limits() {
+    let text = include_str!("../docs/sverif/followups.md");
+    for id in [
+        "F1-docs", "F1-bindings", "F1-upstream", "F1-versions", "F1-public-api",
+        "F1-coverage", "F1-matlab", "F1-boundaries", "F1-absent", "F1-no-value",
+        "F1-gate", "F2", "F3",
+    ] {
+        let prefix = format!("| {id} |");
+        let rows: Vec<_> = text.lines().filter(|line| line.starts_with(&prefix)).collect();
+        assert_eq!(rows.len(), 1, "missing or duplicate follow-up {id}");
+        let cells: Vec<_> = rows[0].split('|').map(str::trim).collect();
+        assert_eq!(cells[2], "repaired", "{id}: no repair disposition");
+        assert!(cells[3].len() > 40, "{id}: missing proof or repository limit");
+    }
+}
