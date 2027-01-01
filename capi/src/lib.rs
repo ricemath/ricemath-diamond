@@ -1,5 +1,8 @@
 //! Stateless C interface with no allocation.
 #![cfg_attr(not(feature = "std"), no_std)]
+mod number_forms;
+pub use number_forms::*;
+
 use core::ffi::c_char;
 use ricemath_diamond::{Complex, DiamondBounds, Error, Float};
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.

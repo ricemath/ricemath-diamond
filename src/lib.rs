@@ -72,6 +72,7 @@ mod error;
 mod float;
 mod matrix;
 mod number;
+mod numeric_slope;
 #[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
@@ -91,6 +92,7 @@ pub mod eigen;
 pub mod norms;
 pub mod pauli;
 pub mod twirl;
+pub mod uncertain;
 pub mod unitary;
 pub mod witness;
 

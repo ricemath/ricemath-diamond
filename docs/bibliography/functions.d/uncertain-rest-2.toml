@@ -1,0 +1,4 @@
+["pauli_channel_diamond_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#pauli_channel_diamond_u"
+refs = []

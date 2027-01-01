@@ -17,7 +17,7 @@ from typing import Any
 COVERED = [
     "src/batch/kernel.rs", "src/bounds.rs", "src/choi.rs", "src/complex.rs", "src/discrim.rs",
     "src/eigen.rs", "src/norms.rs", "src/pauli.rs", "src/twirl.rs", "src/unitary.rs",
-    "src/witness.rs",
+    "src/witness.rs", "src/uncertain.rs",
 ]
 MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}

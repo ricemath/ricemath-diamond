@@ -4,40 +4,40 @@ batch	dephasing_diamond_batch	yes	native	-	rounded	yes		2, &[0.0], &[1.0], &mut 
 batch	depolarizing_discrimination_batch	yes	native	-	rounded	yes		0.5, 2, &[0.5], &[0.5], &mut [Ok(0.0); 1]	no scalar formula: each lane calls the scalar function
 batch/kernel	batch_kernel	-	-	-	-	-			no real number
 batch/kernel	force_scalar_kernel	-	-	-	-	-			no real number
-bounds	diamond_bounds	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-bounds	diamond_distance_bounds	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-choi	choi_from_kraus	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-choi	choi_of_unitary	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-choi	choi_output_trace	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-discrim	unitary_discrimination_from_phases	yes	native	-	rounded	yes		0.5_f64, &[0.0, 0.0]	uncertain: to do
-discrim	unitary_discrimination_qubit	yes	native	-	rounded	yes		0.5_f64, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)]	uncertain: to do
-discrim	unitary_diamond_copies_from_phases	yes	native	-	rounded	yes		&[0.0_f64, 1.0], 4	uncertain: to do
-discrim	unitary_discrimination_copies_from_phases	yes	native	-	rounded	yes		0.5_f64, &[0.0, 1.0], 4	uncertain: to do
+bounds	diamond_bounds	yes	native	-	-	-			uncertain: matrix or state input; one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+bounds	diamond_distance_bounds	yes	native	-	-	-			uncertain: matrix or state input; one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+choi	choi_from_kraus	yes	native	-	-	-			uncertain: matrix or state input; one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+choi	choi_of_unitary	yes	native	-	-	-			uncertain: matrix or state input; one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+choi	choi_output_trace	yes	native	-	-	-			uncertain: matrix or state input; one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+discrim	unitary_discrimination_from_phases	yes	native	-	rounded	yes		0.5_f64, &[0.0, 0.0]	uncertain: list input, use Monte Carlo of the caller
+discrim	unitary_discrimination_qubit	yes	native	-	rounded	yes		0.5_f64, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)]	uncertain: matrix input; one number for each element without the correlations is misleading
+discrim	unitary_diamond_copies_from_phases	yes	native	-	rounded	yes		&[0.0_f64, 1.0], 4	uncertain: list input, use Monte Carlo of the caller
+discrim	unitary_discrimination_copies_from_phases	yes	native	-	rounded	yes		0.5_f64, &[0.0, 1.0], 4	uncertain: list input, use Monte Carlo of the caller
 discrim	copies_for_perfect_discrimination	yes	native	-	rounded	yes		&[0.0_f64, 1.0]	uncertain: the result is not a real number
-discrim	pauli_channel_discrimination	yes	native	-	rounded	yes		0.5_f64, 1, &[1.0, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0]	uncertain: to do
-discrim	depolarizing_discrimination	yes	native	-	rounded	yes		0.5_f64, 2, 0.5, 0.5	uncertain: to do
-discrim	qubit_ptm_discrimination	yes	native	-	rounded	yes		0.5_f64, &[1.0; 3], &[1.0; 3]	uncertain: to do
-eigen	hermitian_eigenvalues	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-eigen	hermitian_eigen	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-eigen	psd_sqrt	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-norms	trace_norm	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-norms	operator_norm	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-norms	helstrom_success	yes	native	-	rounded	yes		2, 0.5_f64, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)]	uncertain: to do
-norms	schatten_norm	yes	native	-	rounded	yes		2, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], 2.0_f64	uncertain: to do
-norms	state_fidelity	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-pauli	pauli_diagonal_diamond	yes	native	-	rounded	yes		1, &[0.5_f64, -0.5, 0.0, 0.0]	uncertain: to do
-pauli	pauli_channel_diamond	yes	native	-	rounded	yes		1, &[1.0_f64, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0]	uncertain: to do
-pauli	qubit_ptm_diamond	yes	native	-	rounded	yes		&[1.0_f64; 3], &[0.0; 3]	uncertain: to do
-pauli	depolarizing_diamond	yes	native	-	rounded	yes		2, 0.0_f64, 1.0	uncertain: to do
-pauli	weyl_channel_diamond	yes	native	-	rounded	yes		1, &[1.0], &[1.0]	uncertain: to do
-pauli	dephasing_diamond	yes	native	-	rounded	yes		2, 0.0, 1.0	uncertain: to do
-pauli	weyl_channel_choi	yes	-	-	-	-			uncertain: to do; f32 and ratio: the example needs an output matrix of complex numbers that the tool cannot write
-twirl	pauli_twirl	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-twirl	average_gate_fidelity	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-twirl	pauli_transfer_matrix	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-twirl	process_fidelity	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-twirl	unitarity	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-unitary	unitary_diamond_from_phases	yes	native	-	rounded	yes		&[0.0_f64, 1.0]	uncertain: to do
-unitary	unitary_diamond_qubit	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-witness	diamond_lower_at	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-witness	diamond_lower_product	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
+discrim	pauli_channel_discrimination	yes	native	-	rounded	yes		0.5_f64, 1, &[1.0, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0]	uncertain: list input, use Monte Carlo of the caller
+discrim	depolarizing_discrimination	yes	native	yes	rounded	yes		0.5_f64, 2, 0.5, 0.5	
+discrim	qubit_ptm_discrimination	yes	native	-	rounded	yes		0.5_f64, &[1.0; 3], &[1.0; 3]	uncertain: matrix input; one number for each element without the correlations is misleading
+eigen	hermitian_eigenvalues	yes	native	-	-	-			uncertain: matrix or state input; one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+eigen	hermitian_eigen	yes	native	-	-	-			uncertain: matrix or state input; one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+eigen	psd_sqrt	yes	native	-	-	-			uncertain: matrix or state input; one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+norms	trace_norm	yes	native	-	-	-			uncertain: matrix or state input; one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+norms	operator_norm	yes	native	-	-	-			uncertain: matrix or state input; one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+norms	helstrom_success	yes	native	-	rounded	yes		2, 0.5_f64, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)]	uncertain: matrix input; one number for each element without the correlations is misleading
+norms	schatten_norm	yes	native	-	rounded	yes		2, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], 2.0_f64	uncertain: matrix input; one number for each element without the correlations is misleading
+norms	state_fidelity	yes	native	-	-	-			uncertain: matrix or state input; one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+pauli	pauli_diagonal_diamond	yes	native	yes	rounded	yes		1, &[0.5_f64, -0.5, 0.0, 0.0]	
+pauli	pauli_channel_diamond	yes	native	yes	rounded	yes		1, &[1.0_f64, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0]	
+pauli	qubit_ptm_diamond	yes	native	yes	rounded	yes		&[1.0_f64; 3], &[0.0; 3]	
+pauli	depolarizing_diamond	yes	native	yes	rounded	yes		2, 0.0_f64, 1.0	
+pauli	weyl_channel_diamond	yes	native	yes	rounded	yes		1, &[1.0], &[1.0]	
+pauli	dephasing_diamond	yes	native	yes	rounded	yes		2, 0.0, 1.0	
+pauli	weyl_channel_choi	yes	-	-	-	-			uncertain: a matrix or a state where one number for each element without the correlations is misleading; f32 and ratio: the example needs an output matrix of complex numbers that the tool cannot write
+twirl	pauli_twirl	yes	native	-	-	-			uncertain: a matrix or a state where one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+twirl	average_gate_fidelity	yes	native	-	-	-			uncertain: a matrix or a state where one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+twirl	pauli_transfer_matrix	yes	native	-	-	-			uncertain: a matrix or a state where one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+twirl	process_fidelity	yes	native	-	-	-			uncertain: a matrix or a state where one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+twirl	unitarity	yes	native	-	-	-			uncertain: a matrix or a state where one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+unitary	unitary_diamond_from_phases	yes	native	-	rounded	yes		&[0.0_f64, 1.0]	uncertain: list input, use Monte Carlo of the caller
+unitary	unitary_diamond_qubit	yes	native	-	-	-			uncertain: a matrix or a state where one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+witness	diamond_lower_at	yes	native	-	-	-			uncertain: a matrix or a state where one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+witness	diamond_lower_product	yes	native	-	-	-			uncertain: a matrix or a state where one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number

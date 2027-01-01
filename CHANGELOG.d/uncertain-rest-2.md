@@ -1,0 +1,1 @@
+- Add `uncertain::pauli_channel_diamond_u` for independent measured Pauli probabilities, with analytic propagation, and resolve the uncertainty marks of twelve matrix/state or phase-list functions with explicit reasons.

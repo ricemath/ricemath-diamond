@@ -35,14 +35,18 @@ def parse() -> dict[str, list[tuple[str, str, str, str]]]:
 def split_functions() -> tuple[list[tuple[str, str, list[str]]], list[tuple[str, str]]]:
     """Return (bound list of (name, kinds, argument names), skipped list of (name, reason))."""
     bound = []
+    skipped = []
     for name, params in sorted(parse().items()):
+        if name.endswith(("_ratio", "_i64")) and name.rsplit("_", 1)[0] in parse():
+            skipped.append((name, "the forms of this language come with its own task"))
+            continue
         if name.endswith("_f32") or name in META:
             continue
         inputs = [a for a in params[:-1] if a[0] or (not a[2] and not a[3].endswith("_len"))]
         kinds = "".join("c" if "complex" in a[1] else "v" if a[2] else
                         "n" if a[1] in ("size_t", "uint32_t") else "r" for a in inputs)
         bound.append((name, kinds, [a[3] for a in inputs]))
-    return bound, []
+    return bound, skipped
 
 
 def table(bound: list[tuple[str, str, list[str]]]) -> str:

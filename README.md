@@ -140,6 +140,11 @@ A function with a scalar or bound result also returns `Result`.
 - [`pauli_twirl`](#pauli_twirl): returns or writes Pauli probabilities (dimensionless); inputs `n`, channel Choi matrix (dimensionless). One or two qubits; Pauli order I, X, Y, Z.
 - [`average_gate_fidelity`](#average_gate_fidelity): returns or writes Average gate fidelity (dimensionless); inputs `d`, channel Choi matrix (dimensionless). Against the identity; this meaning requires a trace-preserving channel.
 
+- [`uncertain::pauli_diagonal_diamond_u`](#uncertainpauli_diagonal_diamond_u): dimensionless value and standard deviation for independent measured inputs.
+- [`uncertain::weyl_channel_diamond_u`](#uncertainweyl_channel_diamond_u): dimensionless value and standard deviation for independent measured inputs.
+- [`uncertain::qubit_ptm_diamond_u`](#uncertainqubit_ptm_diamond_u): dimensionless value and standard deviation for independent measured inputs.
+- [`uncertain::pauli_channel_diamond_u`](#uncertainpauli_channel_diamond_u): dimensionless Pauli channel distance and standard deviation for independent measured probabilities.
+
 ### Guides
 
 Use the [guide index and question map](https://github.com/ricemath/ricemath-diamond/blob/main/docs/guide/index.md) to find the function that you need.
@@ -1231,6 +1236,78 @@ Ok::<(), ricemath_diamond::Error>(())
 ```
 
 - **Method:** finds the process fidelity from the diagonal terms of `j`, then uses `(d * F + 1) / (d + 1)`.
+
+### `uncertain::pauli_channel_diamond_u`
+
+Use `uncertain::pauli_channel_diamond_u(n, &p, &q)` for the dimensionless distance
+between two lists of independent measured Pauli probabilities. Each list has `4^n`
+entries of `num_core::measured::Measured<f64>`, with `n` in `1..=4`.
+The result holds the plain value, its standard deviation and an optional limit warning.
+An uncertain tie has no derivative and gives an error. Correlated probability errors
+require propagation by the caller.
+
+```rust
+use num_core::measured::Measured;
+use ricemath_diamond::uncertain::pauli_channel_diamond_u;
+let p = [Measured::new(0.2, 0.001).unwrap(); 4];
+let q = [Measured::new(0.3, 0.002).unwrap(); 4];
+let result = pauli_channel_diamond_u(1, &p, &q).unwrap();
+assert!(result.std_dev > 0.0);
+```
+
+Precision: the value is bit-identical to `pauli_channel_diamond`; the standard
+deviation uses the analytic first-order rule for independent inputs.
+
+### `uncertain::pauli_diagonal_diamond_u`
+
+Use an exact qubit count and `4^n` independent measured signed coefficients.
+An uncertain zero has no single derivative.
+
+```rust
+use num_core::measured::Measured;
+use ricemath_diamond::uncertain::pauli_diagonal_diamond_u;
+let c = [Measured::new(-0.2, 0.001).unwrap(); 4];
+let result = pauli_diagonal_diamond_u(1, &c).unwrap();
+assert!(result.std_dev > 0.0);
+```
+
+Precision: the dimensionless value preserves the plain f64 result bits. The standard
+deviation uses first-order propagation for independent inputs.
+
+### `uncertain::weyl_channel_diamond_u`
+
+Use an exact dimension and two lists of `d^2` independent measured weights.
+An uncertain tie has no derivative; weights near zero or one can give a limit warning.
+Correlated normalized weights need caller propagation.
+
+```rust
+use num_core::measured::Measured;
+use ricemath_diamond::uncertain::weyl_channel_diamond_u;
+let p = [Measured::new(0.2, 0.001).unwrap(); 9];
+let q = [Measured::new(0.3, 0.002).unwrap(); 9];
+let result = weyl_channel_diamond_u(3, &p, &q).unwrap();
+assert!(result.std_dev > 0.0);
+```
+
+Precision: the dimensionless value preserves the plain f64 result bits. The standard
+deviation uses first-order propagation for independent inputs.
+
+### `uncertain::qubit_ptm_diamond_u`
+
+Use two arrays of three independent measured PTM diagonal entries in x, y, z order.
+An uncertain corner gives an error.
+
+```rust
+use num_core::measured::Measured;
+use ricemath_diamond::uncertain::qubit_ptm_diamond_u;
+let a = [0.6, 0.2, 0.1].map(|v| Measured::new(v, 0.001).unwrap());
+let b = [Measured::new(0.0, 0.001).unwrap(); 3];
+let result = qubit_ptm_diamond_u(&a, &b).unwrap();
+assert!(result.std_dev > 0.0);
+```
+
+Precision: the dimensionless value preserves the plain f64 result bits. The standard
+deviation uses first-order propagation for independent inputs.
 
 ## Errors
 

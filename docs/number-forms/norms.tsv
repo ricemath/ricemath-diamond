@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-trace_norm	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-operator_norm	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
-helstrom_success	yes	native	-	rounded	yes		2, 0.5_f64, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)]	uncertain: to do
-schatten_norm	yes	native	-	rounded	yes		2, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], 2.0_f64	uncertain: to do
-state_fidelity	yes	native	-	-	-			uncertain: to do; ratio: the function takes complex matrices or a result that is not one real number
+trace_norm	yes	native	-	-	-			uncertain: matrix or state input; one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+operator_norm	yes	native	-	-	-			uncertain: matrix or state input; one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number
+helstrom_success	yes	native	-	rounded	yes		2, 0.5_f64, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)]	uncertain: matrix input; one number for each element without the correlations is misleading
+schatten_norm	yes	native	-	rounded	yes		2, &[Complex::new(1.0, 0.0), Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)], 2.0_f64	uncertain: matrix input; one number for each element without the correlations is misleading
+state_fidelity	yes	native	-	-	-			uncertain: matrix or state input; one number for each element without the correlations is misleading; ratio: the function takes complex matrices or a result that is not one real number

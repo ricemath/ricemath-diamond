@@ -164,7 +164,7 @@ threads at the same time.
 
 ## Functions not called in this way
 
-Every function of the C library has a Java method, except these two. The kind of an error is \
+The plain and f32 functions have Java methods, except these two. The kind of an error is \
 `ErrorKind` and no status code reaches your program.
 
 - `rm_diamond_error_kind`: the kind is read into `ErrorKind`.
@@ -190,7 +190,13 @@ The code is at https://github.com/ricemath/ricemath-diamond/tree/main/java . Rep
 
 def main() -> None:
     """Write java/README.md."""
-    body = HEAD + sections() + TAIL + check_pages.FOOTER + "\n"
+    header = (ROOT / "capi/include/ricemath_diamond.h").read_text()
+    names = re.findall(r"int32_t (rm_diamond_\w+(?:_ratio|_i64))\(", header)
+    deferred = ("\n## C number forms\n\n"
+                "The forms of this language come with its own task. "
+                "These C exports are excluded:\n\n"
+                + ", ".join("`" + name + "`" for name in names) + ".\n")
+    body = HEAD + sections() + deferred + TAIL + check_pages.FOOTER + "\n"
     (ROOT / "java/README.md").write_text(body)
 
 

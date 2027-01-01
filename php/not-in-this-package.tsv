@@ -1,2 +1,30 @@
 rm_diamond_error_kind	the kind is read into ErrorKind; no status code reaches the caller
 rm_diamond_error_kind_name	the name of the kind is the name of the ErrorKind case
+rm_diamond_pauli_diagonal_diamond_ratio	the forms of this language come with its own task
+rm_diamond_pauli_diagonal_diamond_i64	the forms of this language come with its own task
+rm_diamond_pauli_channel_diamond_ratio	the forms of this language come with its own task
+rm_diamond_pauli_channel_diamond_i64	the forms of this language come with its own task
+rm_diamond_qubit_ptm_diamond_ratio	the forms of this language come with its own task
+rm_diamond_qubit_ptm_diamond_i64	the forms of this language come with its own task
+rm_diamond_depolarizing_diamond_ratio	the forms of this language come with its own task
+rm_diamond_depolarizing_diamond_i64	the forms of this language come with its own task
+rm_diamond_unitary_diamond_from_phases_ratio	the forms of this language come with its own task
+rm_diamond_unitary_diamond_from_phases_i64	the forms of this language come with its own task
+rm_diamond_unitary_discrimination_from_phases_ratio	the forms of this language come with its own task
+rm_diamond_unitary_discrimination_from_phases_i64	the forms of this language come with its own task
+rm_diamond_weyl_channel_diamond_ratio	the forms of this language come with its own task
+rm_diamond_weyl_channel_diamond_i64	the forms of this language come with its own task
+rm_diamond_dephasing_diamond_ratio	the forms of this language come with its own task
+rm_diamond_dephasing_diamond_i64	the forms of this language come with its own task
+rm_diamond_unitary_diamond_copies_from_phases_ratio	the forms of this language come with its own task
+rm_diamond_unitary_diamond_copies_from_phases_i64	the forms of this language come with its own task
+rm_diamond_unitary_discrimination_copies_from_phases_ratio	the forms of this language come with its own task
+rm_diamond_unitary_discrimination_copies_from_phases_i64	the forms of this language come with its own task
+rm_diamond_copies_for_perfect_discrimination_ratio	the forms of this language come with its own task
+rm_diamond_copies_for_perfect_discrimination_i64	the forms of this language come with its own task
+rm_diamond_pauli_channel_discrimination_ratio	the forms of this language come with its own task
+rm_diamond_pauli_channel_discrimination_i64	the forms of this language come with its own task
+rm_diamond_depolarizing_discrimination_ratio	the forms of this language come with its own task
+rm_diamond_depolarizing_discrimination_i64	the forms of this language come with its own task
+rm_diamond_qubit_ptm_discrimination_ratio	the forms of this language come with its own task
+rm_diamond_qubit_ptm_discrimination_i64	the forms of this language come with its own task
