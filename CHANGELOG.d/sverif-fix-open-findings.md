@@ -1,0 +1,1 @@
+- Record evidence or repository limits for each independent-check finding, correct the binding inventory test path and batch example status, and generate per-function upstream skip reasons without changing numerical reference values or tolerances.
