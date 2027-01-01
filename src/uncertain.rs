@@ -44,8 +44,9 @@ fn propagate<const N: usize>(
     let x = inputs.map(|m| m.value());
     let u = inputs.map(|m| m.std_dev());
     let value = plain(&x).map_err(UncertainFailure::Input)?;
-    let (s, warning) = crate::numeric_slope::std_devs(|v| plain(v).ok().map(|r| [r]), names, &x, &u)
-        .map_err(UncertainFailure::Propagation)?;
+    let (s, warning) =
+        crate::numeric_slope::std_devs(|v| plain(v).ok().map(|r| [r]), names, &x, &u)
+            .map_err(UncertainFailure::Propagation)?;
     Ok(Uncertain {
         value,
         std_dev: s[0],
@@ -184,7 +185,11 @@ mod tests {
         let plain = pauli::depolarizing_diamond(2, 0.2_f64, 0.6).unwrap();
         assert_eq!(r.value.to_bits(), plain.to_bits());
         let want = 1.5 * libm::hypot(0.01, 0.02);
-        assert!((r.std_dev - want).abs() <= 1e-6 * want, "{} {want}", r.std_dev);
+        assert!(
+            (r.std_dev - want).abs() <= 1e-6 * want,
+            "{} {want}",
+            r.std_dev
+        );
         let r = dephasing_diamond_u(2, m(0.2, 0.01), m(0.6, 0.02)).unwrap();
         let plain = pauli::dephasing_diamond(2, 0.2_f64, 0.6).unwrap();
         assert_eq!(r.value.to_bits(), plain.to_bits());
@@ -209,7 +214,11 @@ mod tests {
             .map(|k| (sl(pr, p, q, k) * su[k]).powi(2))
             .sum::<f64>()
             .sqrt();
-        assert!((r.std_dev - want).abs() <= 1e-6 * want, "{} {want}", r.std_dev);
+        assert!(
+            (r.std_dev - want).abs() <= 1e-6 * want,
+            "{} {want}",
+            r.std_dev
+        );
     }
 
     #[test]
