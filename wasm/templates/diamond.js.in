@@ -158,14 +158,14 @@ function precision(x, call, names) {
   const mem = () => /** @type {WebAssembly.Memory} */ (x.memory);
   const fn = (/** @type {string} */ n) => /** @type {Function} */ (x[n]);
   const flat = (/** @type {unknown[]} */ list) => list.flat(Infinity);
-  const run = (/** @type {string} */ name, /** @type {unknown[]} */ args) => {
+  const run = (/** @type {string} */ name, /** @type {unknown[]} */ args, entry = call) => {
     const number = names.indexOf(name);
     if (number < 0) throw new DiamondError(STATUS.BAD_CALL, '', `unknown function ${name}`);
     const values = flat(args);
     const at = fn('rm_diamond_wasm_args')(values.length);
     if (at === 0) throw new DiamondError(STATUS.BAD_CALL, '', 'too many values');
     new Float64Array(mem().buffer, at, values.length).set(values.map(Number));
-    const status = fn(call)(number);
+    const status = fn(entry)(number);
     // The memory can grow in a call: make the views after it.
     const bytes = new Uint8Array(mem().buffer);
     if (status !== 0) {
@@ -180,10 +180,6 @@ function precision(x, call, names) {
     const len = fn('rm_diamond_wasm_result_len')();
     const ptr = fn('rm_diamond_wasm_result_ptr')();
     return new Float64Array(mem().buffer.slice(ptr, ptr + 8 * len));
-  };
-  const precisionRun = (/** @type {string} */ name, /** @type {unknown[]} */ args) => {
-    if (call === 'rm_diamond_wasm_call_f32') return run(name, args);
-    return precision(x, 'rm_diamond_wasm_call_f32', names).call(name, args);
   };
   /** @type {{ call(name: string, args: unknown[]): Float64Array } & Record<string, Function>} */
   const api = {
@@ -203,7 +199,7 @@ function precision(x, call, names) {
   }
   for (const [member, name, shape, single, ratio, schema] of NUMBER_FORMS) {
     if (single) api[member + 'F32'] = (...args) => formResult(
-      precisionRun(name, formArgs(args, schema, (value) => Math.fround(Number(value)))), shape, true);
+      run(name, formArgs(args, schema, (value) => Math.fround(Number(value))), 'rm_diamond_wasm_call_f32'), shape, true);
     if (ratio) api[member + 'Ratio'] = (...args) => formResult(
       run(name, formArgs(args, schema, roundedRatio)), shape, false);
   }

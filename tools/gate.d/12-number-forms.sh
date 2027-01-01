@@ -7,3 +7,4 @@ node --test tests/xll_number_forms.mjs
 python3 -I tools/gen_wasm_number_forms.py --check
 step "WebAssembly number forms: inventory, examples and boundaries"
 node --test wasm/tests/number-forms.mjs
+tsc --noEmit --strict --target ES2022 --module NodeNext wasm/tests/number-form-types.ts
