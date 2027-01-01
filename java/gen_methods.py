@@ -2,7 +2,6 @@
 
 Use: python3 -I java/gen_methods.py (from the repository root). Standard library only.
 """
-
 import re
 from pathlib import Path
 
@@ -16,10 +15,7 @@ SIZES = {
     ("hermitian_eigen", "values"): "d",
     ("hermitian_eigen", "vectors"): "Native.mul(d, d)",
     ("psd_sqrt", "out"): "Native.mul(d, d)",
-    (
-        "choi_from_kraus",
-        "out",
-    ): "Native.mul(Native.mul(dIn, dOut), Native.mul(dIn, dOut))",
+    ("choi_from_kraus", "out"): "Native.mul(Native.mul(dIn, dOut), Native.mul(dIn, dOut))",
     ("choi_of_unitary", "out"): "Native.mul(Native.mul(d, d), Native.mul(d, d))",
     ("choi_output_trace", "out"): "Native.mul(dIn, dIn)",
     ("pauli_twirl", "out"): "Native.pow(4, n)",
@@ -40,10 +36,8 @@ def parse() -> dict[str, list[tuple[str, str]]]:
     out = {}
     pattern = r"^(?:int32_t|const char \*) ?(rm_diamond_\w+)\((.*)\);$"
     for m in re.finditer(pattern, HEADER.read_text(), re.MULTILINE):
-        if (
-            m.group(1).endswith(("_ratio", "_i64"))
-            and m.group(1).rsplit("_", 1)[0] + "(" in HEADER.read_text()
-        ):
+        if (m.group(1).endswith(("_ratio", "_i64"))
+                and m.group(1).rsplit("_", 1)[0] + "(" in HEADER.read_text()):
             continue  # The forms of this language come with its own task.
         params = []
         for p in m.group(2).split(", "):
@@ -69,9 +63,7 @@ def _inputs(params: list[tuple[str, str]], base: str, tj: str) -> tuple:
         has_len = i + 1 < len(params) and params[i + 1][1] == n + "_len"
         if t == "size_t" and not n.endswith("_len"):
             sig.append(f"int {j}")
-            docs.append(
-                f"@param {j} the size argument {n} of the C function; not negative"
-            )
+            docs.append(f"@param {j} the size argument {n} of the C function; not negative")
             args.append(f'Native.size("{n}", {j})')
         elif t == "uint32_t":
             sig.append(f"long {j}")
@@ -127,11 +119,7 @@ def _outputs(outs: list[tuple], tj: str, *, f32: bool) -> tuple:
         elif t == "uint32_t*":
             pre.append(f"MemorySegment {seg} = Native.alloc(arena, 4);")
             args.append(seg)
-            ret, body_ret, ret_doc = (
-                "long",
-                f"return Native.readU32({seg});",
-                "the count",
-            )
+            ret, body_ret, ret_doc = "long", f"return Native.readU32({seg});", "the count"
         elif has_len:
             comp = "complex" in t
             pre.append(f"long {j}Len = {size};")
@@ -144,20 +132,14 @@ def _outputs(outs: list[tuple], tj: str, *, f32: bool) -> tuple:
         else:
             pre.append(f"MemorySegment {seg} = Native.alloc(arena, {width});")
             args.append(seg)
-            ret, body_ret, ret_doc = (
-                tj,
-                f"return Native.read{rd}({seg}, 1)[0];",
-                "the result",
-            )
+            ret, body_ret, ret_doc = tj, f"return Native.read{rd}({seg}, 1)[0];", "the result"
     if segs:
         if len(segs) == 1:
             j, seg, comp = segs[0]
             ret = f"{tj}[]"
             n = f"{j}Len * 2" if comp else f"{j}Len"
             body_ret = f"return Native.read{rd}({seg}, {n});"
-            ret_doc = "the result array" + (
-                "; complex numbers as pairs re, im" if comp else ""
-            )
+            ret_doc = "the result array" + ("; complex numbers as pairs re, im" if comp else "")
         else:
             ret = "EigenF32" if f32 else "Eigen"
             body_ret = (
@@ -170,7 +152,7 @@ def _outputs(outs: list[tuple], tj: str, *, f32: bool) -> tuple:
 
 def gen(name: str, params: list[tuple[str, str]], *, f32: bool) -> str:
     """Return the Java source of one method."""
-    base = name[len("rm_diamond_") :]
+    base = name[len("rm_diamond_"):]
     if f32:
         base = base[: -len("_f32")]
     jn = camel(base)

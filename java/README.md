@@ -106,7 +106,7 @@ Each call uses its own memory and keeps none after the call. The methods can be 
 
 ## Functions not called in this way
 
-Every function of the C library has a Java method, except these two. The kind of an error is `ErrorKind` and no status code reaches your program.
+The plain and f32 functions have Java methods, except these two. The kind of an error is `ErrorKind` and no status code reaches your program.
 
 - `rm_diamond_error_kind`: the kind is read into `ErrorKind`.
 - `rm_diamond_error_kind_name`: the name of the kind is the name of the `ErrorKind` value.
@@ -652,6 +652,12 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Sources:** [method](https://github.com/ricemath/ricemath-diamond/blob/main/docs/methods/twirl.md#average_gate_fidelity); Nielsen et al. (not read). Open gap: the cited work was not read, so there is no locator.
 
+## C number forms
+
+The forms of this language come with its own task. These C exports are excluded:
+
+`rm_diamond_pauli_diagonal_diamond_ratio`, `rm_diamond_pauli_diagonal_diamond_i64`, `rm_diamond_pauli_channel_diamond_ratio`, `rm_diamond_pauli_channel_diamond_i64`, `rm_diamond_qubit_ptm_diamond_ratio`, `rm_diamond_qubit_ptm_diamond_i64`, `rm_diamond_depolarizing_diamond_ratio`, `rm_diamond_depolarizing_diamond_i64`, `rm_diamond_unitary_diamond_from_phases_ratio`, `rm_diamond_unitary_diamond_from_phases_i64`, `rm_diamond_unitary_discrimination_from_phases_ratio`, `rm_diamond_unitary_discrimination_from_phases_i64`, `rm_diamond_weyl_channel_diamond_ratio`, `rm_diamond_weyl_channel_diamond_i64`, `rm_diamond_dephasing_diamond_ratio`, `rm_diamond_dephasing_diamond_i64`, `rm_diamond_unitary_diamond_copies_from_phases_ratio`, `rm_diamond_unitary_diamond_copies_from_phases_i64`, `rm_diamond_unitary_discrimination_copies_from_phases_ratio`, `rm_diamond_unitary_discrimination_copies_from_phases_i64`, `rm_diamond_copies_for_perfect_discrimination_ratio`, `rm_diamond_copies_for_perfect_discrimination_i64`, `rm_diamond_pauli_channel_discrimination_ratio`, `rm_diamond_pauli_channel_discrimination_i64`, `rm_diamond_depolarizing_discrimination_ratio`, `rm_diamond_depolarizing_discrimination_i64`, `rm_diamond_qubit_ptm_discrimination_ratio`, `rm_diamond_qubit_ptm_discrimination_i64`.
+
 ## Release notes
 
 - 0.1.2: the first Java package. Every function of the C library, in `double` and `float` form.
@@ -664,9 +670,3 @@ The code is at https://github.com/ricemath/ricemath-diamond/tree/main/java . Rep
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-diamond/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-diamond/blob/main/LICENSE-APACHE), at your option.
-
-## C number forms
-
-The forms of this language come with its own task. These C exports are excluded:
-
-`rm_diamond_pauli_diagonal_diamond_ratio`, `rm_diamond_pauli_diagonal_diamond_i64`, `rm_diamond_pauli_channel_diamond_ratio`, `rm_diamond_pauli_channel_diamond_i64`, `rm_diamond_qubit_ptm_diamond_ratio`, `rm_diamond_qubit_ptm_diamond_i64`, `rm_diamond_depolarizing_diamond_ratio`, `rm_diamond_depolarizing_diamond_i64`, `rm_diamond_unitary_diamond_from_phases_ratio`, `rm_diamond_unitary_diamond_from_phases_i64`, `rm_diamond_unitary_discrimination_from_phases_ratio`, `rm_diamond_unitary_discrimination_from_phases_i64`, `rm_diamond_weyl_channel_diamond_ratio`, `rm_diamond_weyl_channel_diamond_i64`, `rm_diamond_dephasing_diamond_ratio`, `rm_diamond_dephasing_diamond_i64`, `rm_diamond_unitary_diamond_copies_from_phases_ratio`, `rm_diamond_unitary_diamond_copies_from_phases_i64`, `rm_diamond_unitary_discrimination_copies_from_phases_ratio`, `rm_diamond_unitary_discrimination_copies_from_phases_i64`, `rm_diamond_copies_for_perfect_discrimination_ratio`, `rm_diamond_copies_for_perfect_discrimination_i64`, `rm_diamond_pauli_channel_discrimination_ratio`, `rm_diamond_pauli_channel_discrimination_i64`, `rm_diamond_depolarizing_discrimination_ratio`, `rm_diamond_depolarizing_discrimination_i64`, `rm_diamond_qubit_ptm_discrimination_ratio`, `rm_diamond_qubit_ptm_discrimination_i64`.

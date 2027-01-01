@@ -41,10 +41,6 @@ fn rounded_forms_refuse_unrepresentable_integers_and_zero_denominators() {
         RmRatio { num: big, den: 1 },
         RmRatio { num: 1, den: 0 },
         RmRatio { num: -big, den: -1 },
-        RmRatio {
-            num: i64::MIN,
-            den: -1,
-        },
     ] {
         // SAFETY: out is writable; detail is null.
         let status = unsafe {

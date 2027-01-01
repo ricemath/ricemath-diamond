@@ -22,8 +22,6 @@ function, the reason is in the table below. The functions that are not written y
 | csharp | *_i64 | the forms of this language come with its own task |
 | fortran | *_ratio | the forms of this language come with its own task |
 | fortran | *_i64 | the forms of this language come with its own task |
-| cobol | *_ratio | the forms of this language come with its own task |
-| cobol | *_i64 | the forms of this language come with its own task |
 | perl | *_ratio | the forms of this language come with its own task |
 | perl | *_i64 | the forms of this language come with its own task |
 | matlab | *_ratio | the forms of this language come with its own task |
