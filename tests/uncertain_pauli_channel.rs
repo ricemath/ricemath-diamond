@@ -20,7 +20,7 @@ fn independent_sum_has_unit_derivative_magnitudes_and_plain_value_bits() {
             .map(|i| measured(if i % 2 == 0 { 0.3 } else { 0.6 }, 0.001))
             .collect();
         let q = vec![measured(0.4, 0.002); count];
-        let values: Vec<_> = p.iter().map(|v| v.value()).collect();
+        let values: Vec<_> = p.iter().map(Measured::value).collect();
         let plain =
             pauli_channel_diamond(usize::try_from(n).unwrap(), &values, &vec![0.4; count]).unwrap();
         let result = pauli_channel_diamond_u(usize::try_from(n).unwrap(), &p, &q).unwrap();
@@ -65,8 +65,8 @@ fn invalid_inputs_keep_plain_validation_order() {
         (1, &p[..], &bad[..]),
         (1, &p[..], &p[..3]),
     ] {
-        let av: Vec<_> = a.iter().map(|v| v.value()).collect();
-        let bv: Vec<_> = b.iter().map(|v| v.value()).collect();
+        let av: Vec<_> = a.iter().map(Measured::value).collect();
+        let bv: Vec<_> = b.iter().map(Measured::value).collect();
         let error = pauli_channel_diamond(n, &av, &bv).unwrap_err();
         assert_eq!(
             pauli_channel_diamond_u(n, a, b),
