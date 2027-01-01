@@ -1,0 +1,1 @@
+- Apply rustfmt to the independent-verification weight-bound assertions and NaN-safe residual comparator; restore the formatting check without changing test behavior.
