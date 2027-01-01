@@ -1,6 +1,6 @@
 // Focused coverage checks for packages that keep their own C-name inventories.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
@@ -48,4 +48,14 @@ test('Kotlin header names have a method or an explicit exclusion', () => {
     const method = base.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
     assert.ok(source.includes(`fun ${method}(`) || omitted.has(name), `Kotlin: ${name}`);
   }
+});
+
+test('Java reflection coverage accepts only documented number-form deferrals', () => {
+  const output = 'target/java-number-forms/classes';
+  const source = 'java/src/main/java/com/ricemath/diamond';
+  mkdirSync(output, { recursive: true });
+  const inputs = readdirSync(source).filter((name) => name.endsWith('.java')).map((name) => `${source}/${name}`);
+  run('javac', ['--release', '22', '-Xlint:all', '-Werror', '-d', output, ...inputs,
+    'java/src/test/java/Check.java', 'java/src/test/java/CoverageTest.java']);
+  run('java', ['--enable-native-access=ALL-UNNAMED', '-cp', output, 'CoverageTest']);
 });
